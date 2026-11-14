@@ -5,8 +5,10 @@
  *
  * The checks are deliberately limited to player-facing response-option prose.
  * Contextual historical narration, provenance notes, and future guard text are
- * not inputs. The exact paramilitary-policy surface remains the sole canon
- * exception under Sensitive History Design Gate section 3.
+ * not inputs. The exact player-authorized surfaces of Sensitive History Design
+ * Gate section 3 are the only canon exceptions: the paramilitary policy and (RF-5B,
+ * §6 panel 2026-11-14) the binary HRHB minority-policy decision. Each is pinned to
+ * its exact labels, so any reworded or added option fails the strict gate again.
  */
 
 const CANON_ALLOWED_PARAMILITARY_CHOICES = new Map([
@@ -24,6 +26,13 @@ const CANON_ALLOWED_PARAMILITARY_CHOICES = new Map([
       always_allow: 'Always allow paramilitary deployment',
       always_deny: 'Always deny paramilitary deployment',
       ask: 'Ask per deployment',
+    }),
+  })],
+  ['hrhb_minority_policy_1993', Object.freeze({
+    family: 'hrhb_minority_policy',
+    labels: Object.freeze({
+      expel: 'Order the expulsion of Bosniak civilians',
+      restrain: 'Order that Bosniak civilians are not expelled',
     }),
   })],
 ]);
