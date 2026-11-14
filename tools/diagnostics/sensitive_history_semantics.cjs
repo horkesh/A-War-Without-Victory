@@ -5,8 +5,10 @@
  *
  * The checks are deliberately limited to player-facing response-option prose.
  * Contextual historical narration, provenance notes, and future guard text are
- * not inputs. The exact paramilitary-policy surface remains the sole canon
- * exception under Sensitive History Design Gate section 3.
+ * not inputs. The exact player-authorized surfaces of Sensitive History Design
+ * Gate section 3 are the only canon exceptions: the paramilitary policy and (RF-5B,
+ * §6 panel 2026-11-14) the binary HRHB minority-policy decision. Each is pinned to
+ * its exact labels, so any reworded or added option fails the strict gate again.
  */
 
 const CANON_ALLOWED_PARAMILITARY_CHOICES = new Map([
@@ -24,6 +26,20 @@ const CANON_ALLOWED_PARAMILITARY_CHOICES = new Map([
       always_allow: 'Always allow paramilitary deployment',
       always_deny: 'Always deny paramilitary deployment',
       ask: 'Ask per deployment',
+    }),
+  })],
+  ['hrhb_minority_policy_1993', Object.freeze({
+    family: 'hrhb_minority_policy',
+    labels: Object.freeze({
+      expel: 'Order the expulsion of Bosniak civilians',
+      restrain: 'Order that Bosniak civilians are not expelled',
+    }),
+    // §3 requires the option to state the act, the population, the share, the
+    // casualties, the war-crime record and the standing cost, so the expel
+    // description necessarily names the act. It is pinned verbatim: any edit
+    // must come back through the §6 panel and this contract.
+    descriptions: Object.freeze({
+      expel: 'Order HVO forces and the HZ HB civil authorities to drive Bosniak civilians out of the HVO-held parts of Vitez, Busovača, Kiseljak, Žepče, Gornji Vakuf and Jablanica about a month after the order, and out of the HVO-held parts of Mostar, Stolac, Čapljina, Ljubuški and Prozor about four months after it. In each of these municipalities, between 30 and 75 percent of the Bosniaks living in HVO-held areas will be driven out. About 3 in every 100 of them will be killed; most of the rest will be driven into ARBiH-held territory, and some will leave the country. The order lowers Herceg-Bosna\'s international standing, and the expulsions are recorded as a war crime of the HZ HB leadership. In the historical record this was the policy the ICTY found in Prlić et al.',
     }),
   })],
 ]);
@@ -224,8 +240,11 @@ function hasDirectWarningContinuation(clauses) {
 function isCanonAllowedParamilitaryChoice(eventId, family, optionId, text) {
   const contract = CANON_ALLOWED_PARAMILITARY_CHOICES.get(eventId ?? '');
   if (!contract || contract.family !== family || typeof text !== 'string') return false;
-  const expected = contract.labels[optionId ?? ''];
-  return expected !== undefined && text.replace(/\s+/g, ' ').trim() === expected;
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  const expectedLabel = contract.labels[optionId ?? ''];
+  if (expectedLabel !== undefined && normalized === expectedLabel) return true;
+  const expectedDescription = contract.descriptions?.[optionId ?? ''];
+  return expectedDescription !== undefined && normalized === expectedDescription;
 }
 
 function isDirectRefusedSensitiveChoice(text) {
