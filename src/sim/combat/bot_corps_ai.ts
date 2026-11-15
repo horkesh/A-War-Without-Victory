@@ -414,7 +414,7 @@ export function generateAllCorpsOrders(
     // froze the corps' four strongest brigades for about seven turns (planning x1.05 defence,
     // recovery x0.9 defence and x0.6 attack, +15 exhaustion), blocked the commander loop and
     // took adjacent ALLIED ground as targets. A threatened corps was worse defended with it.
-    // Retired and accepted as final: the defensive stance is the reaction to a threatened sector.
+    // A real emergency defence (reserves, counterattack) waits on the freeze revision's disposition.
 
     // 4. (Retired 2026-11-15, RF-corridor-breach.) The corridor-breach pass read OSID-keyed
     // control through an S-id sidToMun, so it never found a target; fixed, it would have built

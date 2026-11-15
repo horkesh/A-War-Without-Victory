@@ -11,7 +11,7 @@ Follow-up (a) to F1g. With the threat ratio fixed, the emergency defensive opera
 - It blocked the commander loop (`major_operation_already_active`) and survived the October 1995 ceasefire.
 - Its targets were `nCtrl !== faction`, so HVO Northwest Bosnia (70 of the 166 candidate turns) would have listed ALLIED ARBiH ground. This is the corridor-breach flaw (#672) again.
 - A threatened corps was worse defended with it than without. The defensive stance (x1.2 defence) is the reaction.
-- Ruling (retagged 2026-11-15 under the owner directive "no engine changes after 1.0"): retired, accepted as final. The defensive stance is the modelled reaction; no emergency-operation mechanic is planned.
+- A real emergency defence (committing reserves, a local counterattack) is a post-1.0 design item.
 
 **Change.**
 - Deleted:

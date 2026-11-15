@@ -12,7 +12,7 @@
  *   survived the October 1995 ceasefire. A threatened corps was worse defended with it than without.
  * - Its targets were `nCtrl !== faction`, so HVO Northwest Bosnia (70 of the 166 candidate turns)
  *   would have listed ALLIED ARBiH ground: the corridor-breach flaw (#672) again.
- * - Retired and accepted as final: the defensive stance is the reaction to a threatened sector.
+ * - A real emergency defence (committing reserves, a local counterattack) waits on the freeze revision's disposition.
  *
  * Kept for saves: `CorpsOperation.is_emergency` and the `classifyOpDonorPolicy` branch.
  */

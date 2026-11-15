@@ -8,7 +8,7 @@
  * (generateEmergencyDefensiveOperations was retired 2026-11-15, RF-emergency-defense: its
  * operation had no axes, objectives or staging point, froze a threatened corps' four strongest
  * brigades for about seven turns, cost +15 exhaustion and a recovery defence penalty, and would
- * have targeted ALLIED ground. Retired and accepted as final: the defensive stance is the reaction.)
+ * have targeted ALLIED ground. A real emergency defence waits on the freeze revision's disposition.)
  *
  * These functions CREATE or ACTIVATE operations. They do NOT advance operation phases.
  * The canonical lifecycle (planning → execution → recovery → removal) for ALL op types
