@@ -4,9 +4,13 @@
  *
  *   hands_off : answers nothing that costs Authority and initiates nothing.
  *   engaged   : every gesture as soon as it is off cooldown and affordable (front visit, address to
- *               the nation, decoration, strategic posture review); a Request-op every 8th week;
- *               Insist on every army clash; backs every corps proposal he is asked.
- *   meddler   : as engaged, with a Request-op every 4th week.
+ *               the nation, decoration, strategic posture review); a Request-op every 8th week; a
+ *               Stop-op on the plan's main-effort operation every 12th week; Insist on every army
+ *               clash; backs every corps proposal he is asked.
+ *   meddler   : as engaged, with a Request-op every 4th week and a Stop-op every 6th.
+ *
+ * The Stop-op was added on 2026-11-15: RBiH's plan holds no field corps back, so no Request-op
+ * could ever cross it, and the clash line was untestable.
  *
  * Every act goes through the desktop's own contracts and helpers, in the order the desktop runs
  * them (availability, Authority debit, staged order or queued decision, fire bookkeeping), so the
@@ -32,6 +36,7 @@ const addressNation = requireCjs('../../src/desktop/address_nation_contract.cjs'
 const decorateUnit = requireCjs('../../src/desktop/decorate_unit_contract.cjs');
 const postureReview = requireCjs('../../src/desktop/strategic_posture_review_contract.cjs');
 const opDirective = requireCjs('../../src/desktop/op_directive_staging.cjs');
+const opHalt = requireCjs('../../src/desktop/op_halt.cjs');
 const ipcContract = requireCjs('../../src/desktop/autonomy_ipc_contract.cjs');
 const clashIpc = requireCjs('../../src/desktop/army_clash_ipc.cjs');
 
@@ -40,6 +45,7 @@ export type PresidentKind = 'hands_off' | 'engaged' | 'meddler';
 export interface PresidentTurnLog {
     gestures: string[];
     requests: string[];
+    stops: string[];
     clashes: string[];
     backed: string[];
     /** Acts he wanted but could not take, each `<kind>:<reason>`. */
@@ -47,7 +53,7 @@ export interface PresidentTurnLog {
 }
 
 export function emptyPresidentTurnLog(): PresidentTurnLog {
-    return { gestures: [], requests: [], clashes: [], backed: [], refusals: [] };
+    return { gestures: [], requests: [], stops: [], clashes: [], backed: [], refusals: [] };
 }
 
 function current(state: GameState): number {
@@ -160,6 +166,48 @@ async function applyRequestOp(state: GameState, faction: FactionId, baseDir: str
     log.refusals.push('request_op:no_buildable_target');
 }
 
+/**
+ * The corps carrying the army plan's main effort: a `main_effort` participant of a synchronized
+ * operation, else the plan's `primary` corps (RBiH: the 2nd Corps). Null without a valid plan.
+ */
+function mainEffortCorps(state: GameState, faction: FactionId): string | null {
+    const plan = state.military.campaign_plans?.[faction];
+    if (!plan || plan.valid_until_turn < state.meta.turn) return null;
+    const syncMain = plan.synchronized_operations
+        .flatMap((op) => op.participants.filter((p) => p.role === 'main_effort').map((p) => p.corps_id))
+        .sort(strictCompare)[0];
+    return syncMain ?? plan.front_priorities.find((fp) => fp.role === 'primary')?.corps_id ?? null;
+}
+
+/**
+ * Stop-op on the main-effort corps' operation (re-spec 2026-11-15): the act that crosses RBiH's plan,
+ * so the clash line can be tested. Mirrors the desktop `stage-op-halt-order` handler, then raises the
+ * clash exactly as it does and answers Insist.
+ */
+function applyStopOp(state: GameState, faction: FactionId, log: PresidentTurnLog): void {
+    const corpsId = mainEffortCorps(state, faction);
+    const ops = corpsId ? (state.military.corps_command?.[corpsId]?.active_operations ?? []) : [];
+    const op = [...ops].filter((o) => o.phase !== 'recovery').sort((a, b) => strictCompare(a.name, b.name))[0];
+    if (!corpsId || !op) { log.refusals.push('stop_op:no_operation'); return; }
+    const staged = opHalt.stageOpHalt(state, { corpsId, opName: op.name });
+    if (!staged.ok) {
+        log.refusals.push(/insufficient/.test(staged.error) ? 'stop_op:insufficient_ca' : `stop_op:${staged.error}`);
+        return;
+    }
+    log.stops.push(`${corpsId}:${op.name}`);
+    const pending = state.military.corps_command?.[corpsId]?.pending_op_halt as any;
+    const raised = raiseArmyClash(state, faction, {
+        act: 'stop_op', corpsId, orderRef: pending?.op_name ?? op.name, stagedCost: pending?.ca_cost ?? opHalt.STOP_OP_COST,
+    });
+    if (raised.outcome === 'raised') {
+        const answer = clashIpc.recordArmyClashAnswer(state, { clashId: raised.clashId, answer: 'insist' });
+        if (answer.ok) log.clashes.push(`insist:${raised.clashId}`);
+        else log.refusals.push(`insist:${answer.error}`);
+    } else if (raised.outcome !== 'none') {
+        log.clashes.push(`${raised.outcome}:${raised.receiptId}`);
+    }
+}
+
 /** Back every corps operation he is asked to back, mirroring the desktop accept-proposal handler. */
 function backProposals(state: GameState, faction: FactionId, log: PresidentTurnLog): void {
     const reviews = [...(state.meta.pending_proposal_reviews ?? [])]
@@ -193,7 +241,9 @@ export async function applyPresidentPolicy(
 ): Promise<void> {
     if (kind === 'hands_off') return;
     applyGestures(state, faction, eventDefs, log);
-    const every = kind === 'meddler' ? 4 : 8;
-    if (turnIndex % every === every - 1) await applyRequestOp(state, faction, baseDir, log);
+    const requestEvery = kind === 'meddler' ? 4 : 8;
+    if (turnIndex % requestEvery === requestEvery - 1) await applyRequestOp(state, faction, baseDir, log);
+    const stopEvery = kind === 'meddler' ? 6 : 12;
+    if (turnIndex % stopEvery === stopEvery - 1) applyStopOp(state, faction, log);
     backProposals(state, faction, log);
 }
