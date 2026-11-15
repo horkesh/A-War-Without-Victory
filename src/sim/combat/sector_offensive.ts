@@ -1434,7 +1434,11 @@ export function advanceSectorOffensives(
         const cmd = corpsCommand[cid];
         if (!cmd || cmd.corps_exhaustion <= 0) continue;
         // Faster recovery when idle (no active op), slower when operating
-        const decayRate = cmd.active_operations.length > 0 ? EXHAUSTION_DECAY_ACTIVE : EXHAUSTION_DECAY_IDLE;
+        // FABLE EXPERIMENT (throwaway): a corps running only probes decays at the idle rate.
+        const fableBusy = process.env.AWWV_FABLE_VARIANT === 'idle'
+            ? cmd.active_operations.some((o: { type?: string }) => o.type !== 'probe')
+            : cmd.active_operations.length > 0;
+        const decayRate = fableBusy ? EXHAUSTION_DECAY_ACTIVE : EXHAUSTION_DECAY_IDLE;
         cmd.corps_exhaustion = Math.max(0, Math.round((cmd.corps_exhaustion - decayRate) * 10) / 10);
     }
 
