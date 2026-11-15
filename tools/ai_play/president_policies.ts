@@ -184,15 +184,15 @@ function mainEffortCorps(state: GameState, faction: FactionId): string | null {
  * so the clash line can be tested. Mirrors the desktop `stage-op-halt-order` handler, then raises the
  * clash exactly as it does and answers Insist.
  */
-function applyStopOp(state: GameState, faction: FactionId, log: PresidentTurnLog): void {
+function applyStopOp(state: GameState, faction: FactionId, log: PresidentTurnLog): 'done' | 'no_operation' | 'refused' {
     const corpsId = mainEffortCorps(state, faction);
     const ops = corpsId ? (state.military.corps_command?.[corpsId]?.active_operations ?? []) : [];
     const op = [...ops].filter((o) => o.phase !== 'recovery').sort((a, b) => strictCompare(a.name, b.name))[0];
-    if (!corpsId || !op) { log.refusals.push('stop_op:no_operation'); return; }
+    if (!corpsId || !op) return 'no_operation';
     const staged = opHalt.stageOpHalt(state, { corpsId, opName: op.name });
     if (!staged.ok) {
         log.refusals.push(/insufficient/.test(staged.error) ? 'stop_op:insufficient_ca' : `stop_op:${staged.error}`);
-        return;
+        return 'refused';
     }
     log.stops.push(`${corpsId}:${op.name}`);
     const pending = state.military.corps_command?.[corpsId]?.pending_op_halt as any;
@@ -206,7 +206,15 @@ function applyStopOp(state: GameState, faction: FactionId, log: PresidentTurnLog
     } else if (raised.outcome !== 'none') {
         log.clashes.push(`${raised.outcome}:${raised.receiptId}`);
     }
+    return 'done';
 }
+
+/**
+ * A due Stop-op carries over week by week until the main-effort corps has an operation to stop (a
+ * President who means to halt it waits for it to run). One harness process runs one President, so
+ * module state is enough. Cleared once he stops it or is refused for lack of Authority.
+ */
+let stopOpDue = false;
 
 /** Back every corps operation he is asked to back, mirroring the desktop accept-proposal handler. */
 function backProposals(state: GameState, faction: FactionId, log: PresidentTurnLog): void {
@@ -244,6 +252,7 @@ export async function applyPresidentPolicy(
     const requestEvery = kind === 'meddler' ? 4 : 8;
     if (turnIndex % requestEvery === requestEvery - 1) await applyRequestOp(state, faction, baseDir, log);
     const stopEvery = kind === 'meddler' ? 6 : 12;
-    if (turnIndex % stopEvery === stopEvery - 1) applyStopOp(state, faction, log);
+    if (turnIndex % stopEvery === stopEvery - 1) stopOpDue = true;
+    if (stopOpDue && applyStopOp(state, faction, log) !== 'no_operation') stopOpDue = false;
     backProposals(state, faction, log);
 }
