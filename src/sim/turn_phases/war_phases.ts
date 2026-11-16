@@ -1636,7 +1636,7 @@ export const warPhases: NamedPhase[] = [
         name: 'update-siege-counters',
         run: (context) => {
             if (context.state.meta.phase !== 'war') return;
-            if (!context.state.meta.supply_reserves_enabled) return;
+            // PROBE (Fable 6 appendix A step 1): siege counters + bombardment ON, reserves OFF.
             const supplyByOsid = context.report.supply_resolution?.supply_state_by_osid;
             const spatial = getSpatialContextCache(context);
             const adjacency = spatial ? spatial.preCombat.adjacency as Map<string, string[]> : undefined;
@@ -3464,7 +3464,7 @@ export const warPhases: NamedPhase[] = [
         name: 'apply-siege-bombardment-attrition',
         run: async (context) => {
             if (context.state.meta.phase !== 'war') return;
-            if (!context.state.meta.supply_reserves_enabled) return;
+            // PROBE (Fable 6 appendix A step 1): siege counters + bombardment ON, reserves OFF.
             const { applySiegeBombardmentAttrition } = await import('../combat/siege_attrition.js');
             context.report.siege_bombardment_attrition = applySiegeBombardmentAttrition(context.state);
         }
