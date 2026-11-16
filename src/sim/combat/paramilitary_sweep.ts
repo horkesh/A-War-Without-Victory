@@ -87,6 +87,22 @@ const PLAYER_PARAMILITARY_POLICY_EVENT: Partial<Record<FactionId, string>> = {
     RBiH: 'rbih_paramilitary_policy_1992',
 };
 
+/**
+ * A faction's standing paramilitary policy forbids sweeps (option C probe, 2026-11-16).
+ * The player's faction reads `state.paramilitary_policy` (the player's own setting, authoritative once
+ * set); every other faction, bots included, reads the per-faction policy flag its policy event wrote
+ * (`rs_paramilitary_policy`, `rbih_paramilitary_policy`). Only `always_deny` binds; `always_allow`,
+ * `ask` and no policy leave the auto-approve behaviour unchanged. A headless run's player faction is
+ * a bot like any other.
+ */
+export function standingPolicyDeniesParamilitary(state: GameState, faction: FactionId): boolean {
+    const meta = state.meta;
+    if (faction === meta?.player_faction && meta?.headless_scenario_auto_control !== true) {
+        return state.paramilitary_policy === 'always_deny';
+    }
+    return state.military?.event_flags?.[`${String(faction).toLowerCase()}_paramilitary_policy`] === 'always_deny';
+}
+
 function isPlayerParamilitaryPolicyDecisionPending(
     state: GameState,
     playerFaction: FactionId | null,
@@ -547,7 +563,9 @@ export function detectParamilitaryTargets(
                 continue;
             }
 
-            // Bot faction: auto-approve
+            // Bot faction (and the player's staff at autonomy >= 1): auto-approve unless the
+            // faction's standing policy is always_deny.
+            if (standingPolicyDeniesParamilitary(state, faction)) continue;
             spawnParamilitary(state, faction, candidate.osid, turn, spawnIndex, report);
             spawnIndex++;
             deploymentsThisTurn++;
@@ -836,7 +854,8 @@ export function detectOffensiveParamilitaryTargets(
                 continue;
             }
 
-            // Bot faction: auto-approve
+            // Bot faction: auto-approve unless its standing policy is always_deny.
+            if (standingPolicyDeniesParamilitary(state, faction)) continue;
             spawnParamilitary(state, faction, osid, turn, spawnIndex, report, 'offensive');
             spawnIndex++;
             deploymentsThisTurn++;
