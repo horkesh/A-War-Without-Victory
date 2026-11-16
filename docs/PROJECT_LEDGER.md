@@ -176,6 +176,40 @@ Evidence: `C:/Pyrrhic/AWWV-worktrees/_logs/batch-b-20261116/` (b4_*).
   - The engine-side benefits of a signed Washington (`croatian_support` 0.90, HV coordination, the joint bonus) are unreachable without a prior war.
   - `rbih_washington_agreement_1994` has no war prerequisite while HRHB's does.
 
+## 2026-11-16 — A2: Washington "Federation by consent" (a never-broken alliance gets the Federation); both Washington cards key on the engine's war record (historical byte-identical)
+
+- **Why.** Same defect class as the 1995 alliance gate (#732): a President who never broke the RBiH-HRHB alliance was treated worse than one who broke it and mended it.
+  - Every Washington benefit hangs off `rbih_hrhb_state.washington_signed`: `croatian_support` 0.90, equipment and embargo relief, HV `COORDINATED_STRIKE`, the 1.15 joint bonus, the Storm and Federation catalogs, and corps release. Path A (ceasefire plus diplomatic preconditions) and Path B (patron override) both need a prior war.
+  - `rbih_washington_agreement_1994` had no war prerequisite, while HRHB's required `croat_bosniak_war_begins_1993`. In a never-broken game the RBiH card fired saying acceptance "ends the two-front Croat-Bosniak war".
+- **Rulings** (game designer + historian).
+  - Accept Path C, with two amendments: never lower an alliance already above the 0.80 lock; start no ceasefire.
+  - Historian: a Federation in early 1994 without the war is coherent only as the formalising of an existing alliance. The real treaty was "a temporary convergence of three self-interests… essentially imposed from outside", driven by the war (BB2 p.451; sequence BB1 p.54). So Path C carries the Federation benefits and none of the war-ending effects.
+- **Change.**
+  - `src/sim/early_war/washington_agreement.ts`: `evaluateWashingtonByConsent`, Path C in `checkAndApplyWashington` (`trigger_path: 'consent'`), and `applyWashingtonEffects(state, byConsent)`. `WASHINGTON_AGREEMENT_WEEK` (102) moves here as its one owner; `political_peace_plan.ts` imports it.
+  - `ceasefire_active` readers audited: control flips (allied ⇒ skip), the corps-AI release (the `washington_signed` branch comes first), minority erosion, bot early war and the commander plan (all also read `washington_signed`). None needs the ceasefire flag for a benefit.
+  - New event condition `rbih_hrhb_war_started` (vocabulary and evaluator).
+  - `data/scenarios/events/war_1994.json`: both Washington cards require `rbih_hrhb_war_started: true` (HRHB drops `requires_events: [croat_bosniak_war_begins_1993]`; RBiH gains the prerequisite).
+  - Systems Manual: an implementation note on the three Washington paths.
+- **The orphan flags.** `washington_agreement_alt_path` (`csq_alliance_holds_past_w35`) and `federation_formed_early` (`csq_federation_early_1994`) are not read by Path C, by design. Path C keys on the engine's war record, the same fact the cards read. Those consequences fire on flags and a turn window, and `alliance_holds_past_w35` can fire at t35 and still be followed by the war (its mutex is same-turn only). Reading them would let a flag and the engine disagree. Path C is what now pays out the world they describe.
+- **Re-confirmed on main `71ffa0cb8`** (`a2b_*` logs).
+  - Historical byte-identical to main's pin: `03159b9ee1e5877f`.
+  - Hands-off emergent identical to main: `dde641b2c74838f0`.
+- **Proof** (first measured on main `4866a4279`; logs `C:/Pyrrhic/AWWV-worktrees/_logs/b5-scorer-20261116/a2_*`).
+  - Historical 188w byte-identical: `83b8e8cd36023899`.
+  - Hands-off emergent identical to main: `cbdfdb200b1f7069`.
+  - Path C cannot fire left alone: the bilateral war starts around t49.
+  - Tests: new `tests/washington_by_consent.test.ts` (signs at week 102 when never broken; no ceasefire and no cut to a 0.95 alliance; not before week 102, not after a war, not at the threshold; both cards require the war; the predicate). `tests/event_timeline_integrity.test.ts` updated. Washington, ceasefire and event slices: 128 files, 2245 tests pass. tsc clean.
+- **Gate** (historian, game designer, scenario tester, canon, determinism): all GO; determinism PASS. Canon wording applied: Path C fires on the first turn from week 102 onward.
+  - The `ceasefire_active` audit is completed by the game designer: `simple_general_bot.ts:31-42`, `alliance_update.ts:183-184` and `:290`, `bilateral_ceasefire.ts:141` and the warroom ceasefire modal. None loses a benefit, because the alliance stays allied at 0.80 or above and per-turn updates are locked.
+  - Residuals, recorded for A2b:
+    - Path C can fire later than week 102 (even in 1995) if an alliance that never broke recovers above 0.2 then. Path A has no week gate.
+    - Path C pays the engine benefits, not the cards' own gains (RBiH supply, credibility, morale, cohesion).
+    - Path C ignores `hrhb_political_goal`. A2b must give the HRHB President a decision (accept or reluctant) before the lock.
+    - Historian for the A2b copy: Croat buy-in was patron-imposed through Tuđman. Write a Zagreb-sanctioned formalisation, not free consent, and avoid "under heavy American pressure".
+- **Follow-ups.**
+  - **A2b (content):** consent-variant Washington cards for RBiH and HRHB (no "ends the war" text; no war-recovery bonus) with essays. The warroom copy that assumes a war (DeclarationEventModal "ending the war between former allies", the headline "intended to end hostilities", AAR) needs a war/consent variant. These need narrative and historian seats.
+  - **Played proof:** blocked until the Ahmići consequence gate lands, because today no RBiH President can keep the alliance.
+
 ## 2026-11-16 — B5 fix 4: emergent bots keep history while the war is historical (`divergence_threshold` wired with a territory gate); fix 5: RS patron-weight note corrected (historical byte-identical; hands-off emergent now passes the guard)
 
 - **Why.** Owner rule: "A finished game will reproduce history accurately if left alone, BUT also allow the player to create ahistorical outcomes." In a hands-off emergent 188w (B0 and fixes 1-3 in), 15 bot political picks left the record, 9 of them FALSE history, because the authored option data outweighs every state term. The guard breached (Farz 0/4 receipts, Seher t164, Petrovo t179). `divergence_threshold` was declared for exactly this and never read; its original design (`docs/plans/2026-03-24-v080-political-leader-bot-plan.md` §3) also had a territory-divergence condition that was never built.
@@ -307,6 +341,33 @@ Canon record for the FORAWWV amendment that follows PR #710 (B3 + B2). #710's ca
 
 Evidence: `C:/Pyrrhic/AWWV-worktrees/_logs/batch-b-20261116/forawwv_b3_panel_packet.md`, `forawwv_b3_amendment_final.md`.
 
+## 2026-11-16 — G1: the President's leadership gestures honour their event's turn_min (headless hash unchanged)
+
+- **Defect** (Codex finding on #693, verified by the steward):
+  - There are four renewable leadership gestures: address to the nation, visit to the front, decorate a unit, and the strategic posture review.
+  - Each is an authored event in `war_1993.json` with `trigger.turn_min: 84`.
+  - The bot path fires them only from week 84. The desktop availability contracts never checked `turn_min`, so a human President could use them from week 0.
+  - The address could therefore be used four times (0/52/104/156) where canon's "about three uses in a war" gives 84/136/188.
+- **Fix:**
+  - New shared `eventNotYetAvailableUntil` (`src/desktop/action_cadence_contract.cjs`), applied in all four contracts, so the electron-main initiate handlers inherit it.
+  - It runs after the "already pending" check, so an old save's pending gesture still reads as pending.
+  - New reason `not_yet_available`, with `availableFromTurn`.
+  - Player copy names the opening date: "Not possible this early in the war. Available from {date}." (BCS "Nije moguće ovako rano u ratu. Dostupno od {date}."). It appears on the directive card and the front-visit section, through `utils/gestureCopy.ts`.
+- **Canon** (same change):
+  - Systems Manual l.193: renewable from the event's own `trigger.turn_min`.
+  - Rulebook "Recurring decisions": all four open at week 84 for the President as for bots.
+  - Rulebook amendment record updated.
+- **Seats:**
+  - game-designer: APPROVE-WITH-CHANGES. Parity is correct and week 84 fits the authored text; the requested date copy is applied.
+  - canon-compliance: APPROVE-WITH-CHANGES. The requested canon wording and the pending-first order are applied.
+- **Measured:** headless 188w = `03159b9ee1e5877f`, equal to main's pin (desktop and UI only; headless never loads these contracts).
+- **Tests:** `tests/g1_gesture_turn_min.test.ts`.
+  - Every faction and gesture is "not yet" at t0 and t83 and open at t84.
+  - The copy names the date with no week number.
+  - A pending gesture still reads "already pending".
+  - 26 gesture test files and 22 i18n test files pass. tsc is clean.
+- **Flag for the orchestrator** (canon seat): the three-President Authority test (SM l.193, "at cap ≤25% of turns after week 26") was measured with the gestures open from week 0. Re-measure it before the held tuning order moves on.
+
 ## 2026-11-16 — N6: enemy-concentration zones survive sector renumbering (control-identical)
 
 - **Defect** (same class as SE9, found in the SE9 attribution).
@@ -330,6 +391,42 @@ Evidence: `C:/Pyrrhic/AWWV-worktrees/_logs/batch-b-20261116/forawwv_b3_panel_pac
   - a legacy picture uses the positional lookup;
   - the player's strain text shows the concentration warning when the massing was real, where the positional map lost it.
   - All 30 commander test files pass (544 tests). tsc is clean.
+
+## 2026-11-16 — P2: the Ahmići massacre card carries only costs; Mostar's April 1993 orders carry the HVO's readiness (historical guard intact; scores unchanged)
+
+- **Why.** P2 was open since Council fix 4 (2026-11-14): `csq_hvo_central_bosnia_offensive_1993` recorded the Ahmići massacre and, on the same turn, gave the HVO morale +15, cohesion +10, aggression +0.25 for 14 weeks, military credibility +10 and patron confidence +10, listed as plus figures. Its dimension shifts netted HRHB **+1.75** on its own Pyrrhic score (VICTORY_AND_PYRRHIC_SCORING §3.1). That breaches "atrocity is never rewarded" (SENSITIVE_HISTORY_DESIGN_GATE Ring 3 #4; Scoring §6 non-goals 1 and 3). The orchestrator ruled it a pre-freeze must-fix.
+- **Panel.** Broader bright-line panel, eight independent seats (historian, scenario-tester, engine/systems, red-team, game designer, narrative designer, canon compliance, operations), no war-or-game. Two rounds, **unanimous GO** on option (c) as measured (B2-minus).
+- **Change** (`data/scenarios/events/consequences.json`).
+  - **Massacre card** keeps: alliance −1, ceiling 0.0 for 60 turns, flags `hvo_arbih_war_active` and `ahmici_1993`, HRHB international standing −15. Its narrative (EN/BCS) loses the orders sentences, and its effect text names the massacre.
+  - **Dropped:** aggression +0.25 (no reader; realism audit F6), HRHB military credibility +10 and patron confidence +10, RBiH military credibility −5, and RBiH international standing +10 (Ring 3 #4: an atrocity never improves a graded dimension for any side).
+  - **New non-atrocity consequence `csq_hvo_april_1993_offensive_orders`** ("Mostar's Orders for Central Bosnia" / "Naređenja Mostara za srednju Bosnu"; narrative-seat EN/BCS text). It fires at t53, the April ultimatum with its 15 April deadline (Prlić IT-04-74-T; Blaškić IT-95-14-T; Kordić IT-95-14/2-T).
+    - Gate: requires `croat_bosniak_war_begins_1993`, `hrhb_political_goal = croat_republic`, alliance below 0.2, and H6 (`hrhb_central_bosnia_defense`) not `evacuate` or `federate_early`. No mutex.
+    - Effects: the central-Bosnia objective shift (15 turns, expiring at t68 as before), HRHB morale +15, cohesion +10, and `hvo_arbih_war_active`. It models readiness before the offensive, not success: the 3rd Corps took Travnik in June and Bugojno in July 1993.
+- **Measured** (historical 188w, `tools/verify_checkpoints.cjs`; main 709/709/708/681; logs `C:/Pyrrhic/AWWV-worktrees/_logs/b5-scorer-20261116/p2*`).
+
+  | Variant | Scores | Guard |
+  |---|---|---|
+  | A: no readiness lift anywhere | 709/708/707/672 | BREACHED: Farz 0/4; unwarranted Petrovo t168, Makljenovac t183 |
+  | A′: A + RBiH +10 | same as A | breached |
+  | B: cohesion +10 on the orders card | 709/709/707/675 | breached |
+  | B2: morale + cohesion on the orders card, RBiH +10 kept | 709/709/708/681 | intact |
+  | **B2-minus (shipped)** | **709/709/708/681** | **intact**: cascade 31, Farz receipts on base's turns; hash `c88796667041051a`. Emergent 709/709/708/680, intact (`990b39cc1df19c0d`) |
+
+  **Re-confirmed on main `861de7ad9`** (after #748, whose t76 rewrite moved the pins to `8c9fbf1d30e8a976` and scores 709/709/708/682): P2 historical `0b86d3d742fcbf1c`, 709/709/708/682, guard intact (cascade 31). Emergent `84595a73932f3ac4`, 709/709/708/682, intact. Re-pinned on this head (`p2g_*` logs); a second run matches.
+
+  The operations seat explains why the lift is load-bearing: without it the 1993 HVO is weaker, 2nd Corps allocation shifts in 1995, and unwarranted captures appear. It is the existing magnitude moved one turn earlier, not a new lever.
+- **Tests** (`tests/consequence_chains.test.ts`).
+  - The Issue #9 block is rewritten, recording why the 2026-04-23 rationale no longer holds.
+  - An allowlist guard: the massacre card's effects may only be alliance_change, alliance_lock or narrative, and its dimension shifts must all be negative.
+  - The orders card fires at t53 with the shift, morale and cohesion, is not fired under H6 evacuate or federate, and is independent of the massacre (no shared turn, mutex or cross-reference).
+  - `tests/codex_sensitive_claim_inventory.test.ts`: consequence claims 552 → 558.
+- **Canon.** `SENSITIVE_HISTORY_DESIGN_GATE.md` gains an amended-date line and the P2 record row; the Council fix 4 and B5 Ahmići gate rows gain closure notes. No Systems Manual change (no new effect kind). P2 is closed; the owner is informed.
+- **Registered (findings, not fixed here).**
+  - The massacre trigger lacks the H6 evacuate/federate_early exclusions (a separate §6 change).
+  - The orders window is t53 only, so a war that starts later gets the massacre's costs and never the orders.
+  - Check whether `effect.text` shows untranslated in BCS mode (an existing pattern).
+  - The 1995 Farz chain is a knife-edge on 1993 HVO morale.
+- **P2b** (other atrocity cards that buff the perpetrator, all factions): the complete inventory is being built for the same panel.
 
 ## 2026-11-16 — PK5 (C7): a short queue head steps aside only for a dated, admissible op with its own roster (byte-identical)
 
@@ -729,6 +826,77 @@ Docs only; no `src/` or `data/` change, no hash change.
 - The merged wording of #745 still says the index "falls with own cohesion" in the `game_state.ts` field comment and the Systems Manual, although the orchestrator reported the Codex direction fix as applied. The steward read the code (`brigadePower` multiplies cohesion; the index is enemy personnel divided by defensive power): falling own cohesion raises the index, so the wording is inverted and Codex comment r4588239176 stays open on main. The fix is a code comment plus a canon sentence; not made here.
 - Package P2 step 3 (candidate 4 of 8, run 80aaf7ae31900002): a retake-only counter-attack in any stance; 6 battles outside an operation, all on just-lost cells, 3 won; scores recorded 704 / 700 / 700 / 663 on the step-0 base.
 - Harness evidence in #742 (open): a sustained multi-corps Request-op lever moves the war about 2.8 percentage points off history (the old ceiling was 0.75).
+
+## 2026-11-16 — Pass 50: #744 (the Ahmići consequence trigger) recorded; four findings registered
+
+Docs only; no `src/` or `data/` change, no hash change.
+
+- #744: `csq_hvo_central_bosnia_offensive_1993` (the Ahmići consequence) now fires only after the 1993 war has begun and the alliance is below 0.2, mirroring `ahmici_massacre_1993`; content and wording unchanged; §6 unanimous; canon amended (a SHDG amended-date line and a §6 record row); byte-identical in both modes (historical 03159b9ee1e5877f, the main pin; hands-off emergent dde641b2c74838f0 = main); honours Ring 3 item 11. Work list Ahmići and alliance paragraph (item A).
+- Registered from #744: (1) the `ahmici_massacre_1993` card window ends at t70; (2) `federation_never_fractured` is never set (a dead alliance-held note); (3) that note's BCS is a stock line (1 to 3 go to the B and C content PR); (4) the alliance-lock floor-over-ceiling, traced, with its fix held behind package P2.
+
+## 2026-11-16 — Pass 51: #748 (the t76 Belgrade historical default) recorded; a determinism finding registered
+
+Docs only; no `src/` or `data/` change, no hash change.
+
+- #748: `rs_belgrade_pressure_response_1993`'s historical default is now `accept_belgrade_directive` (Pale stayed in step with Belgrade in autumn 1993; BB1 pp.11-13, Karadžić 377-383 and 3286-3287), with native BCS copy and smaller costs; historian ruling, calibration HOLD, scores recorded: historical 709 / 709 / 708 / 682, guard intact, emergent 710 / 707 / 707 / 670 (guard intact, Farz 4 of 4). Hash-moving: the main pin is final_save 8c9fbf1d30e8a976, "main hash at #748".
+- New determinism finding (must-fix, batch-b-lane): `meta.peace_war_start_control_path` stores an absolute filesystem path in GameState, so the final hash of any scenario that sets it (sep1991_to_dayton) depends on the checkout location; it matters for the freeze byte test.
+- Chapters block: the army-stance override retirement is proven hash-neutral in seven scenarios; the PR is coming.
+
+## 2026-11-16 — Pass 52: #737 (A2a, the Washington Federation by consent) recorded; the alliance lane's queue
+
+Docs only; no `src/` or `data/` change, no hash change.
+
+- #737, A2a "Washington: Federation by consent" (Path C): a never-broken alliance reaches the Federation at the Washington week through `applyWashingtonEffects` (alliance max(current, 0.80); no ceasefire activation, since there is no war); the card has war and consent variants keyed on `war_started_turn`; byte-identical (the war starts at about t49 when left alone), so the main pin stays 8c9fbf1d30e8a976. Path C is not yet reachable from either side until A2b (choices that hold the alliance against drift, and Path A' for a mended alliance) and the B and C capitulation lever land.
+- Queued in the same lane, one at a time, each re-pinning on main after #748: #753 (the Ahmići massacre card carries only costs; Mostar's April 1993 orders carry the HVO readiness; an 8-seat bright-line panel; guard intact) and #754 (one shared RBiH-HRHB at-war predicate, five readers, control-identical); then #735 (the political gate).
+- #756, G1 (the Codex finding on #693): the four renewable leadership gestures (the address to the nation, the visit to the front, decorate a unit, the strategic posture review) now honour the event's own `trigger.turn_min` (week 84) for a human President as for bots, so the human has about three uses (84, 136, 188) as the canon says; new reason `not_yet_available`; the copy names the opening date; canon: Systems Manual line 193 and the Rulebook "Recurring decisions". Headless hash unchanged (desktop and UI only). Flag: the three-President Authority test was measured with the gestures open from week 0 and must be re-measured before the held tuning order. Codex r4581281567 on #693 is fixed.
+- #752 (the threat_ratio direction fix) merged: Codex r4588239176 on #745 is fixed.
+
+## 2026-11-16 — Pass 53: the final chapter titles; the B5-10 emergent figure corrected
+
+Docs only; no `src/` or `data/` change, no hash change.
+
+- Owner ruling, 2026-11-16 (chapters_design/TITLES_FINAL.md): the final chapter titles replace the earlier set in the work list's Chapters block: I The Lines Are Drawn / Linije su povučene; II Who Is the Enemy? / Ko je neprijatelj? (subtitle "War Within the War / Rat unutar rata" when the ARBiH-HVO war actually happens; the owner corrected the BCS from "Rat u ratu"); III War of Attrition / Rat iscrpljivanja; IV Who Breaks First? / Ko će prvi popustiti?. Guards: III names what each army can still do, never the enemy's dead; IV is never linked to Srebrenica or Žepa. Implementation is post-freeze presentation under the §6 copy panel. (The earlier titles also appear in the consult 5 ledger fragment of pass 41, which is merged and not edited.)
+- Correction to B5-10 (#748), also superseding the figure in the pass 51 fragment: the emergent check is 709 / 709 / 708 / 682, guard intact, Farz 4 of 4, cascade 31, measured by the batch-b-lane on #748's head ee8cd125a, which includes #727; the 710 / 707 / 707 / 670 figure came from a base before #727 and is withdrawn.
+
+## 2026-11-16 — Pass 54: #753 (the Ahmići effects, B2-minus) recorded; the three-President re-measure routed
+
+Docs only; no `src/` or `data/` change, no hash change.
+
+- #753, P2 of the sensitive-history gate (Council fix 4): the Ahmići massacre card now carries only costs (alliance -1, ceiling 0.0 over 60, flags, HRHB international standing -15); a new non-atrocity card `csq_hvo_april_1993_offensive_orders` (t53) carries the objective shift and the HVO readiness; the broader bright-line panel (8 seats, 2 rounds) was a unanimous GO on the merits. Guard intact (the no-lift variant breached the Farz guard); hash-moving: main pin 0b86d3d742fcbf1c, the main hash at #753 (read from the manifest on main).
+- The three-President Authority re-measure flagged by #756 is routed to the L7 lane (it owns the Appendix C harness), after #739; it must be done before the held tuning order.
+
+## 2026-11-16 — t76 Belgrade event: Pale's historical posture in autumn 1993 is staying in step with Belgrade, not defiance
+
+A factual truth fix found by the second Batch B lane's historian and assigned to this lane. It is not tuning, so it proceeds under the calibration HOLD with the scores recorded.
+
+**Defect.** `rs_belgrade_pressure_response_1993` (war_1993.json, weeks 76-79, the Invincible window of September-October 1993) made `defy_belgrade_directive` the historical default. Its text claimed that Pale "repeatedly defied" Belgrade, that Belgrade pressed it to "ease the Drina tempo" and show "flexibility on Sarajevo division", and that a Patriarch Pavle / Russian channel existed. The event's own source note cited Karadžić paras 3286-3287 as showing Belgrade *supporting* Pale in 1993.
+
+**Historian ruling (default = `accept_belgrade_directive`).**
+- 28 Aug 1993: the Bosnian Serb Assembly accepted the Geneva accord without conditions (BB Vol. I p. 11).
+- 20 Sep: the Invincible package, with Milošević at the table: 49%, Sarajevo undivided under the UN for two years (BB I pp. 12-13; Karadžić paras 377-383, 381).
+- Belgrade backed Pale (paras 3286-3287).
+- Igman and Bjelašnica were vacated under UN/NATO pressure (BB I pp. 185-186).
+- After Sarajevo's conditional vote on 29 Sep, Pale withdrew its concessions on 2 Oct (BB I p. 13).
+- Open defiance belongs to May 1993 and July-August 1994.
+- The sibling event `rs_owen_stoltenberg_response_1993` already has acceptance as the RS default.
+
+**Change.**
+- `historical_default_response_id` → `accept_belgrade_directive`, now option 0 (the event acceptance contract requires this). Markers swapped.
+- Option costs (historian): accept +10 patron / +5 standing / −2 cohesion / +5 leverage; partial −5/−5/+3/+3; broker −5 standing / +2 cohesion / +8 leverage; defy −15/−10/+5/−10, morale +2. The 6-turn recruitment ×0.9 is dropped: Pale's cohesion did not break.
+- Narrative, staff assessment, trigger evidence, the four option labels and descriptions, the other-faction notifications, effect text and source note were rewritten by the narrative seat on the historian's facts. The text no longer mentions Pavle, Russian envoys or Sarajevo fire (§6 note).
+- Essay (file and `essay_index.json`): new EN and native BCS text. Sources are now Karadžić plus BB (Krajišnik cannot carry 1993 claims). The accept variant is the historical "note"; the other three are divergences.
+
+**Measured (main fde8acc98, B3 in).**
+- Historical 188w: final_save `8c9fbf1d30e8a976`. Scores 709/709/708/**682** (Oct 1995 +1 against 681).
+  - Guard intact: enclaves hold and fall on schedule, Farz/Uragan 4/4 with receipts, late 2nd Corps captures warranted, HRHB cascade 31. Health PASS, 0 consistency failures.
+  - Final-cell delta against main: 5 cells. Three in Donji Vakuf go RS→RBiH (babin_potok_2, korenici, oborci_2); jajce:grdovo and travnik:gornje_krcevine go RBiH→RS.
+  - RS ends with patron confidence 69.5 (46.5 before), negotiating leverage 52.9 (34.4) and internal cohesion 9 (16).
+- Emergent 188w: the scorer already picked accept. Final map unchanged, 710/707/707/670, with the same three package-P2 breaches.
+- Option order does not affect either hash (re-run after the reorder gave identical hashes).
+- Tests: the event-system suite (16 files, 388 tests) and essay tests (130) pass; tsc 0.
+- Baselines manifest re-blessed to the new historical state.
+
+Evidence: `C:/Pyrrhic/AWWV-worktrees/_logs/batch-b-20261116/` (t76_*).
 
 ## 2026-11-16 — threat_ratio direction corrected (comment and canon wording only; Codex r4588239176)
 
