@@ -100,7 +100,9 @@ export function standingPolicyDeniesParamilitary(state: GameState, faction: Fact
     // Variant A probe: only the HUMAN's standing policy binds (the player's own path and the staff path);
     // bots keep auto-approving.
     const isHuman = faction === meta?.player_faction && meta?.headless_scenario_auto_control !== true;
-    return isHuman && state.paramilitary_policy === 'always_deny';
+    // Variant A2: the staff path also waits while the opening policy decision is pending, as the manual path does.
+    return isHuman && (state.paramilitary_policy === 'always_deny'
+        || isPlayerParamilitaryPolicyDecisionPending(state, faction));
 }
 
 function isPlayerParamilitaryPolicyDecisionPending(
