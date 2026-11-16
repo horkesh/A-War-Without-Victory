@@ -97,11 +97,25 @@ const PLAYER_PARAMILITARY_POLICY_EVENT: Partial<Record<FactionId, string>> = {
  */
 export function standingPolicyDeniesParamilitary(state: GameState, faction: FactionId): boolean {
     const meta = state.meta;
-    if (faction === meta?.player_faction && meta?.headless_scenario_auto_control !== true) {
-        return state.paramilitary_policy === 'always_deny';
+    const isHuman = faction === meta?.player_faction && meta?.headless_scenario_auto_control !== true;
+    const flag = state.military?.event_flags?.[`${String(faction).toLowerCase()}_paramilitary_policy`];
+    if (isHuman) {
+        // Variant C': until the player has answered the opening policy event, the historical default stands.
+        if (state.paramilitary_policy === 'always_deny') return true;
+        if (state.paramilitary_policy === 'always_allow') return false;
+        return flag === undefined && HISTORICAL_DEFAULT_POLICY[faction] === 'always_deny'
+            && isPlayerParamilitaryPolicyDecisionPending(state, faction);
     }
-    return state.military?.event_flags?.[`${String(faction).toLowerCase()}_paramilitary_policy`] === 'always_deny';
+    // Variant C': before the faction's policy event is answered, its historical default stands.
+    if (flag === undefined) return HISTORICAL_DEFAULT_POLICY[faction] === 'always_deny';
+    return flag === 'always_deny';
 }
+
+/** Variant C' probe: the recorded answer of each faction's policy event (RS allows, RBiH denies; HRHB has none). */
+const HISTORICAL_DEFAULT_POLICY: Partial<Record<FactionId, 'always_allow' | 'always_deny'>> = {
+    RS: 'always_allow',
+    RBiH: 'always_deny',
+};
 
 function isPlayerParamilitaryPolicyDecisionPending(
     state: GameState,
