@@ -178,6 +178,10 @@ export function applySiegeBombardmentAttrition(state: GameState): SiegeAttrition
             recordBattleCasualties(state.military.casualty_ledger!, besiegedFaction, fid, {
                 killed, wounded, missing_captured: missing
             });
+            // PROBE ONLY (never merged): one line per bombardment application, for the §6 seats.
+            if (process.env.AWWV_SIEGE_PROBE) {
+                console.log(`[siege_probe] ${JSON.stringify({ t: state.meta?.turn ?? 0, fac: besiegedFaction, osid, fid, cas: casualties, kia: killed, counter, fp: Math.round(fpRatio * 100) / 100 })}`);
+            }
 
             // Update brigade history casualty tally for siege bombardment
             const siegeHistory = ensureBrigadeHistory(f);
