@@ -745,4 +745,27 @@ describe('empty reachable same-corps sector donor movement authority', () => {
         };
         expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
     });
+
+    it('EMPTY-RELIEF-CANCELLED: an in-transit relief is renewed, the lowest id wins when two march in, and an authored transit is not renewed', () => {
+        const fixture = makeFixture();
+        const state = makePipelineState(fixture);
+        const briefing = makeBriefing(fixture, state);
+        const transit = (owner?: 'bot_discretionary' | 'authored_preplanned') =>
+            ({ status: 'in_transit', destination_sids: [EMPTY_FRONT], ...(owner ? { owner } : {}) }) as any;
+
+        state.military.brigade_movement_state = { donor_brigade_second: transit() };
+        expect(computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id))
+            .toEqual(['donor_brigade_second']);
+
+        state.military.brigade_movement_orders = {
+            donor_brigade: { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const },
+        };
+        const twice = computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id);
+        expect(twice).toEqual(['donor_brigade']);
+        expect(computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id)).toEqual(twice);
+
+        state.military.brigade_movement_orders = {};
+        state.military.brigade_movement_state = { donor_brigade_second: transit('authored_preplanned') };
+        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
+    });
 });
