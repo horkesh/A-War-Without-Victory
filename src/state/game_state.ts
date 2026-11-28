@@ -116,7 +116,12 @@ export interface BrigadePostureOrder {
 export type BrigadeMovementStatus = 'deployed' | 'packing' | 'in_transit' | 'unpacking';
 
 /** Authority that created a brigade movement record. Untagged legacy records are protected. */
-export type BrigadeMovementOwner = 'bot_discretionary' | 'authored_preplanned';
+/**
+ * `sole_defender_return` (SOLE-DEFENDER-STRIP, rulings §82, §90): the post-operation return of a drawn
+ * sole defender to the cell it left. The routine march correction (T3/T6) exempts it; every other
+ * reader treats it like an untagged record. Optional-persisted: an old save never carries it.
+ */
+export type BrigadeMovementOwner = 'bot_discretionary' | 'authored_preplanned' | 'sole_defender_return';
 
 /** Deployment posture action staged by UI/IPC. */
 export type BrigadeDeployAction = 'deploy' | 'undeploy';
@@ -808,6 +813,21 @@ export interface CorpsOperation {
     active_probe?: OperationActiveProbe;
     /** Ownership link for a subordinate probe created by an opted-in planning parent. */
     preparation_probe_link?: PreparationProbeLink;
+    /**
+     * SOLE-DEFENDER-STRIP (rulings §80, §82): brigade id -> the OSID it stood on when this
+     * operation drew it although it was the last own brigade on that enemy-adjacent own cell
+     * (a floor re-admission, or the exempt phased-axis handoff brigade). Written once, at spawn
+     * (`spawnCorpsOperationFromOpportunity`), as a pure function of state at spawn; read once, at
+     * operation end (`issuePostOperationReturnMarches`), which sends each listed brigade back to
+     * that cell or the nearest vacant enemy-adjacent cell of its own sector. Nothing else reads it.
+     * Keys are sorted (strictCompare) when written and iterated in strictCompare order.
+     * Omitted when empty, so operations that drew no sole defender stay byte-identical.
+     * An old save without it means no return for that operation.
+     * The finished-op copy in `CorpsCommandState.last_completed_operation` keeps the field; it is
+     * inert there (nothing reads it), per ruling §84.
+     * @persistence optional-persisted
+     */
+    drawn_sole_defender_cells?: Record<FormationId, string>;
 
     // --- AAR accumulator fields (populated during lifecycle) ---
     /** Per-turn log entries for the operation AAR. */

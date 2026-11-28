@@ -1909,8 +1909,8 @@ function validateBrigadeMovementState(value: unknown, errors: string[]): void {
         if ('turns_remaining' in entry && entry.turns_remaining !== undefined && !isNonNegativeInteger(entry.turns_remaining)) {
             errors.push(`${path}.turns_remaining must be a non-negative integer when present`);
         }
-        if ('owner' in entry && entry.owner !== undefined && entry.owner !== 'bot_discretionary' && entry.owner !== 'authored_preplanned') {
-            errors.push(`${path}.owner must be bot_discretionary or authored_preplanned when present`);
+        if ('owner' in entry && entry.owner !== undefined && entry.owner !== 'bot_discretionary' && entry.owner !== 'authored_preplanned' && entry.owner !== 'sole_defender_return') {
+            errors.push(`${path}.owner must be bot_discretionary, authored_preplanned or sole_defender_return when present`);
         }
     }
 }
@@ -1933,8 +1933,8 @@ function validateBrigadeMovementOrders(value: unknown, errors: string[]): void {
         if ('stance' in entry && entry.stance !== undefined && !isBrigadeMovementStance(entry.stance)) {
             errors.push(`${path}.stance must be one of: combat, column when present`);
         }
-        if ('owner' in entry && entry.owner !== undefined && entry.owner !== 'bot_discretionary' && entry.owner !== 'authored_preplanned') {
-            errors.push(`${path}.owner must be bot_discretionary or authored_preplanned when present`);
+        if ('owner' in entry && entry.owner !== undefined && entry.owner !== 'bot_discretionary' && entry.owner !== 'authored_preplanned' && entry.owner !== 'sole_defender_return') {
+            errors.push(`${path}.owner must be bot_discretionary, authored_preplanned or sole_defender_return when present`);
         }
     }
 }
@@ -2186,6 +2186,28 @@ function validateOperationPreparationProbeDelivery(corpsCommand: unknown, errors
             if (!isRecord(op) || op.preparation_probe_delivery === undefined) return;
             if (op.preparation_probe_delivery !== 'subordinate') {
                 errors.push(`military.corps_command.${corpsId}.active_operations[${opIndex}].preparation_probe_delivery must be 'subordinate' when present`);
+            }
+        });
+    }
+}
+
+/** SOLE-DEFENDER-STRIP §82: optional op-scoped record, brigade id -> non-empty OSID string. */
+function validateDrawnSoleDefenderCells(corpsCommand: unknown, errors: string[]): void {
+    if (!isRecord(corpsCommand)) return;
+    for (const corpsId of Object.keys(corpsCommand).sort(strictCompare)) {
+        const command = corpsCommand[corpsId];
+        if (!isRecord(command) || !Array.isArray(command.active_operations)) continue;
+        command.active_operations.forEach((op: unknown, opIndex: number) => {
+            if (!isRecord(op) || op.drawn_sole_defender_cells === undefined) return;
+            const path = `military.corps_command.${corpsId}.active_operations[${opIndex}].drawn_sole_defender_cells`;
+            const cells = op.drawn_sole_defender_cells;
+            if (!isRecord(cells)) {
+                errors.push(`${path} must be an object`);
+                return;
+            }
+            for (const brigadeId of Object.keys(cells).sort(strictCompare)) {
+                if (!isNonEmptyString(brigadeId)) errors.push(`${path} keys must be non-empty brigade ids`);
+                if (!isNonEmptyString(cells[brigadeId])) errors.push(`${path}.${brigadeId} must be a non-empty OSID string`);
             }
         });
     }
@@ -4399,6 +4421,7 @@ export function validateGameStateShape(
         validateOperationPreparationProbeDelivery((military as Record<string, unknown>).corps_command, errors);
         validateOperationExecutionStartedTurn((military as Record<string, unknown>).corps_command, errors);
         validatePreparationProbeLinks((military as Record<string, unknown>).corps_command, errors);
+        validateDrawnSoleDefenderCells((military as Record<string, unknown>).corps_command, errors);
     }
     if (military && typeof military === 'object' && !Array.isArray(military) && 'brigade_sector_override' in military && military.brigade_sector_override !== undefined) {
         validateStringRecord(military.brigade_sector_override, 'military.brigade_sector_override', errors);
