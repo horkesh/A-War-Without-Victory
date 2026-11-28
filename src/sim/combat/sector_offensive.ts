@@ -68,7 +68,11 @@ import { finalizeOperationAAR } from './operation_aar.js';
 import { linkOpportunityResolutionToAAR } from './operation_opportunities.js';
 import { applyOperationExperience, gradeStarsToOutcome, checkDefeatism } from './officer_experience.js';
 import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
-import { findNearestVacantSectorFrontCell, isSoleDefenderOfFrontCell } from './sole_defender_gate.js';
+import {
+    findNearestVacantSectorFrontCell,
+    isSoleDefenderOfFrontCell,
+    isVacantEnemyAdjacentOwnCell,
+} from './sole_defender_gate.js';
 import { isEastHerzegovinaPair, isGrazAccordsActive, shouldGrazBlockAttack } from '../local_truces.js';
 import { isFriendlyFaction as isFriendlyFactionCtrl, isRbihHrhbCombatBlocked } from '../early_war/alliance_update.js';
 import { isEnclaveBrigade, isOsidInSameEnclave } from './enclave_resilience.js';
@@ -781,50 +785,54 @@ export function issuePostOperationReturnMarches(
     for (const sector of Object.values(state.military.corps_front_sectors ?? {})) {
         for (const bid of sector.assigned_brigade_ids ?? []) lineAssigned.add(bid);
     }
-    // SOLE-DEFENDER-STRIP: front cells claimed by an earlier return this pass, so two brigades
-    // never march to the same vacancy.
-    const claimedFrontCells = new Set<string>();
-
-    for (const bid of allBrigades) {
+    const isReturnableBrigade = (bid: string): boolean => {
         const f = formations[bid];
-        if (!f || f.status !== 'active') continue;
-        if ((f.kind ?? 'brigade') !== 'brigade' && f.kind !== 'hv_phantom') continue;
+        if (!f || f.status !== 'active') return false;
+        if ((f.kind ?? 'brigade') !== 'brigade' && f.kind !== 'hv_phantom') return false;
         // Line-assigned brigades should return to their assigned sector fronts via
         // brigade AI, not be force-pulled to home municipality after each operation.
-        if (lineAssigned.has(bid)) continue;
+        return !lineAssigned.has(bid);
+    };
+
+    // SOLE-DEFENDER-STRIP (rulings §80, §82): the return restores only what the draw stripped.
+    // A brigade listed in `drawn_sole_defender_cells` was the last own brigade on an
+    // enemy-adjacent own cell when this operation drew it. It goes back to that cell if the cell
+    // is still own, enemy-adjacent and vacant; otherwise to the nearest such vacant cell of its
+    // own corps sector (friendly BFS; ties by distance, then strictCompare); otherwise nowhere.
+    // It is not sent if it already stands on that cell, or is itself now the last defender of an
+    // enemy-adjacent cell. Every other brigade, and every op without the field (an old save),
+    // takes the unchanged path below. Keys in strictCompare order; `claimed` keeps two brigades
+    // off the same vacancy.
+    const drawnCells = op.drawn_sole_defender_cells ?? {};
+    const onOperation = new Set<string>(allBrigades);
+    const claimed = new Set<string>();
+    const returnedToLine = new Set<string>();
+    for (const bid of Object.keys(drawnCells).sort(strictCompare)) {
+        if (!onOperation.has(bid) || !isReturnableBrigade(bid)) continue;
+        const f = formations[bid]!;
+        const loc = f.location_osid;
+        const recorded = drawnCells[bid as FormationId];
+        if (!loc || !recorded || !f.faction || !f.corps_id || loc === recorded) continue;
+        if (getPoliticalControllerOSID(state, loc, undefined) !== f.faction) continue;
+        if ((f.disrupted_turns ?? 0) > 0) continue;
+        if (state.military.brigade_movement_orders?.[bid as FormationId]) continue;
+        if (isSoleDefenderOfFrontCell(state, bid as FormationId, new Set(), adjacency)) continue;
+        const target = isVacantEnemyAdjacentOwnCell(state, f.faction, recorded, adjacency, claimed)
+            ? recorded
+            : findNearestVacantSectorFrontCell(state, f.faction, f.corps_id, loc, adjacency, claimed);
+        if (!target) continue;
+        claimed.add(target);
+        const movementOrders = state.military.brigade_movement_orders
+            ?? (state.military.brigade_movement_orders = {});
+        movementOrders[bid as FormationId] = createColumnMovementOrder(target);
+        returnedToLine.add(bid);
+    }
+
+    for (const bid of allBrigades) {
+        if (returnedToLine.has(bid) || !isReturnableBrigade(bid)) continue;
+        const f = formations[bid]!;
 
         const loc = f.location_osid;
-        // SOLE-DEFENDER-STRIP (§78.3): a brigade left standing on own ground re-mans the line.
-        // It marches to the nearest enemy-adjacent front cell of its corps sector that no own
-        // brigade holds (friendly BFS; ties by distance, then strictCompare). It is not sent if
-        // it is itself the last defender of an enemy-adjacent cell. No pre-op cell is recorded:
-        // the vacancy search recovers the line from geometry. home_osid is not used.
-        if (
-            loc
-            && f.corps_id
-            && f.faction
-            && getPoliticalControllerOSID(state, loc, undefined) === f.faction
-            && (f.disrupted_turns ?? 0) <= 0
-            && !state.military.brigade_movement_orders?.[bid as FormationId]
-            && !isSoleDefenderOfFrontCell(state, bid as FormationId, new Set(), adjacency)
-        ) {
-            const vacancy = findNearestVacantSectorFrontCell(
-                state,
-                f.faction,
-                f.corps_id,
-                loc,
-                adjacency,
-                claimedFrontCells,
-            );
-            if (vacancy) {
-                claimedFrontCells.add(vacancy);
-                const movementOrders = state.military.brigade_movement_orders
-                    ?? (state.military.brigade_movement_orders = {});
-                movementOrders[bid as FormationId] = createColumnMovementOrder(vacancy);
-                continue;
-            }
-        }
-
         const homeOsid = f.home_osid;
         if (!loc || !homeOsid) continue;
         // Check whether the brigade is actually IN one of its corps' sector territories.

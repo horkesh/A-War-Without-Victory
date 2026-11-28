@@ -23,6 +23,8 @@ import {
 import { issuePostOperationReturnMarches } from '../src/sim/combat/sector_offensive.js';
 import { isSoleDefenderOfFrontCell } from '../src/sim/combat/sole_defender_gate.js';
 import type { CorpsCommandState, CorpsOperation, GameState } from '../src/state/game_state.js';
+import { serializeGameState } from '../src/state/serializeGameState.js';
+import { validateGameStateShape } from '../src/state/validateGameState.js';
 
 const CORPS = 'arbih_5th_corps';
 const A = 'op:m:a';
@@ -226,7 +228,57 @@ describe('SOLE-DEFENDER-STRIP: phased-axis handoff brigade', () => {
     });
 });
 
-describe('SOLE-DEFENDER-STRIP: post-operation return re-mans the line', () => {
+describe('SOLE-DEFENDER-STRIP §82: the op records the cell a drawn sole defender left', () => {
+    it('records nothing when the gate let no sole defender go', () => {
+        const state = buildState({ x: A, y: R, z: R2 });
+        const op = approve(state, fixtureDef(['x', 'y', 'z']));
+        expect(op.participating_brigades).toEqual(['y', 'z']);
+        expect('drawn_sole_defender_cells' in op).toBe(false);
+    });
+
+    it('records a floor re-admission with the cell it stood on at spawn', () => {
+        const state = buildState({ x: A, y: R, z: R2 });
+        state.military.formations!.z!.disrupted_turns = 2;
+        const op = approve(state, fixtureDef(['x', 'y', 'z']));
+        expect(op.participating_brigades).toEqual(['x', 'y']);
+        expect(op.drawn_sole_defender_cells).toEqual({ x: A });
+    });
+
+    it('records the exempt handoff brigade when it is a sole defender off the axis line', () => {
+        const state = buildState({ h: A, y: R, z: R2 });
+        const def = fixtureDef(['h', 'y', 'z']);
+        const phased: OperationOpportunityDef = {
+            ...def,
+            axes: [def.axes[0]!, {
+                axis_id: 'destination', name: 'Destination', corps: CORPS, brigades: [], objectives: [T],
+                phase_gate: {
+                    main_axis_id: 'main', requires_operation_captures: [T],
+                    handoff: { brigade_id: 'h', source_axis_id: 'main' },
+                },
+            }],
+        };
+        expect(approve(state, phased).drawn_sole_defender_cells).toEqual({ h: A });
+    });
+
+    it('does not record a sole defender whose cell is the approach cell (the gate never let it go)', () => {
+        const state = buildState({ x: B, y: R, z: R2 });
+        state.military.formations!.z!.disrupted_turns = 2;
+        const op = approve(state, fixtureDef(['x', 'y', 'z']));
+        expect(op.participating_brigades).toEqual(['x', 'y']);
+        expect('drawn_sole_defender_cells' in op).toBe(false);
+    });
+
+    it('the preflight writes nothing', () => {
+        const state = buildState({ x: A, y: R, z: R2 });
+        state.military.formations!.z!.disrupted_turns = 2;
+        const def = fixtureDef(['x', 'y', 'z']);
+        const before = JSON.stringify(state);
+        preflightOpportunityAdmission(state, def, def.axes, 'standard', 175);
+        expect(JSON.stringify(state)).toBe(before);
+    });
+});
+
+describe('SOLE-DEFENDER-STRIP §82: the narrowed post-operation return', () => {
     function withSector(state: GameState, frontCells: string[]): void {
         state.military.corps_front_sectors = {
             s1: {
@@ -242,31 +294,119 @@ describe('SOLE-DEFENDER-STRIP: post-operation return re-mans the line', () => {
     const adjacency = new Map<string, string[]>([
         [A, [B, E]], [B, [A, T, R]], [R, [B, R2]], [R2, [R]],
     ]);
-    const finishedOp = (brigades: string[]): CorpsOperation => ({
+    const finishedOp = (brigades: string[], drawn?: Record<string, string>): CorpsOperation => ({
         name: 'Done', type: 'sector_attack', phase: 'execution', started_turn: 170, phase_started_turn: 171,
         participating_brigades: brigades, objectives: [T], current_objective_index: 0,
+        ...(drawn ? { drawn_sole_defender_cells: drawn } : {}),
     } as unknown as CorpsOperation);
 
-    it('sends a brigade standing on own ground in its sector to the nearest vacant enemy-adjacent front cell', () => {
+    it('sends a recorded sole defender back to the cell it left when that cell is own, enemy-adjacent and vacant', () => {
         const state = buildState({ x: R2, holder: B });
-        withSector(state, [A, B]);
-        issuePostOperationReturnMarches(state, finishedOp(['x']), adjacency);
+        withSector(state, [B]);
+        issuePostOperationReturnMarches(state, finishedOp(['x'], { x: A }), adjacency);
         expect(state.military.brigade_movement_orders?.x?.destination_sids).toEqual([A]);
     });
 
-    it('never sends two brigades to the same vacancy', () => {
-        const state = buildState({ x: R2, w: R2, holder: B });
+    it('falls back to the nearest vacant enemy-adjacent cell of its own sector when the recorded cell is held', () => {
+        const state = buildState({ x: R2, holder: A });
+        state.political.political_controllers![T] = 'RBiH';
+        state.political.political_controllers!['op:m:t2'] = 'RS';
+        state.military.war_front_edges_osid = [{ a: A, b: E }, { a: B, b: 'op:m:t2' }] as unknown as
+            GameState['military']['war_front_edges_osid'];
         withSector(state, [A, B]);
-        issuePostOperationReturnMarches(state, finishedOp(['w', 'x']), adjacency);
+        issuePostOperationReturnMarches(state, finishedOp(['x'], { x: A }), adjacency);
+        expect(state.military.brigade_movement_orders?.x?.destination_sids).toEqual([B]);
+    });
+
+    it('does nothing when the recorded cell was lost and its sector has no vacant front cell', () => {
+        const state = buildState({ x: R2, holder: B });
+        state.political.political_controllers![A] = 'RS';
+        withSector(state, [B]);
+        issuePostOperationReturnMarches(state, finishedOp(['x'], { x: A }), adjacency);
+        expect(state.military.brigade_movement_orders?.x).toBeUndefined();
+    });
+
+    it('moves no other brigade: an unrecorded brigade on own ground in its sector gets no order (old saves too)', () => {
+        const state = buildState({ x: R2, holder: B });
+        withSector(state, [A, B]);
+        issuePostOperationReturnMarches(state, finishedOp(['x']), adjacency);
+        expect(state.military.brigade_movement_orders?.x).toBeUndefined();
+        issuePostOperationReturnMarches(state, finishedOp(['x'], {}), adjacency);
+        expect(state.military.brigade_movement_orders?.x).toBeUndefined();
+    });
+
+    it('never sends two recorded brigades to the same vacancy (keys in strictCompare order)', () => {
+        const state = buildState({ w: R2, x: R2, holder: B });
+        withSector(state, [A, B]);
+        issuePostOperationReturnMarches(state, finishedOp(['x', 'w'], { x: A, w: A }), adjacency);
         const orders = state.military.brigade_movement_orders ?? {};
         expect(orders.w?.destination_sids).toEqual([A]);
         expect(orders.x).toBeUndefined();
     });
 
-    it('does not pull the last defender off a front cell to fill another', () => {
+    it('does not pull a recorded brigade that is now itself the last defender of a front cell', () => {
         const state = buildState({ x: B });
         withSector(state, [A, B]);
-        issuePostOperationReturnMarches(state, finishedOp(['x']), adjacency);
+        issuePostOperationReturnMarches(state, finishedOp(['x'], { x: A }), adjacency);
         expect(state.military.brigade_movement_orders?.x).toBeUndefined();
+    });
+
+    it('ignores a recorded brigade that is no longer on the operation', () => {
+        const state = buildState({ x: R2, y: R, holder: B });
+        withSector(state, [B]);
+        issuePostOperationReturnMarches(state, finishedOp(['y'], { x: A }), adjacency);
+        expect(state.military.brigade_movement_orders?.x).toBeUndefined();
+    });
+});
+
+describe('SOLE-DEFENDER-STRIP §82: save compatibility of drawn_sole_defender_cells', () => {
+    const fieldErrors = (state: GameState): string[] => {
+        const result = validateGameStateShape(state);
+        return (result.ok ? [] : result.errors).filter((error) => error.includes('drawn_sole_defender_cells'));
+    };
+    const withRecordedOp = (drawn: unknown): GameState => {
+        const state = buildState({ x: R2, holder: B });
+        // Full edge shape, so the serializer's shape validation accepts the fixture.
+        state.military.war_front_edges_osid = [
+            { edge_id: `${A}|${E}`, a: A, b: E, side_a: 'RBiH', side_b: 'RS' },
+            { edge_id: `${B}|${T}`, a: B, b: T, side_a: 'RBiH', side_b: 'RS' },
+        ] as unknown as GameState['military']['war_front_edges_osid'];
+        state.military.corps_command![CORPS]!.active_operations.push({
+            name: 'Recorded', type: 'sector_attack', phase: 'execution', started_turn: 170, phase_started_turn: 171,
+            participating_brigades: ['x'], objectives: [T], current_objective_index: 0,
+            drawn_sole_defender_cells: drawn,
+        } as unknown as CorpsOperation);
+        return state;
+    };
+
+    it('validateGameStateShape accepts the field, and its absence (an old save)', () => {
+        expect(fieldErrors(withRecordedOp({ x: A }))).toEqual([]);
+        expect(fieldErrors(buildState({ x: R2 }))).toEqual([]);
+    });
+
+    it('validateGameStateShape rejects a malformed field', () => {
+        expect(fieldErrors(withRecordedOp(['x']))).not.toEqual([]);
+        expect(fieldErrors(withRecordedOp({ x: '' }))).not.toEqual([]);
+        expect(fieldErrors(withRecordedOp({ x: 3 }))).not.toEqual([]);
+    });
+
+    it('round-trips through serialization unchanged', () => {
+        const state = withRecordedOp({ x: A });
+        const restored = JSON.parse(serializeGameState(state)) as GameState;
+        expect(restored.military.corps_command![CORPS]!.active_operations[0]!.drawn_sole_defender_cells)
+            .toEqual({ x: A });
+        expect(serializeGameState(restored)).toBe(serializeGameState(state));
+    });
+
+    it('resume: a save taken inside the recorded op ends the op exactly as the uninterrupted state does', () => {
+        const adjacency = new Map<string, string[]>([[A, [B, E]], [B, [A, T, R]], [R, [B, R2]], [R2, [R]]]);
+        const uninterrupted = withRecordedOp({ x: A });
+        const resumed = JSON.parse(serializeGameState(uninterrupted)) as GameState;
+        for (const state of [uninterrupted, resumed]) {
+            const op = state.military.corps_command![CORPS]!.active_operations[0]!;
+            issuePostOperationReturnMarches(state, op, adjacency);
+        }
+        expect(resumed.military.brigade_movement_orders?.x?.destination_sids).toEqual([A]);
+        expect(serializeGameState(resumed)).toBe(serializeGameState(uninterrupted));
     });
 });

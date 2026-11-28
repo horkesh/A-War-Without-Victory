@@ -11,7 +11,11 @@
  * other brigade. Refusing it would delay that axis, which consult 9 forbids. The authored handoff
  * brigade is likewise never deferred at the draw (operation_opportunities.ts).
  *
- * Geometry only: no names, no tags, no new GameState field. Enemy contact is tactical adjacency
+ * The post-operation return (§80, §82) applies only to the sole defenders the draw let go: the
+ * spawn records each one's cell in the optional `CorpsOperation.drawn_sole_defender_cells`, and
+ * the op end reads it once. No other brigade is moved by this row.
+ *
+ * Geometry only: no names, no tags; the one GameState field is that op-scoped record. Enemy contact is tactical adjacency
  * (static adjacency plus `war_front_edges_osid`) to a cell whose controller the faction may fight
  * (`isOperationObjectiveHostile`, which respects the RBiH-HRHB alliance). `contact_cells.ts` is
  * deliberately not used: it is engagement history, not adjacency.
@@ -139,9 +143,7 @@ export function findNearestVacantSectorFrontCell(
     if (candidates.size === 0) return null;
     const isVacantFrontCell = (cell: string): boolean => candidates.has(cell)
         && cell !== from
-        && !claimed.has(cell)
-        && isEnemyAdjacentOwnCell(state, faction, cell, adjacency)
-        && countStayingDefendersOrArriving(state, faction, cell) === 0;
+        && isVacantEnemyAdjacentOwnCell(state, faction, cell, adjacency, claimed);
 
     const adj = adjacency ?? EMPTY_ADJACENCY;
     const visited = new Set<string>([from]);
@@ -162,6 +164,22 @@ export function findNearestVacantSectorFrontCell(
         frontier = next;
     }
     return null;
+}
+
+/**
+ * An own enemy-adjacent cell that no own brigade stands on or is ordered to, and that no earlier
+ * return this pass claimed. The §82 return target test, for the recorded cell and the fallback.
+ */
+export function isVacantEnemyAdjacentOwnCell(
+    state: GameState,
+    faction: FactionId,
+    cell: string,
+    adjacency: Map<Osid, Osid[]> | null | undefined,
+    claimed: ReadonlySet<string>,
+): boolean {
+    return !claimed.has(cell)
+        && isEnemyAdjacentOwnCell(state, faction, cell, adjacency)
+        && countStayingDefendersOrArriving(state, faction, cell) === 0;
 }
 
 /** Own brigades on the cell (any movement status) plus own brigades ordered to it. */

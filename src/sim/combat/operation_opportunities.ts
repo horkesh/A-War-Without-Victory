@@ -1377,6 +1377,7 @@ export function preflightOpportunityAdmission(
         drawn: new Set<FormationId>(),
         exempt: authoredHandoffBrigades(state, axesIn),
         deferredOut: [],
+        letGo: new Map<FormationId, string>(),
     };
     const rows: SoleDefenderFloorRow[] = [];
     for (const axis of axesIn) {
@@ -1406,7 +1407,7 @@ export function preflightOpportunityAdmission(
             counts: axisHasLiveObjective(state, def, axis, overrideSet),
         });
     }
-    admitSoleDefendersToFloor(state, rows, required);
+    admitSoleDefendersToFloor(state, rows, required, soleDefender.letGo);
 
     axesIn.forEach((axis, index) => {
         const row = rows[index]!;
@@ -1523,6 +1524,7 @@ function spawnCorpsOperationFromOpportunity(
         drawn: new Set<FormationId>(),
         exempt: authoredHandoffBrigades(state, axesIn),
         deferredOut: [],
+        letGo: new Map<FormationId, string>(),
     };
     const selectionRows: Array<SoleDefenderFloorRow & {
         loans: Array<{ brigadeId: FormationId; corpsId: string }>;
@@ -1559,7 +1561,7 @@ function spawnCorpsOperationFromOpportunity(
             preemptions: axisProbePreemptions,
         });
     }
-    admitSoleDefendersToFloor(state, selectionRows, effectiveOperationMinimum('sector_attack'));
+    admitSoleDefendersToFloor(state, selectionRows, effectiveOperationMinimum('sector_attack'), soleDefender.letGo);
 
     for (const [axisIndex, axis] of axesIn.entries()) {
         const selectionRow = selectionRows[axisIndex]!;
@@ -1702,6 +1704,18 @@ function spawnCorpsOperationFromOpportunity(
         false,            // is_pre_planned: false — opportunity ops do NOT occupy slot 0.
         undefined,
     );
+    // §82: remember the cell each sole defender the gate let go was standing on, for the one
+    // read at op end. Only brigades the built op actually carries; keys in strictCompare order;
+    // omitted when empty so every other op is byte-identical.
+    const carried = new Set<string>(op.participating_brigades);
+    const drawnCells = [...soleDefender.letGo.keys()]
+        .filter((brigadeId) => carried.has(brigadeId))
+        .sort(strictCompare);
+    if (drawnCells.length > 0) {
+        op.drawn_sole_defender_cells = Object.fromEntries(
+            drawnCells.map((brigadeId) => [brigadeId, soleDefender.letGo.get(brigadeId)!]),
+        ) as Record<FormationId, string>;
+    }
 
     cmd.active_operations.push(op);
     assignOperationCommander(state, op, def.primary_corps, def.faction);
@@ -1946,15 +1960,14 @@ function selectEligibleOpportunityParticipants(
         // SOFT: the brigade is deferred, not dropped. admitSoleDefendersToFloor re-admits it when
         // the axis or the operation would otherwise fall under its participant floor, so this gate
         // never blocks a launch. Later roster entries substitute for a deferred one.
-        if (
-            soleDefender
-            && !soleDefender.exempt.has(brigadeId)
+        const offLineSoleDefender = soleDefender !== undefined
             && isSoleDefenderOfFrontCell(state, brigadeId, soleDefender.drawn, adjacency)
-            && !isAxisStagingOrApproachCell(state, formation.location_osid!, axisStaging, axis.objectives, adjacency)
-        ) {
+            && !isAxisStagingOrApproachCell(state, formation.location_osid!, axisStaging, axis.objectives, adjacency);
+        if (soleDefender && offLineSoleDefender && !soleDefender.exempt.has(brigadeId)) {
             record('rejected', 'sole_defender_of_front_cell');
             soleDefender.deferredOut.push({
                 brigadeId,
+                cell: formation.location_osid!,
                 loan,
                 preemption,
                 recordReadmission: () => record('admitted', 'eligible_sole_defender_floor'),
@@ -1967,6 +1980,8 @@ function selectEligibleOpportunityParticipants(
 
         selected.push(brigadeId);
         soleDefender?.drawn.add(brigadeId);
+        // §82: the exempt handoff brigade leaves its cell bare all the same; remember the cell.
+        if (soleDefender && offLineSoleDefender) soleDefender.letGo.set(brigadeId, formation.location_osid!);
         record('admitted', supersededCommitment
             ? 'eligible_supersession'
             : liveCommitment?.op.type === 'probe'
@@ -2003,6 +2018,12 @@ interface SoleDefenderDrawContext {
     readonly exempt: ReadonlySet<FormationId>;
     /** Deferred sole defenders of the axis being selected, in roster order. */
     deferredOut: DeferredSoleDefender[];
+    /**
+     * §82: sole defenders the gate let go anyway (floor re-admissions and exempt handoff
+     * brigades), brigade id -> the cell each stood on at selection. Spawn writes it onto the op
+     * as `drawn_sole_defender_cells`; the preflight discards it.
+     */
+    readonly letGo: Map<FormationId, string>;
 }
 
 function authoredHandoffBrigades(
@@ -2021,6 +2042,8 @@ function authoredHandoffBrigades(
 
 interface DeferredSoleDefender {
     readonly brigadeId: FormationId;
+    /** The enemy-adjacent own cell the brigade stood on, alone, at selection. */
+    readonly cell: string;
     readonly loan: { brigadeId: FormationId; corpsId: string } | null;
     readonly preemption: ProbePreemption | null;
     readonly recordReadmission: () => void;
@@ -2047,11 +2070,13 @@ function admitSoleDefendersToFloor(
     state: GameState,
     rows: readonly SoleDefenderFloorRow[],
     required: number,
+    letGo: Map<FormationId, string>,
 ): void {
     const admit = (row: SoleDefenderFloorRow): FormationId | null => {
         const deferred = row.deferred.shift();
         if (!deferred) return null;
         row.participants.push(deferred.brigadeId);
+        letGo.set(deferred.brigadeId, deferred.cell);
         const rosterOrder = row.axis.brigades.map((authored) =>
             resolveOperationFormation(state.military.formations ?? {}, authored).formation_id);
         row.participants.sort((a, b) => rosterOrder.indexOf(a) - rosterOrder.indexOf(b));
