@@ -596,7 +596,8 @@ export function rekeySectorIntelToCurrentSectors(state: GameState): void {
  * THE RULE (a pure function of this turn's sectors and last turn's records; no new state):
  * 1. An ORPHAN is a keyed record whose own key resolves (exactly or by ground) and whose enemy key
  *    resolves to no current sector of that corps.
- * 2. Its CLAIMANTS are current sectors that (a) belong to the record's `enemy_corps_id`, (b) share
+ * 2. Its CLAIMANTS are current sectors that (a) belong to the record's `enemy_corps_id` and not to
+ *    the own sector's faction, (b) share
  *    at least one front edge with the record's current own sector, (c) hold at least one OSID the
  *    record observed (`osid_confidence`, matched against territory_osids and sub-segment
  *    friendly_osids, the ground `computeOsidConfidence` reads), and (d) have no exact or moved
