@@ -28,6 +28,7 @@ import {
 import { computeEmptySectorReliefReassignments } from '../src/sim/combat/commander/decide.js';
 import { emitCommanderOutput } from '../src/sim/combat/commander/emit.js';
 import { evaluateSectorMarch } from '../src/sim/combat/bot_brigade_eval_front.js';
+import { correctMarchOrders, correctTransitStates } from '../src/sim/combat/commander_march_correction.js';
 import type { BrigadeEvaluationContext } from '../src/sim/combat/bot_brigade_eval_types.js';
 import { createColumnMovementOrder } from '../src/sim/combat/brigade_movement_order_helpers.js';
 import { processOsidColumnMovement } from '../src/sim/combat/osid_column_movement.js';
@@ -629,5 +630,96 @@ describe('empty reachable same-corps sector donor movement authority', () => {
         expect(state.military.formations!.donor_brigade!.location_osid).toBe(EMPTY_FRONT);
         expect(state.military.brigade_movement_state?.donor_brigade).toBeUndefined();
         expect(fixture.emptySector.assigned_brigade_ids).toContain('donor_brigade');
+    });
+
+    // Fable 15 appendix B test 1 (ruling §90): the war phase rebuilds the corps directive every
+    // turn and then runs both correction functions. A LINE donor carries its own sub-segment, so
+    // the correction step restricts it to that sub-segment's cells. Its relief must survive every
+    // turn of a march longer than one turn and arrive.
+    it('test 1: a line donor keeps its relief march through the rebuilt directive and both correction functions until it arrives', () => {
+        const fixture = makeFixture();
+        const state = makePipelineState(fixture);
+        const donorSubSegment = fixture.donorSector.sub_segments[0]!.sub_segment_id;
+        for (const id of ['donor_brigade', 'donor_brigade_second']) {
+            (state.military.formations![id] as FormationState).assigned_sub_segment_id = donorSubSegment;
+        }
+        const edges = [
+            makeEdge(DONOR_LOCATION, ROUTE_MIDDLE),
+            makeEdge(ROUTE_MIDDLE, EMPTY_FRONT),
+            makeEdge(DONOR_LOCATION, DONOR_SECOND_LOCATION),
+        ];
+        const osids = [DONOR_LOCATION, DONOR_SECOND_LOCATION, ROUTE_MIDDLE, EMPTY_FRONT];
+        const reverseMap = makeReverseMap(osids);
+        const terrain = makeFlatTerrain(osids);
+        const adjacency = fixture.adjacency as Map<string, string[]>;
+
+        /** T1 rebuilt from the current state, as `emit.ts` rebuilds the directive every turn. */
+        const rebuildDirective = (turn: number) => {
+            const briefing = makeBriefing(fixture, state);
+            briefing.turn = turn;
+            const intent = computeEmptySectorReliefReassignments(briefing);
+            const output = emitCommanderOutput(
+                briefing,
+                [] as any,
+                { total_brigades: 2 } as any,
+                { zones: [], garrison_locks: [], surplus_pool: [] } as any,
+                { plan: null, action: 'none', reason: 'test 1', alternatives: [] } as any,
+                {
+                    stance_changes: [],
+                    reserve_shifts: [],
+                    empty_sector_relief_reassignments: intent,
+                    reinforcement_requests: [],
+                    activity_entries: [],
+                } as any,
+                { threatened_zones: [], global_threat_level: 'low' } as any,
+                null,
+            );
+            state.military.corps_command = { [CORPS_ID]: { directive: output.directive } } as any;
+            return output.directive as any;
+        };
+
+        const trail: string[] = [];
+        let turn = 20;
+        for (; turn <= 26; turn++) {
+            state.meta.turn = turn;
+            if (turn > 20) {
+                processOsidColumnMovement(state, edges, reverseMap, terrain, fixture.adjacency);
+                classifyBrigadesByTerritory(
+                    fixture.sectors, FACTION as any, fixture.formations, fixture.adjacency,
+                    fixture.friendlyOsids, fixture.componentOf, new Map(), undefined, state,
+                );
+                ensureMinimumSectorCoverage(
+                    fixture.sectors, fixture.formations, fixture.adjacency,
+                    fixture.friendlyOsids, fixture.componentOf, state,
+                );
+            }
+            const directive = rebuildDirective(turn);
+            const donor = state.military.formations!.donor_brigade as FormationState;
+            const hasEntry = (directive.sector_reassignment_orders ?? [])
+                .some((order: { brigade_id: string }) => order.brigade_id === 'donor_brigade');
+            // T2: the bot issues the march only to a brigade with no order and no transit.
+            if (hasEntry && !state.military.brigade_movement_orders?.donor_brigade
+                && state.military.brigade_movement_state?.donor_brigade?.status !== 'in_transit') {
+                const context = makeSectorMarchContext(fixture, state, directive);
+                if (evaluateSectorMarch(context)) {
+                    const destination = context.result.column_march_orders.donor_brigade;
+                    if (destination) {
+                        state.military.brigade_movement_orders = {
+                            ...state.military.brigade_movement_orders,
+                            donor_brigade: createColumnMovementOrder(destination),
+                        };
+                    }
+                }
+            }
+            correctMarchOrders(state, adjacency);
+            correctTransitStates(state, adjacency);
+            const order = state.military.brigade_movement_orders?.donor_brigade?.destination_sids?.[0] ?? '-';
+            const transit = state.military.brigade_movement_state?.donor_brigade?.status ?? '-';
+            trail.push(`t${turn} at=${donor.location_osid} entry=${hasEntry} order=${order} transit=${transit}`);
+            if (donor.location_osid === EMPTY_FRONT) break;
+        }
+
+        expect(trail.join('\n')).toContain(`at=${EMPTY_FRONT}`);
+        expect(state.military.formations!.donor_brigade!.location_osid, trail.join('\n')).toBe(EMPTY_FRONT);
     });
 });
