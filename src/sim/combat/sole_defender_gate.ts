@@ -23,7 +23,8 @@
  * Determinism: sorted iteration and strictCompare tie-breaks only.
  */
 
-import type { FactionId, FormationId, GameState } from '../../state/game_state.js';
+import type { BrigadeMovementOrder, FactionId, FormationId, GameState } from '../../state/game_state.js';
+import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import { isOperationalLineFormationKind } from '../../state/formation_constants.js';
@@ -196,4 +197,12 @@ function countStayingDefendersOrArriving(state: GameState, faction: FactionId, c
         if (formation.location_osid === cell || destination === cell) count += 1;
     }
     return count;
+}
+
+/**
+ * The §82 return order (sector_offensive.ts `issuePostOperationReturnMarches`). One constructor so
+ * the return path and its tests build the same order.
+ */
+export function createSoleDefenderReturnOrder(destination: string): BrigadeMovementOrder {
+    return { ...createColumnMovementOrder(destination), owner: 'sole_defender_return' };
 }

@@ -1,6 +1,6 @@
 ## 2026-11-28 — SOLE-DEFENDER-STRIP: an operation keeps the last brigade on a front cell, and returns only what its draw stripped
 
-Authority: orchestrator rulings §73 (pre-freeze MUST-FIX), §78.3 (build as the seats designed it), §80 (the broad return tripped G1; narrow it), §82 (one optional op-scoped field), §84 (second early-leg release by cross-over; row SELF-MOVE-NO-REFILL).
+Authority: orchestrator rulings §73 (pre-freeze MUST-FIX), §78.3 (build as the seats designed it), §80 (the broad return tripped G1; narrow it), §82 (one optional op-scoped field), §84 (second early-leg release by cross-over), §87 (SELF-MOVE-NO-REFILL withdrawn: the Vozuća fall is supply working by design), §89 (EXPECTED_RED equals what the merge pair fires).
 
 **Defect.** An opportunity operation drew its roster with no regard for what each brigade was holding, so it could take the last own brigade off an enemy-adjacent own cell and leave that cell empty for the whole operation (measured: Prusac, Donji Vakuf, empty t182-185 on main emer).
 
@@ -11,9 +11,9 @@ Authority: orchestrator rulings §73 (pre-freeze MUST-FIX), §78.3 (build as the
 - `src/state/game_state.ts` (`@persistence optional-persisted`), `src/state/validateGameState.ts` (`validateDrawnSoleDefenderCells`).
 - Tests: `tests/sole_defender_strip.test.ts` (25: draw gate, handoff, record, narrowed return, validation, round-trip, resume).
 
-**Measured.** 188w pair sds2 on main 05839172a: hist `294a3f0bd8107ada`, emer `0a5c2b6444bf079d` (pins `2253776c29ff706f` / `9619f27210c45380`). Battles 476 / 473 (main 467 / 486; floor 442). Checkpoints hist 691/690/684/649, emer 691/690/684/653. Strict health, consistency and Washington pass in both modes; idle 34 / 31.
-- Receipts: hist G1 RED-EXPECTED, the same Kastijelj t176 row as main (§77). Emer G1 passes. G2 and G3 pass in both modes. The emer early leg is 3 (main 2): new Vozuća t172 (Snijeg 2), engine by the §50 4b cross-over from W156 (continued on main's code, `03a6125dc9495b38`, the same three rows); released under §84; row SELF-MOVE-NO-REFILL.
-- Resume: hist saves at w156 and at w177 (inside Operation Sana, which carries a record) continued on the branch's code end on `294a3f0bd8107ada`.
-- Stage-2 live parity (RBiH a2, hands-off; hist defer, emer bot_equivalent), with the player branch reloaded at w120 and w177: full-save parity EQUAL (0 paths), control events equal, both modes.
-- History moves (reported, not tuned): Prusac emer empty t181-183 (main t181-187). The field's copy in `last_completed_operation` is inert.
-- Baselines re-pinned. The structural fingerprint is unchanged (`9f30ec0eafb7667b`).
+**Measured (merge pair sds3, on main 9a61a19b4 with DRINA fix 1).** hist `d22556e5a6b57cf7`, emer `53ecb8ac9a8a21cb` (main `2a2432208e7532ab` / `b7585c83dcf119a4`). Battles 459 / 466 (main 466 / 465; floor 2.35/wk = 442). Checkpoints hist 691/690/688/651 (main the same), emer 691/690/685/654 (main 657). Strict health, consistency and Washington pass in both modes; idle 31 / 30 (limit 38).
+- Receipts: G1 and G2 pass in both modes. Emer G3 passes and the tripwire is within bounds; the early leg is main's own single row (Brijesnica Donja t133), so §84's early-leg entries do not fire and none are added. Hist G3 is RED-EXPECTED on Gornja Bočinja only: Farz 95 (t179-185) makes no attack, the same FARZ-NEVER-LAUNCHES row as main on a strict subset (Slap 2 takes Donja Bočinja t182). Per §89 the G3 entry is re-recorded to that cell, and §83's two unfired w188 entries are deleted. Hist tripwire within bounds.
+- Earlier pair sds2 (main 05839172a), kept as history: the emer Vozuća t172 fall replayed on main's code from W156 (§50 4b, `03a6125dc9495b38`); §87 traced it to supply going critical after Petrovo falls, by design.
+- Resume: the hist save at w156, inside Operation Vlasic Ridge (which carries a record), continued on the branch's code ends on `d22556e5a6b57cf7`.
+- The return, counted with a hash-neutral probe on sds3: 7 recorded brigades hist / 6 emer; 1 return issued per mode (Sana, the 517th), which reaches its cell in 2 turns; `correctMarchOrders` deleted none. The other recorded brigades are line-assigned at op end and take main's line-assigned skip (brigade AI and assignment move them), including both Prusac defenders (the 717th hist, the 737th emer). Known limit: that skip, not the march correction, is why the Prusac hole is shortened rather than closed.
+- The field's copy in `last_completed_operation` is inert.

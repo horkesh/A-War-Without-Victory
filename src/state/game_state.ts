@@ -116,7 +116,12 @@ export interface BrigadePostureOrder {
 export type BrigadeMovementStatus = 'deployed' | 'packing' | 'in_transit' | 'unpacking';
 
 /** Authority that created a brigade movement record. Untagged legacy records are protected. */
-export type BrigadeMovementOwner = 'bot_discretionary' | 'authored_preplanned';
+/**
+ * `sole_defender_return` (SOLE-DEFENDER-STRIP, rulings §82, §90): the post-operation return of a drawn
+ * sole defender to the cell it left. The routine march correction (T3/T6) exempts it; every other
+ * reader treats it like an untagged record. Optional-persisted: an old save never carries it.
+ */
+export type BrigadeMovementOwner = 'bot_discretionary' | 'authored_preplanned' | 'sole_defender_return';
 
 /** Deployment posture action staged by UI/IPC. */
 export type BrigadeDeployAction = 'deploy' | 'undeploy';

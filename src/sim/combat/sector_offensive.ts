@@ -69,6 +69,7 @@ import { linkOpportunityResolutionToAAR } from './operation_opportunities.js';
 import { applyOperationExperience, gradeStarsToOutcome, checkDefeatism } from './officer_experience.js';
 import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
 import {
+    createSoleDefenderReturnOrder,
     findNearestVacantSectorFrontCell,
     isSoleDefenderOfFrontCell,
     isVacantEnemyAdjacentOwnCell,
@@ -824,7 +825,7 @@ export function issuePostOperationReturnMarches(
         claimed.add(target);
         const movementOrders = state.military.brigade_movement_orders
             ?? (state.military.brigade_movement_orders = {});
-        movementOrders[bid as FormationId] = createColumnMovementOrder(target);
+        movementOrders[bid as FormationId] = createSoleDefenderReturnOrder(target);
         returnedToLine.add(bid);
     }
 
