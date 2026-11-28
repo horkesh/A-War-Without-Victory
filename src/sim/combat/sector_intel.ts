@@ -480,8 +480,11 @@ export function stableSectorKey(sector: CorpsFrontSector): string {
  *   Ozren record, 1.00 at t179, read 0.00 at t180 and climbed 0.02 a week, so the op never passed
  *   its intel gate. A moved record never displaces an exact one; between moved records for one
  *   pair, the higher confidence wins.
- * - A record whose own or enemy edge is held by no sector of that corps cannot be placed and is
- *   dropped.
+ * - A record whose own edge is held by no sector of that corps cannot be placed and is dropped.
+ * - INTEL-RESET (§85, 2026-11-28): a record whose ENEMY edge is held by no sector of that corps (a
+ *   capture removed the enemy sector's lowest edge) goes to the current sector of the same enemy
+ *   corps that faces the same own sector and holds the ground it observed; otherwise it is dropped.
+ *   The split and merge rule is written at `resolveOrphanedIntel`.
  * - Legacy records with no stable keys (pre-2026-08-26 saves) keep the old positional lookup.
  */
 export function rekeySectorIntelToCurrentSectors(state: GameState): void {
@@ -517,6 +520,7 @@ export function rekeySectorIntelToCurrentSectors(state: GameState): void {
     const pairKey = (ownId: string, enemyId: string): string => `${ownId}\u0000${enemyId}`;
     const exactPairs = new Set<string>();
     const moved = new Map<string, { ownId: string; rec: SectorIntelRecord }>();
+    const orphans: Array<{ ownId: string; rec: SectorIntelRecord }> = [];
     for (const key of Object.keys(prevIntel).sort(strictCompare)) {
         for (const rec of prevIntel[key] ?? []) {
             if (rec.own_stable_key === undefined || rec.enemy_stable_key === undefined) {
@@ -525,8 +529,13 @@ export function rekeySectorIntelToCurrentSectors(state: GameState): void {
                 continue;
             }
             const own = resolve(rec.own_stable_key);
+            if (own === undefined) continue;
             const enemy = resolve(rec.enemy_stable_key);
-            if (own === undefined || enemy === undefined) continue;
+            if (enemy === undefined) {
+                // INTEL-RESET: the enemy key's edge is gone (a capture removed it). Resolved below.
+                orphans.push({ ownId: own.id, rec });
+                continue;
+            }
             if (own.exact && enemy.exact) {
                 exactPairs.add(pairKey(own.id, enemy.id));
                 place(own.id, enemy.id === rec.enemy_sector_id ? rec : { ...rec, enemy_sector_id: enemy.id });
@@ -551,15 +560,118 @@ export function rekeySectorIntelToCurrentSectors(state: GameState): void {
     }
     // A moved record never displaces one whose keys matched exactly; between moved records for the
     // same pair, the higher confidence wins (ties: the first in sorted source order).
+    const placedPairs = new Set<string>(exactPairs);
     for (const pk of [...moved.keys()].sort(strictCompare)) {
         if (exactPairs.has(pk)) continue;
         const { ownId, rec } = moved.get(pk)!;
         place(ownId, rec);
+        placedPairs.add(pk);
+    }
+    // INTEL-RESET: an orphan never displaces an exact or moved record (it fills free pairs only).
+    const claimed = resolveOrphanedIntel(sectors, sortedSectorIds, orphans, placedPairs, pairKey);
+    for (const pk of [...claimed.keys()].sort(strictCompare)) {
+        const { ownId, enemyId, rec } = claimed.get(pk)!;
+        place(ownId, {
+            ...rec,
+            enemy_sector_id: enemyId,
+            own_stable_key: stableSectorKey(sectors[ownId]!),
+            enemy_stable_key: stableSectorKey(sectors[enemyId]!),
+        });
     }
     for (const sectorId of Object.keys(nextIntel)) {
         nextIntel[sectorId]!.sort((a, b) => strictCompare(a.enemy_sector_id, b.enemy_sector_id));
     }
     state.military.sector_intel = nextIntel;
+}
+
+/**
+ * INTEL-RESET (§85 fix (a), 2026-11-28): place records whose ENEMY key no longer resolves.
+ *
+ * A capture that removes an enemy sector's lowest edge changes that sector's stable key, and no
+ * sector of the enemy corps holds the old key's edge any more, so the SE9 re-key used to drop the
+ * record. The same enemy body, in contact with the same own sector and brigades, then restarted
+ * at FACTION_INITIAL_INTEL_CONFIDENCE (measured: the 3rd Corps on Gornja Bočinja, 1.0 at t163,
+ * dropped at t164 and again at t179, so Farz 95 started its intel clock from ~0.01).
+ *
+ * THE RULE (a pure function of this turn's sectors and last turn's records; no new state):
+ * 1. An ORPHAN is a keyed record whose own key resolves (exactly or by ground) and whose enemy key
+ *    resolves to no current sector of that corps.
+ * 2. Its CLAIMANTS are current sectors that (a) belong to the record's `enemy_corps_id`, (b) share
+ *    at least one front edge with the record's current own sector, (c) hold at least one OSID the
+ *    record observed (`osid_confidence`, matched against territory_osids and sub-segment
+ *    friendly_osids, the ground `computeOsidConfidence` reads), and (d) have no exact or moved
+ *    record for that pair this turn. An orphan never displaces a record whose key still resolves.
+ * 3. SPLIT (one old sector, several claimants): the orphan goes to ONE claimant, the one holding
+ *    the most observed OSIDs; ties go to the lowest current stable key, then the lowest sector id
+ *    (strictCompare). It is not copied: the other halves start fresh, as SE9 already does for the
+ *    half that does not keep the old min edge.
+ * 4. MERGE (several orphans choose one pair): the highest confidence wins; ties go to the lowest
+ *    previous enemy stable key, then the lowest previous enemy sector id (strictCompare). Losers
+ *    are dropped, not re-offered to a second-choice claimant.
+ * 5. No claimant: dropped, as before. Confidence, contact count and observations are unchanged;
+ *    only the pair's identity (ids and stable keys) is updated to this turn's sectors.
+ * Legacy records (no stable keys) never reach here. `deriveSectorIntel`'s carry-forward then finds
+ * the record by its current enemy key, so the fix sits where the record was being lost.
+ */
+function resolveOrphanedIntel(
+    sectors: Record<string, CorpsFrontSector>,
+    sortedSectorIds: readonly string[],
+    orphans: ReadonlyArray<{ ownId: string; rec: SectorIntelRecord }>,
+    placedPairs: ReadonlySet<string>,
+    pairKey: (ownId: string, enemyId: string) => string,
+): Map<string, { ownId: string; enemyId: string; rec: SectorIntelRecord }> {
+    const claimed = new Map<string, { ownId: string; enemyId: string; rec: SectorIntelRecord }>();
+    if (orphans.length === 0) return claimed;
+
+    const groundOf = new Map<string, Set<string>>();
+    const ground = (sectorId: string): Set<string> => {
+        let set = groundOf.get(sectorId);
+        if (set === undefined) {
+            const s = sectors[sectorId]!;
+            set = new Set<string>([...(s.territory_osids ?? []), ...s.sub_segments.flatMap(sub => sub.friendly_osids)]);
+            groundOf.set(sectorId, set);
+        }
+        return set;
+    };
+    // Is `b` the better merge winner than `a`? (rule 4)
+    const beats = (b: SectorIntelRecord, a: SectorIntelRecord): boolean => {
+        if (b.confidence !== a.confidence) return b.confidence > a.confidence;
+        const byKey = strictCompare(b.enemy_stable_key ?? '', a.enemy_stable_key ?? '');
+        if (byKey !== 0) return byKey < 0;
+        return strictCompare(b.enemy_sector_id, a.enemy_sector_id) < 0;
+    };
+
+    for (const { ownId, rec } of orphans) {
+        const own = sectors[ownId];
+        if (!own) continue;
+        const observed = (rec.osid_confidence ?? []).map(entry => entry.osid);
+        if (observed.length === 0) continue;
+        const ownEdges = new Set(own.edge_ids);
+        let best: { id: string; key: string; overlap: number } | undefined;
+        for (const sectorId of sortedSectorIds) {
+            const candidate = sectors[sectorId]!;
+            if (candidate.corps_id !== rec.enemy_corps_id) continue;
+            if (candidate.faction === own.faction) continue;
+            if (!candidate.edge_ids.some(edgeId => ownEdges.has(edgeId))) continue;
+            if (placedPairs.has(pairKey(ownId, sectorId))) continue;
+            const held = ground(sectorId);
+            let overlap = 0;
+            for (const osid of observed) if (held.has(osid)) overlap += 1;
+            if (overlap === 0) continue;
+            const key = stableSectorKey(candidate);
+            const better = best === undefined
+                || overlap > best.overlap
+                || (overlap === best.overlap && (strictCompare(key, best.key) < 0
+                    || (key === best.key && strictCompare(sectorId, best.id) < 0)));
+            if (better) best = { id: sectorId, key, overlap };
+        }
+        if (best === undefined) continue;
+        const pk = pairKey(ownId, best.id);
+        const held = claimed.get(pk);
+        if (held !== undefined && !beats(rec, held.rec)) continue;
+        claimed.set(pk, { ownId, enemyId: best.id, rec });
+    }
+    return claimed;
 }
 
 /**
