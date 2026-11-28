@@ -704,9 +704,10 @@ describe('empty reachable same-corps sector donor movement authority', () => {
                 if (evaluateSectorMarch(context)) {
                     const destination = context.result.column_march_orders.donor_brigade;
                     if (destination) {
+                        // As bot_brigade_ai_osid.ts merges a column march: tagged bot output.
                         state.military.brigade_movement_orders = {
                             ...state.military.brigade_movement_orders,
-                            donor_brigade: createColumnMovementOrder(destination),
+                            donor_brigade: { ...createColumnMovementOrder(destination), owner: 'bot_discretionary' },
                         };
                     }
                 }
@@ -721,5 +722,27 @@ describe('empty reachable same-corps sector donor movement authority', () => {
 
         expect(trail.join('\n')).toContain(`at=${EMPTY_FRONT}`);
         expect(state.military.formations!.donor_brigade!.location_osid, trail.join('\n')).toBe(EMPTY_FRONT);
+    });
+
+    it('EMPTY-RELIEF-CANCELLED: the renewal names only the corps brigade already marching in; never an operation participant or an authored march', () => {
+        const fixture = makeFixture();
+        const state = makePipelineState(fixture);
+        const briefing = makeBriefing(fixture, state);
+        const march = { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const };
+
+        state.military.brigade_movement_orders = { donor_brigade_second: march };
+        expect(computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id))
+            .toEqual(['donor_brigade_second']);
+
+        state.military.corps_command = {
+            [CORPS_ID]: { active_operations: [{ participating_brigades: ['donor_brigade_second'] }] },
+        } as any;
+        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
+
+        state.military.corps_command = {} as any;
+        state.military.brigade_movement_orders = {
+            donor_brigade_second: { ...march, owner: 'authored_preplanned' as const },
+        };
+        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
     });
 });

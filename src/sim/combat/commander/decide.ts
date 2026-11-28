@@ -228,6 +228,38 @@ function hasPendingReliefForTargets(
     return false;
 }
 
+/**
+ * The corps's own brigade whose untagged column order or transit already heads into
+ * `targetOsids` (a committed relief march; the bot tags it `bot_discretionary`), for renewal.
+ * Operation participants, brigades already reserved this pass, and an authored pre-planned
+ * concentration (another authority) are not renewed.
+ */
+function findCommittedReliefBrigade(
+    briefing: CommanderBriefing,
+    targetOsids: ReadonlySet<string>,
+    operationParticipants: ReadonlySet<FormationId>,
+    reservedDonors: ReadonlySet<FormationId>,
+): FormationId | null {
+    const state = briefing.state_ref;
+    if (!state) return null;
+    const orders = state.military.brigade_movement_orders ?? {};
+    const movement = state.military.brigade_movement_state ?? {};
+    const candidates = briefing.brigades
+        .filter((brigade) => brigade.faction === briefing.faction && brigade.corps_id === briefing.corps_id)
+        .filter((brigade) => !operationParticipants.has(brigade.id) && !reservedDonors.has(brigade.id))
+        .filter((brigade) => {
+            const order = orders[brigade.id];
+            if (order && order.owner !== 'authored_preplanned'
+                && order.destination_sids.some((osid) => targetOsids.has(osid))) return true;
+            const transit = movement[brigade.id];
+            return transit?.status === 'in_transit' && transit.owner !== 'authored_preplanned'
+                && (transit.destination_sids ?? []).some((osid) => targetOsids.has(osid));
+        })
+        .map((brigade) => brigade.id)
+        .sort(strictCompare);
+    return candidates[0] ?? null;
+}
+
 type ReliefDonorPlacement = {
     tier: 0 | 1 | 2;
     sector: CorpsFrontSector;
@@ -341,7 +373,23 @@ export function computeEmptySectorReliefReassignments(
 
     for (const targetSector of emptySectors) {
         const targetOsids = new Set(getSectorFrontOsids(targetSector));
-        if (hasPendingReliefForTargets(briefing, targetOsids)) continue;
+        if (hasPendingReliefForTargets(briefing, targetOsids)) {
+            // EMPTY-RELIEF-CANCELLED (ruling §90, Fable 15 appendix B test 1): the directive is
+            // rebuilt every turn, and the correction step deletes the march of a line brigade
+            // standing on its own front once its entry is gone. So a committed relief march is
+            // renewed: the corps's own brigade already marching into this front gets its entry
+            // again, and no one else is chosen. One per sector; lowest id first.
+            const renewed = findCommittedReliefBrigade(briefing, targetOsids, operationParticipants, reservedDonors);
+            if (renewed) {
+                reservedDonors.add(renewed);
+                results.push({
+                    brigade_id: renewed,
+                    to_sector_id: targetSector.sector_id,
+                    reason: 'empty front sector requires corps relief',
+                });
+            }
+            continue;
+        }
         const ownReserve = new Set<FormationId>(targetSector.reserve_brigade_ids);
         const ownRear = new Set<FormationId>(targetSector.rear_brigade_ids ?? []);
         const hasOwnPool = ownReserve.size + ownRear.size > 0;
