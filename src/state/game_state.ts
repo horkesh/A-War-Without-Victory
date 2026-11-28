@@ -807,6 +807,8 @@ export interface CorpsOperation {
      * Keys are sorted (strictCompare) when written and iterated in strictCompare order.
      * Omitted when empty, so operations that drew no sole defender stay byte-identical.
      * An old save without it means no return for that operation.
+     * The finished-op copy in `CorpsCommandState.last_completed_operation` keeps the field; it is
+     * inert there (nothing reads it), per ruling §84.
      * @persistence optional-persisted
      */
     drawn_sole_defender_cells?: Record<FormationId, string>;
