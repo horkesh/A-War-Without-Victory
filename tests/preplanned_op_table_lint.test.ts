@@ -118,7 +118,7 @@ describe('pre-planned operation table lint', () => {
         const zvezda = _ALL_PRE_PLANNED.find((op) => op.name === 'Operation Zvezda 94');
         expect(zvezda).toBeDefined();
         expect(controllers['op:foca:izbisno']).toBe('RBiH');
-        expect(stagingCells(zvezda!)).not.toContain('op:foca:izbisno');
+        expect(stagingCells(zvezda!).includes('op:foca:izbisno')).toBe(false);
         expect(zvezda!.prestage_from).toBeDefined();
     });
 });
