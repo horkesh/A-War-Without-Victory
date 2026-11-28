@@ -42,6 +42,7 @@ const {
   checkFarzObjectiveCaptures, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, stoppingLineRows,
   splitG1ExpectedRed,
+  splitFarzExpectedRed,
   anchorContract, receiptTripwire, distinctCells,
 } = require('./lib/farz_objective_gate.cjs');
 
@@ -412,6 +413,16 @@ let farzGateBroken = 0;
 const eastRows = easternCaptureGate({ events, ref, factionOf, easternMuns: EASTERN_SURPLUS_MUNS });
 const ownershipRows = operationOwnershipGate({ events, battleById, cells: FARZ_CELLS, corpsOf });
 const liveness = farzLivenessGate({ cells: FARZ_CELLS, stateAt, farz, battles: battlesWithTurn, events, battleById });
+const early = earlyFarzFalls({ cells: FARZ_CELLS, events, battleById });
+const earlyCells = distinctCells(early);
+const stopRows = stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns: EASTERN_SURPLUS_MUNS });
+const stopCells = distinctCells(stopRows);
+const anchors = anchorContract(runSummary);
+const heldOsids = FARZ_CELLS.filter(([, osid]) => at188[osid] === 'RBiH').map(([, osid]) => osid);
+const heldAt188 = heldOsids.length;
+const trips = receiptTripwire({ earlyCells, stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors });
+// §83: a dated EXPECTED-RED owned by the open engine row FARZ-NEVER-LAUNCHES (§81). Exact match only.
+const farzX = splitFarzExpectedRed({ mode: farzMode, livenessRows: liveness.rows, trips, heldOsids });
 
 console.log('');
 console.log(`OPERATION FARZ / "Uragan 95" RECEIPTS — GATE tier (every merge, both modes; mode read: ${farz.mode})${FARZ_GUARD_ENFORCED ? '' : '  [--no-farz-guard: informational, not a breach]'}`);
@@ -438,19 +449,14 @@ console.log(`  G3 Farz liveness — an objective still not RBiH entering t${FARZ
 if (farz.provisional) console.log('    (Farz has no AAR yet: still in progress at the last turn; read from the live operation)');
 if (liveness.rows.length === 0) console.log(`    every objective was RBiH before t${FARZ_LIVENESS_TURN}; nothing to attack (see the early-fall row and the tripwire)`);
 for (const r of liveness.rows) {
-  console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : `*** ${r.reason.toUpperCase()} ***`}`);
+  console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : farzX.g3.expected ? `RED-EXPECTED ${r.reason} — engine row ${farzX.g3.entry.row} (${farzX.g3.entry.ruling}, recorded ${farzX.g3.entry.recorded}); NOT green, expires when that row lands` : `*** ${r.reason.toUpperCase()} ***`}`);
 }
-if (!liveness.ok) farzGateBroken++;
+if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
+for (const x of farzX.unused) console.log(`    (expected-red entry ${x.ruling} ${x.row} did not fire in this run; the PR that resolves ${x.row} removes it)`);
 if (farzGateBroken > 0 && FARZ_GUARD_ENFORCED) breached = true;
 else if (farzGateBroken > 0) console.log(`  Farz gates NOT ENFORCED (--no-farz-guard): ${farzGateBroken} finding(s) above are informational.`);
 
 // ── SHAPE tier: recorded, exit 0; must be green at the end of the calibration pass. ──
-const early = earlyFarzFalls({ cells: FARZ_CELLS, events, battleById });
-const earlyCells = distinctCells(early);
-const stopRows = stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns: EASTERN_SURPLUS_MUNS });
-const stopCells = distinctCells(stopRows);
-const anchors = anchorContract(runSummary);
-const heldAt188 = FARZ_CELLS.filter(([, osid]) => at188[osid] === 'RBiH').length;
 let shapeRed = 0;
 
 console.log('');
@@ -486,12 +492,12 @@ else {
 console.log(`  shape rows red: ${shapeRed}`);
 
 // ── TRIPWIRE tier: hold and trace. ──
-const trips = receiptTripwire({ earlyCells, stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors });
 console.log('');
 console.log(`OPERATION FARZ RECEIPTS — TRIPWIRE (bounds: early <= ${TRIPWIRE_BOUNDS.maxEarlyFarzCells}, stopping line <= ${TRIPWIRE_BOUNDS.maxStoppingLineCells}, held at w188 >= ${TRIPWIRE_BOUNDS.minFarzCellsAt188}, anchors >= ${TRIPWIRE_BOUNDS.minAnchorsPassed})`);
 if (trips.length === 0) console.log('  within bounds ** PASS **');
+else if (farzX.trip.expected) console.log(`  RED-EXPECTED: ${trips[0]} [${heldOsids.join(', ')}] — engine row ${farzX.trip.entry.row} (${farzX.trip.entry.ruling}, recorded ${farzX.trip.entry.recorded}); NOT within bounds, expires when that row lands`);
 else for (const t of trips) console.log(`  *** TRIPPED: ${t} — hold and trace ***`);
-const tripped = trips.length > 0 && FARZ_GUARD_ENFORCED;
+const tripped = trips.length > 0 && !farzX.trip.expected && FARZ_GUARD_ENFORCED;
 if (trips.length > 0 && !FARZ_GUARD_ENFORCED) console.log('  tripwire NOT ENFORCED (--no-farz-guard): informational.');
 
 // P-B, THE UNIVERSAL GUARD, is now two rows: G1 (the nine eastern municipalities, every ARBiH corps)
@@ -580,6 +586,6 @@ console.log('');
 if (breached) console.log('RESULT: GUARD BREACHED — inspect failed guard(s). Do not merge.');
 else if (tripped) console.log('RESULT: TRIPWIRE — the Farz shape drifted past its bounds. Hold and trace.');
 else if (regressed) console.log('RESULT: SCORE REGRESSION beyond tolerance. Not a guard breach; explain or revert.');
-else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
+else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected ? ` ${[farzX.g3.expected && 'G3', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by an engine row (§83, FARZ-NEVER-LAUNCHES); NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
 
 process.exit(breached || tripped || regressed ? 1 : 0);

@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
-// Orchestrator ruling §77 (2026-11-28; §6 panel (b) 4/4): G1 records ONE dated, single-cell
+// Orchestrator ruling §77 (2026-11-28; §6 panel (b) 4/4) recorded ONE dated, single-cell G1
 // EXPECTED-RED, op:sekovici:kastijelj_2 at week 176 in the historical run, owned by the engine row
-// DRINA-HOME-DEFENCE. It never reads as "G1 green", and any other G1 row still turns G1 red.
+// DRINA-HOME-DEFENCE. DRINA fix 1 (§79, §83) ends that fall in both modes, so the entry EXPIRED and
+// the list is empty. The matcher stays and is tested on the expired entry as a fixture: it never
+// reads as "G1 green", and any other G1 row still turns G1 red.
 const require = createRequire(import.meta.url);
 const gate = require('../tools/lib/farz_objective_gate.cjs');
 
@@ -14,33 +16,42 @@ const CORPS: Record<string, string> = {
 };
 const corpsOf = (id: string) => CORPS[id] ?? null;
 const row = (osid: string, turn: number, attacker = 'arbih_116th_mountain') => ({ osid, turn, attacker });
+const EXPIRED_77 = [{
+    osid: KASTIJELJ, turn: 176, mode: 'historical', corps: 'arbih_2nd_corps',
+    recorded: '2026-11-28', ruling: '§77', row: 'DRINA-HOME-DEFENCE',
+}];
+const split = (rows: Array<ReturnType<typeof row>>, mode: string) => gate.splitG1ExpectedRed(rows, { mode, corpsOf, expected: EXPIRED_77 });
 
 describe('G1 expected-red (§77)', () => {
-    it('holds exactly one dated entry, citing §77 and DRINA-HOME-DEFENCE, historical mode only', () => {
-        expect(gate.G1_EXPECTED_RED).toEqual([{
-            osid: KASTIJELJ, turn: 176, mode: 'historical', corps: 'arbih_2nd_corps',
-            recorded: '2026-11-28', ruling: '§77', row: 'DRINA-HOME-DEFENCE',
-        }]);
+    it('the §77 entry has expired (DRINA fix 1, §83): the list is empty and frozen', () => {
+        expect(gate.G1_EXPECTED_RED).toEqual([]);
         expect(Object.isFrozen(gate.G1_EXPECTED_RED)).toBe(true);
     });
 
-    it('the Kastijelj cell at week 176 by the 2nd Corps in the historical run is red-expected', () => {
+    it('with the list empty, the Kastijelj fall at week 176 is an unexpected G1 red again', () => {
         const s = gate.splitG1ExpectedRed([row(KASTIJELJ, 176)], { mode: 'historical', corpsOf });
+        expect(s.matched).toEqual([]);
+        expect(s.unexpected.map((r: { osid: string }) => r.osid)).toEqual([KASTIJELJ]);
+        expect(s.unused).toEqual([]);
+    });
+
+    it('the matcher (on the expired entry as a fixture): Kastijelj w176 by the 2nd Corps in hist is red-expected', () => {
+        const s = split([row(KASTIJELJ, 176)], 'historical');
         expect(s.matched.map((r: { osid: string }) => r.osid)).toEqual([KASTIJELJ]);
         expect(s.unexpected).toEqual([]);
         expect(s.unused).toEqual([]);
     });
 
     it('a second G1 cell still turns G1 red', () => {
-        const s = gate.splitG1ExpectedRed([row(KASTIJELJ, 176), row('op:sekovici:sekovici_2', 180)], { mode: 'historical', corpsOf });
+        const s = split([row(KASTIJELJ, 176), row('op:sekovici:sekovici_2', 180)], 'historical');
         expect(s.matched).toHaveLength(1);
         expect(s.unexpected.map((r: { osid: string }) => r.osid)).toEqual(['op:sekovici:sekovici_2']);
     });
 
     it('the same cell in another week, in the emergent run, or by another corps stays red', () => {
-        const otherWeek = gate.splitG1ExpectedRed([row(KASTIJELJ, 175)], { mode: 'historical', corpsOf });
-        const emergent = gate.splitG1ExpectedRed([row(KASTIJELJ, 176)], { mode: 'emergent', corpsOf });
-        const otherCorps = gate.splitG1ExpectedRed([row(KASTIJELJ, 176, 'b3')], { mode: 'historical', corpsOf });
+        const otherWeek = split([row(KASTIJELJ, 175)], 'historical');
+        const emergent = split([row(KASTIJELJ, 176)], 'emergent');
+        const otherCorps = split([row(KASTIJELJ, 176, 'b3')], 'historical');
         for (const s of [otherWeek, emergent, otherCorps]) {
             expect(s.matched).toEqual([]);
             expect(s.unexpected).toHaveLength(1);
@@ -48,15 +59,15 @@ describe('G1 expected-red (§77)', () => {
     });
 
     it('the entry covers one capture only: a retake of the same cell in the same week is red', () => {
-        const s = gate.splitG1ExpectedRed([row(KASTIJELJ, 176), row(KASTIJELJ, 176, 'b2')], { mode: 'historical', corpsOf });
+        const s = split([row(KASTIJELJ, 176), row(KASTIJELJ, 176, 'b2')], 'historical');
         expect(s.matched).toHaveLength(1);
         expect(s.unexpected).toHaveLength(1);
     });
 
     it('an entry that does not fire is reported unused (stale records stay visible)', () => {
-        const s = gate.splitG1ExpectedRed([], { mode: 'historical', corpsOf });
+        const s = split([], 'historical');
         expect(s.unused.map((x: { osid: string }) => x.osid)).toEqual([KASTIJELJ]);
-        expect(gate.splitG1ExpectedRed([], { mode: 'emergent', corpsOf }).unused).toEqual([]);
+        expect(split([], 'emergent').unused).toEqual([]);
     });
 
     it('the verify tool breaks G1 only on unexpected rows and never prints the expected one as a pass', () => {

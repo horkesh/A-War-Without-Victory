@@ -217,15 +217,67 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  *
  * Matching is exact: cell, week, mode AND corps. Any other G1 row (a second cell, another week,
  * the other mode, another corps) stays red and needs a fresh §6 ruling. §26 is not loosened.
- * EXPIRY: DRINA-HOME-DEFENCE's PR deletes this entry. An entry that does not fire is reported as
- * unused, so a stale record stays visible.
+ * An entry that does not fire is reported as unused, so a stale record stays visible.
+ *
+ * EMPTY since DRINA fix 1 (ruling §83, 2026-11-28): removing Zvezda 94's unsourced Foča axis
+ * (§79) ends the Kastijelj fall in both modes, so the §77 entry expired and was deleted. The
+ * list and its matcher stay, so any future entry needs its own dated ruling.
  */
-const G1_EXPECTED_RED = Object.freeze([
+const G1_EXPECTED_RED = Object.freeze([]);
+
+/**
+ * G3 + TRIPWIRE EXPECTED-RED (orchestrator ruling §83, 2026-11-28). One DATED record, owned by the
+ * open engine row FARZ-NEVER-LAUNCHES (§81). It is NOT a waiver: the report prints RED-EXPECTED,
+ * never green.
+ *
+ * The case: with DRINA fix 1 (a data-only change), the historical run's 3rd Corps takes Vozuća with
+ * Jelen 2 at week 178, before Farz 95 is triggered. Farz's first objective then shifts to Gornja
+ * Bočinja, the preparation intel clock restarts, and the ceasefire ends Farz with no attack. So
+ * G3 fails on exactly the two Bočinja cells, and the tripwire's w188 leg holds exactly Vozuća and
+ * Spreča.
+ *
+ * Matching is exact, historical mode only:
+ *   - G3: the set of failing liveness cells equals `g3_failed_osids`, and each fails as
+ *     neither_attacked_nor_taken;
+ *   - tripwire: the w188 leg is the ONLY leg tripped, and the Farz cells RBiH at w188 equal
+ *     `held_at_188_osids`.
+ * Anything else (another cell, another reason, another leg, the emergent run) stays red.
+ * EXPIRY: the PR that resolves §81 deletes this entry. If §81 returns (iii), G3 goes to a ruling.
+ */
+const FARZ_EXPECTED_RED = Object.freeze([
   Object.freeze({
-    osid: 'op:sekovici:kastijelj_2', turn: 176, mode: 'historical', corps: 'arbih_2nd_corps',
-    recorded: '2026-11-28', ruling: '§77', row: 'DRINA-HOME-DEFENCE',
+    mode: 'historical',
+    g3_failed_osids: Object.freeze(['op:maglaj:donja_bocinja_2', 'op:maglaj:gornja_bocinja']),
+    g3_reason: 'neither_attacked_nor_taken',
+    held_at_188_osids: Object.freeze(['op:lukavac:brijesnica_donja_2', 'op:zavidovici:vozuca_2']),
+    recorded: '2026-11-28', ruling: '§83', row: 'FARZ-NEVER-LAUNCHES',
   }),
 ]);
+
+const sortedKey = (xs) => [...xs].sort().join('|');
+
+/**
+ * Splits the G3 liveness rows and the tripwire legs against FARZ_EXPECTED_RED. Returns
+ * { g3: { expected, entry }, trip: { expected, entry }, unused } where `expected` is true only on an
+ * exact match. `unused` lists this mode's entries that matched neither G3 nor the tripwire.
+ */
+function splitFarzExpectedRed({ mode, livenessRows, trips, heldOsids, bounds = TRIPWIRE_BOUNDS, expected = FARZ_EXPECTED_RED }) {
+  const failing = livenessRows.filter((r) => !r.ok);
+  const heldLeg = heldOsids.length < bounds.minFarzCellsAt188 ? 1 : 0;
+  let g3 = { expected: false, entry: null };
+  let trip = { expected: false, entry: null };
+  const unused = [];
+  for (const x of expected) {
+    if (x.mode !== mode) continue;
+    const g3Hit = failing.length > 0 && sortedKey(failing.map((r) => r.osid)) === sortedKey(x.g3_failed_osids)
+      && failing.every((r) => r.reason === x.g3_reason);
+    const tripHit = trips.length === 1 && heldLeg === 1 && sortedKey(heldOsids) === sortedKey(x.held_at_188_osids);
+    if (g3Hit && !g3.expected) g3 = { expected: true, entry: x };
+    if (tripHit && !trip.expected) trip = { expected: true, entry: x };
+    if (!g3Hit && !tripHit) unused.push(x);
+  }
+  return { g3, trip, unused };
+}
 
 function splitG1ExpectedRed(rows, { mode, corpsOf, expected = G1_EXPECTED_RED }) {
   const used = new Set();
@@ -345,6 +397,6 @@ module.exports = {
   checkFarzObjectiveCaptures, registeredFarzAarIds,
   JOINT_CORPS, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, stoppingLineRows,
-  G1_EXPECTED_RED, splitG1ExpectedRed,
+  G1_EXPECTED_RED, splitG1ExpectedRed, FARZ_EXPECTED_RED, splitFarzExpectedRed,
   anchorContract, receiptTripwire, distinctCells: distinct,
 };
