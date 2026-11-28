@@ -1040,6 +1040,8 @@ export function confirmLaunchedOperationOrders(
             const operationId = `${corpsId}:${op.name}:t${op.started_turn}`;
             const demotions = (op.launch_demotion_count ?? 0) + 1;
             op.launch_demotion_count = demotions;
+            // RECOVERY-ROSTER (§88): this launch never executed, so its execution stamp goes.
+            if (op.execution_started_turn === turn) delete op.execution_started_turn;
             if (demotions >= 2) {
                 for (const axis of axes) {
                     if (axis.status === 'executing') axis.launch_blocker = 'zero_eligible_axis';

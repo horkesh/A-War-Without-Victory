@@ -2162,6 +2162,21 @@ function validateOperationLatePhases(corpsCommand: unknown, errors: string[]): v
     }
 }
 
+/** RECOVERY-ROSTER (§88): `execution_started_turn` is optional; when present it is a turn. */
+function validateOperationExecutionStartedTurn(corpsCommand: unknown, errors: string[]): void {
+    if (!isRecord(corpsCommand)) return;
+    for (const corpsId of Object.keys(corpsCommand).sort(strictCompare)) {
+        const command = corpsCommand[corpsId];
+        if (!isRecord(command) || !Array.isArray(command.active_operations)) continue;
+        command.active_operations.forEach((op: unknown, opIndex: number) => {
+            if (!isRecord(op) || op.execution_started_turn === undefined) return;
+            if (!isNonNegativeInteger(op.execution_started_turn)) {
+                errors.push(`military.corps_command.${corpsId}.active_operations[${opIndex}].execution_started_turn must be a non-negative integer when present`);
+            }
+        });
+    }
+}
+
 function validateOperationPreparationProbeDelivery(corpsCommand: unknown, errors: string[]): void {
     if (!isRecord(corpsCommand)) return;
     for (const corpsId of Object.keys(corpsCommand).sort(strictCompare)) {
@@ -4382,6 +4397,7 @@ export function validateGameStateShape(
     if (military && typeof military === 'object' && !Array.isArray(military)) {
         validateOperationLatePhases((military as Record<string, unknown>).corps_command, errors);
         validateOperationPreparationProbeDelivery((military as Record<string, unknown>).corps_command, errors);
+        validateOperationExecutionStartedTurn((military as Record<string, unknown>).corps_command, errors);
         validatePreparationProbeLinks((military as Record<string, unknown>).corps_command, errors);
     }
     if (military && typeof military === 'object' && !Array.isArray(military) && 'brigade_sector_override' in military && military.brigade_sector_override !== undefined) {
