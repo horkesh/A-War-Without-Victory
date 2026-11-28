@@ -8,8 +8,8 @@
  *        not exceed the authored roster."
  *   12b A prestage march writes a column order to the axis staging cell with no controller
  *        check, so the staging cell must be held by the operation's faction or an ally at
- *        prestage time. Zvezda 94 breaks this today and is fixed as DATA in the calibration
- *        pass.
+ *        prestage time. Zvezda 94's Foča axis broke this (izbisno is RBiH-held); DRINA fix 1
+ *        removed that axis (ruling §79, §83), so its allowlist entry is gone.
  *
  * Rules:
  *   R1  minimum_assembled_participants <= authored roster, and minimum_viable_participants
@@ -43,8 +43,6 @@ const controllers: Record<string, string | null> =
 
 /** R2 allowlist, key `op name | cell`. */
 const STAGING_CELL_ALLOWLIST: Record<string, string> = {
-    'Operation Zvezda 94 | op:foca:izbisno':
-        '2026-11-22, calibration-pass data row: izbisno is RBiH-held all war; the pass re-targets the axis staging and moves prestage_from (lanec_b3 item 12b).',
     'Lukavac 93 — TG Kalinovik | op:kalinovik:golubici_2':
         '2026-11-22, RBiH at t0 but measured benign: brigades arrive and hold at t60/t78 with no churn (lanec_b3 item 12b scan); kept as a known data row.',
 };
@@ -116,11 +114,11 @@ describe('pre-planned operation table lint', () => {
         expect(violations.sort()).toEqual(Object.keys(STAGING_CELL_ALLOWLIST).sort());
     });
 
-    it('R2 evidence: the Zvezda 94 izbisno cell is RBiH at t0 for an RS op (the known live case)', () => {
+    it('R2 evidence: Zvezda 94 no longer stages at the RBiH-held izbisno cell (DRINA fix 1, §79)', () => {
         const zvezda = _ALL_PRE_PLANNED.find((op) => op.name === 'Operation Zvezda 94');
         expect(zvezda).toBeDefined();
-        expect(stagingCells(zvezda!)).toContain('op:foca:izbisno');
         expect(controllers['op:foca:izbisno']).toBe('RBiH');
+        expect(stagingCells(zvezda!)).not.toContain('op:foca:izbisno');
         expect(zvezda!.prestage_from).toBeDefined();
     });
 });
