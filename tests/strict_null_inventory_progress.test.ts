@@ -863,7 +863,10 @@ describe('strict null inventory progress', () => {
             // co_replacement_record entry (CorpsCommandState): requested_officer_id and pick_fallback,
             // written only when the President's REPLACE-CO pick could not be seated; never read by a sim
             // decision; absent on headless runs. No new type escape. 624 -> 626.
-            optional_fields_game_state: 626,
+            // SOLE-DEFENDER-STRIP (rulings §82, §84): +1 op-scoped optional field,
+            // CorpsOperation.drawn_sole_defender_cells, written at spawn, read once at op end; an old save
+            // without it means no return. No new type escape. 626 -> 627.
+            optional_fields_game_state: 627,
         });
         // Reason-code instrumentation (item 3): +1, `OperationAxis.launch_blocker_detail`.
         // `classifyDomain` routes it to `sim` on the /Corps|Operation/ interface-name rule,
@@ -898,12 +901,13 @@ describe('strict null inventory progress', () => {
         // A9 P0-A: +2 state (pocket_fall_records, pocket_fall_originals_booked_by_side). 620 -> 622 / state 232 -> 234.
         // A9 P1: +2 state (negotiated_evacuation_records, negotiated_evacuation_by_side). 622 -> 624 / state 234 -> 236.
         // G1 follow-up: +2 sim (co_replacement_record.requested_officer_id / pick_fallback). 624 -> 626 / sim 378 -> 380.
-        expect(current.optional_field_domains.total).toBe(626);
+        // SOLE-DEFENDER-STRIP (§82): +1 sim (CorpsOperation.drawn_sole_defender_cells). 626 -> 627 / sim 380 -> 381.
+        expect(current.optional_field_domains.total).toBe(627);
         expect(current.optional_field_domains.domain_counts).toMatchObject({
             derived: 10,
             ipc: 0,
             scenario: 0,
-            sim: 380, // G1 follow-up: +2 (co_replacement_record entry, CorpsCommandState). 378 -> 380.
+            sim: 381, // SOLE-DEFENDER-STRIP: +1 (CorpsOperation.drawn_sole_defender_cells). 380 -> 381.
             state: 236, // +1 PendingProposalReview.resolved_by (player-override model PR-B), +2 A9 P0-A, +2 A9 P1
             ui_adapter: 0,
             unknown: 0,

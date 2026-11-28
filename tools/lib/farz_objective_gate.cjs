@@ -227,13 +227,17 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * objective shifts to Gornja Bočinja and Farz never attacks before the ceasefire. So G3 fails on
  * exactly the two Bočinja cells, and the w188 leg holds exactly Vozuća and Spreča.
  * EXPIRY: the PR that resolves §81 deletes them. If §81 returns (iii), G3 goes to a ruling.
+ *
+ * §89 (2026-11-28): the list describes main exactly, so each PR's list equals what its own merge
+ * pair fires. SOLE-DEFENDER-STRIP's pair (sds3, on 9a61a19b4) fires the same row by the same
+ * mechanism on a strict subset: Slap 2 takes Donja Bočinja at t182, and Farz 95 (t179-185, zero
+ * attacks) leaves only Gornja Bočinja. So G3 is re-recorded to {Gornja Bočinja}, keeping the row
+ * and the expiry; the two w188 entries do not fire there (the tripwire is within bounds) and are
+ * deleted.
  */
 const EXPECTED_RED = Object.freeze([
-  { gate: 'G3', mode: 'historical', cell: 'op:maglaj:donja_bocinja_2', turn: FARZ_LIVENESS_TURN },
   { gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN },
-  { gate: 'TRIP_HELD_188', mode: 'historical', cell: 'op:lukavac:brijesnica_donja_2', turn: 188 },
-  { gate: 'TRIP_HELD_188', mode: 'historical', cell: 'op:zavidovici:vozuca_2', turn: 188 },
-].map((x) => Object.freeze({ ...x, recorded: '2026-11-28', ruling: '§83', row: 'FARZ-NEVER-LAUNCHES' })));
+].map((x) => Object.freeze({ ...x, recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' })));
 
 const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_EARLY', 'TRIP_HELD_188']);
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
