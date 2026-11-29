@@ -20,6 +20,13 @@
  * The home sector's nearest front cell (`nearby:f1`) is outside the recalled brigade's home
  * municipality (`hometown`): the Birač shape (Fable 15 measurement 4).
  *
+ * Ruling §99 (j) / §100 (Fable 16 follow-up 1): the recall is SECTOR-ID-FREE. Its entry carries
+ * `home_recall: true` (with `empty_sector_relief: true`), and every consumer (both Rule 5b2 sites,
+ * the dig-in release, the scope authority, the correction step) derives the target from the
+ * brigade: its corps's front cells in its home municipality. `to_sector_id` is never read for a
+ * recall, because sector ids are re-numbered after corps orders. An empty-sector relief (no
+ * `home_recall`) keeps its sector target as ERC-3 measured it.
+ *
  * The multi-turn loop runs each turn in the war-phase order: T3 column movement, the roster
  * rebuild (a brigade belongs to the sector whose front cell it stands on, otherwise it keeps its
  * roster; a column does not move the brigade until it arrives), T1 decide + emit (the directive is
@@ -30,7 +37,12 @@ import { describe, expect, it } from 'vitest';
 
 import { makeDecisions } from '../src/sim/combat/commander/decide.js';
 import { emitCommanderOutput } from '../src/sim/combat/commander/emit.js';
-import { evaluateSectorMarch } from '../src/sim/combat/bot_brigade_eval_front.js';
+import { evaluateFrontCoverage, evaluateSectorMarch } from '../src/sim/combat/bot_brigade_eval_front.js';
+import {
+    homeRecallTargetOsids,
+    isEmptySectorReliefColumnOrder,
+    isMovementAuthorizedByCorpsReassignment,
+} from '../src/sim/combat/brigade_routine_scope.js';
 import type { BrigadeEvaluationContext } from '../src/sim/combat/bot_brigade_eval_types.js';
 import { correctMarchOrders, correctTransitStates } from '../src/sim/combat/commander_march_correction.js';
 import { createColumnMovementOrder } from '../src/sim/combat/brigade_movement_order_helpers.js';
@@ -216,7 +228,7 @@ function makeBriefing(world: World) {
 
 const NO_THREATS = { threatened_zones: [], enemy_concentration_zones: [], recent_losses: [], global_threat_level: 'low' } as any;
 
-type ReassignEntry = { brigade_id: string; to_sector_id: string; empty_sector_relief?: true };
+type ReassignEntry = { brigade_id: string; to_sector_id: string; empty_sector_relief?: true; home_recall?: true };
 
 /** T1: decide + emit from the current state; returns the directive (not yet written to state). */
 function buildDirective(world: World) {
@@ -305,6 +317,12 @@ function rebuildRosters(world: World): void {
     }
 }
 
+/**
+ * Sector ids do not survive a turn (they are re-numbered after corps orders): with `renumber`, the
+ * directive's recall entries name a sector id that no longer resolves by the time T2/T3 read them.
+ */
+let renumberRecalls = false;
+
 /** One war-phase turn (see the file header). Returns a one-line trail for the brigades named. */
 function runTurn(world: World, first: boolean, watch: string[]): string {
     const { state } = world;
@@ -314,6 +332,10 @@ function runTurn(world: World, first: boolean, watch: string[]): string {
     }
     rebuildRosters(world);
     const directive = buildDirective(world);
+    if (renumberRecalls) {
+        directive.sector_reassignment_orders = (directive.sector_reassignment_orders ?? []).map((entry: ReassignEntry) =>
+            (entry.home_recall ? { ...entry, to_sector_id: `sector:corps_a:renumbered:${state.meta.turn}` } : entry));
+    }
     state.military.corps_command = { [CORPS_ID]: { directive } } as any;
     for (const entry of (directive.sector_reassignment_orders ?? []) as ReassignEntry[]) {
         const id = entry.brigade_id;
@@ -332,7 +354,7 @@ function runTurn(world: World, first: boolean, watch: string[]): string {
     correctMarchOrders(state, world.adjacency as Map<string, string[]>);
     correctTransitStates(state, world.adjacency as Map<string, string[]>);
     const entries = ((directive.sector_reassignment_orders ?? []) as ReassignEntry[])
-        .map((e) => `${e.brigade_id}->${e.to_sector_id}${e.empty_sector_relief ? '*' : ''}`).join(',');
+        .map((e) => `${e.brigade_id}->${e.to_sector_id}${e.empty_sector_relief ? '*' : ''}${e.home_recall ? '^' : ''}`).join(',');
     return `t${state.meta.turn} [${entries}] ` + watch.map((id) => {
         const f = state.military.formations![id]!;
         const order = state.military.brigade_movement_orders?.[id]?.destination_sids?.[0] ?? '-';
@@ -351,7 +373,8 @@ function runUntil(world: World, brigadeId: string, target: string, maxTurns: num
     return trail;
 }
 
-const recalled = { brigade_id: 'b_home', to_sector_id: HOME_ID, empty_sector_relief: true as const };
+const recalled = { brigade_id: 'b_home', to_sector_id: HOME_ID, empty_sector_relief: true as const, home_recall: true as const };
+const emptyRelief = { brigade_id: 'b_home', to_sector_id: HOME_ID, empty_sector_relief: true as const };
 
 // A surplus line brigade of the source (2 of a line of 1, quiet), home sector at its line (1 of 1).
 const surplusLineWorld = (extra: Partial<WorldSpec> = {}) => makeWorld({
@@ -517,6 +540,11 @@ describe('DISPLACED-LINE-NO-RETURN: the deficit-gate recall of a displaced briga
         expect(evaluateSectorMarch(plain)).toBe(true);
         expect(plain.result.column_march_orders.b_home).toBe(NEAR_F1);
 
+        // So does an empty-sector relief (no `home_recall`): ERC-3's sector target, not narrowed.
+        const relief = makeMarchContext(world, 'b_home', { sector_reassignment_orders: [emptyRelief] });
+        expect(evaluateSectorMarch(relief)).toBe(true);
+        expect(relief.result.column_march_orders.b_home).toBe(NEAR_F1);
+
         // And the full loop arrives on the home municipality cell.
         const trail = runUntil(world, 'b_home', HOME_F1, 12);
         expect(world.state.military.formations!.b_home!.location_osid, trail.join('\n')).toBe(HOME_F1);
@@ -578,7 +606,7 @@ describe('DISPLACED-LINE-NO-RETURN: the deficit-gate recall of a displaced briga
                 { id: 'b_h', at: NEAR_F1, home: NEAR_F1, sector: HOME_ID },
             ],
         });
-        expect(reassignments(world)).toEqual([{ brigade_id: 'z_reserve', to_sector_id: HOME_ID, empty_sector_relief: true }]);
+        expect(reassignments(world)).toEqual([{ brigade_id: 'z_reserve', to_sector_id: HOME_ID, empty_sector_relief: true, home_recall: true }]);
     });
 
     it('excludes a player-pinned brigade, an operation participant, a disrupted brigade and a brigade on loan', () => {
@@ -608,7 +636,7 @@ describe('DISPLACED-LINE-NO-RETURN: the deficit-gate recall of a displaced briga
                 { id: 'b_src', at: SRC_F1, home: SRC_F1, sector: SOURCE_ID },
             ],
         });
-        expect(reassignments(world)).toEqual([recalled]);
+        expect(reassignments(world)).toEqual([emptyRelief]);
     });
 
     it('never empties a source in one pass: a line brigade the empty-sector relief already took counts as gone', () => {
@@ -638,6 +666,170 @@ describe('DISPLACED-LINE-NO-RETURN: the deficit-gate recall of a displaced briga
         expect(after.offensive_targets).toEqual(before.offensive_targets);
         expect(strip(after).priority_sector_id).toEqual(strip(before).priority_sector_id);
         expect(after.sector_reassignment_orders).toEqual([recalled]);
+    });
+
+    describe('§99 (j) / §100: the recall is sector-id-free; every consumer derives its target from the brigade', () => {
+        const MISSING = 'sector:corps_a:renumbered';
+        const withId = (id: string) => ({ ...recalled, to_sector_id: id });
+        const directiveOf = (entry: ReassignEntry) => ({ sector_reassignment_orders: [entry] });
+
+        it('the target is the corps\'s front cells in the home municipality, across its sectors, and no other corps\'s', () => {
+            const world = surplusLineWorld();
+            expect([...homeRecallTargetOsids(world.state, world.state.military.formations!.b_home!)]).toEqual([HOME_F1]);
+            // A second own-corps sector with a front cell in the home municipality joins the target.
+            world.source.sub_segments[0]!.friendly_osids.push('op:hometown:f2');
+            // Another corps's cell in the same municipality does not.
+            const other = makeSector('sector:corps_b:x', 'subseg:b', ['op:hometown:f3'], 2, 0);
+            (other as any).corps_id = 'corps_b';
+            world.state.military.corps_front_sectors!['sector:corps_b:x'] = other;
+            expect([...homeRecallTargetOsids(world.state, world.state.military.formations!.b_home!)].sort())
+                .toEqual([HOME_F1, 'op:hometown:f2'].sort());
+            // No home cell, no corps, or no home: empty.
+            const nomad = { ...world.state.military.formations!.b_home!, home_osid: 'op:elsewhere:x' } as FormationState;
+            expect(homeRecallTargetOsids(world.state, nomad).size).toBe(0);
+            expect(homeRecallTargetOsids(world.state, { ...nomad, home_osid: undefined } as FormationState).size).toBe(0);
+            expect(homeRecallTargetOsids(world.state, { ...world.state.military.formations!.b_home!, corps_id: undefined } as FormationState).size).toBe(0);
+        });
+
+        it('Rule 5b2 (sector march): a recall entry naming a re-numbered or another sector still marches to the home cell', () => {
+            for (const id of [HOME_ID, MISSING, SOURCE_ID]) {
+                const world = surplusLineWorld();
+                const ctx = makeMarchContext(world, 'b_home', directiveOf(withId(id)));
+                expect(evaluateSectorMarch(ctx), id).toBe(true);
+                expect(ctx.result.column_march_orders.b_home, id).toBe(HOME_F1);
+            }
+        });
+
+        it('Rule 5b2 (front coverage): the outcome does not depend on the sector id a recall entry names', () => {
+            // The off-front rear brigade reaches Rule 5b2; whatever earlier rule acts, the recall's
+            // sector id never changes the result.
+            const outcome = (id: string) => {
+                const world = makeWorld({
+                    brigades: [
+                        { id: 'b_home', at: SRC_REAR, home: HOME_F1, sector: SOURCE_ID, tier: 'rear' },
+                        { id: 'b_src', at: SRC_F2, home: SRC_F2, sector: SOURCE_ID },
+                        { id: 'b_h', at: NEAR_F1, home: NEAR_F1, sector: HOME_ID },
+                    ],
+                });
+                const ctx = makeMarchContext(world, 'b_home', directiveOf(withId(id)));
+                const acted = evaluateFrontCoverage(ctx);
+                return JSON.stringify([acted, ctx.result.column_march_orders, ctx.result.movement_orders, ctx.result.posture_orders]);
+            };
+            expect(outcome(MISSING)).toBe(outcome(HOME_ID));
+            expect(outcome(SOURCE_ID)).toBe(outcome(HOME_ID));
+        });
+
+        it('a recall with no own-corps front cell in the home municipality has no target: no march and no authority', () => {
+            const world = surplusLineWorld();
+            world.state.military.formations!.b_home!.home_osid = 'op:elsewhere:x';
+            const ctx = makeMarchContext(world, 'b_home', directiveOf(recalled));
+            evaluateSectorMarch(ctx);
+            expect(ctx.result.column_march_orders.b_home).toBeUndefined();
+            world.state.military.corps_command = { [CORPS_ID]: { directive: directiveOf(recalled) } } as any;
+            const brigade = world.state.military.formations!.b_home!;
+            expect(isMovementAuthorizedByCorpsReassignment(world.state, brigade, SRC_REAR, world.adjacency as Map<string, string[]>)).toBe(false);
+        });
+
+        it('scope authority and dig-in release: toward the home cell only, whatever sector id the entry names', () => {
+            for (const id of [HOME_ID, MISSING, SOURCE_ID]) {
+                const world = makeWorld({
+                    brigades: [
+                        { id: 'b_home', at: SRC_REAR, home: HOME_F1, sector: SOURCE_ID, tier: 'rear' },
+                        { id: 'b_src', at: SRC_F2, home: SRC_F2, sector: SOURCE_ID },
+                        { id: 'b_h', at: NEAR_F1, home: NEAR_F1, sector: HOME_ID },
+                    ],
+                });
+                world.state.military.corps_command = { [CORPS_ID]: { directive: directiveOf(withId(id)) } } as any;
+                const brigade = world.state.military.formations!.b_home!;
+                const adjacency = world.adjacency as Map<string, string[]>;
+                expect(isMovementAuthorizedByCorpsReassignment(world.state, brigade, R1, adjacency), id).toBe(true);
+                expect(isMovementAuthorizedByCorpsReassignment(world.state, brigade, SRC_F2, adjacency), id).toBe(false);
+                expect(isEmptySectorReliefColumnOrder(world.state, brigade, R1, adjacency), id).toBe(true);
+            }
+        });
+
+        it('an empty-sector relief (no home_recall) still reads its sector id: a re-numbered id gives it no authority', () => {
+            const world = makeWorld({
+                brigades: [
+                    { id: 'b_home', at: SRC_REAR, home: HOME_F1, sector: SOURCE_ID, tier: 'rear' },
+                    { id: 'b_src', at: SRC_F2, home: SRC_F2, sector: SOURCE_ID },
+                ],
+            });
+            const brigade = world.state.military.formations!.b_home!;
+            const adjacency = world.adjacency as Map<string, string[]>;
+            world.state.military.corps_command = { [CORPS_ID]: { directive: directiveOf(emptyRelief) } } as any;
+            expect(isMovementAuthorizedByCorpsReassignment(world.state, brigade, R1, adjacency)).toBe(true);
+            world.state.military.corps_command = { [CORPS_ID]: { directive: directiveOf({ ...emptyRelief, to_sector_id: MISSING }) } } as any;
+            expect(isMovementAuthorizedByCorpsReassignment(world.state, brigade, R1, adjacency)).toBe(false);
+        });
+
+        it('correction step: an off-front recall transit is kept although its entry names a re-numbered sector', () => {
+            const world = makeWorld({
+                brigades: [
+                    { id: 'b_home', at: SRC_REAR, home: HOME_F1, sector: SOURCE_ID, tier: 'rear' },
+                    { id: 'b_src', at: SRC_F2, home: SRC_F2, sector: SOURCE_ID },
+                    { id: 'b_h', at: NEAR_F1, home: NEAR_F1, sector: HOME_ID },
+                ],
+            });
+            const { state } = world;
+            state.military.corps_command = { [CORPS_ID]: { directive: directiveOf(withId(MISSING)) } } as any;
+            state.military.brigade_movement_state = {
+                b_home: {
+                    status: 'in_transit',
+                    stance: 'column',
+                    destination_sids: [HOME_F1],
+                    path: [SRC_REAR, R1, R2, R3, NEAR_F1, HOME_F1],
+                    turns_remaining: 2,
+                    owner: 'bot_discretionary',
+                },
+            } as any;
+            correctTransitStates(state, world.adjacency as Map<string, string[]>);
+            expect(state.military.brigade_movement_state?.b_home?.destination_sids).toEqual([HOME_F1]);
+            expect(state.military.brigade_movement_orders?.b_home).toBeUndefined();
+        });
+
+        it('the full loop arrives on the home cell when every recall entry names a sector id that no longer resolves', () => {
+            renumberRecalls = true;
+            try {
+                for (const make of [surplusLineWorld, ozrenWorld]) {
+                    const world = make();
+                    const trail = runUntil(world, 'b_home', HOME_F1, 12);
+                    const text = trail.join('\n');
+                    expect(world.state.military.formations!.b_home!.location_osid, text).toBe(HOME_F1);
+                    for (const line of trail.slice(0, -1)) expect(line, text).toMatch(/b_home->sector:corps_a:renumbered:\d+\*\^/);
+                }
+                // A dug-in line brigade too (the dig-in release reads the same derived target).
+                const dug = makeWorld({
+                    brigades: [
+                        { id: 'b_home', at: SRC_F1, home: HOME_F1, sector: SOURCE_ID, posture: 'dig_in', digIn: 0.8 },
+                        { id: 'b_src', at: SRC_F2, home: SRC_F2, sector: SOURCE_ID },
+                        { id: 'b_h', at: NEAR_F1, home: NEAR_F1, sector: HOME_ID },
+                    ],
+                });
+                const trail = runUntil(dug, 'b_home', HOME_F1, 12);
+                expect(dug.state.military.formations!.b_home!.location_osid, trail.join('\n')).toBe(HOME_F1);
+            } finally {
+                renumberRecalls = false;
+            }
+        });
+
+        it('renewal is by purpose: only last turn\'s RECALL entry is renewed, not an empty-sector relief heading home', () => {
+            const inTransitHome = (prior: ReassignEntry) => {
+                const world = surplusLineWorld();
+                world.state.military.corps_command = { [CORPS_ID]: { directive: directiveOf(prior) } } as any;
+                world.state.military.brigade_movement_state = {
+                    b_home: {
+                        status: 'in_transit', stance: 'column', destination_sids: [HOME_F1],
+                        path: [SRC_F1, SRC_F2, SRC_REAR, R1, R2, R3, NEAR_F1, HOME_F1], turns_remaining: 3, owner: 'bot_discretionary',
+                    },
+                } as any;
+                return world;
+            };
+            expect(reassignments(inTransitHome(withId(MISSING)))).toEqual([recalled]);
+            // A prior empty-sector relief to home is not renewed as a recall, and no one else is chosen
+            // while it marches (one at a time).
+            expect(reassignments(inTransitHome(emptyRelief))).toEqual([]);
+        });
     });
 
     it('determinism: the same input twice gives identical orders and an identical march', () => {

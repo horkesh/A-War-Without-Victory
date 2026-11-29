@@ -1897,7 +1897,7 @@ function buildSectorReassignmentOrders(
         }
     }
 
-    const orders: Array<{ brigade_id: string; to_sector_id: string; empty_sector_relief?: true }> = directRelief.map((relief) => ({
+    const orders: Array<{ brigade_id: string; to_sector_id: string; empty_sector_relief?: true; home_recall?: true }> = directRelief.map((relief) => ({
         brigade_id: relief.brigade_id,
         to_sector_id: relief.to_sector_id,
         empty_sector_relief: true as const,
@@ -1905,7 +1905,14 @@ function buildSectorReassignmentOrders(
     const orderedBrigades = new Set(orders.map((order) => order.brigade_id));
     for (const relief of homeRelief) {
         if (orderedBrigades.has(relief.brigade_id)) continue;
-        orders.push({ brigade_id: relief.brigade_id, to_sector_id: relief.to_sector_id, empty_sector_relief: true as const });
+        // §99 (j): `home_recall` tells every consumer to derive the target from the brigade; the
+        // sector id is informational only (it is re-numbered after corps orders).
+        orders.push({
+            brigade_id: relief.brigade_id,
+            to_sector_id: relief.to_sector_id,
+            empty_sector_relief: true as const,
+            home_recall: true as const,
+        });
         orderedBrigades.add(relief.brigade_id);
     }
 

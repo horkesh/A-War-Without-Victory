@@ -1073,11 +1073,17 @@ export interface CorpsDirective {
          * Set on a relief march the corps commander has committed: an empty-sector relief
          * (computeEmptySectorReliefReassignments) or a home-sector recall of a displaced brigade
          * (computeHomeSectorReliefReassignments, DISPLACED-LINE-NO-RETURN, ruling §90). Its march
-         * releases a dug-in donor, like an operation-authorized order (package P2 step 1), and the
-         * sector march aims it at the target sector's front cells in the brigade's home
-         * municipality when there are any.
+         * releases a dug-in donor, like an operation-authorized order (package P2 step 1).
          */
         empty_sector_relief?: true;
+        /**
+         * DISPLACED-LINE-NO-RETURN (rulings §90, §99 (j), §100): set, with `empty_sector_relief`, on
+         * a home-sector recall. Its target is derived from the brigade at every consumer (its corps's
+         * front cells in its home municipality, `homeRecallTargetOsids`), so `to_sector_id` is NOT
+         * read for it: sector ids are re-numbered after corps orders. Optional; absent on every
+         * other entry and in older saves (no recall then).
+         */
+        home_recall?: true;
     }>;
 }
 

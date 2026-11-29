@@ -36,6 +36,7 @@ import { isSectorRosterEligibleFormation } from '../sector_roster_eligibility.js
 import { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } from '../brigade_assignment.js';
 import { stableSectorKey } from '../sector_intel.js';
 import { munFromOsid } from '../osid_adjacency.js';
+import { homeRecallTargetOsidsFromSectors } from '../brigade_routine_scope.js';
 import type {
     CommanderBeliefState,
     CommanderBriefing,
@@ -506,16 +507,19 @@ export function computeEmptySectorReliefReassignments(
  * commander recalls a displaced brigade to its home sector when the home sector needs it (the
  * deficit gate). T1 intent only, like the empty-sector relief: the normal sector march and column
  * movement perform the move, and its entries carry `empty_sector_relief: true` (emit.ts) so a
- * dug-in brigade may march and the correction step keeps the march.
+ * dug-in brigade may march and the correction step keeps the march, plus `home_recall: true`
+ * (§99 (j), §100): every consumer then derives the target from the brigade (its corps's front cells
+ * in its home municipality, `homeRecallTargetOsidsFromSectors`) and never reads `to_sector_id`,
+ * which is re-numbered after corps orders.
  *
  * - HOME SECTOR of a brigade: the own-corps sector with the most front cells in the municipality
  *   of its `home_osid`; ties by higher threat, then sector id. No such sector, no recall.
  * - TRIGGER: the home sector is at or under its minimum line, or its threat is over 250.
  * - CANDIDATES: the corps's brigades whose home sector it is, rostered in another sector (any
  *   tier), not standing on the home sector's front, not pinned by the player, in no operation, not
- *   disrupted, not on loan, under no order and not moving, and reachable (enclave rule and
- *   friendly distance within the relief's reach) to the home sector's front cells IN THE HOME
- *   MUNICIPALITY.
+ *   disrupted, not on loan, under no order and not moving, not already on a recall target cell, and
+ *   reachable (enclave rule and friendly distance within the relief's reach) to the recall target:
+ *   the corps's front cells IN THE HOME MUNICIPALITY.
  * - RELEASE (`canReleaseHomeRecallDonor`): rear and reserve brigades always; a line brigade as
  *   `canReleaseReliefDonor` rules (source above its minimum line, threat <= 250), OR (§97) when the
  *   home sector is over threat 250, the source is at or under 250, and the source keeps at least one
@@ -525,9 +529,10 @@ export function computeEmptySectorReliefReassignments(
  * - ORDER OF CHOICE: rear, reserve, line; then not dug in before dug in (least dug-in first); then
  *   distance; then id (the relief's own sort).
  * - ONE AT A TIME, RENEWED: while one of the home sector's own brigades has an order or a transit
- *   into its front (or the empty-sector relief sent one there this pass), no one else is chosen.
- *   The one that last turn's directive ordered as a relief (`empty_sector_relief` entry under any
- *   sector id: ids do not survive a turn) gets its entry again every turn until it arrives, with
+ *   into its front or its recall target (or the empty-sector relief sent one there this pass), no
+ *   one else is chosen. The one that last turn's directive ordered as a RECALL (`home_recall` entry
+ *   under any sector id: ids do not survive a turn) and whose march still heads into its recall
+ *   target gets its entry again every turn until it arrives, with
  *   the gates its march does not cause re-run (operation, disrupted, loan, a line source at threat
  *   <= 250). A brigade the empty-sector relief already reserved (including ERC renewal) is never
  *   emitted twice.
@@ -612,11 +617,24 @@ export function computeHomeSectorReliefReassignments(
     );
     const digInRank = (brigade: FormationState): number =>
         (brigade.posture === 'dig_in' || pendingDigIn.has(brigade.id)) ? 1 + (brigade.dig_in_progress ?? 0) : 0;
-    const priorRelief = new Set<FormationId>(
+    // Renewal by purpose (§99 (j)): only last turn's RECALL entries (`home_recall`), under any sector
+    // id (ids do not survive a turn). A prior empty-sector relief is ERC's to renew, not the recall's.
+    const priorRecall = new Set<FormationId>(
         (state.military.corps_command?.[briefing.corps_id]?.directive?.sector_reassignment_orders ?? [])
-            .filter((entry) => entry.empty_sector_relief === true)
+            .filter((entry) => entry.empty_sector_relief === true && entry.home_recall === true)
             .map((entry) => entry.brigade_id),
     );
+    // The recall's target, derived from the brigade exactly as every consumer derives it
+    // (`homeRecallTargetOsidsFromSectors`): its corps's front cells in its home municipality.
+    const recallCellsById = new Map<FormationId, Set<string>>();
+    const recallCellsOf = (brigade: FormationState): Set<string> => {
+        let cells = recallCellsById.get(brigade.id);
+        if (!cells) {
+            cells = homeRecallTargetOsidsFromSectors(corpsSectors, brigade);
+            recallCellsById.set(brigade.id, cells);
+        }
+        return cells;
+    };
     const headsInto = (brigadeId: FormationId, cells: ReadonlySet<string>, authoredCounts: boolean): boolean => {
         const order = orders[brigadeId];
         if (order && (authoredCounts || order.owner !== 'authored_preplanned')
@@ -667,14 +685,15 @@ export function computeHomeSectorReliefReassignments(
 
         // One at a time: the empty-sector relief already sent one of its own brigades here.
         if (own.some((brigade) => emptyReliefTarget.get(brigade.id) === homeSector.sector_id)) continue;
-        const inFlight = own.filter((brigade) =>
-            brigade.location_osid != null
-            && !homeFront.has(brigade.location_osid)
-            && headsInto(brigade.id, homeFront, true));
+        const inFlight = own.filter((brigade) => {
+            const location = brigade.location_osid;
+            if (location == null || homeFront.has(location) || recallCellsOf(brigade).has(location)) return false;
+            return headsInto(brigade.id, homeFront, true) || headsInto(brigade.id, recallCellsOf(brigade), true);
+        });
         if (inFlight.length > 0) {
             const renewed = inFlight.find((brigade) => {
-                if (!priorRelief.has(brigade.id) || reservedDonors.has(brigade.id) || isUnfit(brigade)) return false;
-                if (!headsInto(brigade.id, homeFront, false)) return false;
+                if (!priorRecall.has(brigade.id) || reservedDonors.has(brigade.id) || isUnfit(brigade)) return false;
+                if (!headsInto(brigade.id, recallCellsOf(brigade), false)) return false;
                 const placement = placements.get(brigade.id);
                 return !(placement && placement.tier === 2 && placement.sector.threat_ratio > 250);
             });
@@ -696,7 +715,7 @@ export function computeHomeSectorReliefReassignments(
         const candidates = own
             .filter((brigade) => {
                 const location = brigade.location_osid;
-                if (!location || homeFront.has(location)) return false;
+                if (!location || homeFront.has(location) || recallCellsOf(brigade).has(location)) return false;
                 if (reservedDonors.has(brigade.id) || isUnfit(brigade)) return false;
                 if (playerPins[brigade.id]) return false;
                 if (orders[brigade.id]) return false;
@@ -708,9 +727,8 @@ export function computeHomeSectorReliefReassignments(
             })
             .map((brigade) => {
                 const origin = brigade.location_osid!;
-                const homeCells = frontByMunicipality.get(homeSector.sector_id)?.get(munFromOsid(brigade.home_osid!)!) ?? [];
                 let distance = -1;
-                for (const target of homeCells) {
+                for (const target of [...recallCellsOf(brigade)].sort(strictCompare)) {
                     if (!isEnclaveMovementDestinationAllowed(brigade, origin, target)) continue;
                     const candidateDistance = spatialFriendlyDistance(
                         briefing.spatial,
