@@ -229,24 +229,43 @@ function hasPendingReliefForTargets(
 }
 
 /**
- * The corps's own brigade whose untagged column order or transit already heads into
- * `targetOsids` (a committed relief march; the bot tags it `bot_discretionary`), for renewal.
- * Operation participants, brigades already reserved this pass, and an authored pre-planned
- * concentration (another authority) are not renewed.
+ * The corps's own brigade whose relief march into `targetOsids` THIS directive ordered last turn,
+ * for renewal (rulings §94, §95, ERC-2). The prior turn's directive (still in state: the commander
+ * writes the new one after deciding) must hold {brigade, `targetSectorId`, empty_sector_relief:
+ * true}, so a reserve march, home return, staging move or player order into the same front is not
+ * renewed. The donor gates the march itself does not cause are re-run: not disrupted, not on elite
+ * loan, and a line donor's sector at threat <= 250. The line-floor re-test is skipped: the donor's
+ * own departure fails it, and re-testing it recreates the cancellation. Operation participants,
+ * brigades already reserved this pass, and an authored pre-planned concentration (another
+ * authority) are not renewed.
  */
 function findCommittedReliefBrigade(
     briefing: CommanderBriefing,
+    targetSectorId: string,
     targetOsids: ReadonlySet<string>,
     operationParticipants: ReadonlySet<FormationId>,
     reservedDonors: ReadonlySet<FormationId>,
+    placements: ReadonlyMap<FormationId, ReliefDonorPlacement>,
 ): FormationId | null {
     const state = briefing.state_ref;
     if (!state) return null;
     const orders = state.military.brigade_movement_orders ?? {};
     const movement = state.military.brigade_movement_state ?? {};
+    const priorRelief = new Set<FormationId>(
+        (state.military.corps_command?.[briefing.corps_id]?.directive?.sector_reassignment_orders ?? [])
+            .filter((entry) => entry.empty_sector_relief === true && entry.to_sector_id === targetSectorId)
+            .map((entry) => entry.brigade_id),
+    );
     const candidates = briefing.brigades
         .filter((brigade) => brigade.faction === briefing.faction && brigade.corps_id === briefing.corps_id)
+        .filter((brigade) => priorRelief.has(brigade.id))
         .filter((brigade) => !operationParticipants.has(brigade.id) && !reservedDonors.has(brigade.id))
+        .filter((brigade) => !((brigade.disrupted_turns ?? 0) > 0 || brigade.disrupted === true))
+        .filter((brigade) => !brigade.elite_loan_state?.on_loan)
+        .filter((brigade) => {
+            const placement = placements.get(brigade.id);
+            return !(placement && placement.tier === 2 && placement.sector.threat_ratio > 250);
+        })
         .filter((brigade) => {
             const order = orders[brigade.id];
             if (order && order.owner !== 'authored_preplanned'
@@ -377,9 +396,12 @@ export function computeEmptySectorReliefReassignments(
             // EMPTY-RELIEF-CANCELLED (ruling §90, Fable 15 appendix B test 1): the directive is
             // rebuilt every turn, and the correction step deletes the march of a line brigade
             // standing on its own front once its entry is gone. So a committed relief march is
-            // renewed: the corps's own brigade already marching into this front gets its entry
-            // again, and no one else is chosen. One per sector; lowest id first.
-            const renewed = findCommittedReliefBrigade(briefing, targetOsids, operationParticipants, reservedDonors);
+            // renewed: the corps's own brigade that last turn's directive sent here as this relief,
+            // and that is still marching in, gets its entry again; no one else is chosen. One per
+            // sector; lowest id first (ERC-2, §95).
+            const renewed = findCommittedReliefBrigade(
+                briefing, targetSector.sector_id, targetOsids, operationParticipants, reservedDonors, placements,
+            );
             if (renewed) {
                 reservedDonors.add(renewed);
                 results.push({

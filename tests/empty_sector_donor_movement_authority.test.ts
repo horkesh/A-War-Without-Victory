@@ -724,48 +724,130 @@ describe('empty reachable same-corps sector donor movement authority', () => {
         expect(state.military.formations!.donor_brigade!.location_osid, trail.join('\n')).toBe(EMPTY_FRONT);
     });
 
-    it('EMPTY-RELIEF-CANCELLED: the renewal names only the corps brigade already marching in; never an operation participant or an authored march', () => {
+    // EMPTY-RELIEF-CANCELLED, ERC-2 (rulings §94, §95): only a relief the commander itself ordered
+    // is renewed, i.e. the PRIOR turn's directive carries {brigade, this target sector,
+    // empty_sector_relief: true}. The gates the march itself does not cause (donor threat, disrupted,
+    // elite loan) are re-run; the line-floor re-test is skipped, because the donor's own departure
+    // fails it and re-testing it recreates the cancellation.
+    type ReassignEntry = { brigade_id: string; to_sector_id: string; empty_sector_relief?: true };
+    const priorDirective = (state: GameState, entries: ReassignEntry[], extra: Record<string, unknown> = {}) => {
+        state.military.corps_command = {
+            [CORPS_ID]: { directive: { sector_reassignment_orders: entries }, ...extra },
+        } as any;
+    };
+    const reliefEntry = (fixture: ReturnType<typeof makeFixture>, brigadeId: string): ReassignEntry =>
+        ({ brigade_id: brigadeId, to_sector_id: fixture.emptySector.sector_id, empty_sector_relief: true });
+    const renewedIds = (briefing: ReturnType<typeof makeBriefing>) =>
+        computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id);
+
+    it('ERC-2: a relief march the prior directive ordered is renewed; never an operation participant or an authored march', () => {
         const fixture = makeFixture();
         const state = makePipelineState(fixture);
         const briefing = makeBriefing(fixture, state);
         const march = { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const };
 
         state.military.brigade_movement_orders = { donor_brigade_second: march };
-        expect(computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id))
-            .toEqual(['donor_brigade_second']);
+        priorDirective(state, [reliefEntry(fixture, 'donor_brigade_second')]);
+        expect(renewedIds(briefing)).toEqual(['donor_brigade_second']);
 
-        state.military.corps_command = {
-            [CORPS_ID]: { active_operations: [{ participating_brigades: ['donor_brigade_second'] }] },
-        } as any;
-        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
+        priorDirective(state, [reliefEntry(fixture, 'donor_brigade_second')], {
+            active_operations: [{ participating_brigades: ['donor_brigade_second'] }],
+        });
+        expect(renewedIds(briefing)).toEqual([]);
 
-        state.military.corps_command = {} as any;
+        priorDirective(state, [reliefEntry(fixture, 'donor_brigade_second')]);
         state.military.brigade_movement_orders = {
             donor_brigade_second: { ...march, owner: 'authored_preplanned' as const },
         };
-        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
+        expect(renewedIds(briefing)).toEqual([]);
     });
 
-    it('EMPTY-RELIEF-CANCELLED: an in-transit relief is renewed, the lowest id wins when two march in, and an authored transit is not renewed', () => {
+    it('ERC-2: an ordered in-transit relief is renewed, the lowest id wins when two ordered reliefs march in, and an authored transit is not renewed', () => {
         const fixture = makeFixture();
         const state = makePipelineState(fixture);
         const briefing = makeBriefing(fixture, state);
         const transit = (owner?: 'bot_discretionary' | 'authored_preplanned') =>
             ({ status: 'in_transit', destination_sids: [EMPTY_FRONT], ...(owner ? { owner } : {}) }) as any;
+        priorDirective(state, [reliefEntry(fixture, 'donor_brigade'), reliefEntry(fixture, 'donor_brigade_second')]);
 
         state.military.brigade_movement_state = { donor_brigade_second: transit() };
-        expect(computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id))
-            .toEqual(['donor_brigade_second']);
+        expect(renewedIds(briefing)).toEqual(['donor_brigade_second']);
 
         state.military.brigade_movement_orders = {
             donor_brigade: { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const },
         };
-        const twice = computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id);
+        const twice = renewedIds(briefing);
         expect(twice).toEqual(['donor_brigade']);
-        expect(computeEmptySectorReliefReassignments(briefing).map((entry) => entry.brigade_id)).toEqual(twice);
+        expect(renewedIds(briefing)).toEqual(twice);
 
         state.military.brigade_movement_orders = {};
         state.military.brigade_movement_state = { donor_brigade_second: transit('authored_preplanned') };
-        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
+        expect(renewedIds(briefing)).toEqual([]);
+    });
+
+    it('ERC-2 (the §94 CAC seat counter-cases): a march into the empty front that the prior directive did not order as THIS relief is not renewed', () => {
+        const fixture = makeFixture();
+        const state = makePipelineState(fixture);
+        const briefing = makeBriefing(fixture, state);
+        const into = (owner?: 'bot_discretionary') =>
+            ({ ...createColumnMovementOrder(EMPTY_FRONT), ...(owner ? { owner } : {}) }) as any;
+        const cases: Array<[string, ReassignEntry[], unknown]> = [
+            ['reserve march (bot march, no relief entry)', [], into('bot_discretionary')],
+            ['home return (bot march, no relief entry)', [], into('bot_discretionary')],
+            ['non-participant staging (bot march, no relief entry)', [], into('bot_discretionary')],
+            ['owner-less player order', [], into()],
+            ['unflagged density reassignment to this sector',
+                [{ brigade_id: 'donor_brigade_second', to_sector_id: fixture.emptySector.sector_id }], into('bot_discretionary')],
+            ['relief entry to another sector',
+                [{ brigade_id: 'donor_brigade_second', to_sector_id: fixture.donorSector.sector_id, empty_sector_relief: true }],
+                into('bot_discretionary')],
+            ['another brigade holds the relief entry', [reliefEntry(fixture, 'donor_brigade')], into('bot_discretionary')],
+        ];
+        for (const [label, entries, order] of cases) {
+            priorDirective(state, entries);
+            state.military.brigade_movement_orders = { donor_brigade_second: order as any };
+            expect(renewedIds(briefing), label).toEqual([]);
+        }
+        // An owner-less transit into the front with no relief entry is not renewed either.
+        priorDirective(state, []);
+        state.military.brigade_movement_orders = {};
+        state.military.brigade_movement_state = {
+            donor_brigade_second: { status: 'in_transit', destination_sids: [EMPTY_FRONT] } as any,
+        };
+        expect(renewedIds(briefing)).toEqual([]);
+    });
+
+    it('ERC-2: the donor threat, disrupted and elite-loan gates are re-run at renewal; the line floor is not', () => {
+        const march = { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const };
+        const setUp = () => {
+            const fixture = makeFixture();
+            const state = makePipelineState(fixture);
+            state.military.brigade_movement_orders = { donor_brigade_second: march };
+            priorDirective(state, [reliefEntry(fixture, 'donor_brigade_second')]);
+            return { fixture, briefing: makeBriefing(fixture, state) };
+        };
+
+        let s = setUp();
+        s.fixture.donorSector.threat_ratio = 251;
+        expect(renewedIds(s.briefing)).toEqual([]);
+        s.fixture.donorSector.threat_ratio = 250;
+        expect(renewedIds(s.briefing)).toEqual(['donor_brigade_second']);
+
+        s = setUp();
+        (s.fixture.formations.donor_brigade_second as any).disrupted_turns = 1;
+        expect(renewedIds(s.briefing)).toEqual([]);
+
+        s = setUp();
+        (s.fixture.formations.donor_brigade_second as any).disrupted = true;
+        expect(renewedIds(s.briefing)).toEqual([]);
+
+        s = setUp();
+        (s.fixture.formations.donor_brigade_second as any).elite_loan_state = { on_loan: true };
+        expect(renewedIds(s.briefing)).toEqual([]);
+
+        // The donor sector at its minimum line (the departure's own effect): still renewed.
+        s = setUp();
+        s.fixture.donorSector.assigned_brigade_ids = ['donor_brigade_second'];
+        expect(renewedIds(s.briefing)).toEqual(['donor_brigade_second']);
     });
 });
