@@ -230,10 +230,11 @@ function hasPendingReliefForTargets(
 
 /**
  * The corps's own brigade whose relief march into `targetOsids` THIS directive ordered last turn,
- * for renewal (rulings §94, §95, ERC-2). The prior turn's directive (still in state: the commander
- * writes the new one after deciding) must hold {brigade, `targetSectorId`, empty_sector_relief:
- * true}, so a reserve march, home return, staging move or player order into the same front is not
- * renewed. The donor gates the march itself does not cause are re-run: not disrupted, not on elite
+ * for renewal (rulings §94, §95, §97; ERC-3). The prior turn's directive (still in state: the
+ * commander writes the new one after deciding) must hold an `empty_sector_relief: true` entry for
+ * the brigade, and its order or transit must head into `targetOsids`, so a reserve march, home
+ * return, staging move or player order into the same front is not renewed. The entry's
+ * `to_sector_id` is not matched: sector ids do not survive a turn (Fable 16). The donor gates the march itself does not cause are re-run: not disrupted, not on elite
  * loan, and a line donor's sector at threat <= 250. The line-floor re-test is skipped: the donor's
  * own departure fails it, and re-testing it recreates the cancellation. Operation participants,
  * brigades already reserved this pass, and an authored pre-planned concentration (another
@@ -241,7 +242,6 @@ function hasPendingReliefForTargets(
  */
 function findCommittedReliefBrigade(
     briefing: CommanderBriefing,
-    targetSectorId: string,
     targetOsids: ReadonlySet<string>,
     operationParticipants: ReadonlySet<FormationId>,
     reservedDonors: ReadonlySet<FormationId>,
@@ -253,7 +253,7 @@ function findCommittedReliefBrigade(
     const movement = state.military.brigade_movement_state ?? {};
     const priorRelief = new Set<FormationId>(
         (state.military.corps_command?.[briefing.corps_id]?.directive?.sector_reassignment_orders ?? [])
-            .filter((entry) => entry.empty_sector_relief === true && entry.to_sector_id === targetSectorId)
+            .filter((entry) => entry.empty_sector_relief === true)
             .map((entry) => entry.brigade_id),
     );
     const candidates = briefing.brigades
@@ -396,11 +396,11 @@ export function computeEmptySectorReliefReassignments(
             // EMPTY-RELIEF-CANCELLED (ruling §90, Fable 15 appendix B test 1): the directive is
             // rebuilt every turn, and the correction step deletes the march of a line brigade
             // standing on its own front once its entry is gone. So a committed relief march is
-            // renewed: the corps's own brigade that last turn's directive sent here as this relief,
-            // and that is still marching in, gets its entry again; no one else is chosen. One per
-            // sector; lowest id first (ERC-2, §95).
+            // renewed: the corps's own brigade that last turn's directive sent as a relief, and that
+            // is still marching into this front, gets its entry again; no one else is chosen. One per
+            // sector; lowest id first (ERC-3, §97).
             const renewed = findCommittedReliefBrigade(
-                briefing, targetSector.sector_id, targetOsids, operationParticipants, reservedDonors, placements,
+                briefing, targetOsids, operationParticipants, reservedDonors, placements,
             );
             if (renewed) {
                 reservedDonors.add(renewed);

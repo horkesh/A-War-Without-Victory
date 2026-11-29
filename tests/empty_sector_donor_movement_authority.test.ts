@@ -724,11 +724,13 @@ describe('empty reachable same-corps sector donor movement authority', () => {
         expect(state.military.formations!.donor_brigade!.location_osid, trail.join('\n')).toBe(EMPTY_FRONT);
     });
 
-    // EMPTY-RELIEF-CANCELLED, ERC-2 (rulings §94, §95): only a relief the commander itself ordered
-    // is renewed, i.e. the PRIOR turn's directive carries {brigade, this target sector,
-    // empty_sector_relief: true}. The gates the march itself does not cause (donor threat, disrupted,
-    // elite loan) are re-run; the line-floor re-test is skipped, because the donor's own departure
-    // fails it and re-testing it recreates the cancellation.
+    // EMPTY-RELIEF-CANCELLED, ERC-3 (rulings §94, §95, §97; Fable 16 appendix A): only a relief the
+    // commander itself ordered is renewed, i.e. the PRIOR turn's directive carries an
+    // empty_sector_relief entry for the brigade AND its pending march heads into this front's cells.
+    // The entry's to_sector_id is NOT matched: sector ids do not survive a turn (erc2 under-renewed).
+    // The gates the march itself does not cause (donor threat, disrupted, elite loan) are re-run; the
+    // line-floor re-test is skipped, because the donor's own departure fails it and re-testing it
+    // recreates the cancellation.
     type ReassignEntry = { brigade_id: string; to_sector_id: string; empty_sector_relief?: true };
     const priorDirective = (state: GameState, entries: ReassignEntry[], extra: Record<string, unknown> = {}) => {
         state.military.corps_command = {
@@ -798,9 +800,6 @@ describe('empty reachable same-corps sector donor movement authority', () => {
             ['owner-less player order', [], into()],
             ['unflagged density reassignment to this sector',
                 [{ brigade_id: 'donor_brigade_second', to_sector_id: fixture.emptySector.sector_id }], into('bot_discretionary')],
-            ['relief entry to another sector',
-                [{ brigade_id: 'donor_brigade_second', to_sector_id: fixture.donorSector.sector_id, empty_sector_relief: true }],
-                into('bot_discretionary')],
             ['another brigade holds the relief entry', [reliefEntry(fixture, 'donor_brigade')], into('bot_discretionary')],
         ];
         for (const [label, entries, order] of cases) {
@@ -814,6 +813,32 @@ describe('empty reachable same-corps sector donor movement authority', () => {
         state.military.brigade_movement_state = {
             donor_brigade_second: { status: 'in_transit', destination_sids: [EMPTY_FRONT] } as any,
         };
+        expect(renewedIds(briefing)).toEqual([]);
+    });
+
+    it('ERC-3 (Fable 16 appendix A test 1): the target sector id changes between the two turns; the ordered relief is still renewed', () => {
+        const fixture = makeFixture();
+        const state = makePipelineState(fixture);
+        const briefing = makeBriefing(fixture, state);
+        state.military.brigade_movement_orders = {
+            donor_brigade_second: { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const },
+        };
+        // Last turn the same front was keyed under another sector id (sectors re-key every turn).
+        priorDirective(state, [{ brigade_id: 'donor_brigade_second', to_sector_id: 'sector:corps_a:empty_last_turn', empty_sector_relief: true }]);
+        expect(renewedIds(briefing)).toEqual(['donor_brigade_second']);
+    });
+
+    it('ERC-3 (Fable 16 appendix A test 2): a brigade with a prior relief entry whose march heads into another front is not renewed for this one', () => {
+        const fixture = makeFixture();
+        const state = makePipelineState(fixture);
+        const briefing = makeBriefing(fixture, state);
+        state.military.brigade_movement_orders = {
+            // Keeps this front pending (a march in with no relief entry), so the renewal branch runs.
+            donor_brigade: { ...createColumnMovementOrder(EMPTY_FRONT), owner: 'bot_discretionary' as const },
+            // Holds a relief entry, but marches to a cell outside this front.
+            donor_brigade_second: { ...createColumnMovementOrder(ROUTE_MIDDLE), owner: 'bot_discretionary' as const },
+        };
+        priorDirective(state, [reliefEntry(fixture, 'donor_brigade_second')]);
         expect(renewedIds(briefing)).toEqual([]);
     });
 
