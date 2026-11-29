@@ -33,14 +33,18 @@
  *    2026-11-26). GATE rows fail the run (exit 1) at every merge, in both modes. SHAPE rows
  *    are printed and do not fail it: they are the calibration pass's target. TRIPWIRE rows
  *    fail it (exit 1, "hold and trace") when the shape drifts past bounds set from the 57
- *    runs measured in consult 10. The tier logic lives in tools/lib/farz_objective_gate.cjs.
+ *    runs measured in consult 10. §97 (2026-11-29) re-ruled the early leg: any Farz cell
+ *    falling before week 144 fails gate G4 in either mode (bound 0), and a fall in weeks
+ *    144-176 is shape row S2; the tripwire has no early leg. The tier logic lives in
+ *    tools/lib/farz_objective_gate.cjs.
  */
 const fs = require('fs');
 const path = require('path');
 const { classifyCombatCapture } = require('./lib/capture_provenance.cjs');
 const {
   checkFarzObjectiveCaptures, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
-  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, stoppingLineRows,
+  FARZ_EARLY_GATE_BEFORE_TURN, FARZ_EARLY_GATE_MAX_CELLS,
+  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFallGate, earlyFallShapeRows, stoppingLineRows,
   splitG1ExpectedRed,
   splitFarzExpectedRed,
   trippedLegIds,
@@ -372,7 +376,8 @@ const FARZ_GUARD_ENFORCED = !process.argv.includes('--no-farz-guard');
 // p.423; Uragan's enqueue/prestage turn is 177). An RBiH capture of a Farz cell in [160, 177) is
 // the early fall the guard exists to catch and fails that cell. The late 2nd/3rd Corps scans keep
 // their own start (LATE_SCAN_START, 160), so tightening P-A does not shrink them.
-// Under the §26 tiers the credit rows below are SHAPE; the early-fall SHAPE row reads every week.
+// Under the §26 tiers the credit rows below are SHAPE. §97: a fall before t144 is gate G4 (any week
+// from 0, either mode); a fall in t144-t176 is shape row S2.
 const FARZ_PA_WINDOW_START = FARZ_LIVENESS_TURN;
 const FARZ_EARLY_FALL_START = LATE_SCAN_START;
 // Emergent mode (GameStateMeta.decision_mode === 'emergent') credits any RBiH operation-owned
@@ -414,25 +419,25 @@ let farzGateBroken = 0;
 const eastRows = easternCaptureGate({ events, ref, factionOf, easternMuns: EASTERN_SURPLUS_MUNS });
 const ownershipRows = operationOwnershipGate({ events, battleById, cells: FARZ_CELLS, corpsOf });
 const liveness = farzLivenessGate({ cells: FARZ_CELLS, stateAt, farz, battles: battlesWithTurn, events, battleById });
-const early = earlyFarzFalls({ cells: FARZ_CELLS, events, battleById });
-const earlyCells = distinctCells(early);
+// §97: G4 is the early-fall gate (bound 0, before t144, no mode, no expected-red release); S2 is the
+// t144-t176 shape row.
+const earlyGate = earlyFallGate({ cells: FARZ_CELLS, events, battleById });
+const earlyShape = earlyFallShapeRows({ cells: FARZ_CELLS, events, battleById });
 const stopRows = stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns: EASTERN_SURPLUS_MUNS });
 const stopCells = distinctCells(stopRows);
 const anchors = anchorContract(runSummary);
 const heldOsids = FARZ_CELLS.filter(([, osid]) => at188[osid] === 'RBiH').map(([, osid]) => osid);
 const heldAt188 = heldOsids.length;
-const trips = receiptTripwire({ earlyCells, stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors });
+const trips = receiptTripwire({ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors });
 // §83/§84: dated EXPECTED-RED entries owned by named engine rows (lib: EXPECTED_RED). Exact match only.
-const earlyFirst = new Map();
-for (const r of early) if (!earlyFirst.has(r.osid) || r.turn < earlyFirst.get(r.osid)) earlyFirst.set(r.osid, r.turn);
 const farzX = splitFarzExpectedRed({
   mode: farzMode, livenessRows: liveness.rows,
-  trippedLegs: trippedLegIds({ earlyCells, stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors }),
+  trippedLegs: trippedLegIds({ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors }),
   legCells: {
-    TRIP_EARLY: [...earlyFirst].map(([cell, turn]) => ({ cell, turn })),
     TRIP_HELD_188: heldOsids.map((cell) => ({ cell, turn: 188 })),
   },
 });
+const opLabel = (ids) => (ids.length ? ids.join('+') : 'none');
 const xr = (es) => `engine row ${[...new Set(es.map((e) => e.row))].join('+')} (${[...new Set(es.map((e) => e.ruling))].join('+')}, recorded ${[...new Set(es.map((e) => e.recorded))].join('+')})`;
 
 console.log('');
@@ -458,12 +463,19 @@ else {
 }
 console.log(`  G3 Farz liveness — an objective still not RBiH entering t${FARZ_LIVENESS_TURN}: the authored Farz starts (t${LATE_SCAN_START}+) with its roster; Farz/Uragan attacks it or an operation takes it`);
 if (farz.provisional) console.log('    (Farz has no AAR yet: still in progress at the last turn; read from the live operation)');
-if (liveness.rows.length === 0) console.log(`    every objective was RBiH before t${FARZ_LIVENESS_TURN}; nothing to attack (see the early-fall row and the tripwire)`);
+if (liveness.rows.length === 0) console.log(`    every objective was RBiH before t${FARZ_LIVENESS_TURN}; nothing to attack (see G4 and the S2 early-fall row)`);
 for (const r of liveness.rows) {
   console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : farzX.g3.expected ? `RED-EXPECTED ${r.reason} — ${xr(farzX.g3.entries)}; NOT green, expires when that row lands` : `*** ${r.reason.toUpperCase()} ***`}`);
 }
 if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
 for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; the PR that resolves ${x.row} removes it)`);
+// §97: no mode, no expected-red release. Main's own emergent Brijesnica Donja fall (t133) is red here.
+console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism, either mode (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
+if (earlyGate.ok) console.log(`    no Farz cell fell before t${FARZ_EARLY_GATE_BEFORE_TURN} ** PASS **`);
+if (!earlyGate.ok) {
+  farzGateBroken++;
+  for (const r of earlyGate.rows) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) — fell before t${FARZ_EARLY_GATE_BEFORE_TURN}; do not merge ***`);
+}
 if (farzGateBroken > 0 && FARZ_GUARD_ENFORCED) breached = true;
 else if (farzGateBroken > 0) console.log(`  Farz gates NOT ENFORCED (--no-farz-guard): ${farzGateBroken} finding(s) above are informational.`);
 
@@ -476,10 +488,10 @@ console.log(`  S1 P1 — all four Ozren cells RBiH at w188: ${heldAt188}/${FARZ_
 for (const [name, osid] of FARZ_CELLS) {
   if (at188[osid] !== 'RBiH') { shapeRed++; console.log(`    ${name.padEnd(26)} ${String(at188[osid])}  -- SHAPE RED`); }
 }
-console.log(`  S2 early falls — a Farz cell taken before t${FARZ_LIVENESS_TURN}, any week: ${earlyCells.length} cell(s)`);
-for (const r of early) {
+console.log(`  S2 early falls — a Farz cell taken in t${FARZ_EARLY_GATE_BEFORE_TURN}-t${FARZ_LIVENESS_TURN - 1}, before the t${FARZ_LIVENESS_TURN} planning turn; recorded, not a merge bar (§97; earlier falls are G4): ${distinctCells(earlyShape).length} cell(s)`);
+for (const r of earlyShape) {
   shapeRed++;
-  console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'}${r.operation_ids.length ? ` (${r.operation_ids.join('+')})` : ''}  -- SHAPE RED`);
+  console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)})  -- SHAPE RED`);
 }
 console.log(`  S3 credit per cell (${farz.mode === 'emergent' ? 'emergent: any operation in the window' : 'historical: Farz, Uragan or the joint path'}, t${FARZ_PA_WINDOW_START}+)`);
 for (const row of farz.rows) {
@@ -504,7 +516,7 @@ console.log(`  shape rows red: ${shapeRed}`);
 
 // ── TRIPWIRE tier: hold and trace. ──
 console.log('');
-console.log(`OPERATION FARZ RECEIPTS — TRIPWIRE (bounds: early <= ${TRIPWIRE_BOUNDS.maxEarlyFarzCells}, stopping line <= ${TRIPWIRE_BOUNDS.maxStoppingLineCells}, held at w188 >= ${TRIPWIRE_BOUNDS.minFarzCellsAt188}, anchors >= ${TRIPWIRE_BOUNDS.minAnchorsPassed})`);
+console.log(`OPERATION FARZ RECEIPTS — TRIPWIRE (bounds: stopping line <= ${TRIPWIRE_BOUNDS.maxStoppingLineCells}, held at w188 >= ${TRIPWIRE_BOUNDS.minFarzCellsAt188}, anchors >= ${TRIPWIRE_BOUNDS.minAnchorsPassed}; the early leg is gate G4, §97)`);
 if (trips.length === 0) console.log('  within bounds ** PASS **');
 else if (farzX.trip.expected) for (const t of trips) console.log(`  RED-EXPECTED: ${t} [${farzX.trip.entries.map((e) => e.cell).join(', ')}] — ${xr(farzX.trip.entries)}; NOT within bounds, expires when that row lands`);
 else for (const t of trips) console.log(`  *** TRIPPED: ${t} — hold and trace ***`);

@@ -160,14 +160,14 @@ describe('Farz receipt tiers: early falls, anchors and the tripwire', () => {
         expect(gate.anchorContract({}).known).toBe(false);
     });
 
-    it('trips on each of the four bounds, and on an unknown anchor contract', () => {
-        const ok = { earlyCells: ['x'], stoppingCells: ['a', 'b', 'c'], farzCellsAt188: 3, anchors: { known: true, passed: 29, total: 31 } };
+    // §97: the early count leg retired; early falls are gate G4 and shape S2 (farz_early_gate_contract).
+    it('trips on each of the three bounds, and on an unknown anchor contract', () => {
+        const ok = { stoppingCells: ['a', 'b', 'c'], farzCellsAt188: 3, anchors: { known: true, passed: 29, total: 31 } };
         expect(gate.receiptTripwire(ok)).toEqual([]);
-        expect(gate.receiptTripwire({ ...ok, earlyCells: ['x', 'y'] })).toHaveLength(1);
         expect(gate.receiptTripwire({ ...ok, stoppingCells: ['a', 'b', 'c', 'd'] })).toHaveLength(1);
         expect(gate.receiptTripwire({ ...ok, farzCellsAt188: 2 })).toHaveLength(1);
         expect(gate.receiptTripwire({ ...ok, anchors: { known: true, passed: 28, total: 31 } })).toHaveLength(1);
         expect(gate.receiptTripwire({ ...ok, anchors: { known: false } })).toHaveLength(1);
-        expect(gate.TRIPWIRE_BOUNDS).toEqual({ maxEarlyFarzCells: 1, maxStoppingLineCells: 3, minFarzCellsAt188: 3, minAnchorsPassed: 29 });
+        expect(gate.TRIPWIRE_BOUNDS).toEqual({ maxStoppingLineCells: 3, minFarzCellsAt188: 3, minAnchorsPassed: 29 });
     });
 });

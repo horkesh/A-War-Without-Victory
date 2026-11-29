@@ -11,6 +11,8 @@ import { describe, expect, it } from 'vitest';
 // entries are deleted. Matching is exact and historical only. Entries print RED-EXPECTED, never
 // green, and an entry that does not fire is reported unused.
 // EXPIRY: the PR that resolves §81 deletes them.
+// §97 (2026-11-29): the tripwire's early count leg (TRIP_EARLY) retired, with its release history
+// (§67, §84, §94). TRIP_EARLY is no longer an expectable leg, and an entry naming it is rejected.
 const require = createRequire(import.meta.url);
 const gate = require('../tools/lib/farz_objective_gate.cjs');
 
@@ -26,7 +28,7 @@ const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed
     mode: 'historical',
     livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)],
     trippedLegs: [],
-    legCells: { TRIP_EARLY: [], TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) },
+    legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) },
     ...over,
 });
 const meta = { recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' };
@@ -41,9 +43,10 @@ describe('EXPECTED-RED list (§83, §84, §89): one shape across gates, equal to
             expect(Object.isFrozen(x)).toBe(true);
             expect(Object.keys(x).sort()).toEqual(['cell', 'gate', 'mode', 'recorded', 'row', 'ruling', 'turn']);
         }
-        // §89: no tripwire entries remain; §84's early-leg entries were never added (they do not fire).
+        // §89: no tripwire entries remain; §97 retired the early leg, so no TRIP_EARLY entry can exist.
         expect(gate.expectedRedFor('TRIP_HELD_188', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('TRIP_EARLY', 'emergent')).toEqual([]);
+        expect(gate.expectedRedFor('TRIP_EARLY', 'historical')).toEqual([]);
     });
 
     it('the exact historical case is red-expected on G3, and nothing else is used', () => {
@@ -68,28 +71,28 @@ describe('EXPECTED-RED list (§83, §84, §89): one shape across gates, equal to
     });
 
     it('any tripped leg stays tripped: no tripwire entries remain', () => {
-        for (const legs of [['TRIP_HELD_188'], ['TRIP_EARLY'], ['TRIP_STOP'], ['TRIP_ANCHORS']]) {
-            expect(theSds({ trippedLegs: legs, legCells: { TRIP_EARLY: [{ cell: DONJA, turn: 115 }], TRIP_HELD_188: held(VOZUCA) } }).trip.expected).toBe(false);
+        for (const legs of [['TRIP_HELD_188'], ['TRIP_STOP'], ['TRIP_ANCHORS']]) {
+            expect(theSds({ trippedLegs: legs, legCells: { TRIP_HELD_188: held(VOZUCA) } }).trip.expected).toBe(false);
         }
     });
 
-    it('an early-leg entry (another lane, same shape) matches only its exact cells and turns', () => {
-        const early = [{ gate: 'TRIP_EARLY', mode: 'emergent', cell: DONJA, turn: 115, ...meta }];
-        const at = (cells: Array<{ cell: string; turn: number }>) => gate.splitFarzExpectedRed({
-            mode: 'emergent', livenessRows: [], trippedLegs: ['TRIP_EARLY'],
-            legCells: { TRIP_EARLY: cells, TRIP_HELD_188: [] }, expected: early,
-        });
-        expect(at([{ cell: DONJA, turn: 115 }]).trip.expected).toBe(true);
-        expect(at([{ cell: DONJA, turn: 116 }]).trip.expected).toBe(false);
-        expect(at([{ cell: DONJA, turn: 115 }, { cell: SPRECA, turn: 123 }]).trip.expected).toBe(false);
+    it('§97: TRIP_EARLY is not an expectable leg, and an entry naming it is rejected in either mode', () => {
+        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_HELD_188']);
+        for (const mode of ['historical', 'emergent']) {
+            const early = [{ gate: 'TRIP_EARLY', mode, cell: DONJA, turn: 115, ...meta }];
+            expect(() => gate.splitFarzExpectedRed({
+                mode, livenessRows: [], trippedLegs: [], legCells: { TRIP_HELD_188: [] }, expected: early,
+            })).toThrow(/not an expectable gate/);
+            expect(() => gate.splitG1ExpectedRed([], { mode, expected: early })).toThrow(/not an expectable gate/);
+        }
     });
 
     it('trippedLegIds names the same legs receiptTripwire trips', () => {
         const anchors = { known: true, passed: 31, total: 31, failed: [] };
-        expect(gate.trippedLegIds({ earlyCells: [1], stoppingCells: [], farzCellsAt188: 2, anchors })).toEqual(['TRIP_HELD_188']);
-        expect(gate.trippedLegIds({ earlyCells: [1, 2], stoppingCells: [1, 2, 3, 4], farzCellsAt188: 4, anchors: { known: false } }))
-            .toEqual(['TRIP_EARLY', 'TRIP_STOP', 'TRIP_ANCHORS']);
-        expect(gate.receiptTripwire({ earlyCells: [1], stoppingCells: [], farzCellsAt188: 2, anchors })).toHaveLength(1);
+        expect(gate.trippedLegIds({ stoppingCells: [], farzCellsAt188: 2, anchors })).toEqual(['TRIP_HELD_188']);
+        expect(gate.trippedLegIds({ stoppingCells: [1, 2, 3, 4], farzCellsAt188: 4, anchors: { known: false } }))
+            .toEqual(['TRIP_STOP', 'TRIP_ANCHORS']);
+        expect(gate.receiptTripwire({ stoppingCells: [], farzCellsAt188: 2, anchors })).toHaveLength(1);
     });
 
     it('an entry that does not fire is reported unused', () => {
@@ -102,7 +105,7 @@ describe('EXPECTED-RED list (§83, §84, §89): one shape across gates, equal to
     it('the verify tool releases G3 and the tripwire only on the exact match and never prints them as a pass', () => {
         const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
         expect(src).toMatch(/const farzX = splitFarzExpectedRed\(\{/);
-        expect(src).toMatch(/trippedLegs: trippedLegIds\(\{ earlyCells, stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors \}\)/);
+        expect(src).toMatch(/trippedLegs: trippedLegIds\(\{ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors \}\)/);
         expect(src).toMatch(/if \(!liveness\.ok && !farzX\.g3\.expected\) farzGateBroken\+\+;/);
         expect(src).toMatch(/const tripped = trips\.length > 0 && !farzX\.trip\.expected && FARZ_GUARD_ENFORCED;/);
         expect(src).toMatch(/RED-EXPECTED \$\{r\.reason\}[^\n]*NOT green/);
