@@ -30,6 +30,9 @@
  *   - `patron_pressure_above` reads `.override_authority` (event_types.ts:553)
  *   - `flag_at_least` reads numeric flags (event_types.ts:627)
  *   - `paramilitary_mode_equals` aggregates over active formations (event_types.ts:594)
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -115,10 +118,7 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 const WAVE_14_IDS = [
     'csq_extended_truce_streak_HRHB',
     'csq_extended_truce_streak_RS',
-    'csq_mediator_engagement_streak_HRHB',
-    'csq_mediator_engagement_streak_RS',
     'csq_back_channel_communication_RS',
-    'csq_paramilitary_refusal_streak_RBiH',
 ];
 
 describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-14: 6 Ring-1 divergence events', () => {
@@ -170,63 +170,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-14: 6 Ring-1 divergence events'
         expect(ledger.annotations?.find(a => a.tag === 'extended_truce_streak_RS')).toBeTruthy();
     });
 
-    // ── 3. csq_mediator_engagement_streak_HRHB ──────────────────────────────
-    it('csq_mediator_engagement_streak_HRHB: predicate + leverage +4', () => {
-        const def = getEvent('csq_mediator_engagement_streak_HRHB');
-        const cond = def.trigger.condition!;
-        // dimension_above(patron_confidence)>=55, war_exhaustion_x100_HRHB>=40
-        const fires = baseState(75);
-        (fires.military.negotiation as any).strategic_dimensions.HRHB.patron_confidence.effective_value = 60;
-        fires.military.event_flags = { war_exhaustion_x100_HRHB: 45 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: patron_confidence at 54 (dimension_above uses >= so 55 passes; 54 fails)
-        const lapsed = baseState(75);
-        (lapsed.military.negotiation as any).strategic_dimensions.HRHB.patron_confidence.effective_value = 54;
-        lapsed.military.event_flags = { war_exhaustion_x100_HRHB: 45 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        // Seed capital.HRHB.negotiating_leverage to prove nothing writes it any more (§6 E2).
-        (fires.military.negotiation as any).capital.HRHB.negotiating_leverage = 50;
-        applyEventEffects(fires, effectsOf(def));
-        const cap = (fires.military.negotiation as any).capital.HRHB;
-        // §6 E2: the retired negotiation_capital effect no longer writes the (fixture-seeded)
-        // capital key; the +4 leverage is carried by the row's live dimension shift.
-        expect(cap.negotiating_leverage).toBe(50);
-        expect(effectsOf(def).some(e => (e.kind as string) === 'negotiation_capital')).toBe(false);
-        expect(def.dimension_shifts).toContainEqual({ faction: 'HRHB', dimension: 'negotiating_leverage', delta: 4 });
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'mediator_engagement_streak_HRHB')).toBeTruthy();
-    });
-
-    // ── 4. csq_mediator_engagement_streak_RS ────────────────────────────────
-    it('csq_mediator_engagement_streak_RS: predicate + leverage +4', () => {
-        const def = getEvent('csq_mediator_engagement_streak_RS');
-        const cond = def.trigger.condition!;
-        // dimension_above(patron_confidence)>=55, war_exhaustion_x100_RS>=40
-        const fires = baseState(75);
-        (fires.military.negotiation as any).strategic_dimensions.RS.patron_confidence.effective_value = 60;
-        fires.military.event_flags = { war_exhaustion_x100_RS: 45 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: war_exhaustion at 39 (flag_at_least uses >= so 40 passes; 39 fails)
-        const lapsed = baseState(75);
-        (lapsed.military.negotiation as any).strategic_dimensions.RS.patron_confidence.effective_value = 60;
-        lapsed.military.event_flags = { war_exhaustion_x100_RS: 39 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        (fires.military.negotiation as any).capital.RS.negotiating_leverage = 50;
-        applyEventEffects(fires, effectsOf(def));
-        const cap = (fires.military.negotiation as any).capital.RS;
-        // §6 E2: the retired negotiation_capital effect no longer writes the (fixture-seeded)
-        // capital key; the +4 leverage is carried by the row's live dimension shift.
-        expect(cap.negotiating_leverage).toBe(50);
-        expect(effectsOf(def).some(e => (e.kind as string) === 'negotiation_capital')).toBe(false);
-        expect(def.dimension_shifts).toContainEqual({ faction: 'RS', dimension: 'negotiating_leverage', delta: 4 });
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'mediator_engagement_streak_RS')).toBeTruthy();
-    });
-
     // ── 5. csq_back_channel_communication_RS ────────────────────────────────
     it('csq_back_channel_communication_RS: predicate + leverage +5 + alliance floor', () => {
         const def = getEvent('csq_back_channel_communication_RS');
@@ -254,34 +197,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-14: 6 Ring-1 divergence events'
         expect(def.dimension_shifts).toContainEqual({ faction: 'RS', dimension: 'negotiating_leverage', delta: 5 });
         const ledger = buildCostLedger(fires);
         expect(ledger.annotations?.find(a => a.tag === 'back_channel_communication_RS')).toBeTruthy();
-    });
-
-    // ── 6. csq_paramilitary_refusal_streak_RBiH ─────────────────────────────
-    it('csq_paramilitary_refusal_streak_RBiH: predicate + cohesion +2', () => {
-        const def = getEvent('csq_paramilitary_refusal_streak_RBiH');
-        const cond = def.trigger.condition!;
-        // paramilitary_mode_equals(rear_pocket) — true when no active formation has paramilitary_mode='offensive'
-        // war_exhaustion_x100_RBiH>=50
-        const fires = baseState(75);
-        // All RBiH brigades in rear_pocket (or undefined which defaults to rear_pocket per engine)
-        fires.military.formations = {
-            'r_b1': { id: 'r_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 50, cohesion: 60, paramilitary_mode: 'rear_pocket' } as any,
-        };
-        fires.military.event_flags = { war_exhaustion_x100_RBiH: 55 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: any active formation with paramilitary_mode='offensive' flips aggregate to 'offensive'
-        const lapsed = baseState(75);
-        lapsed.military.formations = {
-            'r_b1': { id: 'r_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 50, cohesion: 60, paramilitary_mode: 'offensive' } as any,
-        };
-        lapsed.military.event_flags = { war_exhaustion_x100_RBiH: 55 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.r_b1.cohesion).toBe(62); // 60 + 2
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'paramilitary_refusal_streak_RBiH')).toBeTruthy();
     });
 
     // ── Loader audit: every Wave 14 ID returns a well-formed EventDefinition

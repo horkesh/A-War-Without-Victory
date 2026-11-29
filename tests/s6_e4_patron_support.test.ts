@@ -202,7 +202,6 @@ describe('§6 E4: the allowlist pin', () => {
     // §6 E3a2 (ruling items 4 and 6): the contact-group +10 moved to Sarajevo's Assembly card,
     // and rs_owen_stoltenberg#accept_with_modifications (recorded R) lost its +5.
     const EXPECTED: Record<string, string> = {
-        'csq_patron_recovery_offer#accept_recovery': 'RS',
         'hrhb_posavina_orasje_posture_1992#counterattack_brod': 'HRHB',
         'rbih_arms_embargo_lift_advocacy_1993#lobby_for_lift_and_strike': 'RBiH',
         'rbih_contact_group_response_1994#accept_51_49_plan': 'RBiH',

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "fingerprint": "9f30ec0eafb7667b",
+  "fingerprint": "59d9b15d2262985f",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
@@ -8,8 +8,8 @@
     "final_turn": 40,
     "control_counts": {
       "HRHB": 86,
-      "RBiH": 262,
-      "RS": 364
+      "RBiH": 260,
+      "RS": 366
     },
     "control_flips": [
       {
@@ -151,6 +151,12 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:bratunac:jezestica_2",
+        "municipality_id": "bratunac",
+        "from": "RS",
+        "to": "RBiH"
+      },
+      {
         "settlement_id": "op:bratunac:zapolje_2",
         "municipality_id": "bratunac",
         "from": "RBiH",
@@ -165,12 +171,6 @@
       {
         "settlement_id": "op:brcko:skakava_donja",
         "municipality_id": "brcko",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:breza:podgora",
-        "municipality_id": "breza",
         "from": "RBiH",
         "to": "RS"
       },
@@ -205,10 +205,10 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:donji_vakuf:jemanlici",
+        "settlement_id": "op:donji_vakuf:donji_vakuf_2",
         "municipality_id": "donji_vakuf",
-        "from": "RS",
-        "to": "RBiH"
+        "from": "RBiH",
+        "to": "RS"
       },
       {
         "settlement_id": "op:donji_vakuf:korenici",
@@ -451,6 +451,12 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:pale:podgrab",
+        "municipality_id": "pale",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
         "settlement_id": "op:pale:praca",
         "municipality_id": "pale",
         "from": "RBiH",
@@ -653,12 +659,6 @@
         "municipality_id": "vogosca",
         "from": "RBiH",
         "to": "RS"
-      },
-      {
-        "settlement_id": "op:zavidovici:cardak_2",
-        "municipality_id": "zavidovici",
-        "from": "RS",
-        "to": "RBiH"
       },
       {
         "settlement_id": "op:zvornik:donja_kamenica",

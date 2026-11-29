@@ -83,7 +83,8 @@ describe('EV1: every requires_player_response event has a ranked answer', () => 
     const required = events.filter(({ row }) => row.requires_player_response === true);
 
     it('loads the event corpus', () => {
-        expect(events.length).toBeGreaterThan(250);
+        // Non-vacuity floor. DEAD-FLAGS (rulings §62.2) retired 54 never-firing events: 232 remain.
+        expect(events.length).toBeGreaterThan(200);
         expect(required.length).toBeGreaterThan(0);
     });
 

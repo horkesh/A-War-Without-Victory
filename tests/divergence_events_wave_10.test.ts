@@ -31,6 +31,9 @@
  * NOTE: `alliance_above` uses strict `>` (event_types.ts:497).
  * NOTE: `alliance_below` uses strict `<` (event_types.ts:495).
  * NOTE: `patron_pressure_above` reads `.override_authority` (event_types.ts:553).
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -115,11 +118,7 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 
 // csq_supply_corridor_chronic_strain_HRHB retired 2026-11-17 (supply is connection, not stock).
 const WAVE_10_IDS = [
-    'csq_post_dayton_train_and_equip_RBiH',
-    'csq_arbih_doctrine_modernization',
     'csq_iran_arms_channel_attenuation',
-    'csq_political_split_temporary_RBiH',
-    'csq_doctrine_drift',
 ];
 
 describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-10: 5 surviving Ring-1 divergence events', () => {
@@ -130,53 +129,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-10: 5 surviving Ring-1 divergen
     });
 
     // ── 1. csq_supply_corridor_chronic_strain_HRHB: retired 2026-11-17 (supply is connection, not stock) ──
-
-    // ── 2. csq_post_dayton_train_and_equip_RBiH ─────────────────────────────
-    it('csq_post_dayton_train_and_equip_RBiH: predicate + equipment 1.06x + recruitment 1.04x', () => {
-        const def = getEvent('csq_post_dayton_train_and_equip_RBiH');
-        const cond = def.trigger.condition!;
-        // alliance_above uses strict `>`: need > 0.5
-        const fires = baseState(150, { political: { war_alliance_rbih_hrhb: 0.65 } });
-        fires.military.event_flags = { post_dayton_phase: 1 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: alliance at/below 0.5 (alliance_above strict >)
-        const lapsed = baseState(150, { political: { war_alliance_rbih_hrhb: 0.45 } });
-        lapsed.military.event_flags = { post_dayton_phase: 1 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RBiH' && m.multiplier === 1.06)).toBe(true);
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 1.04)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'post_dayton_train_and_equip_RBiH')).toBeTruthy();
-    });
-
-    // ── 3. csq_arbih_doctrine_modernization ─────────────────────────────────
-    it('csq_arbih_doctrine_modernization: predicate + equipment 1.05x + cohesion +2', () => {
-        const def = getEvent('csq_arbih_doctrine_modernization');
-        const cond = def.trigger.condition!;
-        // dimension_above(internal_cohesion, 60) uses `>=`: need >= 60
-        const fires = baseState(85);
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.internal_cohesion.effective_value = 65;
-        fires.military.event_flags = { doctrine_reform_initiated_RBiH: 1 };
-        fires.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: internal_cohesion below 60 (dimension_above >= used)
-        const lapsed = baseState(85);
-        (lapsed.military.negotiation as any).strategic_dimensions.RBiH.internal_cohesion.effective_value = 55;
-        lapsed.military.event_flags = { doctrine_reform_initiated_RBiH: 1 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RBiH' && m.multiplier === 1.05)).toBe(true);
-        expect(fires.military.formations.rb_b1.cohesion).toBe(62); // 60 + 2
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'doctrine_modernization_RBiH')).toBeTruthy();
-    });
 
     // ── 4. csq_iran_arms_channel_attenuation ────────────────────────────────
     it('csq_iran_arms_channel_attenuation: predicate + equipment 0.96x', () => {
@@ -198,70 +150,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-10: 5 surviving Ring-1 divergen
         expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RBiH' && m.multiplier === 0.96)).toBe(true);
         const ledger = buildCostLedger(fires);
         expect(ledger.annotations?.find(a => a.tag === 'iran_arms_channel_attenuation')).toBeTruthy();
-    });
-
-    // ── 5. csq_political_split_temporary_RBiH ───────────────────────────────
-    it('csq_political_split_temporary_RBiH: predicate + cohesion -3 + live negotiating_leverage -3', () => {
-        const def = getEvent('csq_political_split_temporary_RBiH');
-        const cond = def.trigger.condition!;
-        // alliance_below(0.30) strict <; war_exhaustion>=50; cohesion<45 strict
-        const fires = baseState(65, { political: { war_alliance_rbih_hrhb: 0.20 } });
-        fires.military.event_flags = { war_exhaustion_x100_RBiH: 60 };
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.internal_cohesion.effective_value = 40;
-        fires.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: cohesion at/above 45 (dimension_below strict <)
-        const lapsed = baseState(65, { political: { war_alliance_rbih_hrhb: 0.20 } });
-        lapsed.military.event_flags = { war_exhaustion_x100_RBiH: 60 };
-        (lapsed.military.negotiation as any).strategic_dimensions.RBiH.internal_cohesion.effective_value = 50;
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.rb_b1.cohesion).toBe(57); // 60 - 3
-        // §6 E2: the dead negotiation_capital −3 is now a live negotiating_leverage −3 shift.
-        expect((fires.military.negotiation as any).capital.RBiH.international_credibility).toBe(50);
-        expect(effectsOf(def).some(e => (e.kind as string) === 'negotiation_capital')).toBe(false);
-        expect(def.dimension_shifts).toContainEqual({ faction: 'RBiH', dimension: 'negotiating_leverage', delta: -3 });
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'political_split_temporary_RBiH')).toBeTruthy();
-    });
-
-    // ── 6. csq_doctrine_drift ───────────────────────────────────────────────
-    it('csq_doctrine_drift: predicate + cohesion -3 + recruitment 0.94x', () => {
-        const def = getEvent('csq_doctrine_drift');
-        const cond = def.trigger.condition!;
-        // doctrine_reform_initiated_RBiH>=1; war_exhaustion>=70; morale_avg<45
-        const fires = baseState(105);
-        fires.military.event_flags = {
-            doctrine_reform_initiated_RBiH: 1,
-            war_exhaustion_x100_RBiH: 80,
-        };
-        fires.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-            'rb_b2': { id: 'rb_b2', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb2', created_turn: 0, assignment: null, morale: 42, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: morale at/above 45 (morale_average_below strict <)
-        const lapsed = baseState(105);
-        lapsed.military.event_flags = {
-            doctrine_reform_initiated_RBiH: 1,
-            war_exhaustion_x100_RBiH: 80,
-        };
-        lapsed.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 50 } as any,
-            'rb_b2': { id: 'rb_b2', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb2', created_turn: 0, assignment: null, morale: 55 } as any,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.rb_b1.cohesion).toBe(57); // 60 - 3
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 0.94)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'doctrine_drift_RBiH')).toBeTruthy();
     });
 
     // ── Loader audit: every Wave 10 ID returns a well-formed EventDefinition

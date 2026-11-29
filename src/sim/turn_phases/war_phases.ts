@@ -209,7 +209,7 @@ import { processOsidColumnMovement, type OsidColumnMovementReport } from '../com
 import { updateSupplyPressure } from '../combat/supply_pressure.js';
 import type { Osid } from '../combat/osid_adjacency.js';
 import { enforceGuardsEnclaveBoundary, generateArmyReserveRequests, evaluateArmyReserveAssignments, tickEliteLoans } from '../combat/army_reserve_system.js';
-import { buildHomeDistanceCache } from '../combat/home_distance.js';
+import { refreshHomeDistanceCacheOnState } from '../combat/home_distance.js';
 import { computeSectorCombatRatings } from '../combat/sector_combat_rating.js';
 import {
     detectParamilitaryTargets,
@@ -1077,13 +1077,7 @@ function refreshHomeDistanceCache(context: TurnContext): void {
     if (context.state.meta.phase !== 'war') return;
     const spatial = getSpatialContextCache(context);
     if (!spatial) return;
-    const adjacency = spatial.preCombat.adjacency as Map<Osid, Osid[]>;
-    const sortedIds = Object.keys(context.state.military.formations ?? {}).sort(strictCompare);
-    context.state.military.home_distance_cache = buildHomeDistanceCache(
-        context.state.military.formations ?? {},
-        adjacency,
-        sortedIds,
-    );
+    refreshHomeDistanceCacheOnState(context.state, spatial.preCombat.adjacency as Map<Osid, Osid[]>);
 }
 
 /**
@@ -1839,6 +1833,11 @@ export const warPhases: NamedPhase[] = [
             const spatial = getSpatialContextCache(context);
             if (!spatial) return;
             const adjacency = spatial.preCombat.adjacency as Map<Osid, Osid[]>;
+            // HOME-DISTANCE-FRESH (ruling §100): D3 contact relief values donors with
+            // `computeDefenderPower`, which reads the transient home-distance cache. This step runs
+            // before the turn's other refreshes, so it read last turn's cache, or none after a load,
+            // and a resumed save played a different war. Derive it here, as every consumer must.
+            refreshHomeDistanceCache(context);
             const diagnostics = distributeBrigadesToFront(context.state, Object.values(sectorMap), adjacency, {
                 population1991ByMun: context.input.municipalityPopulation1991,
                 supplyStateByOsid: context.report?.supply_resolution?.supply_state_by_osid ?? null,
