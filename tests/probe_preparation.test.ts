@@ -759,6 +759,8 @@ describe('tickPreparation', () => {
 
     it('cautious commander with low intel orders a probe', () => {
         const state = makeMinimalState();
+        // PROBE-TARGET-OWNED (§44): a probe needs an enemy-held target, as on the real map.
+        state.political.political_controllers = { 'op:enemy:target_1': 'RBiH', 'op:enemy:target_2': 'RBiH' };
         addOfficer(state, 'officer_cautious', 5, 1);
         state.military.formations = {
             bde_1: makeFormation('bde_1', { equipment_class: 'mechanized' }),
@@ -877,6 +879,42 @@ describe('tickPreparation', () => {
             // If the score happens to be above threshold, that's also valid
             expect(['launch', 'abort']).toContain(result.assessment);
         }
+    });
+
+    it('PROBE-TARGET-OWNED (c): a probe resolved with no gain is cleared, and a new one is ordered', () => {
+        // §44's latent trap: a resolved probe whose gain is 0 (a failed subordinate order, a linked
+        // probe restored with no opportunity) used to stay on the op, so `!op.active_probe` never
+        // held again and the op sat in intel_gathering with no probe until it timed out.
+        const state = makeMinimalState();
+        state.political.political_controllers = { 'op:enemy:target_1': 'RBiH', 'op:enemy:target_2': 'RBiH' };
+        addOfficer(state, 'officer_cautious', 5, 1);
+        state.military.formations = {
+            bde_1: makeFormation('bde_1', { equipment_class: 'mechanized' }),
+            bde_2: makeFormation('bde_2'),
+            bde_3: makeFormation('bde_3'),
+        };
+        addSectorIntel(state, 'sector_a', 'enemy_1', 0.2);
+        const op = makeOperation({
+            commander_officer_id: 'officer_cautious',
+            preparation_sub_phase: 'intel_gathering',
+            preparation_turns_elapsed: 1,
+            preparation_max_turns: 7,
+            active_probe: {
+                target_osid: 'op:enemy:target_1',
+                brigade_ids: ['bde_1'],
+                started_turn: 8,
+                resolved: true,
+                result_confidence_gain: 0,
+            },
+        });
+
+        const result = tickPreparation(state, op, 'vrs_1kk', 'RS', 0.9);
+
+        expect(result.sub_phase).toBe('intel_gathering');
+        expect(result.probe_ordered).toBe(true);
+        expect(op.active_probe!.resolved).toBe(false);
+        expect(op.active_probe!.started_turn).toBe(10);
+        expect(op.active_probe!.target_osid).toBe('op:enemy:target_1');
     });
 
     it('waits for probe resolution before advancing', () => {
