@@ -423,7 +423,6 @@ describe('event acceptance diagnostic report', () => {
         expect(defaultBlockedIds).toEqual(expect.arrayContaining([
             'srebrenica_demilitarization_1993',
             'karadzic_mladic_split_1995',
-            'csq_separate_peace_overture',
             'csq_tripartite_federation_overture',
         ]));
         for (const id of defaultBlockedIds) {

@@ -32,6 +32,9 @@
  * NOTE: `patron_pressure_above` reads `.override_authority` (event_types.ts:553).
  * NOTE: `morale_average_below` uses strict `<` (event_types.ts:564).
  * NOTE: `flag_at_least` reads numeric flags (event_types.ts:627).
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -116,10 +119,6 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 
 // csq_supply_corridor_chronic_strain_RBiH retired 2026-11-17 (supply is connection, not stock).
 const WAVE_12_IDS = [
-    'csq_war_exhaustion_high_streak_HRHB',
-    'csq_mobilization_demographics_strained_HRHB',
-    'csq_arbih_doctrine_modernization_HRHB',
-    'csq_post_cease_fire_recruitment_decline_HRHB',
     'csq_patron_arms_pipeline_attenuated_HRHB',
 ];
 
@@ -130,112 +129,7 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-12: 5 surviving Ring-1 divergen
         }
     });
 
-    // ── 1. csq_war_exhaustion_high_streak_HRHB ──────────────────────────────
-    it('csq_war_exhaustion_high_streak_HRHB: predicate + recruitment 0.88x + cohesion -3', () => {
-        const def = getEvent('csq_war_exhaustion_high_streak_HRHB');
-        const cond = def.trigger.condition!;
-        // war_exhaustion>=70, morale_avg<50 (strict)
-        const fires = baseState(75);
-        fires.military.event_flags = { war_exhaustion_x100_HRHB: 75 };
-        fires.military.formations = {
-            'h_b1': { id: 'h_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h1', created_turn: 0, assignment: null, morale: 45, cohesion: 60 } as any,
-            'h_b2': { id: 'h_b2', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h2', created_turn: 0, assignment: null, morale: 47, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: morale at 50 (morale_average_below strict <)
-        const lapsed = baseState(75);
-        lapsed.military.event_flags = { war_exhaustion_x100_HRHB: 75 };
-        lapsed.military.formations = {
-            'h_b1': { id: 'h_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h1', created_turn: 0, assignment: null, morale: 50 } as any,
-            'h_b2': { id: 'h_b2', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h2', created_turn: 0, assignment: null, morale: 50 } as any,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'HRHB' && m.pool_multiplier === 0.88)).toBe(true);
-        expect(fires.military.formations.h_b1.cohesion).toBe(57); // 60 - 3
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'war_exhaustion_high_streak_HRHB')).toBeTruthy();
-    });
-
     // ── 2. csq_supply_corridor_chronic_strain_RBiH: retired 2026-11-17 (supply is connection, not stock) ──
-
-    // ── 3. csq_mobilization_demographics_strained_HRHB ──────────────────────
-    it('csq_mobilization_demographics_strained_HRHB: predicate + recruitment 0.85x + morale -2', () => {
-        const def = getEvent('csq_mobilization_demographics_strained_HRHB');
-        const cond = def.trigger.condition!;
-        // cumulative_casualties>=60, war_exhaustion>=60
-        const fires = baseState(85);
-        fires.military.event_flags = {
-            cumulative_casualties_x100_HRHB: 65,
-            war_exhaustion_x100_HRHB: 65,
-        };
-        fires.military.formations = {
-            'h_b1': { id: 'h_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: cumulative_casualties below threshold (flag_at_least uses >=)
-        const lapsed = baseState(85);
-        lapsed.military.event_flags = {
-            cumulative_casualties_x100_HRHB: 55,
-            war_exhaustion_x100_HRHB: 65,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'HRHB' && m.pool_multiplier === 0.85)).toBe(true);
-        expect(fires.military.formations.h_b1.morale).toBe(48); // 50 - 2
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'mobilization_demographics_strained_HRHB')).toBeTruthy();
-    });
-
-    // ── 4. csq_arbih_doctrine_modernization_HRHB ────────────────────────────
-    it('csq_arbih_doctrine_modernization_HRHB: predicate + equipment 1.05x + cohesion +2', () => {
-        const def = getEvent('csq_arbih_doctrine_modernization_HRHB');
-        const cond = def.trigger.condition!;
-        // dimension_above(internal_cohesion)>=60, corps_reorganization_active_HRHB>=1
-        const fires = baseState(85);
-        (fires.military.negotiation as any).strategic_dimensions.HRHB.internal_cohesion.effective_value = 65;
-        fires.military.event_flags = { corps_reorganization_active_HRHB: 1 };
-        fires.military.formations = {
-            'h_b1': { id: 'h_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: cohesion at 55 (dimension_above uses >= so 60 passes; 55 fails)
-        const lapsed = baseState(85);
-        (lapsed.military.negotiation as any).strategic_dimensions.HRHB.internal_cohesion.effective_value = 55;
-        lapsed.military.event_flags = { corps_reorganization_active_HRHB: 1 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'HRHB' && m.multiplier === 1.05)).toBe(true);
-        expect(fires.military.formations.h_b1.cohesion).toBe(62); // 60 + 2
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'doctrine_modernization_HRHB')).toBeTruthy();
-    });
-
-    // ── 5. csq_post_cease_fire_recruitment_decline_HRHB ─────────────────────
-    it('csq_post_cease_fire_recruitment_decline_HRHB: predicate + recruitment 0.90x', () => {
-        const def = getEvent('csq_post_cease_fire_recruitment_decline_HRHB');
-        const cond = def.trigger.condition!;
-        // alliance>0.55 (strict), cumulative_casualties>=40
-        const fires = baseState(65, { political: { war_alliance_rbih_hrhb: 0.65 } });
-        fires.military.event_flags = { cumulative_casualties_x100_HRHB: 45 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: alliance at 0.55 (alliance_above strict >)
-        const lapsed = baseState(65, { political: { war_alliance_rbih_hrhb: 0.55 } });
-        lapsed.military.event_flags = { cumulative_casualties_x100_HRHB: 45 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'HRHB' && m.pool_multiplier === 0.90)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'post_cease_fire_recruitment_decline_HRHB')).toBeTruthy();
-    });
 
     // ── 6. csq_patron_arms_pipeline_attenuated_HRHB ─────────────────────────
     it('csq_patron_arms_pipeline_attenuated_HRHB: predicate + equipment 0.94x + recruitment 0.93x', () => {

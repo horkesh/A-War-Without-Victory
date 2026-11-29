@@ -250,7 +250,6 @@ describe('buildDistanceFromHistory', () => {
         const view = buildDistanceFromHistory(
             fixtureInput([
                 { event_id: 'csq_patron_recovery_offer', response_id: 'accept_recovery', turn: 60 },
-                { event_id: 'csq_separate_peace_overture', response_id: 'anything', turn: 61 },
             ]),
         );
         assert.strictEqual(view.totalDecided, 0);

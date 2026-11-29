@@ -87,7 +87,7 @@ describe('narrative effect lines on the acknowledgement card', () => {
             return singular?.kind === 'narrative'
                 && !(row.effects as Array<{ text?: unknown }>).some((listed) => listed.text === singular.text);
         });
-        expect(rows.length).toBeGreaterThan(100);
+        expect(rows.length).toBeGreaterThan(60); // was 100 before DEAD-FLAGS retired 53 never-firing events (rulings §62.2)
         for (const row of rows) {
             const hidden = (row.effect as { text?: unknown }).text;
             const shownTexts = eventDefinitionDisplayEffects(row).map((effect) => effect.text);
