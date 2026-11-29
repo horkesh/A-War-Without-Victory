@@ -1874,7 +1874,12 @@ function buildSectorReassignmentOrders(
 ): Array<{ brigade_id: string; to_sector_id: string }> {
     const directRelief = [...(decisions.empty_sector_relief_reassignments ?? [])]
         .sort((left, right) => strictCompare(left.brigade_id, right.brigade_id));
-    if (decisions.reserve_shifts.length === 0 && directRelief.length === 0) return [];
+    // DISPLACED-LINE-NO-RETURN (§90): the home-sector recall is a relief march the corps commander
+    // has committed, so it carries the same flag. Its entries follow the empty-sector entries and
+    // precede reserve shifts; a brigade is named once.
+    const homeRelief = [...(decisions.home_sector_relief_reassignments ?? [])]
+        .sort((left, right) => strictCompare(left.brigade_id, right.brigade_id));
+    if (decisions.reserve_shifts.length === 0 && directRelief.length === 0 && homeRelief.length === 0) return [];
 
     // Build zone-to-sector mapping: zone OSIDs → overlapping sector
     const corpsSectors = briefing.sectors
@@ -1898,6 +1903,11 @@ function buildSectorReassignmentOrders(
         empty_sector_relief: true as const,
     }));
     const orderedBrigades = new Set(orders.map((order) => order.brigade_id));
+    for (const relief of homeRelief) {
+        if (orderedBrigades.has(relief.brigade_id)) continue;
+        orders.push({ brigade_id: relief.brigade_id, to_sector_id: relief.to_sector_id, empty_sector_relief: true as const });
+        orderedBrigades.add(relief.brigade_id);
+    }
 
     for (const shift of [...decisions.reserve_shifts].sort((a, b) =>
         strictCompare(a.brigade_id, b.brigade_id),

@@ -1070,8 +1070,12 @@ export interface CorpsDirective {
         brigade_id: string;
         to_sector_id: string;
         /**
-         * Set on an empty-sector relief reassignment (computeEmptySectorReliefReassignments). Its
-         * march releases a dug-in donor, like an operation-authorized order (package P2 step 1).
+         * Set on a relief march the corps commander has committed: an empty-sector relief
+         * (computeEmptySectorReliefReassignments) or a home-sector recall of a displaced brigade
+         * (computeHomeSectorReliefReassignments, DISPLACED-LINE-NO-RETURN, ruling §90). Its march
+         * releases a dug-in donor, like an operation-authorized order (package P2 step 1), and the
+         * sector march aims it at the target sector's front cells in the brigade's home
+         * municipality when there are any.
          */
         empty_sector_relief?: true;
     }>;

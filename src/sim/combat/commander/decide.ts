@@ -28,13 +28,14 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-import type { FormationId, SectorStance, SectorIntelRecord, CorpsFrontSector } from '../../../state/game_state.js';
+import type { FormationId, FormationState, SectorStance, SectorIntelRecord, CorpsFrontSector } from '../../../state/game_state.js';
 import { strictCompare } from '../../../state/validateGameState.js';
 import { spatialFriendlyDistance } from '../../spatial_context.js';
 import { isEnclaveMovementDestinationAllowed } from '../enclave_resilience.js';
 import { isSectorRosterEligibleFormation } from '../sector_roster_eligibility.js';
 import { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } from '../brigade_assignment.js';
 import { stableSectorKey } from '../sector_intel.js';
+import { munFromOsid } from '../osid_adjacency.js';
 import type {
     CommanderBeliefState,
     CommanderBriefing,
@@ -115,6 +116,8 @@ export interface DecisionResult {
     reserve_shifts: Array<{ brigade_id: FormationId; from_zone: ZoneId; to_zone: ZoneId; reason: string }>;
     /** Direct same-corps relief for an empty, legally reachable front sector. */
     empty_sector_relief_reassignments?: EmptySectorReliefReassignment[];
+    /** DISPLACED-LINE-NO-RETURN: recall of a displaced brigade to the home sector that needs it. */
+    home_sector_relief_reassignments?: HomeSectorReliefReassignment[];
     /** Updated intel picture. */
     intel_picture: IntelPicture;
     /** Sector activity log entries for this turn. */
@@ -130,6 +133,12 @@ export interface EmptySectorReliefReassignment {
     brigade_id: FormationId;
     to_sector_id: string;
     reason: 'empty front sector requires corps relief';
+}
+
+export interface HomeSectorReliefReassignment {
+    brigade_id: FormationId;
+    to_sector_id: string;
+    reason: 'home sector requires its own brigade';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -173,6 +182,11 @@ export function makeDecisions(
     // 4b. Empty-sector relief is explicit T1 intent. T2/T3 perform the march;
     // this decision phase never mutates formation location or sector buckets.
     const emptySectorReliefReassignments = computeEmptySectorReliefReassignments(briefing);
+    // 4c. DISPLACED-LINE-NO-RETURN (rulings §90, §97): the home-sector recall shares the relief's
+    // donor reservations; the empty-sector relief (and its renewal) keeps first call.
+    const homeSectorReliefReassignments = computeHomeSectorReliefReassignments(
+        briefing, emptySectorReliefReassignments,
+    );
 
     // 5. Plan suspension check
     const { suspend_plan, suspend_reason } = evaluatePlanSuspension(
@@ -186,6 +200,7 @@ export function makeDecisions(
         stance_changes: stanceChanges,
         reserve_shifts: reserveShifts,
         empty_sector_relief_reassignments: emptySectorReliefReassignments,
+        home_sector_relief_reassignments: homeSectorReliefReassignments,
         intel_picture: intelPicture,
         activity_entries: activityEntries,
         suspend_plan,
@@ -413,6 +428,247 @@ export function computeEmptySectorReliefReassignments(
         });
     }
 
+    return results;
+}
+
+/**
+ * DISPLACED-LINE-NO-RETURN (DLNR; rulings §90 and §97, Fable consults 15 and 16): the corps
+ * commander recalls a displaced brigade to its home sector when the home sector needs it (the
+ * deficit gate). T1 intent only, like the empty-sector relief: the normal sector march and column
+ * movement perform the move, and its entries carry `empty_sector_relief: true` (emit.ts) so a
+ * dug-in brigade may march and the correction step keeps the march.
+ *
+ * - HOME SECTOR of a brigade: the own-corps sector with the most front cells in the municipality
+ *   of its `home_osid`; ties by higher threat, then sector id. No such sector, no recall.
+ * - TRIGGER: the home sector is at or under its minimum line, or its threat is over 250.
+ * - CANDIDATES: the corps's brigades whose home sector it is, rostered in another sector (any
+ *   tier), not standing on the home sector's front, not pinned by the player, in no operation, not
+ *   disrupted, not on loan, under no order and not moving, and reachable (enclave rule and
+ *   friendly distance within the relief's reach) to the home sector's front cells IN THE HOME
+ *   MUNICIPALITY.
+ * - RELEASE (`canReleaseHomeRecallDonor`): rear and reserve brigades always; a line brigade as
+ *   `canReleaseReliefDonor` rules (source above its minimum line, threat <= 250), OR (§97) when the
+ *   home sector is over threat 250, the source is at or under 250, and the source keeps at least one
+ *   other line brigade. The source's line is counted net of brigades already taken this pass (the
+ *   empty-sector relief keeps first call) and of line brigades marching off it, so it is never
+ *   emptied.
+ * - ORDER OF CHOICE: rear, reserve, line; then not dug in before dug in (least dug-in first); then
+ *   distance; then id (the relief's own sort).
+ * - ONE AT A TIME, RENEWED: while one of the home sector's own brigades has an order or a transit
+ *   into its front (or the empty-sector relief sent one there this pass), no one else is chosen.
+ *   The one that last turn's directive ordered as a relief (`empty_sector_relief` entry under any
+ *   sector id: ids do not survive a turn) gets its entry again every turn until it arrives, with
+ *   the gates its march does not cause re-run (operation, disrupted, loan, a line source at threat
+ *   <= 250). A brigade the empty-sector relief already reserved (including ERC renewal) is never
+ *   emitted twice.
+ *
+ * No last-holder exception and no threat comparison between the two sectors. Faction-blind; no
+ * dates or names. Deterministic: sectors and brigades iterate in `strictCompare` order; Sets and
+ * Maps are membership only.
+ */
+export function computeHomeSectorReliefReassignments(
+    briefing: CommanderBriefing,
+    emptySectorRelief: readonly EmptySectorReliefReassignment[] = [],
+): HomeSectorReliefReassignment[] {
+    const state = briefing.state_ref;
+    if (!state) return [];
+    const corpsSectors = briefing.sectors
+        .filter((sector) => sector.corps_id === briefing.corps_id)
+        .sort((left, right) => strictCompare(left.sector_id, right.sector_id));
+    if (corpsSectors.length < 2) return [];
+
+    const frontBySector = new Map<string, Set<string>>();
+    const frontByMunicipality = new Map<string, Map<string, string[]>>();
+    for (const sector of corpsSectors) {
+        const front = getSectorFrontOsids(sector);
+        frontBySector.set(sector.sector_id, new Set(front));
+        const byMunicipality = new Map<string, string[]>();
+        for (const osid of front) {
+            const municipality = munFromOsid(osid);
+            if (!municipality) continue;
+            const cells = byMunicipality.get(municipality) ?? [];
+            cells.push(osid);
+            byMunicipality.set(municipality, cells);
+        }
+        frontByMunicipality.set(sector.sector_id, byMunicipality);
+    }
+    const homeSectorByMunicipality = new Map<string, CorpsFrontSector | null>();
+    const homeSectorOf = (municipality: string): CorpsFrontSector | null => {
+        const cached = homeSectorByMunicipality.get(municipality);
+        if (cached !== undefined) return cached;
+        let best: CorpsFrontSector | null = null;
+        let bestCount = 0;
+        // Sorted by id, strict comparisons: an exact tie keeps the lower id.
+        for (const sector of corpsSectors) {
+            const count = frontByMunicipality.get(sector.sector_id)?.get(municipality)?.length ?? 0;
+            if (count === 0) continue;
+            if (!best || count > bestCount || (count === bestCount && sector.threat_ratio > best.threat_ratio)) {
+                best = sector;
+                bestCount = count;
+            }
+        }
+        homeSectorByMunicipality.set(municipality, best);
+        return best;
+    };
+
+    const ownByHomeSector = new Map<string, FormationState[]>();
+    for (const brigade of [...briefing.brigades].sort((left, right) => strictCompare(left.id, right.id))) {
+        if (brigade.faction !== briefing.faction || brigade.corps_id !== briefing.corps_id) continue;
+        if (!isSectorRosterEligibleFormation(brigade) || !brigade.home_osid) continue;
+        const municipality = munFromOsid(brigade.home_osid);
+        if (!municipality) continue;
+        const homeSector = homeSectorOf(municipality);
+        if (!homeSector) continue;
+        const list = ownByHomeSector.get(homeSector.sector_id) ?? [];
+        list.push(brigade);
+        ownByHomeSector.set(homeSector.sector_id, list);
+    }
+    if (ownByHomeSector.size === 0) return [];
+
+    // Shared with the empty-sector relief, which keeps first call: it reserves exactly its results.
+    const reservedDonors = new Set<FormationId>(emptySectorRelief.map((entry) => entry.brigade_id));
+    const emptyReliefTarget = new Map<FormationId, string>(
+        emptySectorRelief.map((entry) => [entry.brigade_id, entry.to_sector_id] as const),
+    );
+    const operationParticipants = buildActiveOperationParticipantSet(briefing);
+    const placements = buildReliefDonorPlacements(corpsSectors);
+    const orders = state.military.brigade_movement_orders ?? {};
+    const movement = state.military.brigade_movement_state ?? {};
+    const playerPins = state.military.brigade_sector_override ?? {};
+    const pendingDigIn = new Set(
+        (state.military.brigade_posture_orders ?? [])
+            .filter((order) => order.posture === 'dig_in')
+            .map((order) => order.brigade_id),
+    );
+    const digInRank = (brigade: FormationState): number =>
+        (brigade.posture === 'dig_in' || pendingDigIn.has(brigade.id)) ? 1 + (brigade.dig_in_progress ?? 0) : 0;
+    const priorRelief = new Set<FormationId>(
+        (state.military.corps_command?.[briefing.corps_id]?.directive?.sector_reassignment_orders ?? [])
+            .filter((entry) => entry.empty_sector_relief === true)
+            .map((entry) => entry.brigade_id),
+    );
+    const headsInto = (brigadeId: FormationId, cells: ReadonlySet<string>, authoredCounts: boolean): boolean => {
+        const order = orders[brigadeId];
+        if (order && (authoredCounts || order.owner !== 'authored_preplanned')
+            && order.destination_sids.some((osid) => cells.has(osid))) return true;
+        const transit = movement[brigadeId];
+        return transit?.status === 'in_transit'
+            && (authoredCounts || transit.owner !== 'authored_preplanned')
+            && (transit.destination_sids ?? []).some((osid) => cells.has(osid));
+    };
+    const isLeaving = (brigadeId: FormationId, sourceFront: ReadonlySet<string>): boolean => {
+        const orderDestination = orders[brigadeId]?.destination_sids?.[0];
+        if (orderDestination != null && !sourceFront.has(orderDestination)) return true;
+        const transit = movement[brigadeId];
+        const transitDestination = transit?.status === 'in_transit' ? transit.destination_sids?.[0] : undefined;
+        return transitDestination != null && !sourceFront.has(transitDestination);
+    };
+    const isUnfit = (brigade: FormationState): boolean =>
+        operationParticipants.has(brigade.id)
+        || (brigade.disrupted_turns ?? 0) > 0 || brigade.disrupted === true
+        || brigade.elite_loan_state?.on_loan === true;
+
+    /**
+     * §97's DLNR-only release. Wraps `canReleaseReliefDonor` (unchanged, still the empty-sector
+     * relief's own test) on the source's net line, and adds the amendment for a line brigade.
+     */
+    const canReleaseHomeRecallDonor = (
+        brigade: FormationState,
+        placement: ReliefDonorPlacement,
+        homeSector: CorpsFrontSector,
+    ): boolean => {
+        if (placement.tier < 2) return canReleaseReliefDonor(placement);
+        const source = placement.sector;
+        const sourceFront = frontBySector.get(source.sector_id) ?? new Set<string>();
+        const staying = source.assigned_brigade_ids.filter((id) =>
+            id === brigade.id || (!reservedDonors.has(id) && !isLeaving(id, sourceFront)));
+        if (canReleaseReliefDonor({ tier: placement.tier, sector: { ...source, assigned_brigade_ids: staying } })) return true;
+        return homeSector.threat_ratio > 250
+            && source.threat_ratio <= 250
+            && staying.some((id) => id !== brigade.id);
+    };
+
+    const results: HomeSectorReliefReassignment[] = [];
+    for (const homeSector of corpsSectors) {
+        const own = ownByHomeSector.get(homeSector.sector_id);
+        if (!own || own.length === 0) continue;
+        const homeFront = frontBySector.get(homeSector.sector_id) ?? new Set<string>();
+        if (homeFront.size === 0) continue;
+
+        // One at a time: the empty-sector relief already sent one of its own brigades here.
+        if (own.some((brigade) => emptyReliefTarget.get(brigade.id) === homeSector.sector_id)) continue;
+        const inFlight = own.filter((brigade) =>
+            brigade.location_osid != null
+            && !homeFront.has(brigade.location_osid)
+            && headsInto(brigade.id, homeFront, true));
+        if (inFlight.length > 0) {
+            const renewed = inFlight.find((brigade) => {
+                if (!priorRelief.has(brigade.id) || reservedDonors.has(brigade.id) || isUnfit(brigade)) return false;
+                if (!headsInto(brigade.id, homeFront, false)) return false;
+                const placement = placements.get(brigade.id);
+                return !(placement && placement.tier === 2 && placement.sector.threat_ratio > 250);
+            });
+            if (renewed) {
+                reservedDonors.add(renewed.id);
+                results.push({
+                    brigade_id: renewed.id,
+                    to_sector_id: homeSector.sector_id,
+                    reason: 'home sector requires its own brigade',
+                });
+            }
+            continue;
+        }
+
+        const minimumLine = Math.max(1, Math.ceil(homeSector.length_edges / 8));
+        const needy = homeSector.assigned_brigade_ids.length <= minimumLine || homeSector.threat_ratio > 250;
+        if (!needy) continue;
+
+        const candidates = own
+            .filter((brigade) => {
+                const location = brigade.location_osid;
+                if (!location || homeFront.has(location)) return false;
+                if (reservedDonors.has(brigade.id) || isUnfit(brigade)) return false;
+                if (playerPins[brigade.id]) return false;
+                if (orders[brigade.id]) return false;
+                const movementState = movement[brigade.id];
+                if (movementState && movementState.status !== 'deployed') return false;
+                const placement = placements.get(brigade.id);
+                if (!placement || placement.sector.sector_id === homeSector.sector_id) return false;
+                return canReleaseHomeRecallDonor(brigade, placement, homeSector);
+            })
+            .map((brigade) => {
+                const origin = brigade.location_osid!;
+                const homeCells = frontByMunicipality.get(homeSector.sector_id)?.get(munFromOsid(brigade.home_osid!)!) ?? [];
+                let distance = -1;
+                for (const target of homeCells) {
+                    if (!isEnclaveMovementDestinationAllowed(brigade, origin, target)) continue;
+                    const candidateDistance = spatialFriendlyDistance(
+                        briefing.spatial,
+                        briefing.faction,
+                        origin,
+                        target,
+                        TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS,
+                    );
+                    if (candidateDistance >= 0 && (distance < 0 || candidateDistance < distance)) distance = candidateDistance;
+                }
+                return { brigade, placement: placements.get(brigade.id)!, distance };
+            })
+            .filter((candidate) => candidate.distance >= 0)
+            .sort((left, right) =>
+                left.placement.tier - right.placement.tier
+                || digInRank(left.brigade) - digInRank(right.brigade)
+                || left.distance - right.distance
+                || strictCompare(left.brigade.id, right.brigade.id));
+
+        const selected = candidates[0];
+        if (!selected) continue;
+        reservedDonors.add(selected.brigade.id);
+        results.push({
+            brigade_id: selected.brigade.id,
+            to_sector_id: homeSector.sector_id,
+            reason: 'home sector requires its own brigade',
+        });
+    }
     return results;
 }
 

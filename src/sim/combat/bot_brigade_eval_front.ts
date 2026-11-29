@@ -21,7 +21,7 @@ import {
     isOsidInSameEnclave,
     osidBelongsToEnclave,
 } from './enclave_resilience.js';
-import type { Osid } from './osid_adjacency.js';
+import { munFromOsid, type Osid } from './osid_adjacency.js';
 import type { CorpsFrontSector, FormationState, GameState, SettlementId } from '../../state/game_state.js';
 import { botOrdersPerfTime } from './_perf_profile_bot_orders.js';
 
@@ -57,6 +57,24 @@ function restrictSectorMarchDestinations(
     return new Set([...candidates].filter(osid => (
         isEnclaveSectorMarchDestinationAllowed(brigade, loc, osid)
     )));
+}
+
+/**
+ * DISPLACED-LINE-NO-RETURN (ruling §90, Fable 15 appendix A): a committed relief march
+ * (`empty_sector_relief: true`) aims at the target sector's front cells in the brigade's own home
+ * municipality when the sector has any; otherwise the target set is left as it is. "To the home
+ * sector" is not home: its nearest front cell can lie in another municipality.
+ */
+function restrictReliefTargetToHomeMunicipality(
+    brigade: FormationState,
+    reassign: { empty_sector_relief?: true },
+    targetOsids: Set<string>,
+): Set<string> {
+    if (reassign.empty_sector_relief !== true || !brigade.home_osid) return targetOsids;
+    const homeMunicipality = munFromOsid(brigade.home_osid);
+    if (!homeMunicipality) return targetOsids;
+    const homeCells = new Set([...targetOsids].filter((osid) => munFromOsid(osid) === homeMunicipality));
+    return homeCells.size > 0 ? homeCells : targetOsids;
 }
 
 /**
@@ -209,7 +227,9 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
                     for (const ss of targetSec.sub_segments) {
                         for (const o of ss.friendly_osids) targetOsids.add(o);
                     }
-                    const allowedTargetOsids = restrictSectorMarchDestinations(brigade, loc, targetOsids);
+                    const allowedTargetOsids = restrictSectorMarchDestinations(
+                        brigade, loc, restrictReliefTargetToHomeMunicipality(brigade, reassign, targetOsids),
+                    );
                     if (allowedTargetOsids.size > 0 && !allowedTargetOsids.has(loc)) {
                         const dest = findNearestFriendlyOsidDestination(state, faction, loc, adjacency, reverseMap, allowedTargetOsids);
                         if (dest) {
@@ -794,10 +814,11 @@ export function evaluateFrontCoverage(ctx: BrigadeEvaluationContext): boolean {
         if (reassign) {
             const targetSec = state.military.corps_front_sectors[reassign.to_sector_id];
             if (targetSec) {
-                const targetOsids = new Set<string>();
+                const sectorOsids = new Set<string>();
                 for (const ss of targetSec.sub_segments) {
-                    for (const o of ss.friendly_osids) targetOsids.add(o);
+                    for (const o of ss.friendly_osids) sectorOsids.add(o);
                 }
+                const targetOsids = restrictReliefTargetToHomeMunicipality(brigade, reassign, sectorOsids);
                 if (targetOsids.size > 0 && !targetOsids.has(loc)) {
                     const dest = findNearestFriendlyOsidInSet(state, faction, loc, adjacency, reverseMap, targetOsids);
                     if (dest) {
