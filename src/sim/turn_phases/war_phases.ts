@@ -209,7 +209,7 @@ import { processOsidColumnMovement, type OsidColumnMovementReport } from '../com
 import { updateSupplyPressure } from '../combat/supply_pressure.js';
 import type { Osid } from '../combat/osid_adjacency.js';
 import { enforceGuardsEnclaveBoundary, generateArmyReserveRequests, evaluateArmyReserveAssignments, tickEliteLoans } from '../combat/army_reserve_system.js';
-import { buildHomeDistanceCache } from '../combat/home_distance.js';
+import { refreshHomeDistanceCacheOnState } from '../combat/home_distance.js';
 import { computeSectorCombatRatings } from '../combat/sector_combat_rating.js';
 import {
     detectParamilitaryTargets,
@@ -1077,13 +1077,7 @@ function refreshHomeDistanceCache(context: TurnContext): void {
     if (context.state.meta.phase !== 'war') return;
     const spatial = getSpatialContextCache(context);
     if (!spatial) return;
-    const adjacency = spatial.preCombat.adjacency as Map<Osid, Osid[]>;
-    const sortedIds = Object.keys(context.state.military.formations ?? {}).sort(strictCompare);
-    context.state.military.home_distance_cache = buildHomeDistanceCache(
-        context.state.military.formations ?? {},
-        adjacency,
-        sortedIds,
-    );
+    refreshHomeDistanceCacheOnState(context.state, spatial.preCombat.adjacency as Map<Osid, Osid[]>);
 }
 
 /**
