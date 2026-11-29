@@ -31,7 +31,12 @@ const edges = (): EdgeRecord[] => [
     { a: 'A', b: 'B' }, { a: 'B', b: 'C' }, { a: 'C', b: 'D' },
 ] as unknown as EdgeRecord[];
 const reverseMap = (): OperationalToCanonicalReverseMap => new Map(osids.map((o) => [o, [o]])) as any;
-const terrain = (): TerrainScalarsData => ({ by_sid: Object.fromEntries(osids.map((o) => [o, {}])) }) as any;
+// Flat terrain (as `osid_column_movement.test.ts`), so the march has a finite duration.
+const flat = {
+    road_access_index: 0.5, river_crossing_penalty: 0, elevation_mean_m: 200,
+    elevation_stddev_m: 10, slope_index: 0.1, terrain_friction_index: 0.1,
+};
+const terrain = (): TerrainScalarsData => ({ by_sid: Object.fromEntries(osids.map((o) => [o, flat])) }) as any;
 
 /**
  * The Usjek shape: `rs_4th` stands dug in at A in the RESERVE tier of its sector (reserve brigades are
@@ -86,14 +91,14 @@ describe('DIGIN-EXECUTION-RELEASE: a reserve-tier participant of an operation in
         const s = usjek('execution');
         const first = turn(s);
         expect(first.column_blocked).toBe(0);
-        for (let i = 0; i < 10 && s.military.formations.rs_4th!.location_osid !== 'C'; i++) {
-            if (!s.military.brigade_movement_orders?.rs_4th && s.military.formations.rs_4th!.location_osid !== 'C') {
-                // The operation reissues its column each turn, as generate-bot-brigade-orders does.
-                s.military.brigade_movement_orders!.rs_4th = { destination_sids: ['C'], stance: 'column', owner: 'bot_discretionary' } as any;
-            }
+        expect(first.column_starts).toBe(1);
+        let arrivals = 0;
+        for (let i = 0; i < 20 && s.military.formations.rs_4th!.location_osid !== 'C'; i++) {
             const r = turn(s);
             expect(r.column_blocked).toBe(0);
+            arrivals += r.column_arrivals;
         }
+        expect(arrivals).toBe(1);
         expect(s.military.formations.rs_4th!.location_osid).toBe('C');
     });
 });
