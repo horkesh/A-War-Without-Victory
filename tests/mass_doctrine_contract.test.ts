@@ -48,9 +48,10 @@ function predictorCalls(): Array<{file: string; line: number; firstArg: string}>
     return calls;
 }
 
-/** The only src caller allowed a priced forecast. Empty: the directive card's priced
- *  numbers (operation_prediction.ts, memo appendix B) are a separate, UI-seated change. */
-const PRICED_ALLOWLIST: readonly string[] = [];
+/** The only src caller allowed a priced forecast: the player-facing prediction
+ *  (MASS-DOCTRINE-CARD, memo appendix B). It is not a bot gate; its commander
+ *  recommendation still reads a by-mass forecast (tests/mass_doctrine_card.test.ts). */
+const PRICED_ALLOWLIST: readonly string[] = ['src/sim/combat/operation_prediction.ts'];
 
 describe('MASS-DOCTRINE: bot gates forecast by mass', () => {
     it('every src caller of predictCombatOutcome passes an explicit pricing, and bot callers pass by_mass', () => {
