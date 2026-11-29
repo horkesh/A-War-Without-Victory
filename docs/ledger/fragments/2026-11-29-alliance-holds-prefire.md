@@ -19,4 +19,11 @@ Authority: orchestrator rulings §62.1, §102 and its addendum (the §6 panel's 
 - The war event's narrative now reads as a fracture (EN + BCS). The citation becomes BB1 chs. 39-40, printed pp. 189-191 (PDF pp. 226-228; the 16 April passage opens ch. 40 on printed p. 191, checked against the PDF), in the event, its essay and the essay index.
 - Housekeeping (§107(3)): the G3 Gornja Bočinja EXPECTED_RED entry no longer fires and is deleted; the list is empty.
 
-**Measured.** See the PR: the 188w pair in both modes, the alliance chain's fire turns, stage-2 parity with a reload, the re-pin and fingerprint.
+**Consistency checker, "vacated this turn" (ruling §113; seats sector-expert and scenario-harness-engineer, GO from the diff).** On pair ah2's final emergent turn, `sector:hvo_tomislavgrad:0` (the Trubar front at Grahovo and Drvar) is empty. Both of its holders leave in the final turn, t188, on scheduled removals: the HVO 1st and 2nd Guard return when their Operation Mistral 2 loans end (and the HV 1995 phantoms withdraw). The commander's empty-sector relief runs once per turn, before `tick-elite-loans`, so the final state shows a one-turn delay. Continued to t189, relief is in transit. Continuing the w187 save on main 7329acefb, on the held stack 21bc825fc and on this branch reproduces it, so it is main's engine; the engine is not changed. `tools/validate_run_consistency.cjs` reports such a sector as "vacated this turn" instead of failing it, but only when:
+- every same-faction brigade standing on the sector's ground at the end of the previous turn (from the run's `brigade_temporal_log.jsonl`) left in the checked turn by a scheduled removal: a loan to the sector's corps ending this turn, or a phantom with `withdrawal_turn` = this turn;
+- nothing was destroyed on that ground this turn;
+- each such sector claims its own legal donor.
+
+Otherwise it fails as before. That covers a sector already empty a turn earlier, and any run without previous-turn evidence; the report says when the evidence is unavailable. Tool only; no hash moves.
+
+**Measured.** See the PR: the 188w pair in both modes (ah2: hist `22f46e6e866be92a`, emer `a67ca542a9dd4575`), the alliance chain's fire turns, stage-2 parity with a reload, the re-pin and fingerprint.
