@@ -1114,7 +1114,7 @@ function classifySameTurnVacate(state, sector, evidence) {
             }
         } else if (!ground.has(current.location_osid)) {
             const episodes = state.military?.elite_brigade_tracker?.[row.brigade_id]?.episodes ?? [];
-            if (episodes.some((e) => e.loan_end_turn === turn && (e.corps_id == null || e.corps_id === sector.corps_id))) {
+            if (episodes.some((e) => e.loan_end_turn === turn && e.corps_id === sector.corps_id)) {
                 reason = 'elite_loan_return';
             }
         }
