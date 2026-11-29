@@ -206,6 +206,96 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
 }
 
 /**
+ * EXPECTED-RED (rulings §77, §83, §84; 2026-11-28). ONE list, one shape for every gate:
+ *   { gate, mode, cell, turn, recorded, ruling, row }
+ * Each entry is a DATED record of a red that a named engine row owns. It is NOT a waiver: the
+ * report prints RED-EXPECTED, never green, and an entry that does not fire is reported as unused
+ * so a stale record stays visible. Matching is exact per gate and mode:
+ *   - 'G1':            a late ARBiH capture in the nine eastern municipalities; cell + capture turn.
+ *   - 'G3':            a Farz liveness failure; turn = FARZ_LIVENESS_TURN. G3 is red-expected only
+ *                      when the set of failing cells equals this gate's entries.
+ *   - 'TRIP_EARLY':    the tripwire's early-fall leg; cell + the turn it fell.
+ *   - 'TRIP_HELD_188': the tripwire's w188 leg; a Farz cell held at w188; turn = 188.
+ *   A tripwire leg is red-expected only when its cell set equals that leg's entries, and the
+ *   tripwire only when EVERY tripped leg is; the stopping-line and anchor legs never are.
+ *
+ * History: §77's G1 entry (op:sekovici:kastijelj_2, t176, hist; DRINA-HOME-DEFENCE) EXPIRED with
+ * DRINA fix 1 (§79, §83), which ends that fall in both modes, and was deleted.
+ *
+ * The §83 entries (FARZ-NEVER-LAUNCHES, §81): with DRINA fix 1 (data only), the historical run's
+ * 3rd Corps takes Vozuća with Jelen 2 at week 178, before Farz 95 is triggered. Farz's first
+ * objective shifts to Gornja Bočinja and Farz never attacks before the ceasefire. So G3 fails on
+ * exactly the two Bočinja cells, and the w188 leg holds exactly Vozuća and Spreča.
+ * EXPIRY: the PR that resolves §81 deletes them. If §81 returns (iii), G3 goes to a ruling.
+ *
+ * §89 (2026-11-28): the list describes main exactly, so each PR's list equals what its own merge
+ * pair fires. SOLE-DEFENDER-STRIP's pair (sds3, on 9a61a19b4) fires the same row by the same
+ * mechanism on a strict subset: Slap 2 takes Donja Bočinja at t182, and Farz 95 (t179-185, zero
+ * attacks) leaves only Gornja Bočinja. So G3 is re-recorded to {Gornja Bočinja}, keeping the row
+ * and the expiry; the two w188 entries do not fire there (the tripwire is within bounds) and are
+ * deleted.
+ */
+const EXPECTED_RED = Object.freeze([
+  { gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN },
+].map((x) => Object.freeze({ ...x, recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' })));
+
+const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_EARLY', 'TRIP_HELD_188']);
+const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
+const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
+const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
+
+/** G1 rows ({osid, turn, attacker}) split into matched / unexpected, plus this mode's unused G1 entries. */
+function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
+  const entries = expectedRedFor('G1', mode, expected);
+  const used = new Set();
+  const matched = [];
+  const unexpected = [];
+  for (const r of rows) {
+    const i = entries.findIndex((x, k) => !used.has(k) && x.cell === r.osid && x.turn === r.turn);
+    if (i >= 0) { used.add(i); matched.push({ ...r, entry: entries[i] }); } else unexpected.push(r);
+  }
+  const unused = entries.filter((x, k) => !used.has(k));
+  return { matched, unexpected, unused };
+}
+
+/** The tripwire legs that trip, by gate id (same conditions as receiptTripwire). */
+function trippedLegIds({ earlyCells, stoppingCells, farzCellsAt188, anchors, bounds = TRIPWIRE_BOUNDS }) {
+  const legs = [];
+  if (earlyCells.length > bounds.maxEarlyFarzCells) legs.push('TRIP_EARLY');
+  if (stoppingCells.length > bounds.maxStoppingLineCells) legs.push('TRIP_STOP');
+  if (farzCellsAt188 < bounds.minFarzCellsAt188) legs.push('TRIP_HELD_188');
+  if (!anchors.known || anchors.passed < bounds.minAnchorsPassed) legs.push('TRIP_ANCHORS');
+  return legs;
+}
+
+/**
+ * G3 and the tripwire against EXPECTED_RED. `legCells` gives each expectable leg's actual cells as
+ * {cell, turn}: TRIP_EARLY = each early-fallen cell at its first fall turn; TRIP_HELD_188 = each
+ * Farz cell held at w188 at turn 188. Returns { g3, trip, unused }; g3/trip carry
+ * { expected, entries }, true only on an exact match.
+ */
+function splitFarzExpectedRed({ mode, livenessRows, trippedLegs, legCells, expected = EXPECTED_RED }) {
+  const unused = [];
+  const g3Entries = expectedRedFor('G3', mode, expected);
+  const failing = livenessRows.filter((r) => !r.ok).map((r) => ({ cell: r.osid, turn: FARZ_LIVENESS_TURN }));
+  const g3Hit = failing.length > 0 && g3Entries.length > 0 && cellTurnKey(failing) === cellTurnKey(g3Entries);
+  if (!g3Hit) unused.push(...g3Entries);
+  const legHit = {};
+  for (const leg of TRIP_EXPECTABLE_LEGS) {
+    const entries = expectedRedFor(leg, mode, expected);
+    legHit[leg] = trippedLegs.includes(leg) && entries.length > 0 && cellTurnKey(legCells[leg] ?? []) === cellTurnKey(entries);
+    if (!legHit[leg]) unused.push(...entries);
+  }
+  const tripHit = trippedLegs.length > 0 && trippedLegs.every((leg) => legHit[leg] === true);
+  const tripEntries = tripHit ? trippedLegs.flatMap((leg) => expectedRedFor(leg, mode, expected)) : [];
+  return {
+    g3: { expected: g3Hit, entries: g3Hit ? g3Entries : [] },
+    trip: { expected: tripHit, entries: tripEntries },
+    unused,
+  };
+}
+
+/**
  * GATE: every capture of a Farz cell (any week, any mechanism) and every late combat capture by a
  * 2nd or 3rd Corps formation is combat owned by an operation (`classifyCombatCapture`).
  */
@@ -310,5 +400,6 @@ module.exports = {
   checkFarzObjectiveCaptures, registeredFarzAarIds,
   JOINT_CORPS, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, stoppingLineRows,
+  EXPECTED_RED, expectedRedFor, G1_EXPECTED_RED, splitG1ExpectedRed, trippedLegIds, splitFarzExpectedRed,
   anchorContract, receiptTripwire, distinctCells: distinct,
 };

@@ -288,19 +288,17 @@ describe('pre-planned operations', () => {
         assert.deepEqual(command.queued_operations, ['Operation Foca', operation.name]);
     });
 
-    it('includes the remaining Foča target in the 1994 Goražde offensive', () => {
+    it('keeps the northern Drina home brigades off the 1994 Foča side (§79: BB2 p0478-0480 gives it to the Herzegovina Corps)', () => {
         const operation = _ALL_PRE_PLANNED.find((def) => def.name === 'Operation Zvezda 94');
         assert.ok(operation);
         assert.equal(operation.prestage_from, 79);
         assert.equal(operation.available_from, 93);
-        const flank = operation.axes.find((axis) => axis.axis_id === 'foca_southern_flank');
-        assert.ok(flank);
-        assert.deepEqual(flank.brigades, [
-            'rs_1st_birac',
-            'rs_1st_zvornik',
-            'rs_1st_milii',
-        ]);
-        assert.deepEqual(flank.objectives, ['op:foca:donje_zesce']);
+        assert.equal(operation.axes.find((axis) => axis.axis_id === 'foca_southern_flank'), undefined);
+        const roster = operation.axes.flatMap((axis) => axis.brigades);
+        for (const homeBrigade of ['rs_1st_birac', 'rs_1st_zvornik', 'rs_1st_milii']) {
+            assert.ok(!roster.includes(homeBrigade), homeBrigade);
+        }
+        assert.ok(!operation.axes.some((axis) => axis.staging_osid === 'op:foca:izbisno'));
         const northern = operation.axes.find((axis) => axis.axis_id === 'gorazde_encirclement');
         assert.ok(northern);
         assert.ok(northern.brigades.includes('rs_1st_guards_motorized'));
@@ -910,7 +908,7 @@ describe('pre-planned operations', () => {
             'op:gorazde:ustipraca_2',
             'op:gorazde:slatina_2',
         ]);
-        assert.equal(zvezda.axes.length, 3);
+        assert.equal(zvezda.axes.length, 2);
         assert.equal(zvezda.axes[1]?.name, 'Visegrad Bridgehead');
         assert.deepEqual(zvezda.axes[1]?.objectives, [
             'op:visegrad:medjedja_2',
@@ -927,16 +925,7 @@ describe('pre-planned operations', () => {
             'rs_5th_podrinje',
             'rs_1st_guards_motorized',
         ]);
-        assert.deepEqual(zvezda.axes[2]?.brigades, [
-            'rs_1st_birac',
-            'rs_1st_zvornik',
-            'rs_1st_milii',
-        ]);
-        assert.deepEqual(zvezda.axes[2]?.objectives, ['op:foca:donje_zesce']);
-        assert.equal(zvezda.axes[2]?.staging_osid, 'op:foca:izbisno');
-        assert.equal(zvezda.axes[2]?.minimum_staged_brigades, 2);
-        assert.equal(zvezda.axes[2]?.minimum_forward_brigades, 2);
-        assert.equal(new Set(roster).size, 9);
+        assert.equal(new Set(roster).size, 6);
         assert.equal(
             roster.filter((brigadeId) => brigadeId === 'rs_1st_guards_motorized').length,
             1,
@@ -1036,13 +1025,12 @@ describe('pre-planned operations', () => {
         assert.ok(operation);
         const encirclement = operation!.axes?.find((axis) => axis.axis_id === 'gorazde_encirclement');
         const cutoff = operation!.axes?.find((axis) => axis.axis_id === 'ustipraca_cutoff');
-        const southernFlank = operation!.axes?.find((axis) => axis.axis_id === 'foca_southern_flank');
         assert.ok(encirclement);
         assert.ok(cutoff);
-        assert.ok(southernFlank);
+        assert.equal(operation!.axes?.length, 2);
+        assert.equal(operation!.axes?.find((axis) => axis.axis_id === 'foca_southern_flank'), undefined);
         assert.equal(encirclement!.staging_osid, varosiste);
         assert.equal(cutoff!.staging_osid, staraGora);
-        assert.equal(southernFlank!.staging_osid, izbisno);
         assert.equal(cutoff!.name, 'Visegrad Bridgehead');
         assert.deepEqual(encirclement!.objectives, [
             'op:gorazde:sopotnica',
@@ -1054,7 +1042,6 @@ describe('pre-planned operations', () => {
             'op:visegrad:medjedja_2',
             'op:visegrad:drinsko',
         ]);
-        assert.deepEqual(southernFlank!.objectives, ['op:foca:donje_zesce']);
         assert.deepEqual(encirclement!.assigned_brigades, [
             'rs_65th_protection_motorized_regiment',
             'rs_5th_podrinje',
@@ -1065,12 +1052,9 @@ describe('pre-planned operations', () => {
             'rs_1st_podrinje',
             'rs_visegrad_brigade',
         ]);
-        assert.deepEqual(southernFlank!.assigned_brigades, [
-            'rs_1st_birac',
-            'rs_1st_zvornik',
-            'rs_1st_milii',
-        ]);
-        assert.ok(!southernFlank!.assigned_brigades.includes('rs_1st_guards_motorized'));
+        for (const homeBrigade of southernBrigades) {
+            assert.ok(!operation!.axes!.some((axis) => axis.assigned_brigades.includes(homeBrigade)), homeBrigade);
+        }
 
         assert.equal(state.political.political_controllers![brcigovo], 'RBiH');
         assert.deepEqual(state.political.political_controllers, controllersBefore);
@@ -1561,20 +1545,18 @@ describe('pre-planned operations', () => {
         const command = state.military.corps_command!.vrs_drina!;
         command.active_operations = [];
         command.queued_operations = ['Operation Zvezda 94'];
-        state.political.political_controllers!['op:foca:donje_zesce'] = 'RBiH';
-        state.political.political_controllers!['op:foca:izbisno'] = 'RS';
+        state.political.political_controllers!['op:rogatica:varosiste_2'] = 'RS';
         for (const brigadeId of ['rs_5th_podrinje', 'rs_visegrad_brigade']) {
             delete state.military.formations[brigadeId];
         }
         state.military.formations.rs_1st_podrinje!.location_osid = 'op:gorazde:podkozara_donja_2';
         state.military.formations.rs_1st_podrinje!.personnel = 1000;
         state.military.formations.rs_1st_bratunac!.location_osid = 'op:rogatica:brcigovo';
-        state.military.formations.rs_1st_birac!.location_osid = 'op:foca:izbisno';
         for (const brigadeId of ['rs_1st_guards_motorized', 'rs_65th_protection_motorized_regiment']) {
             const formation = state.military.formations[brigadeId]!;
             formation.corps_id = 'vrs_main_staff';
             formation.location_osid = brigadeId === 'rs_1st_guards_motorized'
-                ? 'op:foca:izbisno'
+                ? 'op:rogatica:varosiste_2'
                 : 'op:rogatica:brcigovo';
             formation.personnel = 1000;
             formation.status = 'active';
@@ -1593,7 +1575,7 @@ describe('pre-planned operations', () => {
         const operation = command.active_operations.find((candidate) => candidate.name === 'Operation Zvezda 94');
         assert.ok(operation);
         assert.ok(operation.participating_brigades.includes('rs_1st_bratunac'));
-        assert.ok(operation.participating_brigades.includes('rs_1st_birac'));
+        assert.ok(!operation.participating_brigades.includes('rs_1st_birac'));
         assert.equal(state.military.formations.rs_1st_guards_motorized!.elite_loan_state?.loaned_to_corps, 'vrs_drina');
         assert.equal(
             state.military.formations.rs_65th_protection_motorized_regiment!.elite_loan_state?.loaned_to_corps,

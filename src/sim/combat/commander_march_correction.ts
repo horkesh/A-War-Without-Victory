@@ -524,6 +524,10 @@ export function correctMarchOrders(state: GameState, adjacency: Map<string, stri
         if (!order) continue;
         const dest = order.destination_sids?.[0];
         if (!dest) continue;
+        // SOLE-DEFENDER-STRIP (§82, §90): the post-operation return of a drawn sole defender goes
+        // back to the cell it left, which may lie outside its current sub-segment. Routine scope
+        // does not override it, as it does not override an authored concentration.
+        if (order.owner === 'sole_defender_return') continue;
         if (frontOsids.has(dest)) continue; // Destination already correct
         if (isDestinationAuthorizedByOperation(state, bid, dest, adjacency)
             || isMovementAuthorizedByCorpsReassignment(state, f, dest, adjacency)) continue;
@@ -592,6 +596,8 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
         // still queued behind another authored operation. They outrank the
         // brigade's routine front assignment until that concentration ends.
         if (transitState.owner === 'authored_preplanned') continue;
+        // SOLE-DEFENDER-STRIP (§82, §90): the return of a drawn sole defender to the cell it left.
+        if (transitState.owner === 'sole_defender_return') continue;
 
         const loc = f.location_osid;
         if (!loc) continue;
