@@ -322,6 +322,14 @@ Real production-function stdout fixtures qualify schema 2 ordered close manifest
   paths at turn 179, 177) and totals 616 semantic differences across the seven saved turns 179..185
   (58/61/65/68/74/127/163); 177 diagnosed a readiness/eligibility/reserve chain but not the upstream
   writer). Resumed-from-save runs are not accepted as byte evidence; 122 retention/startup STOP remains.
+  - 2026-11-29 (HOME-DISTANCE-FRESH, ruling §100): two transient-cache defects of this class are fixed. One is
+    the multi-axis count (FRESH-COUNT, §75); the other is `home_distance_cache`, read by D3 contact relief in
+    `distribute-brigades-to-front` before the turn's first refresh, and by the desktop load's ratings.
+    - An audit of every `TRANSIENT_MILITARY_STATE_FIELDS` reader found no other early reader.
+    - A runtime receipt confirms it: a 188-week run that drops every transient field at EVERY turn start ends
+      on the uninterrupted hash in both modes. On main 4f9828c30 the historical run did not.
+    - Saves at w20/w104/w170 continued equal the uninterrupted run in both modes.
+    - 176/177 were not re-run; these receipts are the current evidence for this item.
 
 ### Dispatcher sector_march observer and 194 result (October 2026, opt-in)
 - `tests/bot_dispatcher_sector_march_observer.test.ts` (17 tests, 190): topic-off absence, topic-on identical returned orders and real `serializeState`,
