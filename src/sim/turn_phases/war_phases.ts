@@ -1839,6 +1839,11 @@ export const warPhases: NamedPhase[] = [
             const spatial = getSpatialContextCache(context);
             if (!spatial) return;
             const adjacency = spatial.preCombat.adjacency as Map<Osid, Osid[]>;
+            // HOME-DISTANCE-FRESH (ruling §100): D3 contact relief values donors with
+            // `computeDefenderPower`, which reads the transient home-distance cache. This step runs
+            // before the turn's other refreshes, so it read last turn's cache, or none after a load,
+            // and a resumed save played a different war. Derive it here, as every consumer must.
+            refreshHomeDistanceCache(context);
             const diagnostics = distributeBrigadesToFront(context.state, Object.values(sectorMap), adjacency, {
                 population1991ByMun: context.input.municipalityPopulation1991,
                 supplyStateByOsid: context.report?.supply_resolution?.supply_state_by_osid ?? null,
