@@ -18,17 +18,17 @@ import { resolveGhostEntryProse } from '../../src/ui/map/data/ghostEntryProse.js
 
 describe('resolveGhostEntryProse', () => {
   it('returns the authored EN body for a non-§6 ghost id (not a file path)', () => {
-    const prose = resolveGhostEntryProse('winter_held', 'en');
+    const prose = resolveGhostEntryProse('corridor_blocked', 'en');
     expect(prose).not.toBeNull();
     // The authored narrative — NOT the raw repo path that was shown before.
-    expect(prose).toContain('Winter Supply');
+    expect(prose).toContain('Posavina Corridor');
     expect(prose).not.toContain('data/codex/ghost_entries/');
     expect((prose ?? '').length).toBeGreaterThan(200);
   });
 
   it('returns the BCS body when locale is bcs', () => {
-    const en = resolveGhostEntryProse('winter_held', 'en');
-    const bcs = resolveGhostEntryProse('winter_held', 'bcs');
+    const en = resolveGhostEntryProse('corridor_blocked', 'en');
+    const bcs = resolveGhostEntryProse('corridor_blocked', 'bcs');
     expect(bcs).not.toBeNull();
     expect((bcs ?? '').length).toBeGreaterThan(200);
     // EN and BCS bodies are distinct localizations of the same entry.
@@ -53,5 +53,12 @@ describe('resolveGhostEntryProse', () => {
     expect(resolveGhostEntryProse('', 'en')).toBeNull();
     expect(resolveGhostEntryProse('   ', 'en')).toBeNull();
     expect(resolveGhostEntryProse('no_such_ghost_entry', 'en')).toBeNull();
+  });
+});
+
+describe('retired ghost entries', () => {
+  it('winter_held prose is retired (csq_winter_held_audit retired, rulings §102)', () => {
+    expect(resolveGhostEntryProse('winter_held', 'en')).toBeNull();
+    expect(resolveGhostEntryProse('winter_held', 'bcs')).toBeNull();
   });
 });

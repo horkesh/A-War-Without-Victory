@@ -4196,7 +4196,7 @@
         {
           "condition": {
             "type": "flag_equals",
-            "flag": "croat_bosniak_war_active",
+            "flag": "hvo_arbih_war_active",
             "value": true
           },
           "rate_bonus": 2

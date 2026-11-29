@@ -4,9 +4,9 @@
  * Verifies the observer-flag writer that lights the dormant Ring-2 ghost-codex
  * entries which gate on POSITIVE observer flags no upstream system wrote:
  *
- *   Part 1 — 4 deadline "audit" events (data, consequences.json) writing
- *     the four non-Srebrenica `*_through_turn` flags. Lights ghosts:
- *       winter_held, corridor_blocked, arms_embargo_full_compliance,
+ *   Part 1 — 3 deadline "audit" events (data, consequences.json) writing
+ *     the three live non-Srebrenica `*_through_turn` flags (winter_held retired). Lights ghosts:
+ *       corridor_blocked, arms_embargo_full_compliance,
  *       political_unity_held.
  *
  *   Part 2 — default-OFF engine observer writing the two non-Srebrenica
@@ -37,7 +37,7 @@ function ghostIds(ghosts: BuiltGhostEntry[]): string[] {
 }
 
 const AUDIT_EVENTS: Array<{ id: string; flag: string; lights: string }> = [
-    { id: 'csq_winter_held_audit', flag: 'winter_held_through_turn', lights: 'winter_held' },
+    // csq_winter_held_audit / winter_held RETIRED (ALLIANCE-HOLDS-PREFIRE §6 panel, rulings §102).
     { id: 'csq_corridor_blocked_audit', flag: 'corridor_blocked_through_turn', lights: 'corridor_blocked' },
     { id: 'csq_arms_embargo_compliance_audit', flag: 'arms_embargo_compliant_through_turn', lights: 'arms_embargo_full_compliance' },
     { id: 'csq_political_unity_audit', flag: 'political_unity_held_through_turn', lights: 'political_unity_held' },
@@ -48,7 +48,11 @@ const AUDIT_EVENTS: Array<{ id: string; flag: string; lights: string }> = [
 describe('LANE-OBSERVER-FLAG-WRITER — Part 1: audit events', () => {
     const events = loadEventDefinitions(0);
 
-    it('all 4 audit events load and validate through the real loader', () => {
+    it('csq_winter_held_audit is retired from the catalog', () => {
+        expect(events.find((e) => e.id === 'csq_winter_held_audit')).toBeUndefined();
+    });
+
+    it('all 3 live audit events load and validate through the real loader', () => {
         for (const { id } of AUDIT_EVENTS) {
             const def = events.find((e) => e.id === id);
             expect(def, `event ${id} should load`).toBeDefined();
@@ -106,9 +110,13 @@ describe('LANE-OBSERVER-FLAG-WRITER — Part 1: dormant ghosts light up', () => 
         }
     });
 
-    it('all four flags together light all four ghosts', () => {
+    it('winter_held stays dark even with its old flag set (retired)', () => {
+        const s = stateWithFlags({ winter_held_through_turn: true });
+        expect(ghostIds(buildGhostEntries(s, 200))).not.toContain('winter_held');
+    });
+
+    it('all three live flags together light all three ghosts', () => {
         const s = stateWithFlags({
-            winter_held_through_turn: true,
             corridor_blocked_through_turn: true,
             arms_embargo_compliant_through_turn: true,
             political_unity_held_through_turn: true,
