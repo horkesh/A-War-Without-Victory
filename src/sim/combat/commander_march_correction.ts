@@ -615,12 +615,20 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
             // Destination became isolated — fall through to cancel + re-route below
         }
 
+        // A corps-directive reassignment authorizes its march whether or not the brigade stands on
+        // its sub-segment's front. DISPLACED-LINE-NO-RETURN (ruling §90, Fable 15 appendix A): it is
+        // tested before the on-front split, so a recalled brigade standing off its front (a rear or
+        // reserve brigade carrying a sub-segment id) keeps its march. That authority only; the
+        // operation and completed-prefix authorities stay on-front-only below.
+        if (!frontOsids.has(transitDest) && isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)) {
+            continue;
+        }
+
         // Wrong transit destination — cancel transit state first, then issue corrected order
         if (
             brigadeAlreadyAtValidFront
             && !frontOsids.has(transitDest)
             && (isDestinationAuthorizedByOperation(state, bid, transitDest, adjacency)
-                || isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)
                 || isActiveAxisCompletedPrefixTransit(state, bid, f, transitState, adjacency))
         ) {
             continue;
