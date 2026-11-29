@@ -243,6 +243,11 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * attacks) leaves only Gornja Bočinja. So G3 is re-recorded to {Gornja Bočinja}, keeping the row
  * and the expiry; the two w188 entries do not fire there (the tripwire is within bounds) and are
  * deleted.
+ *
+ * ERC-3 + DLNR (2026-11-29; rulings §89, §101, §105): the stack's pair (stk2) attacks all four Farz
+ * cells at t180-185 in the historical run, so the G3 Gornja Bočinja entry does not fire, and under
+ * §89's exact-main rule it is DELETED. The list is empty; the mechanism stays for a future dated
+ * record.
  */
 const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_HELD_188']);
 // The gates an EXPECTED_RED entry may name. The early-fall gate (G4, §97) is deliberately absent, and
@@ -258,9 +263,7 @@ function assertExpectable(list) {
   return list;
 }
 
-const EXPECTED_RED = Object.freeze(assertExpectable([
-  { gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN },
-].map((x) => Object.freeze({ ...x, recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' }))));
+const EXPECTED_RED = Object.freeze(assertExpectable([]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
