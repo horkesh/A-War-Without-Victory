@@ -33,6 +33,9 @@
  * NOTE: `flag_at_least` reads numeric flags (event_types.ts:627).
  * NOTE: `territory_loss_window` reads turn_summaries[0] = latest, summaries[windowIdx]
  *       = oldest in window; loss = past - latest (event_types.ts:666-680).
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -116,12 +119,9 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 }
 
 const WAVE_13_IDS = [
-    'csq_post_cease_fire_recruitment_decline_RS',
     'csq_arbih_resistance_revival_RS',
-    'csq_mobilization_demographics_strained_RS',
     'csq_back_channel_communication_HRHB',
     'csq_extended_truce_streak_RBiH',
-    'csq_mediator_engagement_streak_RBiH',
 ];
 
 describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-13: 6 Ring-1 divergence events', () => {
@@ -129,26 +129,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-13: 6 Ring-1 divergence events'
         for (const id of WAVE_13_IDS) {
             expect(ALL_EVENTS.find(e => e.id === id)?.id).toBe(id);
         }
-    });
-
-    // ── 1. csq_post_cease_fire_recruitment_decline_RS ───────────────────────
-    it('csq_post_cease_fire_recruitment_decline_RS: predicate + recruitment 0.90x', () => {
-        const def = getEvent('csq_post_cease_fire_recruitment_decline_RS');
-        const cond = def.trigger.condition!;
-        // alliance>0.55 (strict), cumulative_casualties>=40
-        const fires = baseState(65, { political: { war_alliance_rbih_hrhb: 0.65 } });
-        fires.military.event_flags = { cumulative_casualties_x100_RS: 45 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: alliance at 0.55 (alliance_above strict >)
-        const lapsed = baseState(65, { political: { war_alliance_rbih_hrhb: 0.55 } });
-        lapsed.military.event_flags = { cumulative_casualties_x100_RS: 45 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RS' && m.pool_multiplier === 0.90)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'post_cease_fire_recruitment_decline_RS')).toBeTruthy();
     });
 
     // ── 2. csq_arbih_resistance_revival_RS ──────────────────────────────────
@@ -195,36 +175,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-13: 6 Ring-1 divergence events'
         expect(fires.military.formations.r_b1.morale).toBe(43); // 40 + 3
         const ledger = buildCostLedger(fires);
         expect(ledger.annotations?.find(a => a.tag === 'resistance_revival_RS')).toBeTruthy();
-    });
-
-    // ── 3. csq_mobilization_demographics_strained_RS ────────────────────────
-    it('csq_mobilization_demographics_strained_RS: predicate + recruitment 0.85x + morale -2', () => {
-        const def = getEvent('csq_mobilization_demographics_strained_RS');
-        const cond = def.trigger.condition!;
-        // cumulative_casualties_x100_RS>=60, war_exhaustion_x100_RS>=60
-        const fires = baseState(85);
-        fires.military.event_flags = {
-            cumulative_casualties_x100_RS: 65,
-            war_exhaustion_x100_RS: 65,
-        };
-        fires.military.formations = {
-            'r_b1': { id: 'r_b1', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: cumulative_casualties at 55 (< 60, flag_at_least uses >=)
-        const lapsed = baseState(85);
-        lapsed.military.event_flags = {
-            cumulative_casualties_x100_RS: 55,
-            war_exhaustion_x100_RS: 65,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RS' && m.pool_multiplier === 0.85)).toBe(true);
-        expect(fires.military.formations.r_b1.morale).toBe(48); // 50 - 2
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'mobilization_demographics_strained_RS')).toBeTruthy();
     });
 
     // ── 4. csq_back_channel_communication_HRHB ──────────────────────────────
@@ -275,35 +225,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-13: 6 Ring-1 divergence events'
         expect(fires.military.formations.r_b1.cohesion).toBe(63); // 60 + 3
         const ledger = buildCostLedger(fires);
         expect(ledger.annotations?.find(a => a.tag === 'extended_truce_streak_RBiH')).toBeTruthy();
-    });
-
-    // ── 6. csq_mediator_engagement_streak_RBiH ──────────────────────────────
-    it('csq_mediator_engagement_streak_RBiH: predicate + leverage +4', () => {
-        const def = getEvent('csq_mediator_engagement_streak_RBiH');
-        const cond = def.trigger.condition!;
-        // dimension_above(patron_confidence)>=55, war_exhaustion_x100_RBiH>=40
-        const fires = baseState(75);
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.patron_confidence.effective_value = 60;
-        fires.military.event_flags = { war_exhaustion_x100_RBiH: 45 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: patron_confidence at 54 (dimension_above uses >= so 55 passes; 54 fails)
-        const lapsed = baseState(75);
-        (lapsed.military.negotiation as any).strategic_dimensions.RBiH.patron_confidence.effective_value = 54;
-        lapsed.military.event_flags = { war_exhaustion_x100_RBiH: 45 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        // Seed capital.RBiH.negotiating_leverage to prove nothing writes it any more (§6 E2).
-        (fires.military.negotiation as any).capital.RBiH.negotiating_leverage = 50;
-        applyEventEffects(fires, effectsOf(def));
-        const cap = (fires.military.negotiation as any).capital.RBiH;
-        // §6 E2: the retired negotiation_capital effect no longer writes the (fixture-seeded)
-        // capital key; the +4 leverage is carried by the row's live dimension shift.
-        expect(cap.negotiating_leverage).toBe(50);
-        expect(effectsOf(def).some(e => (e.kind as string) === 'negotiation_capital')).toBe(false);
-        expect(def.dimension_shifts).toContainEqual({ faction: 'RBiH', dimension: 'negotiating_leverage', delta: 4 });
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'mediator_engagement_streak_RBiH')).toBeTruthy();
     });
 
     // ── Loader audit: every Wave 13 ID returns a well-formed EventDefinition

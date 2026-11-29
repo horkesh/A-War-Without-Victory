@@ -27,6 +27,9 @@
  * NOTE: `dimension_above` predicate uses `>=` despite its name (engine truth at
  * src/sim/events/event_types.ts:536). Mirror semantic applies to `dimension_below`
  * which uses `<` strictly. Lapsed assertions tighten thresholds accordingly.
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -112,10 +115,7 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 // csq_supply_corridor_chronic_strain and csq_winter_supply_attrition retired 2026-11-17
 // (supply is connection, not stock).
 const WAVE_8_IDS = [
-    'csq_war_exhaustion_high_streak',
     'csq_patron_arms_pipeline_attenuated',
-    'csq_mobilization_demographics_strained',
-    'csq_political_split_temporary',
 ];
 
 describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-8: 4 surviving Ring-1 divergence events', () => {
@@ -123,34 +123,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-8: 4 surviving Ring-1 divergenc
         for (const id of WAVE_8_IDS) {
             expect(ALL_EVENTS.find(e => e.id === id)?.id).toBe(id);
         }
-    });
-
-    // ── 1. csq_war_exhaustion_high_streak ───────────────────────────────────
-    it('csq_war_exhaustion_high_streak: predicate + recruitment 0.88x + cohesion drain', () => {
-        const def = getEvent('csq_war_exhaustion_high_streak');
-        const cond = def.trigger.condition!;
-        const fires = baseState(75);
-        // Need at least one active RBiH brigade with morale<50 for morale_average_below(RBiH, 50)
-        fires.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-            'rb_b2': { id: 'rb_b2', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb2', created_turn: 0, assignment: null, morale: 45, cohesion: 60 } as any,
-        };
-        fires.military.event_flags = { war_exhaustion_x100_RBiH: 75 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: war_exhaustion below threshold
-        const lapsed = baseState(75);
-        lapsed.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-        };
-        lapsed.military.event_flags = { war_exhaustion_x100_RBiH: 50 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 0.88)).toBe(true);
-        expect(fires.military.formations.rb_b1.cohesion).toBe(57); // 60 - 3
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'war_exhaustion_high_streak')).toBeTruthy();
     });
 
     // ── 2. csq_patron_arms_pipeline_attenuated ──────────────────────────────
@@ -178,60 +150,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-8: 4 surviving Ring-1 divergenc
     });
 
     // ── 3. csq_supply_corridor_chronic_strain: retired 2026-11-17 (supply is connection, not stock) ──
-
-    // ── 4. csq_mobilization_demographics_strained ───────────────────────────
-    it('csq_mobilization_demographics_strained: predicate + recruitment 0.85x + morale -2', () => {
-        const def = getEvent('csq_mobilization_demographics_strained');
-        const cond = def.trigger.condition!;
-        const fires = baseState(85);
-        fires.military.event_flags = { cumulative_casualties_x100_RBiH: 70, war_exhaustion_x100_RBiH: 65 };
-        fires.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, morale: 60, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: cumulative_casualties below threshold
-        const lapsed = baseState(85);
-        lapsed.military.event_flags = { cumulative_casualties_x100_RBiH: 30, war_exhaustion_x100_RBiH: 65 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 0.85)).toBe(true);
-        expect(fires.military.formations.rb_b1.morale).toBe(58); // 60 - 2
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'mobilization_demographics_strained')).toBeTruthy();
-    });
-
-    // ── 5. csq_political_split_temporary ────────────────────────────────────
-    it('csq_political_split_temporary: predicate + cohesion drain; leverage cost carried by the live dimension shift', () => {
-        const def = getEvent('csq_political_split_temporary');
-        const cond = def.trigger.condition!;
-        const fires = baseState(55, { political: { war_alliance_rbih_hrhb: 0.20 } });
-        fires.military.event_flags = { cumulative_casualties_x100_HRHB: 40 };
-        // dimension_below(international_standing, 45) uses strict `<`: need < 45
-        (fires.military.negotiation as any).strategic_dimensions.HRHB.international_standing.effective_value = 40;
-        fires.military.formations = {
-            'hv_b1': { id: 'hv_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'hv1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: alliance at/above 0.30 threshold (alliance_below uses strict `<`)
-        const lapsed = baseState(55, { political: { war_alliance_rbih_hrhb: 0.40 } });
-        lapsed.military.event_flags = { cumulative_casualties_x100_HRHB: 40 };
-        (lapsed.military.negotiation as any).strategic_dimensions.HRHB.international_standing.effective_value = 40;
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.hv_b1.cohesion).toBe(56); // 60 - 4
-        // §6 E2: the dead negotiation_capital −5 is dropped (no effect writes the raw capital
-        // counters any more); the live negotiating_leverage −3 dimension shift is the single carrier.
-        const cap = (fires.military.negotiation as any).capital.HRHB;
-        expect(cap.international_credibility).toBe(50);
-        expect(effectsOf(def).some(e => (e.kind as string) === 'negotiation_capital')).toBe(false);
-        expect(def.dimension_shifts).toContainEqual({ faction: 'HRHB', dimension: 'negotiating_leverage', delta: -3 });
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'political_split_temporary')).toBeTruthy();
-    });
 
     // ── 6. csq_winter_supply_attrition: retired 2026-11-17 (supply is connection, not stock) ──
 

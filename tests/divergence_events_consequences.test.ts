@@ -94,7 +94,6 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
             'csq_alliance_holds_past_w35',
             'csq_paramilitary_authorization_refused',
             'csq_enclave_held_alt_intervention',
-            'csq_patron_pressure_resisted_streak',
             'csq_early_peace_acceptance_w120',
             'csq_force_quality_inversion',
         ];
@@ -203,22 +202,6 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
         expect(ledger.annotations?.find(a => a.tag === 'un_safe_areas_intact')).toBeTruthy();
     });
 
-    // ── 4. csq_patron_pressure_resisted_streak ─────────────────────────────
-    it('csq_patron_pressure_resisted_streak: flag_at_least + patron_pressure + recruitment_modifier', () => {
-        const def = getEvent('csq_patron_pressure_resisted_streak');
-        const cond: EventCondition = def.trigger.condition!;
-        const fires = baseState(15);
-        fires.military.event_flags = { patron_resist_streak: 3 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-        const lapsed = baseState(15);
-        lapsed.military.event_flags = { patron_resist_streak: 2 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-        applyEventEffects(fires, effectsOf(def));
-        const supportLevel = (fires.military.negotiation?.patron_relationships?.RS as any)?.support_level;
-        expect(supportLevel).toBeLessThanOrEqual(70 - 15 + 0.0001);
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RS' && m.pool_multiplier === 0.85)).toBe(true);
-    });
-
     // ── 5. csq_early_peace_acceptance_w120 ─────────────────────────────────
     it('csq_early_peace_acceptance_w120: turn-window + flag + territory predicate + ledger annotation', () => {
         const def = getEvent('csq_early_peace_acceptance_w120');
@@ -228,7 +211,7 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
         for (let i = 0; i < 60; i++) baselineCtl[`op:m:o${i}`] = 'RS';
         for (let i = 60; i < 100; i++) baselineCtl[`op:m:o${i}`] = 'RBiH';
         const fires = baseState(100, { political: { political_controllers: baselineCtl } });
-        fires.military.event_flags = { peace_plan_accepted: true };
+        fires.military.event_flags = { war_ended_early: true };
         expect(evaluateCondition(cond, fires)).toBe(true);
         const lapsed = baseState(100, { political: { political_controllers: baselineCtl } });
         // Missing peace flag

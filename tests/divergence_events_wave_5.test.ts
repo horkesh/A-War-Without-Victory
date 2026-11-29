@@ -26,6 +26,9 @@
  *     decision precedent.
  *   - Doctrine/operational chain (events 6-7): high-cohesion vs high-exhaustion
  *     mirror, both reusing recruitment_modifier + cohesion_change.
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -110,12 +113,8 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 
 // csq_arms_pipeline_disrupted retired 2026-11-17 (supply is connection, not stock).
 const WAVE_5_IDS = [
-    'csq_captured_equipment_windfall',
-    'csq_post_dayton_arms_normalization',
     'csq_back_channel_communication',
     'csq_third_party_mediation_offered',
-    'csq_doctrine_reform_initiated',
-    'csq_corps_reorganization_attempted',
 ];
 
 describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5: 6 surviving Ring-1 divergence events', () => {
@@ -126,64 +125,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5: 6 surviving Ring-1 divergenc
     });
 
     // ── 1. csq_arms_pipeline_disrupted: retired 2026-11-17 (supply is connection, not stock) ──
-
-    // ── 2. csq_captured_equipment_windfall ─────────────────────────────────
-    it('csq_captured_equipment_windfall: predicate + equipment_quality 1.06x + morale uplift', () => {
-        const def = getEvent('csq_captured_equipment_windfall');
-        const cond = def.trigger.condition!;
-        const fires = baseState(40, {
-            turn_summaries: [
-                // most-recent-first; territory_loss_window(RS, 0.02, 6)
-                { territory_snapshot: { RBiH: 0.30, RS: 0.45, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.30, RS: 0.46, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.28, RS: 0.48, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.27, RS: 0.49, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.26, RS: 0.50, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.25, RS: 0.51, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.24, RS: 0.52, HRHB: 0.20 } },
-            ],
-        });
-        fires.military.event_flags = { major_operation_success: 1 };
-        // Loss for RS over the window: oldest 0.52 - latest 0.45 = 0.07 ≥ 0.02 ✓
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: major_operation_success flag absent
-        const lapsed = baseState(40, {
-            turn_summaries: [
-                { territory_snapshot: { RS: 0.45 } },
-                { territory_snapshot: { RS: 0.52 } },
-            ],
-        });
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RBiH' && m.multiplier === 1.06)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'captured_equipment_windfall')).toBeTruthy();
-    });
-
-    // ── 3. csq_post_dayton_arms_normalization ─────────────────────────────
-    it('csq_post_dayton_arms_normalization: predicate + equipment_quality 1.04x (supply uplift retired)', () => {
-        const def = getEvent('csq_post_dayton_arms_normalization');
-        const cond = def.trigger.condition!;
-        const fires = baseState(145);
-        fires.military.event_flags = { post_dayton_phase: 1 };
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.international_standing.effective_value = 60;
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: international_standing below threshold (use 40 to reliably miss `dimension_above` >= 50 semantics)
-        const lapsed = baseState(145);
-        lapsed.military.event_flags = { post_dayton_phase: 1 };
-        (lapsed.military.negotiation as any).strategic_dimensions.RBiH.international_standing.effective_value = 40;
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RBiH' && m.multiplier === 1.04)).toBe(true);
-        // The former RBiH supply +10 was retired 2026-11-17 (supply is connection, not stock): the reserve is untouched.
-        expect((fires.military.general_supply_reserve as any).RBiH).toBe(50);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'post_dayton_arms_normalization')).toBeTruthy();
-    });
 
     // ── 4. csq_back_channel_communication ─────────────────────────────────
     it('csq_back_channel_communication: predicate + soft alliance floor lock + leverage uplift', () => {
@@ -247,60 +188,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5: 6 surviving Ring-1 divergenc
             ...(def.response_options?.flatMap(r => r.effects) ?? []),
         ];
         expect(allEffects.some(e => e.kind === 'control_change')).toBe(false);
-    });
-
-    // ── 6. csq_doctrine_reform_initiated ──────────────────────────────────
-    it('csq_doctrine_reform_initiated: predicate + recruitment +8% + cohesion uplift', () => {
-        const def = getEvent('csq_doctrine_reform_initiated');
-        const cond = def.trigger.condition!;
-        const fires = baseState(55);
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.internal_cohesion.effective_value = 60;
-        fires.military.event_flags = { cumulative_casualties_x100_RBiH: 35 };
-        // Add an active brigade so cohesion_change has a target
-        fires.military.formations = {
-            'rb_b1': { id: 'rb_b1', faction: 'RBiH', kind: 'brigade', status: 'active', name: 'rb1', created_turn: 0, assignment: null, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: cumulative_casualties below threshold
-        const lapsed = baseState(55);
-        (lapsed.military.negotiation as any).strategic_dimensions.RBiH.internal_cohesion.effective_value = 60;
-        lapsed.military.event_flags = { cumulative_casualties_x100_RBiH: 10 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 1.08)).toBe(true);
-        expect(fires.military.formations.rb_b1.cohesion).toBe(63); // 60 + 3
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'doctrine_reform_initiated')).toBeTruthy();
-    });
-
-    // ── 7. csq_corps_reorganization_attempted ─────────────────────────────
-    it('csq_corps_reorganization_attempted: predicate + cohesion drain + recruitment recovery', () => {
-        const def = getEvent('csq_corps_reorganization_attempted');
-        const cond = def.trigger.condition!;
-        const fires = baseState(85);
-        fires.military.event_flags = { war_exhaustion_x100_HRHB: 60 };
-        // Need HRHB active brigades with low avg morale (<45) for morale_average_below
-        fires.military.formations = {
-            'hv_b1': { id: 'hv_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'hv1', created_turn: 0, assignment: null, morale: 35, cohesion: 60 } as any,
-            'hv_b2': { id: 'hv_b2', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'hv2', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: corps_reorganization_active flag set (mutex)
-        const lapsed = baseState(85);
-        lapsed.military.event_flags = { war_exhaustion_x100_HRHB: 60, corps_reorganization_active_HRHB: true };
-        lapsed.military.formations = {
-            'hv_b1': { id: 'hv_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'hv1', created_turn: 0, assignment: null, morale: 35 } as any,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'HRHB' && m.pool_multiplier === 1.05)).toBe(true);
-        expect(fires.military.formations.hv_b1.cohesion).toBe(55); // 60 - 5
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'corps_reorganization_attempted')).toBeTruthy();
     });
 
     // ── Loader audit: every Wave 5 ID returns a well-formed EventDefinition

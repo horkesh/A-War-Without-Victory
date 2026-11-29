@@ -16,7 +16,7 @@ import { render, screen } from '@testing-library/react';
 import { EventModal, type EventDisplayData } from '../../src/ui/map/components/EventModal';
 
 const EVENT: EventDisplayData = {
-    id: 'csq_industrial_conscription_wave',
+    id: 'csq_extended_truce_streak_RBiH',
     title: 'Industrial Conscription Wave',
     narrative: 'The factories empty as the call-up widens.',
     category: 'military',

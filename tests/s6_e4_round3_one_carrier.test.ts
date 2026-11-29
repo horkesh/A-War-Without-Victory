@@ -196,9 +196,6 @@ describe('§6 E4 round 3, Q1: one carrier per patron change (loader rule)', () =
             expect(supportSum(option.effects, faction), `${eventId}#${optionId}`).toBe(value);
             expect(confidenceShifts(option, faction), `${eventId}#${optionId}`).toEqual([]);
         }
-        const disavowal = byId().get('csq_patron_disavowal_partial')!;
-        expect(supportSum([disavowal.effect, ...(disavowal.effects ?? [])].filter(Boolean), 'RS')).toBe(-20);
-        expect(confidenceShifts(disavowal as unknown as { dimension_shifts?: Array<{ faction: string; dimension: string; delta: number }> }, 'RS')).toEqual([]);
     });
 });
 
@@ -539,6 +536,8 @@ describe('§6 E4 round 3: save migration v42 lists', () => {
         }
         for (const [key, faction] of Object.entries(S6_E4_PATRON_CONFIDENCE_SHIFT_DROP)) {
             const [eventId, optionId] = key.split('#') as [string, string];
+            // DEAD-FLAGS (§62.2): rows for retired events stay in the list because they migrate OLD saves.
+            if (!byId().has(eventId)) continue;
             expect(confidenceShifts(optionOf(eventId, optionId), faction), key).toEqual([]);
         }
     });
