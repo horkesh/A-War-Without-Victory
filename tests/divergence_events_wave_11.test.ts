@@ -30,6 +30,9 @@
  * NOTE: `alliance_below` uses strict `<` (event_types.ts:495).
  * NOTE: `patron_pressure_above` reads `.override_authority` (event_types.ts:553).
  * NOTE: `morale_average_below` uses strict `<` (event_types.ts:564).
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -114,9 +117,6 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 
 // csq_winter_supply_attrition_HRHB retired 2026-11-17 (supply is connection, not stock).
 const WAVE_11_IDS = [
-    'csq_political_split_temporary_RS',
-    'csq_doctrine_drift_HRHB',
-    'csq_post_dayton_train_and_equip_HRHB',
     'csq_iran_arms_channel_attenuation_HRHB',
     'csq_arbih_resistance_revival_HRHB',
 ];
@@ -129,97 +129,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-11: 5 surviving Ring-1 divergen
     });
 
     // ── 1. csq_winter_supply_attrition_HRHB: retired 2026-11-17 (supply is connection, not stock) ──
-
-    // ── 2. csq_political_split_temporary_RS ─────────────────────────────────
-    it('csq_political_split_temporary_RS: predicate + cohesion -3 + live negotiating_leverage -3', () => {
-        const def = getEvent('csq_political_split_temporary_RS');
-        const cond = def.trigger.condition!;
-        // war_exhaustion>=55, internal_cohesion<45 (strict), cumulative_casualties>=35
-        const fires = baseState(65);
-        fires.military.event_flags = {
-            war_exhaustion_x100_RS: 60,
-            cumulative_casualties_x100_RS: 40,
-        };
-        (fires.military.negotiation as any).strategic_dimensions.RS.internal_cohesion.effective_value = 40;
-        fires.military.formations = {
-            'rs_b1': { id: 'rs_b1', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs1', created_turn: 0, assignment: null, morale: 50, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: internal_cohesion at 45 (dimension_below strict <)
-        const lapsed = baseState(65);
-        lapsed.military.event_flags = {
-            war_exhaustion_x100_RS: 60,
-            cumulative_casualties_x100_RS: 40,
-        };
-        (lapsed.military.negotiation as any).strategic_dimensions.RS.internal_cohesion.effective_value = 45;
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.rs_b1.cohesion).toBe(57); // 60 - 3
-        // §6 E2: the dead negotiation_capital −3 is now a live negotiating_leverage −3 shift.
-        expect((fires.military.negotiation as any).capital.RS.international_credibility).toBe(50);
-        expect(effectsOf(def).some(e => (e.kind as string) === 'negotiation_capital')).toBe(false);
-        expect(def.dimension_shifts).toContainEqual({ faction: 'RS', dimension: 'negotiating_leverage', delta: -3 });
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'political_split_temporary_RS')).toBeTruthy();
-    });
-
-    // ── 3. csq_doctrine_drift_HRHB ──────────────────────────────────────────
-    it('csq_doctrine_drift_HRHB: predicate + cohesion -3 + recruitment 0.94x', () => {
-        const def = getEvent('csq_doctrine_drift_HRHB');
-        const cond = def.trigger.condition!;
-        // corps_reorganization_active_HRHB>=1, war_exhaustion>=70, morale_avg<45 (strict)
-        const fires = baseState(105);
-        fires.military.event_flags = {
-            corps_reorganization_active_HRHB: 1,
-            war_exhaustion_x100_HRHB: 80,
-        };
-        fires.military.formations = {
-            'h_b1': { id: 'h_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h1', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-            'h_b2': { id: 'h_b2', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h2', created_turn: 0, assignment: null, morale: 42, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: morale at 45 (morale_average_below strict <)
-        const lapsed = baseState(105);
-        lapsed.military.event_flags = {
-            corps_reorganization_active_HRHB: 1,
-            war_exhaustion_x100_HRHB: 80,
-        };
-        lapsed.military.formations = {
-            'h_b1': { id: 'h_b1', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h1', created_turn: 0, assignment: null, morale: 50 } as any,
-            'h_b2': { id: 'h_b2', faction: 'HRHB', kind: 'brigade', status: 'active', name: 'h2', created_turn: 0, assignment: null, morale: 55 } as any,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.h_b1.cohesion).toBe(57); // 60 - 3
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'HRHB' && m.pool_multiplier === 0.94)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'doctrine_drift_HRHB')).toBeTruthy();
-    });
-
-    // ── 4. csq_post_dayton_train_and_equip_HRHB ─────────────────────────────
-    it('csq_post_dayton_train_and_equip_HRHB: predicate + equipment 1.06x + recruitment 1.04x', () => {
-        const def = getEvent('csq_post_dayton_train_and_equip_HRHB');
-        const cond = def.trigger.condition!;
-        // post_dayton_phase>=1, alliance>0.5 (strict)
-        const fires = baseState(150, { political: { war_alliance_rbih_hrhb: 0.65 } });
-        fires.military.event_flags = { post_dayton_phase: 1 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: alliance at 0.5 (alliance_above strict >)
-        const lapsed = baseState(150, { political: { war_alliance_rbih_hrhb: 0.5 } });
-        lapsed.military.event_flags = { post_dayton_phase: 1 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'HRHB' && m.multiplier === 1.06)).toBe(true);
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'HRHB' && m.pool_multiplier === 1.04)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'post_dayton_train_and_equip_HRHB')).toBeTruthy();
-    });
 
     // ── 5. csq_iran_arms_channel_attenuation_HRHB ───────────────────────────
     it('csq_iran_arms_channel_attenuation_HRHB: predicate + equipment 0.96x', () => {

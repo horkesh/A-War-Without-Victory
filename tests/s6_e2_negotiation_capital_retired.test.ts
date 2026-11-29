@@ -258,18 +258,6 @@ describe('§6 E2: ruled rows (pins)', () => {
         }
     });
 
-    it('political split and mediator rows carry live leverage shifts; the HRHB split keeps its own −3 only', () => {
-        expect(shiftsOf('csq_political_split_temporary_RBiH')).toContainEqual({ faction: 'RBiH', dimension: 'negotiating_leverage', delta: -3 });
-        expect(shiftsOf('csq_political_split_temporary_RS')).toContainEqual({ faction: 'RS', dimension: 'negotiating_leverage', delta: -3 });
-        expect(shiftsOf('csq_political_split_temporary').filter((s) => s.dimension === 'negotiating_leverage'))
-            .toEqual([{ faction: 'HRHB', dimension: 'negotiating_leverage', delta: -3 }]);
-        for (const faction of ['RBiH', 'HRHB', 'RS'] as const) {
-            const shifts = shiftsOf(`csq_mediator_engagement_streak_${faction}`);
-            expect(shifts).toContainEqual({ faction, dimension: 'negotiating_leverage', delta: 4 });
-            expect(shifts).toContainEqual({ faction, dimension: 'international_standing', delta: 2 });
-        }
-    });
-
     it('Stari Most copy: no UNESCO anachronism, cites the Prlić Appeal Judgement, never calls it a crime', () => {
         const def = defs.get('mostar_bridge_destroyed_1993')!;
         expect(def.narrative).not.toMatch(/UNESCO/);

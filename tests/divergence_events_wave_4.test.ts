@@ -107,8 +107,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
             'csq_patron_equipment_delivery_confirmed',
             'csq_international_tribunal_observation',
             'csq_refugee_labor_mobilization',
-            'csq_late_war_volunteer_surge',
-            'csq_reservist_exhaustion_callup',
             'csq_partition_referendum_proposal',
         ];
         for (const id of expected) {
@@ -198,13 +196,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
         (fires.military.negotiation as any).strategic_dimensions.RS.patron_confidence.effective_value = 60;
         expect(evaluateCondition(cond, fires)).toBe(true);
 
-        // Lapsed: arms review active flag set
-        const lapsed = baseState(55);
-        (lapsed.military.negotiation as any).patron_relationships.RS.override_authority = 25;
-        (lapsed.military.negotiation as any).strategic_dimensions.RS.patron_confidence.effective_value = 60;
-        lapsed.military.event_flags = { patron_arms_review_active: true };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
         applyEventEffects(fires, effectsOf(def));
         expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RS' && m.multiplier === 1.04)).toBe(true);
         // The former RS supply +15 was retired 2026-11-17 (supply is connection, not stock): the reserve is untouched.
@@ -265,65 +256,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
         expect(ledger.annotations?.find(a => a.tag === 'refugee_labor_mobilization')).toBeTruthy();
     });
 
-    // ── 8. csq_late_war_volunteer_surge ────────────────────────────────────
-    it('csq_late_war_volunteer_surge: predicate + recruitment + morale uplift', () => {
-        const def = getEvent('csq_late_war_volunteer_surge');
-        const cond = def.trigger.condition!;
-        const fires = baseState(75, {
-            turn_summaries: [
-                // most-recent-first
-                { territory_snapshot: { RBiH: 0.30, RS: 0.50, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.32, RS: 0.48, HRHB: 0.20 } },
-                { territory_snapshot: { RBiH: 0.36, RS: 0.44, HRHB: 0.20 } }, // window_turns=20 fallback to oldest
-            ],
-        });
-        fires.military.event_flags = { war_exhaustion_x100_RBiH: 50 };
-        // territory_loss_window: oldest 0.36 - latest 0.30 = 0.06 ≥ 0.04 ✓
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: exhaustion below threshold
-        const lapsed = baseState(75, {
-            turn_summaries: [
-                { territory_snapshot: { RBiH: 0.30 } },
-                { territory_snapshot: { RBiH: 0.36 } },
-            ],
-        });
-        lapsed.military.event_flags = { war_exhaustion_x100_RBiH: 30 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 1.12)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'late_war_volunteer_surge')).toBeTruthy();
-    });
-
-    // ── 9. csq_reservist_exhaustion_callup ─────────────────────────────────
-    it('csq_reservist_exhaustion_callup: predicate + recruitment surge + cohesion drain', () => {
-        const def = getEvent('csq_reservist_exhaustion_callup');
-        const cond = def.trigger.condition!;
-        const fires = baseState(95);
-        fires.military.event_flags = { war_exhaustion_x100_RS: 55 };
-        // Need RS active brigades with low avg morale for morale_average_below predicate
-        fires.military.formations = {
-            'rs_b1': { id: 'rs_b1', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs1', created_turn: 0, assignment: null, morale: 30, cohesion: 60 } as any,
-            'rs_b2': { id: 'rs_b2', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs2', created_turn: 0, assignment: null, morale: 35, cohesion: 60 } as any,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: demobilization wave already active (mutex)
-        const lapsed = baseState(95);
-        lapsed.military.event_flags = { war_exhaustion_x100_RS: 55, demobilization_wave_active_RS: true };
-        lapsed.military.formations = {
-            'rs_b1': { id: 'rs_b1', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs1', created_turn: 0, assignment: null, morale: 30 } as any,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RS' && m.pool_multiplier === 1.15)).toBe(true);
-        // Cohesion drain landed on at least one RS brigade
-        expect(fires.military.formations.rs_b1.cohesion).toBe(55); // 60 - 5
-    });
-
     // ── 10. csq_partition_referendum_proposal ──────────────────────────────
     it('csq_partition_referendum_proposal: predicate + decision shape + ledger + AUDIT-ONLY', () => {
         const def = getEvent('csq_partition_referendum_proposal');
@@ -366,8 +298,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
             'csq_patron_equipment_delivery_confirmed',
             'csq_international_tribunal_observation',
             'csq_refugee_labor_mobilization',
-            'csq_late_war_volunteer_surge',
-            'csq_reservist_exhaustion_callup',
             'csq_partition_referendum_proposal',
         ];
         for (const id of expectedIds) {
