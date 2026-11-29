@@ -917,6 +917,50 @@ describe('tickPreparation', () => {
         expect(op.active_probe!.target_osid).toBe('op:enemy:target_1');
     });
 
+    it('PROBE-TARGET-OWNED: no contested objective orders no probe, and the op stays in intel_gathering', () => {
+        const state = makeMinimalState();
+        // Both objectives already held by the attacker: there is no first battle to probe.
+        state.political.political_controllers = { 'op:enemy:target_1': 'RS', 'op:enemy:target_2': 'RS' };
+        addOfficer(state, 'officer_cautious', 5, 1);
+        state.military.formations = {
+            bde_1: makeFormation('bde_1', { equipment_class: 'mechanized' }),
+            bde_2: makeFormation('bde_2'),
+            bde_3: makeFormation('bde_3'),
+        };
+        addSectorIntel(state, 'sector_a', 'enemy_1', 0.2);
+        const op = makeOperation({ commander_officer_id: 'officer_cautious' });
+
+        const result = tickPreparation(state, op, 'vrs_1kk', 'RS', 0.9);
+
+        expect(result.sub_phase).toBe('intel_gathering');
+        expect(result.probe_ordered).toBe(false);
+        expect(op.active_probe).toBeUndefined();
+    });
+
+    it('PROBE-TARGET-OWNED (c): a subordinate probe that cannot be created is re-ordered next tick', () => {
+        const state = makeMinimalState();
+        state.political.political_controllers = { 'op:enemy:target_1': 'RBiH', 'op:enemy:target_2': 'RBiH' };
+        addOfficer(state, 'officer_cautious', 5, 1);
+        state.military.formations = {
+            bde_1: makeFormation('bde_1', { equipment_class: 'mechanized' }),
+            bde_2: makeFormation('bde_2'),
+            bde_3: makeFormation('bde_3'),
+        };
+        addSectorIntel(state, 'sector_a', 'enemy_1', 0.2);
+        const op = makeOperation({ commander_officer_id: 'officer_cautious', preparation_probe_delivery: 'subordinate' });
+
+        const first = tickPreparation(state, op, 'vrs_1kk', 'RS', 0.9);
+        // The minimal state has no corps sector to host a child probe, so the order fails with gain 0.
+        expect(first.probe_ordered).toBe(false);
+        expect(op.active_probe?.resolved).toBe(true);
+        expect(op.active_probe?.result_confidence_gain).toBe(0);
+
+        state.meta.turn = 11;
+        tickPreparation(state, op, 'vrs_1kk', 'RS', 0.9);
+        // Cleared and tried again this turn, not left on the op for good.
+        expect(op.active_probe?.started_turn).toBe(11);
+    });
+
     it('waits for probe resolution before advancing', () => {
         const state = makeMinimalState();
         addOfficer(state, 'officer_cautious', 5, 1);
