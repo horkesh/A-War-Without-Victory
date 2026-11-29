@@ -44,12 +44,15 @@ describe('§97 early-fall GATE (bound 0, before week 144)', () => {
         expect(g.rows).toEqual([{ osid: BRIJESNICA, turn: 143, attacker: 'b3', mechanism: 'combat', operation_ids: [OP] }]);
     });
 
-    it('fails in either mode: the gate reads no mode, and no EXPECTED_RED entry can release it', () => {
-        // Main's own emergent Brijesnica Donja fall (wk 133) is red under this gate, by any mechanism.
+    it('an unmanned fall fails in either mode, and no EXPECTED_RED entry can release it', () => {
+        // Main's own emergent Brijesnica Donja fall (wk 133, no brigade on the cell) is red, by any mechanism.
         const r = run([cap(BRIJESNICA, 133, 'b3', null, 'probe')]);
         const hist = gate.earlyFallGate({ ...r, mode: 'historical' });
         expect(hist.ok).toBe(false);
+        expect(gate.earlyFallGate({ ...r, mode: 'emergent', standingAt: () => [] })).toEqual(hist);
+        // No brigade log: emergent fails closed, exactly as historical.
         expect(gate.earlyFallGate({ ...r, mode: 'emergent' })).toEqual(hist);
+        expect(gate.earlyFallGate({ ...r, mode: 'emergent', standingAt: null })).toEqual(hist);
         expect(gate.EXPECTED_RED.some((x: { gate: string }) => x.gate === 'TRIP_EARLY' || x.gate === 'G4')).toBe(false);
         for (const mode of ['historical', 'emergent']) {
             for (const g4 of ['G4', 'TRIP_EARLY']) {
@@ -77,7 +80,7 @@ describe('§97 early-fall GATE (bound 0, before week 144)', () => {
         const rsTake = { ...cap(VOZUCA, 20, 'rs', null), event: { ...cap(VOZUCA, 20, 'rs', null).event, to: 'RS' } };
         const r = run([rsTake, cap(DONJA, 150, 'b3', OP), cap(GORNJA, 181, 'b3', 'arbih_3rd_corps:Operation Farz 95:t178')]);
         const g = gate.earlyFallGate(r);
-        expect(g).toEqual({ ok: true, cells: [], rows: [] });
+        expect(g).toEqual({ ok: true, cells: [], rows: [], manned: [] });
         expect(gate.earlyFallShapeRows(r).map((x: { osid: string }) => x.osid)).toEqual([DONJA]);
     });
 
@@ -89,6 +92,65 @@ describe('§97 early-fall GATE (bound 0, before week 144)', () => {
         expect(a.rows.map((x: { osid: string; turn: number }) => `${x.turn}:${x.osid}`))
             .toEqual([`100:${BRIJESNICA}`, `100:${DONJA}`, `140:${VOZUCA}`]);
         expect(a.cells).toEqual([BRIJESNICA, DONJA, VOZUCA].sort());
+    });
+});
+
+describe('§99 amendment: emergent mode gates only an UNMANNED fall before week 144', () => {
+    // A brigade log: the 2nd Armored stands on Brijesnica after week 136 (stk1 emer's t137 fall);
+    // nobody but RBiH stands on it after week 132 (main emer's t133 fall).
+    const LOG = [
+        { turn: 136, brigade_id: 'rs_2nd_armored', faction: 'RS', location_osid: BRIJESNICA },
+        { turn: 136, brigade_id: 'arbih_1st_olovo', faction: 'RBiH', location_osid: DONJA },
+        { turn: 137, brigade_id: 'arbih_1st_olovo', faction: 'RBiH', location_osid: BRIJESNICA },
+        { turn: 132, brigade_id: 'arbih_116th_mountain', faction: 'RBiH', location_osid: BRIJESNICA },
+        { turn: 139, brigade_id: 'rs_1st_krnjin', faction: 'RS', location_osid: VOZUCA },
+        { turn: 139, brigade_id: 'rs_1st_doboj', faction: 'RS', location_osid: VOZUCA },
+    ].map((r) => JSON.stringify(r)).join('\n');
+    const standingAt = gate.standingFromTemporalLog(LOG);
+
+    it('reads non-RBiH brigades on a cell after a week, sorted; an absent log is null', () => {
+        expect(standingAt(BRIJESNICA, 136)).toEqual(['rs_2nd_armored']);
+        expect(standingAt(BRIJESNICA, 132)).toEqual([]);
+        expect(standingAt(BRIJESNICA, 137)).toEqual([]);
+        expect(standingAt(VOZUCA, 139)).toEqual(['rs_1st_doboj', 'rs_1st_krnjin']);
+        expect(gate.standingFromTemporalLog(null)).toBeNull();
+        expect(gate.standingFromTemporalLog(undefined)).toBeNull();
+    });
+
+    it('emergent: a manned fall (a brigade on the cell the week before) passes the gate and is recorded', () => {
+        const r = run([cap(BRIJESNICA, 137, 'arbih_1st_olovo', OP)]);
+        const g = gate.earlyFallGate({ ...r, mode: 'emergent', standingAt });
+        expect(g.ok).toBe(true);
+        expect(g.cells).toEqual([]);
+        expect(g.rows).toEqual([]);
+        expect(g.manned).toEqual([{ osid: BRIJESNICA, turn: 137, attacker: 'arbih_1st_olovo', mechanism: 'combat', operation_ids: [OP], standing: ['rs_2nd_armored'] }]);
+    });
+
+    it('emergent: an unmanned fall stays red (main emer t133)', () => {
+        const r = run([cap(BRIJESNICA, 133, 'arbih_116th_mountain', null)]);
+        const g = gate.earlyFallGate({ ...r, mode: 'emergent', standingAt });
+        expect(g.ok).toBe(false);
+        expect(g.cells).toEqual([BRIJESNICA]);
+        expect(g.manned).toEqual([]);
+    });
+
+    it('historical: unchanged, a manned fall before week 144 is still red', () => {
+        const r = run([cap(BRIJESNICA, 137, 'arbih_1st_olovo', OP)]);
+        const g = gate.earlyFallGate({ ...r, mode: 'historical', standingAt });
+        expect(g.ok).toBe(false);
+        expect(g.cells).toEqual([BRIJESNICA]);
+        expect(g.manned).toEqual([]);
+        expect(gate.earlyFallGate(r)).toEqual(g);
+    });
+
+    it('emergent: manned and unmanned falls split per row; week 144 is never gated', () => {
+        const r = run([cap(BRIJESNICA, 137, 'b2', OP), cap(VOZUCA, 140, 'b3', OP), cap(GORNJA, 144, 'b3', OP)]);
+        const g = gate.earlyFallGate({ ...r, mode: 'emergent', standingAt });
+        expect(g.cells).toEqual([]);
+        expect(g.manned.map((x: { osid: string }) => x.osid)).toEqual([BRIJESNICA, VOZUCA]);
+        const unmanned = gate.earlyFallGate({ ...run([cap(DONJA, 140, 'b3', OP)]), mode: 'emergent', standingAt });
+        expect(unmanned.cells).toEqual([DONJA]);
+        expect(gate.earlyFallShapeRows(r).map((x: { osid: string }) => x.osid)).toEqual([GORNJA]);
     });
 });
 
@@ -132,8 +194,10 @@ describe('§97: TRIP_EARLY retires; the other tripwire legs are unchanged', () =
 describe('§97: verify_checkpoints reports the gate and the shape row', () => {
     const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
 
-    it('G4 breaks the Farz gates on any early fall, with no mode or expected-red release', () => {
-        expect(src).toMatch(/const earlyGate = earlyFallGate\(\{ cells: FARZ_CELLS, events, battleById \}\);/);
+    it('G4 breaks the Farz gates on a gated early fall, with the run mode and the brigade log, and no expected-red release', () => {
+        expect(src).toMatch(/const earlyGate = earlyFallGate\(\{ cells: FARZ_CELLS, events, battleById, mode: farzMode, standingAt: standingFromTemporalLog\(temporalLogText\) \}\);/);
+        expect(src).toMatch(/readFileSync\(path\.join\(runDir, 'brigade_temporal_log\.jsonl'\)/);
+        expect(src).toMatch(/for \(const r of earlyGate\.manned\)/);
         expect(src).toMatch(/if \(!earlyGate\.ok\) \{\s*farzGateBroken\+\+;/);
         expect(src).toMatch(/G4 early fall/);
     });

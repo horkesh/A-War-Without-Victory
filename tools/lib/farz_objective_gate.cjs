@@ -387,14 +387,52 @@ function earlyFarzFalls({ cells, events, battleById, from = 0, before = FARZ_LIV
 }
 
 /**
- * GATE G4, the early fall (§97): any Farz cell falling before week 144 (January 1995), by any
- * mechanism, fails it, in either mode; the bound is FARZ_EARLY_GATE_MAX_CELLS (0). It reads no mode
- * and has no EXPECTED_RED release. Returns { ok, cells (distinct, sorted), rows }.
+ * GATE G4, the early fall (§97, amended §99): a Farz cell falling to RBiH before week 144 (January
+ * 1995), by any mechanism; the bound is FARZ_EARLY_GATE_MAX_CELLS (0) and there is no EXPECTED_RED
+ * release.
+ * - historical mode: every such fall is gated (the historian's frame: Ozren held through 1994).
+ * - emergent mode (§99, Fable 16 follow-up 1): a fall is gated only when it is UNMANNED, i.e. no
+ *   non-RBiH brigade stands on the cell at the end of the week before it falls
+ *   (`standingAt(osid, turn - 1)` is empty): the posting-defect class the gate exists for. A MANNED
+ *   fall (a cell lost in combat with a brigade on it) is returned in `manned`, each row with its
+ *   `standing` brigade ids, for the S2 record; it is not a merge bar. Without `standingAt` (no
+ *   brigade log) every fall counts as unmanned, so the gate fails closed.
+ * Returns { ok, cells (distinct gated cells, sorted), rows (gated), manned }.
  */
-function earlyFallGate({ cells, events, battleById }) {
-  const rows = earlyFarzFalls({ cells, events, battleById, from: 0, before: FARZ_EARLY_GATE_BEFORE_TURN });
+function earlyFallGate({ cells, events, battleById, mode = 'historical', standingAt = null }) {
+  const all = earlyFarzFalls({ cells, events, battleById, from: 0, before: FARZ_EARLY_GATE_BEFORE_TURN });
+  let rows = all;
+  let manned = [];
+  if (mode === 'emergent') {
+    const standingOf = (r) => (standingAt ? [...(standingAt(r.osid, r.turn - 1) || [])].sort(cmpStr) : []);
+    const withStanding = all.map((row) => ({ row, standing: standingOf(row) }));
+    rows = withStanding.filter((x) => x.standing.length === 0).map((x) => x.row);
+    manned = withStanding.filter((x) => x.standing.length > 0).map((x) => ({ ...x.row, standing: x.standing }));
+  }
   const fallen = distinct(rows);
-  return { ok: fallen.length <= FARZ_EARLY_GATE_MAX_CELLS, cells: fallen, rows };
+  return { ok: fallen.length <= FARZ_EARLY_GATE_MAX_CELLS, cells: fallen, rows, manned };
+}
+
+/**
+ * The non-RBiH brigades standing on each cell after each week, from a run's
+ * brigade_temporal_log.jsonl text (one post-turn snapshot per brigade per `turn`). Returns
+ * `standingAt(osid, turn)` (sorted brigade ids), or null when the text is absent, so that
+ * earlyFallGate fails closed.
+ */
+function standingFromTemporalLog(text) {
+  if (text == null) return null;
+  const at = new Map();
+  for (const line of String(text).split('\n')) {
+    if (!line) continue;
+    let r;
+    try { r = JSON.parse(line); } catch { continue; }
+    if (!r || r.location_osid == null || r.turn == null || r.faction === 'RBiH') continue;
+    const key = `${r.turn}|${r.location_osid}`;
+    const list = at.get(key) || [];
+    list.push(r.brigade_id);
+    at.set(key, list);
+  }
+  return (osid, turn) => [...(at.get(`${turn}|${osid}`) || [])].sort(cmpStr);
 }
 
 /**
@@ -446,7 +484,7 @@ module.exports = {
   JOINT_CORPS, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
   FARZ_EARLY_GATE_BEFORE_TURN, FARZ_EARLY_GATE_MAX_CELLS,
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, earlyFallGate, earlyFallShapeRows,
-  stoppingLineRows,
+  standingFromTemporalLog, stoppingLineRows,
   EXPECTED_RED, expectedRedFor, G1_EXPECTED_RED, splitG1ExpectedRed, trippedLegIds, splitFarzExpectedRed,
   TRIP_EXPECTABLE_LEGS, EXPECTABLE_GATES,
   anchorContract, receiptTripwire, distinctCells: distinct,

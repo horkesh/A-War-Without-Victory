@@ -44,7 +44,7 @@ const { classifyCombatCapture } = require('./lib/capture_provenance.cjs');
 const {
   checkFarzObjectiveCaptures, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
   FARZ_EARLY_GATE_BEFORE_TURN, FARZ_EARLY_GATE_MAX_CELLS,
-  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFallGate, earlyFallShapeRows, stoppingLineRows,
+  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFallGate, earlyFallShapeRows, standingFromTemporalLog, stoppingLineRows,
   splitG1ExpectedRed,
   splitFarzExpectedRed,
   trippedLegIds,
@@ -419,9 +419,13 @@ let farzGateBroken = 0;
 const eastRows = easternCaptureGate({ events, ref, factionOf, easternMuns: EASTERN_SURPLUS_MUNS });
 const ownershipRows = operationOwnershipGate({ events, battleById, cells: FARZ_CELLS, corpsOf });
 const liveness = farzLivenessGate({ cells: FARZ_CELLS, stateAt, farz, battles: battlesWithTurn, events, battleById });
-// §97: G4 is the early-fall gate (bound 0, before t144, no mode, no expected-red release); S2 is the
-// t144-t176 shape row.
-const earlyGate = earlyFallGate({ cells: FARZ_CELLS, events, battleById });
+// §97: G4 is the early-fall gate (bound 0, before t144, no expected-red release); S2 is the t144-t176
+// shape row. §99: in emergent mode G4 gates only an UNMANNED fall (no brigade on the cell the week
+// before, from brigade_temporal_log.jsonl; absent log = unmanned, fail closed); manned early falls
+// are recorded in S2.
+let temporalLogText = null;
+try { temporalLogText = fs.readFileSync(path.join(runDir, 'brigade_temporal_log.jsonl'), 'utf8'); } catch { /* fail closed */ }
+const earlyGate = earlyFallGate({ cells: FARZ_CELLS, events, battleById, mode: farzMode, standingAt: standingFromTemporalLog(temporalLogText) });
 const earlyShape = earlyFallShapeRows({ cells: FARZ_CELLS, events, battleById });
 const stopRows = stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns: EASTERN_SURPLUS_MUNS });
 const stopCells = distinctCells(stopRows);
@@ -469,8 +473,9 @@ for (const r of liveness.rows) {
 }
 if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
 for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; the PR that resolves ${x.row} removes it)`);
-// §97: no mode, no expected-red release. Main's own emergent Brijesnica Donja fall (t133) is red here.
-console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism, either mode (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
+// §97/§99: no expected-red release. Main's own emergent Brijesnica Donja fall (t133, no brigade on the
+// cell) is red here.
+console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism; ${farzMode === 'emergent' ? 'emergent: UNMANNED falls only, manned falls go to S2 (§99)' : 'historical: every fall'} (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
 if (earlyGate.ok) console.log(`    no Farz cell fell before t${FARZ_EARLY_GATE_BEFORE_TURN} ** PASS **`);
 if (!earlyGate.ok) {
   farzGateBroken++;
@@ -492,6 +497,11 @@ console.log(`  S2 early falls — a Farz cell taken in t${FARZ_EARLY_GATE_BEFORE
 for (const r of earlyShape) {
   shapeRed++;
   console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)})  -- SHAPE RED`);
+}
+// §99: emergent-mode falls before t144 with a brigade on the cell (lost in combat) are recorded here.
+for (const r of earlyGate.manned) {
+  shapeRed++;
+  console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) MANNED before t${FARZ_EARLY_GATE_BEFORE_TURN} by ${r.standing.join('+')} (§99, emergent)  -- SHAPE RED`);
 }
 console.log(`  S3 credit per cell (${farz.mode === 'emergent' ? 'emergent: any operation in the window' : 'historical: Farz, Uragan or the joint path'}, t${FARZ_PA_WINDOW_START}+)`);
 for (const row of farz.rows) {
