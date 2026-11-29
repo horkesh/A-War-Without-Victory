@@ -11,6 +11,9 @@ import { describe, expect, it } from 'vitest';
 // entries are deleted. Matching is exact and historical only. Entries print RED-EXPECTED, never
 // green, and an entry that does not fire is reported unused.
 // EXPIRY: the PR that resolves §81 deletes them.
+// §107(3) (2026-11-29): ALLIANCE-HOLDS-PREFIRE's pair no longer fires the Gornja Bočinja G3 row, so
+// the entry is deleted and main's list is empty. The matching rules below are pinned on the same
+// entry passed in as a fixture (`expected:`), so the exact-match contract keeps its coverage.
 const require = createRequire(import.meta.url);
 const gate = require('../tools/lib/farz_objective_gate.cjs');
 
@@ -21,29 +24,35 @@ const SPRECA = 'op:lukavac:brijesnica_donja_2';
 const fail = (osid: string, reason = 'neither_attacked_nor_taken') => ({ name: osid, osid, ok: false, reason });
 const pass = (osid: string) => ({ name: osid, osid, ok: true, reason: 'attacked', attack_turn: 180 });
 const held = (...cells: string[]) => cells.map((cell) => ({ cell, turn: 188 }));
+const meta = { recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' };
+// The deleted §89 G3 entry, kept as a fixture in the shared shape.
+const G3_FIXTURE = [{ gate: 'G3', mode: 'historical', cell: GORNJA, turn: 177, ...meta }];
 // SDS's pair (sds3): Vozuća taken t178, Donja Bočinja taken t182, Gornja Bočinja neither; tripwire within bounds.
 const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed({
     mode: 'historical',
     livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)],
     trippedLegs: [],
     legCells: { TRIP_EARLY: [], TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) },
+    expected: G3_FIXTURE,
     ...over,
 });
-const meta = { recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' };
 
-describe('EXPECTED-RED list (§83, §84, §89): one shape across gates, equal to what main fires', () => {
-    it('holds exactly the one re-recorded G3 entry, historical only, in the shared shape', () => {
-        expect(gate.EXPECTED_RED).toEqual([
-            { gate: 'G3', mode: 'historical', cell: GORNJA, turn: 177, ...meta },
-        ]);
+describe('EXPECTED-RED list (§83, §84, §89, §107): one shape across gates, equal to what main fires', () => {
+    it('is empty on main: the G3 Gornja Bočinja entry no longer fires and is deleted (§107(3))', () => {
+        expect(gate.EXPECTED_RED).toEqual([]);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
-        for (const x of gate.EXPECTED_RED) {
-            expect(Object.isFrozen(x)).toBe(true);
-            expect(Object.keys(x).sort()).toEqual(['cell', 'gate', 'mode', 'recorded', 'row', 'ruling', 'turn']);
-        }
-        // §89: no tripwire entries remain; §84's early-leg entries were never added (they do not fire).
+        expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('TRIP_HELD_188', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('TRIP_EARLY', 'emergent')).toEqual([]);
+    });
+
+    it('with the list empty, a failing G3 cell stays red', () => {
+        const s = gate.splitFarzExpectedRed({
+            mode: 'historical', livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)], trippedLegs: [],
+            legCells: { TRIP_EARLY: [], TRIP_HELD_188: [] },
+        });
+        expect(s.g3.expected).toBe(false);
+        expect(s.unused).toEqual([]);
     });
 
     it('the exact historical case is red-expected on G3, and nothing else is used', () => {

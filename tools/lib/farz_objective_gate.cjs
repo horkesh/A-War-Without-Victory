@@ -234,10 +234,12 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * attacks) leaves only Gornja Bočinja. So G3 is re-recorded to {Gornja Bočinja}, keeping the row
  * and the expiry; the two w188 entries do not fire there (the tripwire is within bounds) and are
  * deleted.
+ *
+ * §107(3) (2026-11-29): ALLIANCE-HOLDS-PREFIRE's pair no longer fires that G3 row (Gornja Bočinja
+ * is attacked at t181), so under §89 the entry is deleted and the list is empty. A later entry
+ * uses the same shape and the same exact-match rule.
  */
-const EXPECTED_RED = Object.freeze([
-  { gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN },
-].map((x) => Object.freeze({ ...x, recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' })));
+const EXPECTED_RED = Object.freeze([]);
 
 const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_EARLY', 'TRIP_HELD_188']);
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);

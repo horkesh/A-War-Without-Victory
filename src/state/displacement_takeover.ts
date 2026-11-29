@@ -74,7 +74,7 @@ export const BILATERAL_HRHB_FLEE_ABROAD = 0.35;
 export interface PolicyExpulsionScopeEntry {
     /** Share of the other community in the OSID displaced by the single wave. */
     fraction: number;
-    /** 'A' fires TAKEOVER_DISPLACEMENT_DELAY_TURNS after the policy is applied; 'B' POLICY_WAVE_B_DELAY_TURNS later. */
+    /** 'A' fires POLICY_WAVE_A_DELAY_TURNS + TAKEOVER_DISPLACEMENT_DELAY_TURNS after the policy is applied; 'B' POLICY_WAVE_B_DELAY_TURNS after 'A'. */
     wave: 'A' | 'B';
 }
 /**
@@ -110,7 +110,17 @@ export const POLICY_EXPULSION_SCOPE: Partial<Record<FactionId, Record<Municipali
         ljubuski: { fraction: 0.50, wave: 'B' },
     },
 };
-/** Wave B starts this many turns after the policy is applied (≈ mid-April → July 1993). */
+/**
+ * Wave A's timer starts this many turns after the policy is applied, then matures after
+ * TAKEOVER_DISPLACEMENT_DELAY_TURNS. This is a modelled delay between the policy and its execution.
+ * It counts only from the engine's own RBiH-HRHB war start, so a later break moves both waves with it.
+ * Source: the Prlić Trial Chamber dates the joint criminal enterprise from mid-January 1993, and the
+ * wave-A expulsions it and Kordić record (the Lašva valley, Sovići-Doljani) followed in April-May
+ * 1993. §6 panel round 3, ALLIANCE-HOLDS-PREFIRE (2026-11-29), unanimous: the decision and the seed
+ * stay at the break, and only this lag was added.
+ */
+export const POLICY_WAVE_A_DELAY_TURNS = 7;
+/** Wave B starts this many turns after wave A (≈ mid-April → July 1993; after the 30 June arrest order). */
 export const POLICY_WAVE_B_DELAY_TURNS = 12;
 /**
  * Historical minority policy of a faction in the RBiH-HRHB war (§6 panel 2026-11-14, then the
@@ -1060,7 +1070,9 @@ export function processDisplacementTakeover(
     //     faction with an expulsion policy (hasMinorityExpulsionPolicy: a bot, or a human side
     //     whose player has not ordered the halt) seeds (once per faction) the
     //     other community in every OSID it holds inside its POLICY_EXPULSION_SCOPE municipalities.
-    //     Wave B timers start POLICY_WAVE_B_DELAY_TURNS later.
+    //     Wave A timers start POLICY_WAVE_A_DELAY_TURNS after the seed, wave B timers
+    //     POLICY_WAVE_B_DELAY_TURNS after wave A. The seed itself stays on the war-start turn,
+    //     so the halt card (answered earlier in the same turn) precedes every timer.
     const bilateralWarStarted = typeof state.political.rbih_hrhb_state?.war_started_turn === 'number';
     if (bilateralWarStarted) {
         const pc = state.political.political_controllers ?? {};
@@ -1087,7 +1099,7 @@ export function processDisplacementTakeover(
                     mun_id: munId,
                     from_faction: other,
                     to_faction: holder,
-                    started_turn: scope.wave === 'B' ? currentTurn + POLICY_WAVE_B_DELAY_TURNS : currentTurn,
+                    started_turn: currentTurn + POLICY_WAVE_A_DELAY_TURNS + (scope.wave === 'B' ? POLICY_WAVE_B_DELAY_TURNS : 0),
                     cause: 'policy_expulsion',
                     ...carriedDisplacement(existingTimer),
                 };
