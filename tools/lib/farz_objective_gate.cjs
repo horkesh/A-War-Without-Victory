@@ -251,6 +251,13 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * cells at t180-185 in the historical run, so the G3 Gornja Bočinja entry does not fire, and under
  * §89's exact-main rule it is DELETED. The list is empty; the mechanism stays for a future dated
  * record.
+ *
+ * DIGIN-EXECUTION-RELEASE (2026-11-30; ruling §117 item 5 (ii), Fable consult 17 appendix B): G4,
+ * both modes, Donja Bočinja at t109 by the 327th in Operacija Svjetlost (t108). The §50 4b
+ * cross-over replays it on main's code: main 33dde2986 continued from the PR's W104 and W39 saves
+ * reaches w110 on the PR's own hash, deb1e040ee2e508b, with the same fall (Fable 17 runs
+ * xo_dg104_main, xo_dg39_main). The line is manned and loses to a spring-1994 offensive. EXPIRY:
+ * §89 deletes an entry when the merge pair of a later PR no longer fires it.
  */
 // §117 (Fable consult 17, appendix A C, 2026-11-30): the cell guards G3, G4 and the tripwire's cell
 // legs may carry a dated RED-EXPECTED entry when §50 4b's cross-over replays the red on main's code.
@@ -314,7 +321,15 @@ function assertExpectable(list) {
   return list;
 }
 
-const EXPECTED_RED = Object.freeze(assertExpectable([]));
+const DIGIN_G4_CROSSOVER = Object.freeze({ from_w: Object.freeze([104, 39]), at_w: 110, pr_hash: 'deb1e040ee2e508b', main_hash: 'deb1e040ee2e508b' });
+const DIGIN_G4_ENTRY = (mode) => Object.freeze({
+  gate: 'G4', mode, cell: 'op:maglaj:donja_bocinja_2', turn: 109,
+  operation: 'arbih_3rd_corps:Operacija Svjetlost:t108',
+  crossover: DIGIN_G4_CROSSOVER,
+  mechanism: "the 2nd Corps' Izlaz wears the Ozren sector for five weeks; three ARBiH operations in execution",
+  recorded: '2026-11-30', ruling: '§117',
+});
+const EXPECTED_RED = Object.freeze(assertExpectable([DIGIN_G4_ENTRY('historical'), DIGIN_G4_ENTRY('emergent')]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
