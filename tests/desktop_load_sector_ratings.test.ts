@@ -7,6 +7,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { loadStateFromPath, primeCombatTerrain } from '../src/desktop/desktop_sim.js';
 import { countActiveOffensivesAgainstCorps } from '../src/sim/combat/active_offensives_count.js';
 import { computeSectorCombatRatings } from '../src/sim/combat/sector_combat_rating.js';
+import { refreshHomeDistanceCacheOnState } from '../src/sim/combat/home_distance.js';
+import { buildOsidAdjacency } from '../src/sim/combat/osid_adjacency.js';
+import { loadOperationalEdges } from '../src/data/operational_data.js';
 import {
     getForestMult,
     getUrbanMult,
@@ -49,6 +52,10 @@ describe('desktop loaded-save sector ratings', () => {
 
         const expectedState = structuredClone(canonicalState);
         primeCombatTerrain(process.cwd());
+        // HOME-DISTANCE-FRESH (ruling §100): the ratings read the transient home-distance cache, which
+        // the load derives from the full OSID adjacency (as the war phase does) before rating.
+        refreshHomeDistanceCacheOnState(expectedState, buildOsidAdjacency(await loadOperationalEdges(process.cwd())));
+        expect(Object.values(expectedState.military.home_distance_cache ?? {}).some((hops) => hops > 0)).toBe(true);
         computeSectorCombatRatings(expectedState, null);
 
         const { state: loaded } = await loadStateFromPath(savePath, process.cwd());
@@ -64,9 +71,12 @@ describe('desktop loaded-save sector ratings', () => {
         expect(loaded.military.active_offensives_against_corps).toEqual(
             countActiveOffensivesAgainstCorps(canonicalState),
         );
+        // HOME-DISTANCE-FRESH: the load derives the transient home-distance cache too.
+        expect(loaded.military.home_distance_cache).toEqual(expectedState.military.home_distance_cache);
         const loadedWithoutRatings = structuredClone(loaded);
         delete loadedWithoutRatings.military.sector_combat_ratings;
         delete loadedWithoutRatings.military.active_offensives_against_corps;
+        delete loadedWithoutRatings.military.home_distance_cache;
         expect(loadedWithoutRatings).toEqual(canonicalState);
 
         const visibleState = JSON.parse(
