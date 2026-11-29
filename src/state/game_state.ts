@@ -641,6 +641,17 @@ export interface CorpsOperation {
      * Optional; absent until the first demotion.
      */
     launch_demotion_count?: number;
+    /**
+     * RECOVERY-ROSTER (ruling §88). The turn this operation first entered execution, stamped only
+     * if absent by `markOperationExecuting` (all four execution writers call it) and deleted by
+     * `confirmLaunchedOperationOrders` when a same-turn launch is demoted or ended
+     * `zero_eligible_axis`. A recovering operation without it went from planning straight to
+     * recovery, so its participants never left the line and stay on their own sector's defence
+     * roster (`isStandingOgDefenseBrigadeAvailable`). Optional: an old save without it reads as
+     * "never executed". A pure function of the turn; no wall-clock.
+     * @persistence optional-persisted
+     */
+    execution_started_turn?: number;
     target_settlements?: SettlementId[];
     participating_brigades: FormationId[];
     // --- Multi-axis structure (standard for all operations) ---
