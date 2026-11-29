@@ -1048,13 +1048,24 @@ function loadVacateEvidence(runDir, turn) {
     if (!fs.existsSync(logPath)) return undefined;
     const previousTurn = turn - 1;
     const previousTurnRows = [];
-    for (const line of fs.readFileSync(logPath, 'utf8').split('\n')) {
-        if (!line.trim()) continue;
-        const row = JSON.parse(line);
-        if (row.turn === previousTurn) previousTurnRows.push(row);
+    let destroyed = [];
+    try {
+        for (const line of fs.readFileSync(logPath, 'utf8').split('\n')) {
+            if (!line.trim()) continue;
+            const row = JSON.parse(line);
+            if (row.turn === previousTurn) previousTurnRows.push(row);
+        }
+        const destroyedPath = path.join(runDir, 'destroyed_brigades.json');
+        destroyed = fs.existsSync(destroyedPath) ? JSON.parse(fs.readFileSync(destroyedPath, 'utf8')) : [];
+    } catch (error) {
+        // A truncated log (crashed run) must not crash the validator: no evidence, no exemption.
+        return {
+            previous_turn: previousTurn,
+            previous_turn_rows: [],
+            destroyed_brigades: [],
+            unavailable: `unreadable run evidence (${error.message})`,
+        };
     }
-    const destroyedPath = path.join(runDir, 'destroyed_brigades.json');
-    const destroyed = fs.existsSync(destroyedPath) ? JSON.parse(fs.readFileSync(destroyedPath, 'utf8')) : [];
     return {
         previous_turn: previousTurn,
         previous_turn_rows: previousTurnRows,
@@ -1082,22 +1093,30 @@ function classifySameTurnVacate(state, sector, evidence) {
     const destroyedNow = (evidence.destroyed_brigades ?? []).filter((d) => d.turn_destroyed === turn);
     if (destroyedNow.some((d) => (d.faction == null || d.faction === sector.faction) && ground.has(d.location_osid))) return null;
     const destroyedIds = new Set(destroyedNow.map((d) => d.brigade_id));
+    // Every same-faction row on the ground is a holder, whatever its status (sector-expert seat):
+    // an inactive brigade that marched off must not be skipped. Positional sector ids re-key each
+    // turn, so the ground, not the row's sector_id, decides; a t-1 holder assigned here but
+    // standing off this ground is not seen (documented limit).
     const holders = evidence.previous_turn_rows
-        .filter((r) => r.faction === sector.faction && r.status === 'active' && ground.has(r.location_osid))
-        .sort((a, b) => String(a.brigade_id).localeCompare(String(b.brigade_id)));
+        .filter((r) => r.faction === sector.faction && ground.has(r.location_osid))
+        .sort((a, b) => (String(a.brigade_id) < String(b.brigade_id) ? -1 : String(a.brigade_id) > String(b.brigade_id) ? 1 : 0));
     if (holders.length === 0) return null;
     const vacatedBy = [];
     for (const row of holders) {
         const current = formations[row.brigade_id];
         let reason = null;
         if (!current) {
-            if (PHANTOM_KINDS.has(row.kind) && !destroyedIds.has(row.brigade_id)
-                && (row.withdrawal_turn == null || row.withdrawal_turn === turn)) {
+            // Strict (harness seat): the row must carry withdrawal_turn = turn. Default temporal
+            // logs carry no phantom rows, so an unlogged phantom holder is invisible and a sector
+            // held only by phantoms at t-1 gets no exemption (it fails, the conservative side).
+            if (PHANTOM_KINDS.has(row.kind) && !destroyedIds.has(row.brigade_id) && row.withdrawal_turn === turn) {
                 reason = 'phantom_withdrawal';
             }
         } else if (!ground.has(current.location_osid)) {
             const episodes = state.military?.elite_brigade_tracker?.[row.brigade_id]?.episodes ?? [];
-            if (episodes.some((e) => e.loan_end_turn === turn)) reason = 'elite_loan_return';
+            if (episodes.some((e) => e.loan_end_turn === turn && (e.corps_id == null || e.corps_id === sector.corps_id))) {
+                reason = 'elite_loan_return';
+            }
         }
         if (!reason) return null;
         vacatedBy.push({ brigade_id: row.brigade_id, reason, from_osid: row.location_osid });
@@ -1143,11 +1162,28 @@ function collectEmptyContestedSectorIssues(state, evidence) {
             }
         }
     }
+    // §113 / sector-expert seat: the engine's relief lets one donor serve at most one sector, so
+    // two sectors vacated in the same turn cannot both lean on the same lone donor. Claim donors
+    // greedily in sector order (candidate order is the validator's own); a vacated sector left
+    // with no unclaimed donor is judged as a missed reinforcement.
+    const claimedDonors = new Set();
+    const vacatedKept = [];
+    for (const issue of vacatedThisTurn) {
+        const donor = issue.donor_candidates.find((c) => !claimedDonors.has(c.brigade_id));
+        if (donor) {
+            claimedDonors.add(donor.brigade_id);
+            vacatedKept.push({ ...issue, claimed_donor: donor.brigade_id });
+        } else {
+            const { vacated_by: _vacatedBy, ...plain } = issue;
+            missedReinforcement.push(plain);
+        }
+    }
+    missedReinforcement.sort((a, b) => (a.sector < b.sector ? -1 : a.sector > b.sector ? 1 : 0));
     return {
         missed_reinforcement: missedReinforcement,
         unavoidable_empty: unavoidableEmpty,
         relief_in_transit: reliefInTransit,
-        vacated_this_turn: vacatedThisTurn,
+        vacated_this_turn: vacatedKept,
     };
 }
 
@@ -1578,6 +1614,15 @@ function validateState(state, runLabel, evidence) {
                 .join('; ');
             fail(`${issue.sector} is empty with legal donor(s) available across ${issue.length_edges} front edge(s): ${donors}`);
         }
+        // §113 never silent: say why the same-turn vacate check could not run.
+        const prevTurn = state.meta?.turn != null ? state.meta.turn - 1 : '?';
+        if (!evidence) {
+            log(`  ~ vacate evidence unavailable (no brigade_temporal_log.jsonl beside the save); §113 not applied`);
+        } else if (evidence.unavailable) {
+            log(`  ~ vacate evidence unavailable (${evidence.unavailable}); §113 not applied`);
+        } else if ((evidence.previous_turn_rows ?? []).length === 0) {
+            log(`  ~ vacate evidence unavailable (no t${prevTurn} rows in brigade_temporal_log.jsonl); §113 not applied`);
+        }
     }
     if (emptyContested.unavoidable_empty.length === 0) {
         ok('0 unavoidable empty contested sectors');
@@ -1594,7 +1639,7 @@ function validateState(state, runLabel, evidence) {
             .map((v) => `${v.brigade_id} (${v.reason} from ${v.from_osid})`)
             .join('; ');
         const donors = issue.donor_candidates.map((c) => c.brigade_id).join(', ');
-        log(`  ~ ${issue.sector} vacated this turn by scheduled removal: ${holders}; relief from ${donors} is due next turn (§113)`);
+        log(`  ~ ${issue.sector} vacated this turn by scheduled removal: ${holders}; legal donor candidates: ${donors} (claimed: ${issue.claimed_donor}) (§113)`);
     }
     log('');
 

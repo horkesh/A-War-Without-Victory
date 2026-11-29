@@ -1262,11 +1262,11 @@ describe('validate_run_consistency assignment completeness', () => {
             turn: 187, brigade_id: id, faction: 'RS', status: 'active', kind: 'brigade', location_osid: 'op:test:recipient_front', ...extra,
         });
 
-        it('the t188 shape (loan return + phantom withdrawal this turn) is reported as vacated, not failed', () => {
+        it('the t188 shape (elite loan returns; a logged phantom withdrawal) is reported as vacated, not failed', () => {
             const state = makeVacatedState(188);
             const evidence = {
                 previous_turn: 187,
-                previous_turn_rows: [heldRow('loaned_guard'), heldRow('phantom_hv', { kind: 'hv_phantom' })],
+                previous_turn_rows: [heldRow('loaned_guard'), heldRow('phantom_hv', { kind: 'hv_phantom', withdrawal_turn: 188 })],
                 destroyed_brigades: [],
             };
             const issues = collectEmptyContestedSectorIssues(state, evidence);
@@ -1307,7 +1307,7 @@ describe('validate_run_consistency assignment completeness', () => {
             const lost = makeVacatedState(188);
             const evLost = {
                 previous_turn: 187,
-                previous_turn_rows: [heldRow('loaned_guard'), heldRow('phantom_hv', { kind: 'hv_phantom' })],
+                previous_turn_rows: [heldRow('loaned_guard'), heldRow('phantom_hv', { kind: 'hv_phantom', withdrawal_turn: 188 })],
                 destroyed_brigades: [{ brigade_id: 'phantom_hv', faction: 'RS', location_osid: 'op:test:recipient_front', turn_destroyed: 188 }],
             };
             expect(collectEmptyContestedSectorIssues(lost, evLost).vacated_this_turn).toEqual([]);
@@ -1329,6 +1329,75 @@ describe('validate_run_consistency assignment completeness', () => {
             const stale = { ...evidence, previous_turn_rows: [heldRow('loaned_guard')] };
             expect(collectEmptyContestedSectorIssues(state, stale).missed_reinforcement).toHaveLength(1);
             expect(validateState(state, 'synthetic', stale).failures).toBeGreaterThanOrEqual(1);
+        });
+
+        it('a non-active holder that left without a scheduled removal still blocks the exemption', () => {
+            const state = makeVacatedState(188);
+            state.military.formations.idle_holder = makeBrigade('idle_holder', { location_osid: 'op:test:home_base' });
+            const evidence = {
+                previous_turn: 187,
+                previous_turn_rows: [heldRow('loaned_guard'), heldRow('idle_holder', { status: 'inactive' })],
+                destroyed_brigades: [],
+            };
+            expect(collectEmptyContestedSectorIssues(state, evidence).vacated_this_turn).toEqual([]);
+            expect(collectEmptyContestedSectorIssues(state, evidence).missed_reinforcement).toHaveLength(1);
+        });
+
+        it('a vanished phantom without withdrawal_turn = turn does not count as a scheduled removal', () => {
+            const state = makeVacatedState(188);
+            for (const extra of [{ kind: 'hv_phantom' }, { kind: 'hv_phantom', withdrawal_turn: 187 }]) {
+                const evidence = { previous_turn: 187, previous_turn_rows: [heldRow('loaned_guard'), heldRow('phantom_hv', extra)], destroyed_brigades: [] };
+                expect(collectEmptyContestedSectorIssues(state, evidence).missed_reinforcement).toHaveLength(1);
+            }
+        });
+
+        it('a loan episode for another corps does not excuse the departure', () => {
+            const state = makeVacatedState(188);
+            state.military.elite_brigade_tracker.loaned_guard.episodes[0].corps_id = 'vrs_herzegovina';
+            const evidence = { previous_turn: 187, previous_turn_rows: [heldRow('loaned_guard')], destroyed_brigades: [] };
+            expect(collectEmptyContestedSectorIssues(state, evidence).missed_reinforcement).toHaveLength(1);
+        });
+
+        it('vacated sectors cannot share donors: one donor relieves one sector, the sector left over still fails', () => {
+            const state = makeVacatedState(188);
+            // Two legal donors (donor_a, donor_b) and three sectors vacated on the same ground.
+            for (const n of [2, 3]) {
+                const twin = JSON.parse(JSON.stringify(state.military.corps_front_sectors['sector:vrs_drina:1']));
+                twin.sector_id = `sector:vrs_drina:${n}`;
+                twin.sub_segments[0].sub_segment_id = `subseg:sector:vrs_drina:${n}:0`;
+                state.military.corps_front_sectors[`sector:vrs_drina:${n}`] = twin;
+            }
+            const evidence = { previous_turn: 187, previous_turn_rows: [heldRow('loaned_guard')], destroyed_brigades: [] };
+            const issues = collectEmptyContestedSectorIssues(state, evidence);
+            expect(issues.vacated_this_turn.map((i) => [i.sector, (i as any).claimed_donor])).toEqual([
+                ['sector:vrs_drina:1', 'donor_a'],
+                ['sector:vrs_drina:2', 'donor_b'],
+            ]);
+            expect(issues.missed_reinforcement.map((i) => i.sector)).toEqual(['sector:vrs_drina:3']);
+            expect(validateState(state, 'synthetic', evidence).failures).toBeGreaterThanOrEqual(1);
+        });
+
+        it('says when vacate evidence is unavailable, and a truncated log does not crash the loader', () => {
+            const state = makeVacatedState(188);
+            const noRows = validateState(state, 'synthetic', { previous_turn: 187, previous_turn_rows: [], destroyed_brigades: [] });
+            expect(noRows.lines.some((l) => l.includes('vacate evidence unavailable (no t187 rows'))).toBe(true);
+            const none = validateState(state, 'synthetic', undefined);
+            expect(none.lines.some((l) => l.includes('vacate evidence unavailable (no brigade_temporal_log.jsonl'))).toBe(true);
+            const os = require('node:os');
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'awwv-vacate-bad-'));
+            try {
+                fs.writeFileSync(path.join(dir, 'brigade_temporal_log.jsonl'), JSON.stringify(heldRow('b')) + '\n{"turn":187,"brig');
+                const ev = loadVacateEvidence(dir, 188);
+                expect(ev.previous_turn_rows).toEqual([]);
+                expect(ev.unavailable).toContain('unreadable');
+                const res = validateState(state, 'synthetic', ev);
+                expect(res.failures).toBeGreaterThanOrEqual(1);
+                expect(res.lines.some((l) => l.includes('vacate evidence unavailable (unreadable'))).toBe(true);
+            } finally {
+                fs.rmSync(dir, { recursive: true, force: true });
+            }
         });
 
         it('loadVacateEvidence reads the previous turn rows and destroyed brigades from a run dir', () => {
