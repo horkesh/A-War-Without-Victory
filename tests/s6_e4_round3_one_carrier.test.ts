@@ -536,6 +536,8 @@ describe('§6 E4 round 3: save migration v42 lists', () => {
         }
         for (const [key, faction] of Object.entries(S6_E4_PATRON_CONFIDENCE_SHIFT_DROP)) {
             const [eventId, optionId] = key.split('#') as [string, string];
+            // DEAD-FLAGS (§62.2): rows for retired events stay in the list because they migrate OLD saves.
+            if (!byId().has(eventId)) continue;
             expect(confidenceShifts(optionOf(eventId, optionId), faction), key).toEqual([]);
         }
     });
@@ -546,6 +548,7 @@ describe('§6 E4 round 3: save migration v42 lists', () => {
             'concentration_camps_revealed_1992#deny': 'RS',
             'concentration_camps_revealed_1992#obstruct': 'RS',
             'csq_patron_recovery_offer#accept_recovery': 'RS',
+            'csq_separate_peace_overture#press_bilateral': 'RBiH',
             'hrhb_camp_exposure_response_1993#cooperate': 'HRHB',
             'hrhb_camp_exposure_response_1993#deny': 'HRHB',
             'hrhb_herceg_bosna_consolidation_1992#minimal_entity': 'HRHB',

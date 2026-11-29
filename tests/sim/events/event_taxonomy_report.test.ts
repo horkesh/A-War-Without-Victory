@@ -463,7 +463,6 @@ describe('event taxonomy diagnostic report', () => {
             'dayton_talks_begin_1995',
             'hrhb_dayton_acceptance_1995',
             'rs_dayton_acceptance_1995',
-            'csq_patron_recovery_offer',
         ]);
         // Classification agrees with the flag, for the same population. The
         // number is whatever the named list above is; it is not a separate
@@ -478,7 +477,6 @@ describe('event taxonomy diagnostic report', () => {
 
         for (const [id, expectedDefault] of [
             ['os_rbih_tactical_acceptance_1993', 'reject_via_assembly'],
-            ['csq_patron_recovery_offer', 'accept_recovery'],
         ] as const) {
             const row = report.rows.find((entry) => entry.id === id);
             expect(row, id).toBeDefined();

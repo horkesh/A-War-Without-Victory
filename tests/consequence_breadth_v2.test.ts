@@ -126,14 +126,6 @@ describe('LANE-NIGHTSHIFT-CONSEQUENCE-BREADTH — event predicates', () => {
         expect(state.military.fired_event_ids).toContain('csq_alliance_revival_after_hostility');
     });
 
-    it('csq_patron_recovery_offer fires when patron_partial_disavowal flag set after w45', () => {
-        const state = baseState(50, {
-            flags: { patron_partial_disavowal: true },
-        });
-        evaluateEvents(state, rng, 50, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_patron_recovery_offer');
-    });
-
     // csq_grain_corridor_reopened (route open + 8 turns no hostility): retired 2026-11-17
     // (supply is connection, not stock).
 

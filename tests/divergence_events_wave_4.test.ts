@@ -196,13 +196,6 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
         (fires.military.negotiation as any).strategic_dimensions.RS.patron_confidence.effective_value = 60;
         expect(evaluateCondition(cond, fires)).toBe(true);
 
-        // Lapsed: arms review active flag set
-        const lapsed = baseState(55);
-        (lapsed.military.negotiation as any).patron_relationships.RS.override_authority = 25;
-        (lapsed.military.negotiation as any).strategic_dimensions.RS.patron_confidence.effective_value = 60;
-        lapsed.military.event_flags = { patron_arms_review_active: true };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
         applyEventEffects(fires, effectsOf(def));
         expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RS' && m.multiplier === 1.04)).toBe(true);
         // The former RS supply +15 was retired 2026-11-17 (supply is connection, not stock): the reserve is untouched.

@@ -63,25 +63,6 @@ const ALLOWLIST: ReadonlyArray<{ flag: string; note: string }> = [
     { flag: 'croat_bosniak_war_active', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
 ];
 
-/**
- * Second-order dead flags found when the DEAD-FLAGS retirement removed their only writers. They are
- * NOT silently allowed: each is an open decision for the orchestrator (rulings §62.2, §102) and this
- * list must shrink to empty. Remove an entry when its reader is retired, retargeted or given a writer.
- *  - patron_partial_disavowal: sole trigger clause of csq_patron_recovery_offer (can never fire). The event is
- *    wired into patron_support_allowlist.json, save_migration.ts and the authored-default UI tests, so it was
- *    not retired with the data-only batch.
- *  - patron_arms_review_active, political_split_temporary_active_*: `flag_not_set` clauses of
- *    csq_patron_equipment_delivery_confirmed and csq_political_unity_audit. Vacuously true (never set); the
- *    events are live, so retiring them would change history. Dropping the clause is the neutral fix.
- */
-const PENDING_SECOND_ORDER: readonly string[] = [
-    'patron_partial_disavowal',
-    'patron_arms_review_active',
-    'political_split_temporary_active_RBiH',
-    'political_split_temporary_active_RS',
-    'political_split_temporary_active_HRHB',
-];
-
 interface FlagRead { flag: string; where: string }
 
 function collect(node: unknown, where: string, reads: FlagRead[], writers: Set<string>): void {
@@ -121,7 +102,7 @@ function scanEvents(): { reads: FlagRead[]; writers: Set<string> } {
 describe('dead-flag freeze guard (rulings §62.2, §102)', () => {
     const { reads, writers } = scanEvents();
     const srcWritten = new Set(SRC_WRITERS.map((w) => w.key));
-    const allowed = new Set([...ALLOWLIST.map((a) => a.flag), ...PENDING_SECOND_ORDER]);
+    const allowed = new Set(ALLOWLIST.map((a) => a.flag));
     const written = (flag: string): boolean => writers.has(flag) || srcWritten.has(flag);
 
     it('finds the event flag reads it is meant to guard', () => {
@@ -148,14 +129,6 @@ describe('dead-flag freeze guard (rulings §62.2, §102)', () => {
             expect(written(flag), `${flag} now has a writer: drop it from ALLOWLIST (rulings §62.2)`).toBe(false);
         }
         expect(ALLOWLIST.length).toBe(6);
-    });
-
-    it('every PENDING_SECOND_ORDER flag is still read and still has no writer (the list cannot go stale)', () => {
-        const readFlags = new Set(reads.map((r) => r.flag));
-        for (const flag of PENDING_SECOND_ORDER) {
-            expect(readFlags.has(flag), `${flag} is no longer read: drop it from PENDING_SECOND_ORDER`).toBe(true);
-            expect(written(flag), `${flag} now has a writer: drop it from PENDING_SECOND_ORDER`).toBe(false);
-        }
     });
 
     it('every SRC_WRITERS entry still exists in its src file', () => {

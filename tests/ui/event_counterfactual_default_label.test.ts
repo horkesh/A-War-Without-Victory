@@ -75,14 +75,6 @@ afterEach(() => {
 });
 
 describe('design-counterfactual events never claim a historical default', () => {
-  it('the check is not vacuous: Patron Recovery Offer is a counterfactual with an authored default', () => {
-    expect(COUNTERFACTUALS_WITH_DEFAULT.map((def) => def.id)).toContain('csq_patron_recovery_offer');
-    const csq = ALL_EVENTS.find((def) => def.id === 'csq_patron_recovery_offer')!;
-    // The marker stays as authored: bots read it.
-    expect(csq.historical_default_response_id).toBe('accept_recovery');
-    expect(csq.response_options?.find((option) => option.id === 'accept_recovery')?.historical_marker).toBe('historical_default');
-  });
-
   it.each(['en', 'bcs'] as const)('no counterfactual event shows an attestation label in %s', (locale) => {
     setLocale(locale);
     for (const def of COUNTERFACTUALS_WITH_DEFAULT) {
@@ -93,24 +85,6 @@ describe('design-counterfactual events never claim a historical default', () => 
       expect(title, `${def.id}:${locale} (title attributes)`).not.toMatch(CLAIMS_ATTESTATION);
       unmount();
     }
-  });
-
-  it('shows the neutral default label and sentence for Patron Recovery Offer, EN and BCS', () => {
-    const csq = ALL_EVENTS.find((def) => def.id === 'csq_patron_recovery_offer')!;
-
-    setLocale('en');
-    let view = renderDecision(csq);
-    let text = view.container.ownerDocument.body.textContent ?? '';
-    expect(text).toContain('Default option');
-    expect(text).toContain('This is the default option. You are free to choose any option. It is not documented history.');
-    expect(text).toContain('Not a documented offer');
-    view.unmount();
-
-    setLocale('bcs');
-    view = renderDecision(csq);
-    text = view.container.ownerDocument.body.textContent ?? '';
-    expect(text).toContain('Zadana opcija');
-    expect(text).toContain('Ovo je zadana opcija. Slobodno možete izabrati bilo koju. Nije historijski potvrđena.');
   });
 
   it('a documented event keeps its historical-default label', () => {
