@@ -489,13 +489,16 @@ function withHeadroom(band) {
   // counts get +15% or +3 headroom (whichever larger) so trivial noise doesn't false-red;
   // matched_osids floor takes NO headroom (a single-OSID regression must be caught).
   const ceilH = (v) => Math.max(Math.ceil(v * 1.15), v + 3);
+  // §117 B1: matched_osids IS the October 1995 checkpoint, so when the band has that checkpoint
+  // the terminal floor equals its floor (one number, one floor; checkTerminalFloor enforces it).
+  const oct = band.checkpoint_matched_min && band.checkpoint_matched_min.oct1995;
   return {
     zero_eligible_ops_max: ceilH(band.zero_eligible_ops_max),
     dead_ops_max: ceilH(band.dead_ops_max),
     ghost_destroyed_max: ceilH(band.ghost_destroyed_max),
     stranded_brigades_max: ceilH(band.stranded_brigades_max),
     consistency_failures_max: ceilH(band.consistency_failures_max),
-    matched_osids_min: band.matched_osids_min,
+    matched_osids_min: typeof oct === 'number' ? Math.max(0, oct - CHECKPOINT_JITTER_TOLERANCE) : band.matched_osids_min,
     // Checkpoint floors DO take a small tolerance, unlike matched_osids. Turn-boundary
     // jitter is endemic and real: adding two captures at t9/t10 shifted ~two dozen
     // unrelated captures across the map by one turn, and a capture that lands on turn 188
@@ -567,6 +570,13 @@ if (flags.update) {
 
 const band = thresholds[horizon];
 if (!band) die(`no thresholds for horizon '${horizon}' in ${path.relative(REPO_ROOT, THRESH_PATH)}; seed with --update`, 2);
+// §117 B1 (checkTerminalFloor): one number has one floor. A band that carries the oct1995
+// checkpoint must give matched_osids_min the same value, or the thresholds file is malformed.
+const octFloor = band.checkpoint_matched_min && band.checkpoint_matched_min.oct1995;
+if (typeof octFloor === 'number' && band.matched_osids_min !== octFloor) {
+  die(`thresholds ${horizon}: matched_osids_min ${band.matched_osids_min} != checkpoint_matched_min.oct1995 ${octFloor}; `
+    + 'the terminal count is the October checkpoint and has one floor (§117 B1)', 2);
+}
 
 // ---- evaluate ----
 const checks = [];

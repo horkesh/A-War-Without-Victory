@@ -87,7 +87,7 @@ describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, e
     });
 
     it('§97: TRIP_EARLY is not an expectable leg, and an entry naming it is rejected in either mode', () => {
-        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_HELD_188']);
+        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_STOP', 'TRIP_HELD_188']);
         for (const mode of ['historical', 'emergent']) {
             const early = [{ gate: 'TRIP_EARLY', mode, cell: DONJA, turn: 115, ...meta }];
             expect(() => gate.splitFarzExpectedRed({

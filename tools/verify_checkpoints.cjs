@@ -56,6 +56,7 @@ const {
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFallGate, earlyFallShapeRows, standingFromTemporalLog, stoppingLineRows,
   splitG1ExpectedRed,
   splitFarzExpectedRed,
+  splitEarlyFallExpectedRed,
   trippedLegIds,
   anchorContract, receiptTripwire, distinctCells,
 } = require('./lib/farz_objective_gate.cjs');
@@ -456,11 +457,18 @@ const farzX = splitFarzExpectedRed({
   mode: farzMode, livenessRows: liveness.rows,
   trippedLegs: trippedLegIds({ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors }),
   legCells: {
+    TRIP_STOP: [...new Set(stopRows.map((r) => `${r.osid}@${r.turn}`))].map((k) => ({ cell: k.slice(0, k.lastIndexOf('@')), turn: Number(k.slice(k.lastIndexOf('@') + 1)) })),
     TRIP_HELD_188: heldOsids.map((cell) => ({ cell, turn: 188 })),
   },
 });
+// §117 C: a gated early fall that replays on main's code by the cross-over may carry a G4 entry.
+const g4X = splitEarlyFallExpectedRed(earlyGate.rows, { mode: farzMode });
 const opLabel = (ids) => (ids.length ? ids.join('+') : 'none');
-const xr = (es) => `engine row ${[...new Set(es.map((e) => e.row))].join('+')} (${[...new Set(es.map((e) => e.ruling))].join('+')}, recorded ${[...new Set(es.map((e) => e.recorded))].join('+')})`;
+// Who owns an entry: a named engine row (§83 shape) or main's own engine by the §117 cross-over.
+const ownerOf = (e) => (e.crossover
+  ? `main's engine by cross-over (W${e.crossover.from_w.join('/')} -> w${e.crossover.at_w} ${e.crossover.main_hash}; ${e.operation}; ${e.mechanism})`
+  : `engine row ${e.row}`);
+const xr = (es) => `${[...new Set(es.map(ownerOf))].join('+')} (${[...new Set(es.map((e) => e.ruling))].join('+')}, recorded ${[...new Set(es.map((e) => e.recorded))].join('+')})`;
 
 console.log('');
 console.log(`OPERATION FARZ / "Uragan 95" RECEIPTS — GATE tier (every merge, both modes; mode read: ${farz.mode})${FARZ_GUARD_ENFORCED ? '' : '  [--no-farz-guard: informational, not a breach]'}`);
@@ -491,14 +499,18 @@ for (const r of liveness.rows) {
 }
 if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
 for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; the PR that resolves ${x.row} removes it)`);
-// §97/§99: no expected-red release. Main's own emergent Brijesnica Donja fall (t133, no brigade on the
-// cell) is red here.
+// §97/§99, with §117 C: a gated fall is red unless a G4 EXPECTED_RED entry (a cross-over record that
+// replays on main's code) matches the whole gated set exactly; then it prints RED-EXPECTED, never green.
 console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism; ${farzMode === 'emergent' ? 'emergent: UNMANNED falls only, manned falls go to S2 (§99)' : 'historical: every fall'} (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
 if (earlyGate.ok) console.log(`    no Farz cell fell before t${FARZ_EARLY_GATE_BEFORE_TURN} ** PASS **`);
-if (!earlyGate.ok) {
+if (!earlyGate.ok && g4X.expected) {
+  for (const r of earlyGate.rows) console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) — ${xr(g4X.entries)}; NOT green, §89 deletes the entry when it stops firing`);
+}
+if (!earlyGate.ok && !g4X.expected) {
   farzGateBroken++;
   for (const r of earlyGate.rows) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) — fell before t${FARZ_EARLY_GATE_BEFORE_TURN}; do not merge ***`);
 }
+for (const x of g4X.unused) console.log(`    (expected-red entry G4 ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; under §89 the PR deletes it)`);
 if (farzGateBroken > 0 && FARZ_GUARD_ENFORCED) breached = true;
 else if (farzGateBroken > 0) console.log(`  Farz gates NOT ENFORCED (--no-farz-guard): ${farzGateBroken} finding(s) above are informational.`);
 
@@ -652,6 +664,6 @@ console.log('');
 if (breached) console.log('RESULT: GUARD BREACHED — inspect failed guard(s). Do not merge.');
 else if (tripped) console.log('RESULT: TRIPWIRE — the Farz shape drifted past its bounds. Hold and trace.');
 else if (regressed) console.log('RESULT: SCORE REGRESSION beyond tolerance. Not a guard breach; explain or revert.');
-else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected ? ` ${[farzX.g3.expected && 'G3', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
+else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected || g4X.expected ? ` ${[farzX.g3.expected && 'G3', g4X.expected && 'G4', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...g4X.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
 
 process.exit(breached || tripped || regressed ? 1 : 0);
