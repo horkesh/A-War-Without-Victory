@@ -106,7 +106,6 @@ const PHASE_3_EARLY_WAR_BATCH_39_FILES = [
 const PHASE_3_EARLY_WAR_BATCH_40_FILES = [
     'src/sim/early_war/control_flip.ts',
     'src/sim/early_war/control_strain.ts',
-    'src/sim/early_war/minority_militia_decay.ts',
     'src/sim/early_war/pool_population.ts',
 ];
 
@@ -421,7 +420,6 @@ const RUNTIME_NON_NULL_ASSERTION_TAIL_2_FILES = [
 const RUNTIME_NON_NULL_ASSERTION_TAIL_3_FILES = [
     'src/sim/combat/commander_march_correction.ts',
     'src/sim/combat/paramilitary_sweep.ts',
-    'src/sim/early_war/minority_erosion.ts',
 ];
 
 const RUNTIME_NON_NULL_ASSERTION_TAIL_4_FILES = [

@@ -8,7 +8,6 @@
 import assert from 'node:assert';
 import { test } from 'vitest';
 import { reinforceBrigadesFromPools, spawnFormationsFromPools } from '../src/sim/formation_spawn.js';
-import { runMinorityMilitiaDecay } from '../src/sim/early_war/minority_militia_decay.js';
 import { MIN_BRIGADE_SPAWN } from '../src/state/formation_constants.js';
 import type { FormationState, GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
@@ -141,62 +140,6 @@ test('fragmented mun never spawns', () => {
     const report = spawnFormationsFromPools(state, defaultSpawnOptions());
 
     assert.strictEqual(report.formations_created, 0, 'fragmented mun must not spawn');
-});
-
-test('minority decay runs only in first 3 turns of Peace phase and reduces pool', () => {
-    const state = baseState();
-    state.meta.phase = 'war';
-    state.meta.war_start_turn = 10;
-    state.meta.turn = 10;
-    state.political.political_controllers = { s1: 'RS', s2: 'RS' };
-    const key = militiaPoolKey('MUN_NONURBAN', 'RBiH');
-    state.military.militia_pools![key] = {
-        mun_id: 'MUN_NONURBAN',
-        faction: 'RBiH',
-        available: 1000,
-        committed: 0,
-        exhausted: 0,
-        updated_turn: 10
-    };
-    state.political.municipalities!['MUN_NONURBAN'] = { control: 'consolidated' };
-    const settlements = new Map([
-        ['s1', { sid: 's1', mun1990_id: 'MUN_NONURBAN', mun_code: 'MUN_NONURBAN' } as any],
-        ['s2', { sid: 's2', mun1990_id: 'MUN_NONURBAN', mun_code: 'MUN_NONURBAN' } as any]
-    ]);
-    const population1991 = {
-        MUN_NONURBAN: { total: 10000, bosniak: 2000, serb: 6000, croat: 1500, other: 500 }
-    };
-
-    const report = runMinorityMilitiaDecay(state, settlements, population1991);
-
-    assert.ok(report.pools_affected >= 1);
-    assert.ok(report.manpower_removed > 0);
-    assert.ok(state.military.militia_pools![key].available < 1000);
-});
-
-test('minority decay does not run outside first 3 turns of Peace phase', () => {
-    const state = baseState();
-    state.meta.phase = 'war';
-    state.meta.war_start_turn = 10;
-    state.meta.turn = 14;
-    state.political.political_controllers = { s1: 'RS' };
-    const key = militiaPoolKey('MUN_X', 'RBiH');
-    state.military.militia_pools![key] = {
-        mun_id: 'MUN_X',
-        faction: 'RBiH',
-        available: 1000,
-        committed: 0,
-        exhausted: 0,
-        updated_turn: 14
-    };
-    state.political.municipalities!['MUN_X'] = { control: 'consolidated' };
-    const settlements = new Map([['s1', { sid: 's1', mun1990_id: 'MUN_X', mun_code: 'MUN_X' } as any]]);
-
-    const report = runMinorityMilitiaDecay(state, settlements);
-
-    assert.strictEqual(report.pools_affected, 0);
-    assert.strictEqual(report.manpower_removed, 0);
-    assert.strictEqual(state.military.militia_pools![key].available, 1000);
 });
 
 test('reinforce uses MIN_BRIGADE_SPAWN (800) when personnel absent', () => {
