@@ -37,6 +37,7 @@ import {
     getActiveStandingOrder,
     isCorridorMunicipality,
 } from './bot_strategy.js';
+import { corpsHasLiveHqOffensiveOverride } from './army_hq_overrides.js';
 import {
     COHESION_HEALTHY_THRESHOLD,
     COHESION_REORGANIZE_THRESHOLD,
@@ -316,8 +317,19 @@ export function generateCorpsStanceOrders(
             if (rhs && !rhs.washington_signed) {
                 const allianceValue = state.political.war_alliance_rbih_hrhb ?? 1.0;
                 if (isRbihHrhbAtWar(state)) { // shared at-war predicate (B5 2026-11-16)
-                    // Open war: HVO holds its central Bosnia enclaves while ARBiH attacks.
-                    if (!HERZEGOVINA_MUNS.has(corpsHomeMun ?? '')) {
+                    // Open war: a non-Herzegovina HVO corps holds its central Bosnia enclaves,
+                    // UNLESS a full army HQ offensive override names it this turn
+                    // (HVO-1993-INITIATIVE D1, rulings §122-§123). A faction's at-war defensive
+                    // rule yields to a live HQ offensive override for that corps; the stance then
+                    // stays where the layers above put it, under the Zagreb patron ceiling below.
+                    // The override never forces offensive and never seeds objectives. The lift
+                    // ends from engine state: the override lapses while the corps has an active
+                    // operation, during its 6-turn idle wall, and when the war aim's weight falls
+                    // below the full-override threshold (emergent decay); the formula's threat,
+                    // reorganize and readiness layers still apply (D3). Premise probe (lane C s46,
+                    // main 16ae4a94c, t42-64): the stance reaching here was 'balanced' on every
+                    // override-live turn, so no floor is applied.
+                    if (!HERZEGOVINA_MUNS.has(corpsHomeMun ?? '') && !corpsHasLiveHqOffensiveOverride(state, corps.id, turn)) {
                         if (stance !== 'reorganize') stance = 'defensive';
                     }
                 } else if (allianceValue < 0.2) {

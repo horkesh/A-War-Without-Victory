@@ -21,7 +21,6 @@ import type { EdgeRecord } from '../../map/settlements.js';
 import type { OsidEthnicComposition } from './ethnic_defense.js';
 import type {
     CorpsDirective,
-    CorpsStance,
     FactionId,
     GameState,
     SettlementId
@@ -174,21 +173,25 @@ function munFromBilateralOsid(osid: string | undefined): string | null {
     return parts.length >= 2 ? parts[1] : null;
 }
 
+/**
+ * HVO-1993-INITIATIVE D2 (rulings §122-§123): one faction-blind rule. Both sides' diverted corps
+ * get the enemy bilateral-front cells as targets, with the values the ARBiH side always had
+ * (stalemate, +0.1). Before D2 the HVO side got no targets (hold-only, campaign role 'contain').
+ */
 function createBilateralDirective(
     sectorIds: string[],
     holdOsids: string[],
     enemyOsids: string[],
-    faction: FactionId,
 ): CorpsDirective {
     return {
         assigned_front_ids: [...sectorIds].sort(strictCompare),
-        offensive_targets: faction === 'RBiH' ? [...enemyOsids].sort(strictCompare) : [],
+        offensive_targets: [...enemyOsids].sort(strictCompare),
         hold_osids: [...holdOsids].sort(strictCompare),
         avoid_osids: [],
         max_attackers_per_target: 1,
         reserve_fraction: 0.2,
-        min_attack_outcome: faction === 'HRHB' ? 'costly_victory' : 'stalemate',
-        aggression_modifier: faction === 'HRHB' ? -0.05 : 0.1,
+        min_attack_outcome: 'stalemate',
+        aggression_modifier: 0.1,
     };
 }
 
@@ -358,12 +361,12 @@ export function reassignCorpsForBilateralWar(state: GameState, faction: FactionI
     rhs.bilateral_diverted_corps[faction] = selected.corpsId;
     const selectedCmd = command[selected.corpsId];
     if (selectedCmd) {
-        selectedCmd.stance = (faction === 'HRHB' ? 'defensive' : 'offensive') as CorpsStance;
+        // D2 (§123): no faction ternary on the stance. The diverted corps keeps the stance the
+        // formula wrote at step 2 this turn (before D2: HVO forced 'defensive', ARBiH 'offensive').
         selectedCmd.directive = createBilateralDirective(
             selected.sectorIds,
             selected.holdOsids,
             selected.enemyOsids,
-            faction,
         );
         selectedCmd.status_reason = 'rbih_hrhb_bilateral_front_diversion';
     }
