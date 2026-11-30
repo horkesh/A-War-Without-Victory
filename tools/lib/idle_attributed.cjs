@@ -16,7 +16,8 @@
  * it deletes it. Entry shape: { op, mode, weeks, ruling, pr, mechanism, recorded }, with an optional
  * `corps` that must then match too.
  *
- * The list landed EMPTY (§126.2). The PR that a ruling attributes weeks to adds its own entry.
+ * The list landed EMPTY (§126.2). The PR that a ruling attributes weeks to adds its own entry; §133
+ * (Fable 18 B7) adds entries whether or not their PR needed B4 to pass.
  */
 
 const IDLE_ATTRIBUTED_MODES = Object.freeze(['historical', 'emergent']);
@@ -56,7 +57,19 @@ const krupa = (mode) => Object.freeze({
   op: 'Bosanska Krupa Takeover', mode, weeks: Object.freeze([6, 7, 8]), corps: 'vrs_2nd_krajina',
   ruling: '§126.1', pr: 'MULTI-AXIS-SCOPE A', mechanism: KRUPA_MECHANISM, recorded: '2026-11-30',
 });
-const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([krupa('historical'), krupa('emergent')]));
+// LEDGER (2026-11-30; rulings §120 and §133, Fable consult 18 appendix A B7): Operation Donji Vakuf's
+// burnt-out weeks 37, 39, 40 and 41, both modes. It is the operation whose changed outcome lost the
+// defect-bought 1992 Donji Vakuf cells (CHECKPOINT_ATTRIBUTED, tools/lib/checkpoint_attributed.cjs),
+// so under B5 its idle weeks are read with them: one cause, counted once. §124.3's "main's own" was
+// true of a PR's excess over main, and it is how they left the net unlisted when DIGIN landed.
+const DV_MECHANISM = 'Operation Donji Vakuf burns out in execution once the stalled Usjek\'s per-faction multi-axis count no longer buys its 1992 cells (Fable 17 item 1); one cause with its CHECKPOINT_ATTRIBUTED cells (B5)';
+const donjiVakuf = (mode) => Object.freeze({
+  op: 'Operation Donji Vakuf', mode, weeks: Object.freeze([37, 39, 40, 41]), corps: 'vrs_1st_krajina',
+  ruling: '§120, §133', pr: 'LEDGER (Fable 18 B7)', mechanism: DV_MECHANISM, recorded: '2026-11-30',
+});
+const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([
+  krupa('historical'), krupa('emergent'), donjiVakuf('historical'), donjiVakuf('emergent'),
+]));
 
 /**
  * Idle op-week rows from weekly_report.jsonl lines: every operation_diagnostics row with a truthy
