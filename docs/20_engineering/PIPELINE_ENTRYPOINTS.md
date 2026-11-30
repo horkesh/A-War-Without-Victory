@@ -133,7 +133,7 @@ Canon global turn-order hooks map to step names as follows. Steps are defined in
 | B1 | Events (narrative) | `evaluate-events` (first step in both early-war and war phase) |
 | B4 | Coercion pressure | `control-flip` uses `coercion_pressure_by_municipality` to reduce flip threshold |
 
-Early-war steps: `evaluate-events` (first), `militia-emergence`, `pool-population`, `minority-militia-decay`, `brigade-reinforcement`, `formation-spawn`, `alliance-update`, `ceasefire-check`, `washington-check`, `capability-update`, `control-flip` (B4 coercion; capability-weighted attacker/defender), `displacement-hooks`, `control-strain`, `authority-update`, `jna-transition`, etc. Full order and conditions are in `src/sim/turn_phases/war_phases.ts`.
+Early-war steps: `evaluate-events` (first), `militia-emergence`, `pool-population`, `brigade-reinforcement`, `formation-spawn`, `alliance-update`, `ceasefire-check`, `washington-check`, `capability-update`, `control-flip` (B4 coercion; capability-weighted attacker/defender), `displacement-hooks`, `control-strain`, `authority-update`, `jna-transition`, etc. Full order and conditions are in `src/sim/turn_phases/war_phases.ts`.
 
 **Bottom-up in war phase:** When `state.meta.recruitment_mode === 'bottom_up'`, `runTurn` injects the following early-war steps after the main `phases` loop: militia-emergence, compute-siege-state, pool-population, formation-spawn, activate-corps, promote-formations. This is required so that war-start scenarios still run bottom-up formation growth. See Engine Invariants §14.10 and docs/40_reports/implemented/20260228_PHASE_G_CALIBRATION_BOTTOM_UP_PIPELINE_FIX.md.
 

@@ -1,12 +1,10 @@
 /** Early-war pipeline steps (militia emergence, JNA dissolution, pool population, etc.). Extracted from turn_pipeline.ts (R7). */
 
-import { computeFrontEdges } from '../../map/front_edges.js';
 import { loadSettlementGraph } from '../../map/settlements.js';
 import { buildSidToMunFromSettlements, buildOsidToMunFromReverseMap } from '../../scenario/oob_early_war_entry.js';
 import { updateCapabilityProfiles } from '../../state/capability_progression.js';
 import { GameState, type FactionId } from '../../state/game_state.js';
 import { strictCompare } from '../../state/validateGameState.js';
-import { selectBotBrigadeOrderFactions } from './war_phases.js';
 import { evaluateEvents } from '../events/evaluate_events.js';
 import {
     getActiveFormationSpawnDirective,
@@ -26,15 +24,12 @@ import { buildSettlementsByMun, runControlStrain } from '../early_war/control_st
 import { runDisplacementHooks } from '../early_war/displacement_hooks.js';
 import { runJNATransition } from '../early_war/jna_transition.js';
 import { updateMilitiaEmergence } from '../early_war/militia_emergence.js';
-import { runMinorityErosion } from '../early_war/minority_erosion.js';
-import { runMinorityMilitiaDecay } from '../early_war/minority_militia_decay.js';
 import { updateMixedMunicipalitiesList } from '../early_war/mixed_municipality.js';
 import { runPoolPopulation } from '../early_war/pool_population.js';
 import { checkAndApplyWashington } from '../early_war/washington_agreement.js';
 import { activateCorpsForTurn } from '../early_war/activate_corps.js';
 import { computeSiegeState } from '../early_war/compute_siege_state.js';
 import { promoteFormations } from '../early_war/promote_formations.js';
-import { runEarlyWarBotPosture } from '../early_war/bot_early_war.js';
 import type { NamedPhase, TurnContext } from '../turn_pipeline_types.js';
 import {
     getOrLoadOperationalEdges,
@@ -120,17 +115,9 @@ export const earlyWarPhases: NamedPhase[] = [
             );
         }
     },
-    {
-        name: 'minority-militia-decay',
-        run: async (context) => {
-            const graph = context.input.settlementGraph ?? (await loadSettlementGraph());
-            context.report.minority_militia_decay = runMinorityMilitiaDecay(
-                context.state,
-                graph.settlements,
-                context.input.municipalityPopulation1991
-            );
-        }
-    },
+    // S4 (rulings §1, §134.2a): `minority-militia-decay`, `early-war-bot-posture` and
+    // `minority-erosion` are retired. turn_pipeline.ts runs only the six bottom-up steps
+    // of this list, so they never ran.
     {
         name: 'early-brigade-reinforcement',
         run: (context) => {
@@ -197,26 +184,6 @@ export const earlyWarPhases: NamedPhase[] = [
             if (!catalog) return;
             promoteFormations(context.state, currentTurn, catalog.brigades);
         },
-    },
-    {
-        name: 'early-war-bot-posture',
-        run: async (context) => {
-            // Peace phase bot: assign posture (hold/probe/push) to front edges for bot-controlled factions
-            const graph = context.input.settlementGraph ?? (await loadSettlementGraph());
-            const edges = context.input.settlementEdges && context.input.settlementEdges.length > 0
-                ? context.input.settlementEdges
-                : graph.edges;
-            const frontEdges = computeFrontEdges(context.state, edges);
-            if (frontEdges.length === 0) return;
-            // Use canonical helper so headless_scenario_auto_control is honored.
-            // Inline duplicate-filter previously missed this flag — same root cause
-            // as the war_phases.ts:1266 fix per
-            // docs/40_reports/audits/20260522_FORENSICS_COMMANDER_STATE_INIT.md
-            // §follow-up. Without this, peace-phase bot posture skipped the player
-            // faction even when the scenario explicitly requested headless auto-control.
-            const botFactions = selectBotBrigadeOrderFactions(context.state);
-            runEarlyWarBotPosture(context.state, frontEdges, botFactions);
-        }
     },
     {
         name: 'early-alliance-update',
@@ -308,15 +275,6 @@ export const earlyWarPhases: NamedPhase[] = [
         name: 'jna-transition',
         run: (context) => {
             context.report.war_jna_transition = runJNATransition(context.state);
-        }
-    },
-    {
-        name: 'minority-erosion',
-        run: async (context) => {
-            // Peace-phase §4.8: Minority militia erosion in mixed municipalities
-            const graph = context.input.settlementGraph ?? (await loadSettlementGraph());
-            const byMun = buildSettlementsByMun(graph.settlements);
-            context.report.minority_erosion_report = runMinorityErosion(context.state, byMun);
         }
     }
 ];

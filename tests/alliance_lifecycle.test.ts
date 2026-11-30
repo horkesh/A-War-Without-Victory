@@ -32,7 +32,6 @@ import {
     checkAndApplyCeasefire,
     evaluateCeasefirePreconditions
 } from '../src/sim/early_war/bilateral_ceasefire.js';
-import { MINORITY_EROSION_RATE_PER_TURN, runMinorityErosion } from '../src/sim/early_war/minority_erosion.js';
 import { ALLIED_COORDINATION_FACTOR, computeAlliedDefense } from '../src/sim/early_war/mixed_municipality.js';
 import {
     checkAndApplyWashington,
@@ -478,58 +477,6 @@ describe('washington agreement', () => {
         const report = checkAndApplyWashington(state);
         expect(report.fired).toBe(false);
         expect(report.already_signed).toBe(true);
-    });
-});
-
-// ── Minority Erosion Tests ──
-
-describe('minority erosion', () => {
-    test('no erosion when alliance above hostile threshold', () => {
-        const state = makeState({
-  political: {
-    war_alliance_rbih_hrhb: 0.30
-  } as any,
-});
-        ensureRbihHrhbState(state);
-        const report = runMinorityErosion(state);
-        expect(report.municipalities_affected).toBe(0);
-    });
-
-    test('no erosion when ceasefire active', () => {
-        const state = makeState({
-  political: {
-    war_alliance_rbih_hrhb: -0.30
-  } as any,
-});
-        ensureRbihHrhbState(state);
-        state.political.rbih_hrhb_state!.ceasefire_active = true;
-        const report = runMinorityErosion(state);
-        expect(report.municipalities_affected).toBe(0);
-    });
-
-    test('erosion occurs in mixed muns during open war', () => {
-        const state = makeState({
-  political: {
-    war_alliance_rbih_hrhb: -0.30
-  } as any,
-});
-        ensureRbihHrhbState(state);
-        state.political.rbih_hrhb_state!.war_started_turn = 5;
-        // Set militia: RBiH controls travnik, HRHB has minority militia
-        state.military.war_militia_strength = {
-            travnik: { RBiH: 100, HRHB: 200, RS: 0 }
-        };
-        // Need political_controllers for controller lookup
-        // Build a minimal settlementsByMun
-        const settlementsByMun = new Map<string, string[]>();
-        settlementsByMun.set('travnik', ['S1', 'S2']);
-        state.political.political_controllers = { S1: 'RBiH', S2: 'RBiH' };
-
-        const report = runMinorityErosion(state, settlementsByMun);
-        expect(report.municipalities_affected).toBe(1);
-        expect(report.by_mun[0].minority_faction).toBe('HRHB');
-        expect(report.by_mun[0].eroded > 0).toBeTruthy();
-        expect(report.by_mun[0].militia_after).toBe(200 - Math.floor(200 * MINORITY_EROSION_RATE_PER_TURN));
     });
 });
 
