@@ -285,7 +285,6 @@ export interface TurnReport {
         };
         capacity_report: ReturnType<typeof buildDisplacementCapacityReport>;
     };
-    enclave_integrity?: { enclaves: number; humanitarian_pressure_total: number };
     sarajevo_exception?: { siege_status: string; siege_intensity: number; humanitarian_pressure: number };
     events_fired?: { id: string; text: string }[];
     patron_ivp?: { sarajevo_visibility: number; enclave_pressure: number; negotiation_momentum: number };

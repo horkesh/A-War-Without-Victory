@@ -45,7 +45,7 @@ import {
 } from '../state/control_flip_proposals.js';
 import { computeFrontBreaches } from '../state/front_breaches.js';
 import type { CorpsOperation, FactionId, GameState, MunicipalityId } from '../state/game_state.js';
-import { CANONICAL_FACTIONS, CURRENT_SCHEMA_VERSION } from '../state/game_state.js';
+import { CURRENT_SCHEMA_VERSION } from '../state/game_state.js';
 import { prepareNewGameState } from '../state/initialize_new_game_state.js';
 import {
     applyOsidControlOverrides,
@@ -63,7 +63,6 @@ import {
     renderScenarioReadComparison,
     type ScenarioReadContext,
 } from './scenario_read_context.js';
-import { computeSpatialContext } from '../sim/spatial_context.js';
 import { summarizeCorpsFireSupport } from '../sim/combat/corps_fire_support.js';
 import { strictCompare } from '../state/validateGameState.js';
 import { stableStringify } from '../utils/stable_json.js';
@@ -83,12 +82,7 @@ import { loadUrbanOsidSet, loadForestOsidSet } from '../sim/combat/combat_terrai
 import { displaceFormationsInEnemyTerritory } from '../sim/combat/attack_resolution_osid.js';
 import { isSrkStranglePostureEnabled } from '../sim/combat/contain_posture_gate.js';
 import { computeSrkStrangleOsids } from '../sim/combat/srk_strangle.js';
-import {
-    createFinalSectorReconciliationSession,
-    recordFinalSectorReconciliationMutation,
-    reconcileFinalSectorTruth,
-    sealFinalSectorTruthFromCurrentSectors,
-} from '../sim/combat/final_sector_truth_reconciliation.js';
+import { reconcileFinalSectorTruth } from '../sim/combat/final_sector_truth_reconciliation.js';
 import { loadInitialFormations } from './initial_formations_loader.js';
 import { resolvePendingDaytonCloseOut } from '../sim/negotiation/dayton_negotiation.js';
 import { applyPoliticalLeaderDataInit } from '../sim/political/political_leader_data_loader.js';
@@ -3555,50 +3549,10 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
         }
 
         const finalSavePath = join(outDir, 'final_save.json');
-        if (state.meta.phase === 'war' && operationalData) {
-            const finalOperationalEdges = await timedAsync(emitTimingJson, timingTotals, 'serialization_artifacts', () =>
-                loadOperationalEdges(baseDir)
-            );
-            state.military.war_front_edges_osid = computeFrontEdgesOsid(
-                state,
-                finalOperationalEdges,
-                operationalData.operationalToCanonical,
-            );
-            const finalSpatial = computeSpatialContext(
-                finalOperationalEdges,
-                state.political.political_controllers ?? {},
-                CANONICAL_FACTIONS,
-                state.meta.turn,
-                'post-combat',
-                state.military.war_front_edges_osid,
-            );
-            const finalSectorSession = createFinalSectorReconciliationSession(
-                state.meta.turn,
-                'final-save-geometry',
-            );
-            reconcileFinalSectorTruth(
-                state,
-                finalOperationalEdges,
-                operationalData.operationalToCanonical,
-                operationalCentroids,
-                finalSpatial,
-                null,
-                false,
-                { finalSaveGeometryProjection: true, session: finalSectorSession },
-            );
-            recordFinalSectorReconciliationMutation(
-                finalSectorSession,
-                'seal-roster',
-                'final-save-seal',
-            );
-            sealFinalSectorTruthFromCurrentSectors(
-                state,
-                finalOperationalEdges,
-                null,
-                finalSpatial,
-                { session: finalSectorSession, diagnosticKind: 'final_save' },
-            );
-        }
+        // SEAL-RETIRE (ruling §144.3): the final save is the state the last turn left. The runner
+        // no longer re-derives sector truth here (no full-geometry reconcile, no final seal): the
+        // desktop game never runs that seal, and the sealed view held states and consistency
+        // failures the game never has (§144.1). Validators read the game's own state.
         const finalSerialized = _serTimeSync(emitTimingJson, timingTotals, 'final-save-serialize', () =>
             serializeState(state)
         );

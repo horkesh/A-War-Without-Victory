@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { computeTerrainModifier } from '../src/sim/combat/battle_resolution.js';
 import { updateExhaustion } from '../src/sim/combat/exhaustion.js';
-import { updateEnclaveIntegrity } from '../src/state/enclave_integrity.js';
 import type { GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
 
@@ -53,34 +52,5 @@ describe('Sarajevo siege parameter consumer integration', () => {
         updateExhaustion(overridden, []);
         expect(overridden.political.war_exhaustion?.RBiH).toBe(4);
         expect(overridden.political.war_exhaustion?.RS).toBe(1.25);
-    });
-
-    it('uses the Sarajevo integrity floor override when computing enclave integrity', () => {
-        const state = baseState({ integrity_floor: 0.33 });
-        state.political.enclaves = [{
-            id: 'prev',
-            faction_id: 'RBiH',
-            settlement_ids: ['op:centar_sarajevo:centar_sarajevo'],
-            integrity: 0.1,
-            components: { supply: 0, authority: 0, population: 0, connectivity: 0 },
-            humanitarian_pressure: 0,
-            siege_duration: 5,
-            collapsed: false,
-        }];
-        const graph = {
-            settlements: new Map([
-                ['op:centar_sarajevo:centar_sarajevo', { mun1990_id: 'centar_sarajevo' }],
-            ]),
-        } as any;
-        const supplyReport = {
-            factions: [{
-                faction_id: 'RBiH',
-                by_osid: [{ osid: 'op:centar_sarajevo:centar_sarajevo', state: 'critical' }],
-            }],
-        } as any;
-
-        const report = updateEnclaveIntegrity(state, graph, [], supplyReport);
-
-        expect(report.enclaves[0]?.integrity).toBe(0.33);
     });
 });
