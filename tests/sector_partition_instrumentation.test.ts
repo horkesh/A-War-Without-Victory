@@ -762,7 +762,9 @@ describe('sector-partition instrumentation — env-flag gating', () => {
         expect(region).toContain('context.state.military.war_front_edges_osid ?? []');
     });
 
-    it('static contract: scenario final-save reconciliation seals full operational sector truth before serialization', () => {
+    it('static contract: scenario final save re-derives no sector truth (SEAL-RETIRE, §144.3)', () => {
+        // The runner's after-last-turn seal is retired: final_save.json is the game's own
+        // last-turn state (tests/runner_final_save_is_game_state.test.ts is the behavioural guard).
         const raw = readFileSync(resolve('src/scenario/scenario_runner.ts'), 'utf8');
         const finalSaveIdx = raw.indexOf("const finalSavePath = join(outDir, 'final_save.json');");
         const serializeIdx = raw.indexOf('const finalSerialized = _serTimeSync', finalSaveIdx);
@@ -770,23 +772,10 @@ describe('sector-partition instrumentation — env-flag gating', () => {
         expect(serializeIdx).toBeGreaterThan(finalSaveIdx);
 
         const region = raw.slice(finalSaveIdx, serializeIdx);
-        const sessionIdx = region.indexOf('createFinalSectorReconciliationSession(');
-        const reconcileIdx = region.indexOf('reconcileFinalSectorTruth(');
-        const receiptIdx = region.indexOf('recordFinalSectorReconciliationMutation(');
-        const sealIdx = region.indexOf('sealFinalSectorTruthFromCurrentSectors(');
-        expect(sessionIdx).toBeGreaterThanOrEqual(0);
-        expect(reconcileIdx).toBeGreaterThanOrEqual(0);
-        expect(reconcileIdx).toBeGreaterThan(sessionIdx);
-        expect(receiptIdx).toBeGreaterThan(reconcileIdx);
-        expect(sealIdx).toBeGreaterThan(reconcileIdx);
-        expect(sealIdx).toBeGreaterThan(receiptIdx);
-        expect(region).toContain("'final-save-geometry'");
-        expect(region).toContain("'seal-roster'");
-        expect(region).toContain('const finalOperationalEdges');
-        expect(region).toContain('const finalSpatial');
-        expect(region).toMatch(/sealFinalSectorTruthFromCurrentSectors\(\s*state,\s*finalOperationalEdges,/);
-        expect(region).toMatch(/sealFinalSectorTruthFromCurrentSectors\([\s\S]*finalSpatial,[\s\S]*\)/);
-        expect(region).not.toMatch(/sealFinalSectorTruthFromCurrentSectors\(\s*state,\s*state\.military\.war_front_edges_osid/);
+        expect(region).not.toContain('createFinalSectorReconciliationSession(');
+        expect(region).not.toContain('reconcileFinalSectorTruth(');
+        expect(region).not.toContain('recordFinalSectorReconciliationMutation(');
+        expect(region).not.toContain('sealFinalSectorTruthFromCurrentSectors(');
     });
 
     it('static contract: sealMergedSectorTruth has deterministic child attribution labels', () => {

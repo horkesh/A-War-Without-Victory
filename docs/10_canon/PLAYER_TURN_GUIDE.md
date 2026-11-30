@@ -175,7 +175,6 @@ The following table lists every `name:` literal from early_war_phases.ts, war_ph
 | War - Aftermath | `phase-f-displacement` | No | war_phases.ts:2400 |
 | War - Aftermath | `update-capability-profiles` | No | war_phases.ts:2428 |
 | War - Aftermath | `update-embargo-profiles` | No | war_phases.ts:2436 |
-| War - Aftermath | `update-enclave-integrity` | No | war_phases.ts:2446 |
 | War - Aftermath | `update-sarajevo-exception` | No | war_phases.ts:2469 |
 | War - Aftermath | `update-patron-ivp` | Indirect | war_phases.ts:2482 |
 | War - Aftermath | `update-legitimacy` | No | war_phases.ts:2524 |

@@ -70,6 +70,34 @@ describe('Farz receipt tiers: the stopping line (SHAPE)', () => {
     });
 });
 
+// STOPPING-LINE-HOME-CORPS (§148): the stopping line reads the capturing OPERATION's corps, not the
+// lead brigade's home corps. Main's emer Donji Rahić capture at t178: the Black Swans (General Staff)
+// lead the 2nd Corps' Operacija Rijeka 2, and the home-corps read printed 0 cells.
+describe('Farz receipt tiers: the stopping line reads the operation\'s corps (§148)', () => {
+    const RAHIC = 'op:brcko:donji_rahic';
+    const CORPS_GS: Record<string, string> = { ...CORPS, gs: 'arbih_general_staff' };
+    const corpsOfGs = (id: string) => CORPS_GS[id] ?? null;
+    const refRahic = { ...ref, oct1995: { ...ref.oct1995, [RAHIC]: 'RS' } };
+    const rows = (caps: ReturnType<typeof cap>[]) => gate.stoppingLineRows({
+        events: caps.map((c) => c.event), battleById: battleMap(caps), ref: refRahic, corpsOf: corpsOfGs, easternMuns: EAST,
+    });
+
+    it('a General Staff brigade leading a 2nd Corps operation is a stopping-line row, under the operation\'s corps', () => {
+        const r = rows([cap(RAHIC, 178, 'gs', 'arbih_2nd_corps:Operacija Rijeka 2:t176')]);
+        expect(gate.distinctCells(r)).toEqual([RAHIC]);
+        expect(r[0]).toMatchObject({ osid: RAHIC, turn: 178, attacker: 'gs', corps: 'arbih_2nd_corps' });
+    });
+
+    it('a 2nd Corps brigade capturing for a General Staff operation is not one: the operation\'s corps decides', () => {
+        expect(rows([cap(RAHIC, 178, 'b2', 'arbih_general_staff:Operacija Z:t176')])).toEqual([]);
+    });
+
+    it('a capture no operation owns falls back to the attacker\'s home corps', () => {
+        expect(gate.distinctCells(rows([cap(RAHIC, 178, 'b2', null)]))).toEqual([RAHIC]);
+        expect(rows([cap(RAHIC, 178, 'gs', null)])).toEqual([]);
+    });
+});
+
 describe('Farz receipt tiers: GATE rows', () => {
     it('the eastern gate catches any ARBiH corps, operation-owned or not (unlock run: Lopare t161)', () => {
         const events = [

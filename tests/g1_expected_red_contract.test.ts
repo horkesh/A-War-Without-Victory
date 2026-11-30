@@ -105,7 +105,9 @@ describe('G1 expected-red (§77)', () => {
     it('the verify tool breaks G1 only on unexpected rows and never prints the expected one as a pass', () => {
         const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
         expect(src).toMatch(/const g1 = splitG1ExpectedRed\(eastRows, \{ mode: farzMode, corpsOf \}\);/);
-        expect(src).toMatch(/if \(g1\.unexpected\.length > 0\) \{\s*farzGateBroken\+\+;/);
+        // §148.2: the rows left after EXPECTED_RED go through G1_RECORDED; what remains breaks G1.
+        expect(src).toMatch(/const g1Rec = splitG1Recorded\(g1\.unexpected\.map\(withOpCorps\), \{ mode: farzMode, corpsOf \}\);/);
+        expect(src).toMatch(/if \(g1Rec\.unexpected\.length > 0\) \{\s*farzGateBroken\+\+;/);
         expect(src).toMatch(/RED-EXPECTED t\$\{r\.turn\}[^\n]*NOT green/);
         expect(src).toMatch(/G1 RED-EXPECTED: \$\{g1\.matched\.length\}[^\n]*G1 is NOT green/);
         expect(src).not.toMatch(/eastRows\.length === 0\) console\.log\([^\n]*\n\s*else \{\s*farzGateBroken\+\+;/);
