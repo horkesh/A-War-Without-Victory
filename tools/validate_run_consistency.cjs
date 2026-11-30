@@ -1034,6 +1034,58 @@ function findPendingReliefForTargets(state, targetOsids) {
     return hits;
 }
 
+/**
+ * §129 SECTOR-REKEY-RELIEF-PENDING (orchestrator 2026-11-30): the largest order age, in turns
+ * before the save's turn, at which a relief still counts as on its way. Engine Invariant 14.9's
+ * latency is T1 intent -> T2 column order -> T3 movement, so an order issued more than 2 turns
+ * before the save is a stalled march, and the sector it names is judged as unrelieved.
+ */
+const RELIEF_PENDING_MAX_AGE_TURNS = 2;
+
+/**
+ * How many turns before `turn` the brigade's unbroken run of temporal-log rows headed into
+ * `targetOsids` began (0 = ordered this turn). Reads `evidence.recent_turn_rows` (the last
+ * RELIEF_PENDING_MAX_AGE_TURNS + 2 turns of brigade_temporal_log.jsonl). Returns null when the
+ * save turn's row does not show the march (no evidence), and MAX + 1 when the run reaches back
+ * past the window (stale).
+ */
+function reliefOrderAge(evidence, brigadeId, targetOsids, turn) {
+    const rows = evidence?.recent_turn_rows;
+    if (!Array.isArray(rows) || turn == null) return null;
+    const heading = (t) => rows.some((r) => r.brigade_id === brigadeId && r.turn === t
+        && (r.mv_destinations ?? []).some((osid) => targetOsids.has(osid)));
+    if (!heading(turn)) return null;
+    let age = 0;
+    while (age <= RELIEF_PENDING_MAX_AGE_TURNS && heading(turn - age - 1)) age += 1;
+    return age;
+}
+
+/**
+ * §129: SE7E-h's pending-relief test for the Undefended Front Subsegments and Adjacent Uncontested
+ * checks, narrowed three ways: the relieving brigade belongs to `sector`'s own corps, its movement
+ * order or transit into `targetOsids` is live in this save, and it was ordered no more than
+ * RELIEF_PENDING_MAX_AGE_TURNS before the save's turn. Returns { credited: [{ brigade_id, age }],
+ * not_credited: [{ brigade_id, reason }] }, each sorted by brigade id.
+ */
+function classifySameCorpsReliefForSector(state, sector, targetOsids, evidence) {
+    const formations = state.military?.formations ?? {};
+    const turn = state.meta?.turn;
+    const credited = [];
+    const notCredited = [];
+    for (const brigadeId of findPendingReliefForTargets(state, targetOsids)) {
+        if (formations[brigadeId]?.corps_id !== sector.corps_id) continue;
+        const age = reliefOrderAge(evidence, brigadeId, targetOsids, turn);
+        if (age === null) {
+            notCredited.push({ brigade_id: brigadeId, reason: 'order age unknown (no brigade_temporal_log.jsonl rows)' });
+        } else if (age > RELIEF_PENDING_MAX_AGE_TURNS) {
+            notCredited.push({ brigade_id: brigadeId, reason: `stale (ordered ${age}+ turns before t${turn})` });
+        } else {
+            credited.push({ brigade_id: brigadeId, age });
+        }
+    }
+    return { credited, not_credited: notCredited };
+}
+
 const PHANTOM_KINDS = new Set(['hv_phantom', 'jna_phantom']);
 
 /**
@@ -1041,19 +1093,24 @@ const PHANTOM_KINDS = new Set(['hv_phantom', 'jna_phantom']);
  * Reads the run dir's `brigade_temporal_log.jsonl` rows for turn - 1 (end-of-turn positions)
  * and `destroyed_brigades.json`. Returns undefined when the temporal log is absent, so a bare
  * save without its run dir is judged exactly as before (no exemption).
+ * §129 also keeps the rows of the last RELIEF_PENDING_MAX_AGE_TURNS + 2 turns (`recent_turn_rows`),
+ * from which `reliefOrderAge` reads how long a relief march has been under way.
  */
 function loadVacateEvidence(runDir, turn) {
     if (turn == null || !Number.isFinite(turn)) return undefined;
     const logPath = path.join(runDir, 'brigade_temporal_log.jsonl');
     if (!fs.existsSync(logPath)) return undefined;
     const previousTurn = turn - 1;
+    const firstRecentTurn = turn - RELIEF_PENDING_MAX_AGE_TURNS - 1;
     const previousTurnRows = [];
+    const recentTurnRows = [];
     let destroyed = [];
     try {
         for (const line of fs.readFileSync(logPath, 'utf8').split('\n')) {
             if (!line.trim()) continue;
             const row = JSON.parse(line);
             if (row.turn === previousTurn) previousTurnRows.push(row);
+            if (row.turn >= firstRecentTurn && row.turn <= turn) recentTurnRows.push(row);
         }
         const destroyedPath = path.join(runDir, 'destroyed_brigades.json');
         destroyed = fs.existsSync(destroyedPath) ? JSON.parse(fs.readFileSync(destroyedPath, 'utf8')) : [];
@@ -1063,6 +1120,7 @@ function loadVacateEvidence(runDir, turn) {
             previous_turn: previousTurn,
             previous_turn_rows: [],
             destroyed_brigades: [],
+            recent_turn_rows: [],
             unavailable: `unreadable run evidence (${error.message})`,
         };
     }
@@ -1070,6 +1128,7 @@ function loadVacateEvidence(runDir, turn) {
         previous_turn: previousTurn,
         previous_turn_rows: previousTurnRows,
         destroyed_brigades: Array.isArray(destroyed) ? destroyed : [],
+        recent_turn_rows: recentTurnRows,
     };
 }
 
@@ -1187,12 +1246,13 @@ function collectEmptyContestedSectorIssues(state, evidence) {
     };
 }
 
-function collectUndefendedFrontSubsegmentIssues(state) {
+function collectUndefendedFrontSubsegmentIssues(state, evidence) {
     const sectors = state.military?.corps_front_sectors ?? {};
     const missedReinforcement = [];
     const unavoidableGap = [];
     const staleGap = [];
     const freshGap = [];
+    const reliefPending = [];
     const finalTurn = state.meta?.turn;
     const flippedThisTurn = new Set(
         (state.political?.control_events ?? [])
@@ -1244,7 +1304,20 @@ function collectUndefendedFrontSubsegmentIssues(state) {
                 if (donorCandidates.length > 0 && !ownDonor && touchesFreshFlip) {
                     freshGap.push(classifiedIssue);
                 } else if (donorCandidates.length > 0) {
-                    missedReinforcement.push(classifiedIssue);
+                    // §129: SE7E-h's test, as in Empty Contested Sectors (the same front OSIDs),
+                    // narrowed to a live, fresh relief by the sector's own corps.
+                    const relief = classifySameCorpsReliefForSector(state, sector, getSectorFrontOsids(sector), evidence);
+                    if (relief.credited.length > 0) {
+                        reliefPending.push({
+                            ...issue,
+                            relieving_brigade_ids: relief.credited.map((r) => r.brigade_id),
+                            order_ages: relief.credited.map((r) => r.age),
+                        });
+                    } else {
+                        missedReinforcement.push(relief.not_credited.length > 0
+                            ? { ...classifiedIssue, relief_not_credited: relief.not_credited }
+                            : classifiedIssue);
+                    }
                 } else {
                     unavoidableGap.push(classifiedIssue);
                 }
@@ -1256,10 +1329,11 @@ function collectUndefendedFrontSubsegmentIssues(state) {
         unavoidable_gap: unavoidableGap,
         stale_gap: staleGap,
         fresh_gap: freshGap,
+        relief_pending: reliefPending,
     };
 }
 
-function collectAdjacentUncontestedTerritoryIssues(state) {
+function collectAdjacentUncontestedTerritoryIssues(state, evidence) {
     const controllers = state.political?.political_controllers ?? {};
     const byOsid = activeFieldBrigadesByOsid(state);
     const sectorCoverageFactions = buildSectorCoverageFactions(state);
@@ -1268,6 +1342,7 @@ function collectAdjacentUncontestedTerritoryIssues(state) {
     const missedDefender = [];
     const unavoidableExposure = [];
     const unownedFront = [];
+    const reliefPending = [];
     const seen = new Set();
     const strictCompare = (a, b) => String(a).localeCompare(String(b));
 
@@ -1303,6 +1378,20 @@ function collectAdjacentUncontestedTerritoryIssues(state) {
         const donorCandidates = candidateSectors.flatMap((sector) =>
             collectLegalSectorDonorCandidates(state, sector, new Set([friendlyOsid])));
         if (donorCandidates.length > 0) {
+            // §129: a live, fresh relief by an owning sector's own corps into that sector's front.
+            const reliefs = candidateSectors.map((sector) =>
+                classifySameCorpsReliefForSector(state, sector, getSectorFrontOsids(sector), evidence));
+            const credited = reliefs.flatMap((r) => r.credited);
+            if (credited.length > 0) {
+                const byBrigade = new Map(credited.map((r) => [r.brigade_id, r.age]));
+                const ids = [...byBrigade.keys()].sort(strictCompare);
+                reliefPending.push({
+                    ...issue,
+                    relieving_brigade_ids: ids,
+                    order_ages: ids.map((id) => byBrigade.get(id)),
+                });
+                return;
+            }
             missedDefender.push({
                 ...issue,
                 donor_candidates: donorCandidates.sort((a, b) =>
@@ -1348,6 +1437,7 @@ function collectAdjacentUncontestedTerritoryIssues(state) {
         missed_defender: missedDefender.sort(byLocation),
         unavoidable_exposure: unavoidableExposure.sort(byLocation),
         unowned_front: unownedFront.sort(byLocation),
+        relief_pending: reliefPending.sort(byLocation),
     };
 }
 
@@ -1669,7 +1759,7 @@ function validateState(state, runLabel, evidence) {
 
     // --- 12. Undefended Front Subsegments ---
     log('--- Undefended Front Subsegments ---');
-    const undefendedSubsegments = collectUndefendedFrontSubsegmentIssues(state);
+    const undefendedSubsegments = collectUndefendedFrontSubsegmentIssues(state, evidence);
 
     if (undefendedSubsegments.missed_reinforcement.length === 0) {
         ok('0 wide gap=true subsegments with missed legal donors');
@@ -1680,6 +1770,9 @@ function validateState(state, runLabel, evidence) {
                     `${candidate.brigade_id} from ${candidate.donor_sector_id} (${candidate.donor_role}, ${candidate.distance} hop(s))`)
                 .join('; ');
             fail(`${issue.sub_segment_id} in ${issue.sector} remains gap=true across ${issue.length_edges} edge(s) with legal donor(s) available: ${donors}`);
+            for (const r of issue.relief_not_credited ?? []) {
+                log(`        relief by ${r.brigade_id} not credited: ${r.reason} (§129)`);
+            }
         }
     }
     if (undefendedSubsegments.stale_gap.length === 0) {
@@ -1699,11 +1792,14 @@ function validateState(state, runLabel, evidence) {
     for (const issue of undefendedSubsegments.fresh_gap) {
         log(`  ~ ${issue.sub_segment_id} in ${issue.sector} opened this turn (${issue.length_edges} edge(s)); sibling relief is due next turn (Engine Invariant 14.9)`);
     }
+    for (const issue of undefendedSubsegments.relief_pending) {
+        log(`  ~ ${issue.sub_segment_id} in ${issue.sector} remains gap=true (${issue.length_edges} edge(s)) but relief pending by its own corps: ${issue.relieving_brigade_ids.map((id, i) => `${id} (ordered ${issue.order_ages[i]} turn(s) ago)`).join('; ')} (§129)`);
+    }
     log('');
 
     // --- 13. Adjacent Uncontested Territory ---
     log('--- Adjacent Uncontested Territory ---');
-    const adjacentUncontested = collectAdjacentUncontestedTerritoryIssues(state);
+    const adjacentUncontested = collectAdjacentUncontestedTerritoryIssues(state, evidence);
 
     if (
         adjacentUncontested.missed_defender.length === 0
@@ -1733,6 +1829,9 @@ function validateState(state, runLabel, evidence) {
         for (const issue of adjacentUncontested.unavoidable_exposure) {
             log(`  ~ ${issue.osid} (${issue.faction}) is exposed to ${issue.enemy_osid} (${issue.enemy_faction}) with no legal same-corps donor under current rules`);
         }
+    }
+    for (const issue of adjacentUncontested.relief_pending) {
+        log(`  ~ ${issue.osid} (${issue.faction}) is unheld facing ${issue.enemy_osid} (${issue.enemy_faction}) but relief pending by its own corps: ${issue.relieving_brigade_ids.map((id, i) => `${id} (ordered ${issue.order_ages[i]} turn(s) ago)`).join('; ')} (§129)`);
     }
     log('');
 
