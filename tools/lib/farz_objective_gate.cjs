@@ -1,6 +1,6 @@
 'use strict';
 
-const { classifyCombatCapture } = require('./capture_provenance.cjs');
+const { classifyCombatCapture, classifyCaptureWithRetake } = require('./capture_provenance.cjs');
 
 const FARZ_HQ_ID = /^ahq:RBiH:\d+:farz_95$/;
 // Uragan 95 is the 2nd Corps half of the same joint offensive (Delić judgment §§285,397-399;
@@ -454,6 +454,11 @@ function splitFarzExpectedRed({ mode, livenessRows, trippedLegs, legCells, expec
 /**
  * GATE: every capture of a Farz cell (any week, any mechanism) and every late combat capture by a
  * 2nd or 3rd Corps formation is combat owned by an operation (`classifyCombatCapture`).
+ *
+ * Ruling §138.2: an operationless capture that is the canon retake counter-attack (Engine Invariants
+ * §6.3; `classifyCaptureWithRetake`) is returned as a RETAKE row with `red: false`. It does not gate,
+ * and it is never green. On a Farz cell the retake also needs an operation-owned origin in the chain
+ * back. Every other returned row has `red: true`. `events` must be chronological.
  */
 function operationOwnershipGate({ events, battleById, cells, corpsOf, fromTurn = LATE_SCAN_START }) {
   const farzCells = cells.map(([, osid]) => osid);
@@ -463,8 +468,14 @@ function operationOwnershipGate({ events, battleById, cells, corpsOf, fromTurn =
     const isFarz = farzCells.includes(e.settlement_id);
     const isLateJoint = (e.turn ?? -1) >= fromTurn && e.mechanism === 'combat' && JOINT_CORPS.includes(corpsOf(e.attacker_brigade));
     if (!isFarz && !isLateJoint) continue;
-    const p = classifyCombatCapture(e, battleById.get(e.battle_id));
-    if (p.kind !== 'operation_owned') out.push({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade, kind: p.kind, farz_cell: isFarz });
+    const p = classifyCaptureWithRetake(e, { events, battleById, requireOperationOrigin: isFarz });
+    if (p.kind === 'operation_owned') continue;
+    const row = { osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade, kind: p.kind, farz_cell: isFarz, red: p.kind !== 'retake_counter_attack' };
+    if (!row.red) {
+      row.lost_turn = p.lost_turn;
+      if (isFarz) Object.assign(row, { origin_turn: p.origin_turn, origin_operation_ids: p.origin_operation_ids });
+    }
+    out.push(row);
   }
   return out;
 }
