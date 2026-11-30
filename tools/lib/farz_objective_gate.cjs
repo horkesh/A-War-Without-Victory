@@ -289,6 +289,10 @@ const EXPECTABLE_GATES = Object.freeze(['G1', 'G3', 'G4', ...TRIP_EXPECTABLE_LEG
 const CROSSOVER_ONLY_GATES = Object.freeze(['G4', 'TRIP_STOP']);
 const CROSSOVER_CHECKPOINT_WEEKS = Object.freeze([39, 104, 156]);
 const HASH16 = /^[0-9a-f]{16}$/;
+// §133.3: G1 scans from LATE_SCAN_START to the last turn of the 188-week run. A G1 window wider than
+// §125.3's five weeks (t166-170) is a re-keyed entry (see isWidenedG1).
+const G1_LAST_TURN = 188;
+const G1_NARROW_WINDOW_MAX_SPAN = 5;
 /**
  * A §117 cross-over record: { gate, mode, cell, turn, operation, crossover: { from_w, at_w, pr_hash,
  * main_hash, replay, replay_note? }, mechanism, recorded, ruling }. `from_w` lists the checkpoint
@@ -337,6 +341,10 @@ function assertExpectable(list) {
     if (CROSSOVER_ONLY_GATES.includes(x.gate) && !isCrossOver) {
       throw new Error(`${label}: a ${x.gate} entry needs a §117 cross-over record`);
     }
+    if (x.gate === 'G1') {
+      const why = g1WindowProblem(x); // §126.2 windows; §133.3 widened windows need their cross-over
+      if (why) throw new Error(`${label}: ${why}`);
+    }
     if (isCrossOver) {
       const why = crossOverProblem(x);
       if (why) throw new Error(`${label}: ${why}`);
@@ -364,6 +372,8 @@ function assertExpectable(list) {
 // It matches by `window` and `corps` (§126.2's turn_window), so a 2nd Corps fire at another turn
 // inside t166-170 needs no new sitting. Expiry: by count at the freeze candidate (D4: k/8 against main's own 8 control runs),
 // where it needs a data-only clearing configuration or the final-behaviour line.
+// §133.3 re-key (unanimous 5/5): a PR whose pair takes this cell outside t166-170 replaces this entry
+// with a widened one ([160, 188], the corps, its own w156 cross-over and its w104 result; isWidenedG1).
 const G1_LOPARE_STANDING = Object.freeze({
   gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
   operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
@@ -385,7 +395,33 @@ function g1WindowProblem(x) {
   const w = x.window;
   if (!Array.isArray(w) || w.length !== 2 || !w.every(Number.isInteger) || w[0] > w[1]) return 'window must be [lo, hi] integer turns with lo <= hi';
   if (Number.isInteger(x.turn) && (x.turn < w[0] || x.turn > w[1])) return `turn t${x.turn} lies outside window [${w[0]}, ${w[1]}]`;
+  if (isWidenedG1(x)) {
+    if (w[0] < LATE_SCAN_START || w[1] > G1_LAST_TURN) return `a widened window must lie inside [${LATE_SCAN_START}, ${G1_LAST_TURN}]`;
+    if (x.crossover === undefined) return 'a widened window needs its PR\'s §50 4b cross-over record (§133.3 re-key)';
+    const why = crossOverProblem(x);
+    if (why) return why;
+    if (!x.crossover.from_w.includes(156)) return 'a widened window\'s cross-over must run from w156 (§133.3)';
+    if (typeof x.corps !== 'string' || x.corps === '') return 'a widened window must name its corps (§133.3)';
+    if (x.expires !== 'freeze_candidate') return "a widened window must carry expires: 'freeze_candidate' (§133.3)";
+  }
   return null;
+}
+/**
+ * §133.3 (the §6 re-key of G1-LOPARE-STANDING, unanimous 5/5; AWWV-coordination
+ * evidence/lanec_s48_20261130/lanec48_g1_rekey_s6_ruling.md): a G1 entry whose window is wider than
+ * §125.3's five weeks is keyed on the cell, the corps and the PR's own cross-over, not on an operation
+ * name. It must lie inside [LATE_SCAN_START, G1_LAST_TURN], name its corps, carry a valid cross-over
+ * record run from w156 (the PR's own; its w104 result goes in `replay_note`), and `expires:
+ * 'freeze_candidate'`. The operation and turn are recorded, never matched. A widened entry with a
+ * missing or invalid record throws (assertExpectable and splitG1ExpectedRed), so the gate run fails
+ * and nothing prints green: stricter than an unexpected row. The panel's other return triggers
+ * (a w104 cross-over that does not replay, a stall, a probe loop, a re-queued operation, an emergent
+ * fire, another cell or corps) are process, judged on the PR's pair.
+ */
+function isWidenedG1(x) {
+  return x.gate === 'G1' && Array.isArray(x.window) && x.window.length === 2
+    && Number.isInteger(x.window[0]) && Number.isInteger(x.window[1])
+    && x.window[1] - x.window[0] + 1 > G1_NARROW_WINDOW_MAX_SPAN;
 }
 function g1Matches(x, r, corpsOf) {
   if (x.cell !== r.osid) return false;

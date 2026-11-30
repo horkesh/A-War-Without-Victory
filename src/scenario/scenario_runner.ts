@@ -305,7 +305,11 @@ export async function createInitialGameState(
         let supply_sources: string[] = [];
         if (id === 'RBiH') supply_sources = ['S166499', 'S162973', 'S155551', 'S100838', 'S158275', 'S127477']; // Sarajevo, Zenica, Tuzla, Bihac, Visoko, Konjic
         if (id === 'RS') supply_sources = ['S200026', 'S216984', 'S200891', 'S208019', 'S230545', 'S226084']; // Banja Luka, Pale, Bijeljina, Doboj, Zvornik, Trebinje
-        if (id === 'HRHB') supply_sources = ['S166090', 'S120880', 'S130486', 'S110442', 'S113611', 'S136042']; // Mostar, Grude, Livno, Capljina, Tomislavgrad, Orašje/Vidovice (cross-Sava supply head)
+        if (id === 'HRHB') supply_sources = ['S166090', 'S120880', 'S130486', 'S110442', 'S113611', 'S136042', 'S160431']; // Mostar, Grude, Livno, Capljina, Tomislavgrad, Orašje/Vidovice (cross-Sava supply head), Vitez (below)
+        // Vitez (Lašva pocket: SPS gunpowder/explosives works, Croatia helicopter link, held to Washington).
+        // HVO-1993 hv2 (rulings §133.2; historian, qualified yes: strained, never adequate; Kordić TJ ¶505,
+        // ¶756-759, Blaškić TJ ¶93, ¶533, BB2 pp.421, 449). Static from turn 0: inert while the RBiH-HRHB
+        // alliance holds. Saves keep their own faction list, so a save made before this line keeps none.
 
         return {
             id,
