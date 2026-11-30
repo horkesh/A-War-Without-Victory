@@ -25,15 +25,19 @@ Authority: orchestrator rulings §119.2, §127 and §130. The design packet, the
 
 **Measured (§131, §133).** The first pair, rb1 on main 1366d6f7a, was HELD under B4 at jan1993 687 (§131): one cell, Čardak, lost to timing. Under §133's ledger (Fable 18 B7) it reads 692.
 
-Row B re-paired once, as rb2 on main c424f72e0 (RESERVE #929 and the ledger #930):
-- **Hashes:** hist `38e73022d0cc0d94`, emer `08f51b9489208dab`.
+rb2 (main c424f72e0) passed §117 + B7, but it was NOT READY (§135): on the old runner, a hands-off desktop run did not equal the pair. Lane B s54 traced that to three runner-only writes, which RUNNER-PARITY (#933, §136, §139) removed.
+
+Row B re-paired as **rb3 on main cad566fcc** (RUNNER-PARITY), with the end-rule report label mirrored at 3 (§136.4):
+- **Hashes:** hist `382da53a9406cb83`, emer `c232986de9fe6510`.
+- **§135.2 full-save bar:** the runner's in-loop t188 save equals row B's desktop hands-off t188 save at 0 leaves, in both modes.
 - **A passes:**
-  - consistency in both modes, and strict health exit 0;
-  - non-repeat battles 380 / 399, against the 354 / 353 floor;
-  - the guard is intact in both modes;
-  - first divergence w9: Koridor exits at its third silent week, where main sits a fourth week all-stationary.
+  - consistency 0 in both modes, read on the game's t188 state (§144);
+  - strict health exit 0;
+  - non-repeat battles 406 / 389, against the 354 / 353 floor;
+  - the guard is intact.
+- **The seal's artifact (§144):** the runner's sealed `final_save.json` shows 2 hist consistency failures. The sector seal rewrites 339 sector leaves and 30 formation leaves after the last turn, and the game state has neither failure. SEAL-RETIRE is a lane A runner item.
 - **B passes, net of the ledger:**
-  - checkpoints 692/692/687/657 hist and 692/690/685/658 emer;
-  - idle raw 42 / 42, attributed 7, net 35 / 35 (main rs2: 35 / 34).
-- **G1:** hist Lopare does not fire on this path. Its standing entry stays: §126.3 gives it expiry by count at the freeze, and the §6 panel is re-keying it (§133.3).
+  - checkpoints raw 687/686/680/654 hist and 687/685/680/649 emer; nets 692/691/685 and 692/690/685;
+  - idle raw 37 / 36, attributed 7, net 30 / 29 (main: 35 / 34).
+- **G1** does not fire. The Farz SHAPE tier has 2 red rows, which are recorded, not gating.
 - Re-pin, fingerprint and live parity: see the PR.
