@@ -90,10 +90,6 @@ import {
     reconcileFinalSectorTruth,
     sealFinalSectorTruthFromCurrentSectors,
 } from '../sim/combat/final_sector_truth_reconciliation.js';
-import {
-    applyBotOpportunityDecisions,
-    autoResolveOpportunityProposalReviews,
-} from '../sim/combat/operation_opportunities.js';
 import { loadInitialFormations } from './initial_formations_loader.js';
 import { resolvePendingDaytonCloseOut } from '../sim/negotiation/dayton_negotiation.js';
 import { applyPoliticalLeaderDataInit } from '../sim/political/political_leader_data_loader.js';
@@ -1529,6 +1525,14 @@ interface ScenarioStartupBuildResult {
     historicalEquipmentClassLookup?: HistoricalOrdinalLookup;
     sidToMun: Map<string, string>;
     initOverrideChangeCount: number;
+    /**
+     * RUNNER-PARITY (rulings §136): true once OOB formations exist, i.e. setup already ran
+     * `createOobFormations` (a war-start scenario) or the scenario never creates them. The single
+     * owner of the flag: the weekly loop reads it instead of re-deriving it from scenario fields,
+     * which ran `createOobFormations` a second time after week 1 (recruitment re-initialised,
+     * bot recruitment re-run, brigades re-spread) where the desktop game never does.
+     */
+    oobCreated: boolean;
 }
 
 export interface BuildScenarioStartupStateOptions {
@@ -2047,7 +2051,8 @@ export async function buildScenarioStartupState(
         historicalOobIdLookup,
         historicalEquipmentClassLookup,
         sidToMun,
-        initOverrideChangeCount
+        initOverrideChangeCount,
+        oobCreated
     };
 }
 
@@ -2644,7 +2649,8 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
             historicalOobIdLookup,
             historicalEquipmentClassLookup,
             sidToMun,
-            initOverrideChangeCount
+            initOverrideChangeCount,
+            oobCreated: startupOobCreated
         } = startup;
         const operationalSettlementGraph = await timedAsync(
             emitTimingJson,
@@ -2684,9 +2690,10 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
                 )
             );
         }
+        // RUNNER-PARITY (§136): a fresh run takes setup's answer (one owner); a resume reads the save.
         let oobCreated = resumeFromSavePath
             ? state.meta.phase === 'war' || Object.keys(state.military.formations ?? {}).length > 0
-            : !scenario.init_formations_oob && scenario.recruitment_mode !== 'player_choice';
+            : startupOobCreated;
         const serializedState = timedSync(emitTimingJson, timingTotals, 'serialization_artifacts', () =>
             serializeState(state)
         );
@@ -3001,15 +3008,9 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
                 state = runResult.nextState;
                 consumedSuccessfulPublicWarTurn = true;
                 turnReport = runResult.report;
-                autoResolveOpportunityProposalReviews(
-                    state,
-                    state.meta.turn,
-                    state.meta.player_faction ?? null
-                );
-                // Scenario runs are non-interactive. Any opportunity still
-                // pending after the war pipeline is headless-controlled and
-                // should follow the same deterministic staff path as bot ops.
-                applyBotOpportunityDecisions(state, state.meta.turn, null);
+                // RUNNER-PARITY (rulings §139): no post-turn opportunity pass. The pipeline's
+                // apply-bot-opportunity-decisions step is the game's only staff pass; a second one
+                // here approved what that step had left pending (emer t178), which the game never does.
                 if (!oobCreated && state.meta.phase === 'war') {
                     await createOobFormations(
                         state,

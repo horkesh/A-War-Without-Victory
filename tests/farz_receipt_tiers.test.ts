@@ -94,6 +94,47 @@ describe('Farz receipt tiers: GATE rows', () => {
         expect(rows.map((r: { osid: string; turn: number }) => `${r.osid}@${r.turn}`)).toEqual([
             `${GORNJA}@183`, `${DONJA}@120`, 'op:gracanica:petrovo_2@176',
         ]);
+        expect(rows.every((r: { red: boolean }) => r.red)).toBe(true);
+    });
+
+    // Ruling §138.2: hv2 hist's Maglaj exchange. Farz takes gornja Bočinja at t180, RS retakes it at
+    // t182 and the 329th retakes it at t183, both without an operation (Engine Invariants §6.3).
+    const exchangeRows = (steps: [number, string, string, string, string | null][]) => steps.map(([turn, attacker, from, to, op]) => {
+        const c = cap(GORNJA, turn, attacker, op);
+        return { ...c, event: { ...c.event, from, to } };
+    });
+    const ownership = (caps: ReturnType<typeof exchangeRows>) => gate.operationOwnershipGate({
+        events: caps.map((c) => c.event), battleById: battleMap(caps), cells: CELLS, corpsOf,
+    });
+
+    it("ownership: hv2's t183 retake of a Farz cell is a RETAKE row, not a red (§6.3; origin Farz t180)", () => {
+        const rows = ownership(exchangeRows([
+            [180, 'b3', 'RS', 'RBiH', 'arbih_3rd_corps:Operation Farz 95:t178'],
+            [182, 'rs', 'RBiH', 'RS', null],
+            [183, 'b3', 'RS', 'RBiH', null],
+        ]));
+        expect(rows).toEqual([{
+            osid: GORNJA, turn: 183, attacker: 'b3', kind: 'retake_counter_attack', farz_cell: true, red: false,
+            lost_turn: 182, origin_turn: 180, origin_operation_ids: ['arbih_3rd_corps:Operation Farz 95:t178'],
+        }]);
+    });
+
+    it('ownership: a Farz-cell retake outside the window, or with no operation-owned origin, stays red', () => {
+        const late = ownership(exchangeRows([
+            [180, 'b3', 'RS', 'RBiH', 'arbih_3rd_corps:Operation Farz 95:t178'],
+            [182, 'rs', 'RBiH', 'RS', null],
+            [185, 'b3', 'RS', 'RBiH', null],
+        ]));
+        expect(late.map((r: { kind: string; red: boolean }) => [r.kind, r.red])).toEqual([['operationless_or_unattributed', true]]);
+        const noOrigin = ownership(exchangeRows([
+            [170, 'b3', 'RS', 'RBiH', null],
+            [182, 'rs', 'RBiH', 'RS', null],
+            [183, 'b3', 'RS', 'RBiH', null],
+        ]));
+        expect(noOrigin.map((r: { turn: number; kind: string; red: boolean }) => [r.turn, r.kind, r.red])).toEqual([
+            [170, 'operationless_or_unattributed', true],
+            [183, 'retake_without_operation_origin', true],
+        ]);
     });
 
     const farzAar = {
