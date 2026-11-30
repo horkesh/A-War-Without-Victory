@@ -498,7 +498,7 @@ for (const r of liveness.rows) {
   console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : farzX.g3.expected ? `RED-EXPECTED ${r.reason} — ${xr(farzX.g3.entries)}; NOT green, expires when that row lands` : `*** ${r.reason.toUpperCase()} ***`}`);
 }
 if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
-for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; the PR that resolves ${x.row} removes it)`);
+for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; ${x.row ? `the PR that resolves ${x.row} removes it` : 'under §89 the PR deletes it'})`);
 // §97/§99, with §117 C: a gated fall is red unless a G4 EXPECTED_RED entry (a cross-over record that
 // replays on main's code) matches the whole gated set exactly; then it prints RED-EXPECTED, never green.
 console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism; ${farzMode === 'emergent' ? 'emergent: UNMANNED falls only, manned falls go to S2 (§99)' : 'historical: every fall'} (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
