@@ -347,7 +347,6 @@
     "tests/emergency_retreat_reachability.test.ts": 8,
     "tests/emergent_brigade_formation.test.ts": 10,
     "tests/empty_state.test.ts": 16,
-    "tests/enclave_integrity.test.ts": 5,
     "tests/enclave_operation_eligibility.test.ts": 6,
     "tests/enclave_personnel_cap.test.ts": 8,
     "tests/enclave_resilience_phase_c.test.ts": 14,

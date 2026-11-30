@@ -49,7 +49,7 @@ import { processDisplacementTakeover } from '../../state/displacement_takeover.j
 import { processPocketFalls } from '../../state/pocket_fall.js';
 import { getDoctrineTempoMultiplier, updateDoctrineState } from '../../state/doctrine.js';
 import { updateEmbargoProfiles } from '../../state/embargo.js';
-import { updateEnclaveIntegrity, computeEnclaveResilienceFallbackPressure } from '../../state/enclave_integrity.js';
+import { computeEnclaveResilienceFallbackPressure } from '../../state/enclave_integrity.js';
 import { accumulateExhaustion } from '../../state/exhaustion.js';
 import { applyFatigueRecovery, applyFrontlineDutyFatigue, updateFormationFatigue } from '../../state/formation_fatigue.js';
 import { deriveMunicipalityAuthorityMap, updateFormationLifecycle } from '../../state/formation_lifecycle.js';
@@ -4026,28 +4026,9 @@ export const warPhases: NamedPhase[] = [
             context.report.embargo_update = { factions: context.state.factions.length };
         }
     },
-    {
-        name: 'update-enclave-integrity',
-        run: async (context) => {
-            if (context.state.meta.phase !== 'war') return;
-            // F1i (2026-11-16): control is keyed by OSID, so the enclave pass reads the OSID graph's
-            // edges and the OSID supply report. The legacy settlement edges and `supply_state` never
-            // matched an OSID, so `political.enclaves` stayed empty.
-            const graph = await getOperationalSettlementGraph(context);
-            const edges = graph.edges;
-            if (!edges || edges.length === 0) return;
-            const report = updateEnclaveIntegrity(
-                context.state,
-                graph,
-                edges,
-                context.report.supply_resolution?.supply_state_by_osid
-            );
-            context.report.enclave_integrity = {
-                enclaves: report.enclaves.length,
-                humanitarian_pressure_total: report.humanitarian_pressure_total
-            };
-        }
-    },
+    // F1i-1/2 (rulings §6, §134.2a; 2026-11-30): `update-enclave-integrity` is retired. Its
+    // only reader was its own previous record in `political.enclaves`; IVP reads the
+    // enclave_resilience map (computeEnclaveResilienceFallbackPressure).
     {
         name: 'update-sarajevo-exception',
         run: (context) => {

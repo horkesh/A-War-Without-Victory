@@ -111,24 +111,19 @@ describe('B2 — populates political_leader_data', () => {
 });
 
 // ===========================================================================
-// T3 — loader populates state.military.political_leaders
+// T3 — B5-9a (rulings §5, §134.2a, §142.4): the loader no longer writes
+// state.military.political_leaders. Nothing in src read it; political_leader_data stays.
 // ===========================================================================
-describe('B2 — populates political_leaders', () => {
-    it('T3 — applyPoliticalLeaderDataInit populates per-faction PoliticalLeaderState', () => {
+describe('B5-9a — political_leaders is retired', () => {
+    it('T3 — applyPoliticalLeaderDataInit writes political_leader_data only', () => {
         const state = makeBaseState();
         applyPoliticalLeaderDataInit(state, CANONICAL_JSON_PATH);
         const mil = state.military as GameState['military'] & {
+            political_leader_data?: PoliticalLeaderProfile[];
             political_leaders?: Record<string, PoliticalLeaderState>;
         };
-        expect(mil.political_leaders).toBeDefined();
-        expect(mil.political_leaders!.RBiH).toBeDefined();
-        expect(mil.political_leaders!.RBiH.leader_id).toBe('rbih_izetbegovic');
-        expect(mil.political_leaders!.RS).toBeDefined();
-        expect(mil.political_leaders!.RS.leader_id).toBe('rs_karadzic');
-        expect(mil.political_leaders!.HRHB).toBeDefined();
-        expect(mil.political_leaders!.HRHB.leader_id).toBe('hrhb_boban');
-        // Posture must be derived per profile (Karadžić hawkishness 4.2 → hawkish).
-        expect(mil.political_leaders!.RS.current_posture).toBe('hawkish');
+        expect(mil.political_leader_data!.length).toBe(3);
+        expect(mil.political_leaders).toBeUndefined();
     });
 });
 
@@ -177,13 +172,12 @@ describe('B2 — faction-symmetric mechanism', () => {
             political_leader_data?: PoliticalLeaderProfile[];
             political_leaders?: Record<string, PoliticalLeaderState>;
         };
-        // Every canonical faction must have BOTH a profile and a state.
+        // Every canonical faction must have a profile; no mutable leader state is written (B5-9a).
         const factions: FactionId[] = ['HRHB', 'RBiH', 'RS'];
         for (const faction of factions) {
             expect(mil.political_leader_data!.some(p => p.faction === faction)).toBe(true);
-            expect(mil.political_leaders![faction]).toBeDefined();
-            expect(mil.political_leaders![faction].faction).toBe(faction);
         }
+        expect(mil.political_leaders).toBeUndefined();
     });
 });
 
@@ -281,8 +275,7 @@ describe('B2 — applyPoliticalLeaderData (synthetic)', () => {
             political_leaders?: Record<string, PoliticalLeaderState>;
         };
         expect(mil.political_leader_data!.length).toBe(1);
-        expect(mil.political_leaders!.RS).toBeDefined();
-        expect(mil.political_leaders!.RS.current_posture).toBe('hawkish');
+        expect(mil.political_leaders).toBeUndefined();
     });
 
     it('T13b — invalid profiles are filtered out (hawkishness > 5)', () => {

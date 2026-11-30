@@ -115,7 +115,6 @@ describe('test discovery contracts', () => {
             'tests/consolidation_scoring.test.ts',
             'tests/data_prereq_check_h1_2.test.ts',
             'tests/decoration_system.test.ts',
-            'tests/enclave_integrity.test.ts',
             'tests/hv_integration.test.ts',
             'tests/production_facilities_a3.test.ts',
             'tests/sarajevo_exception.test.ts',
