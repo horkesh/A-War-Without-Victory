@@ -74,8 +74,15 @@ describe('§117 B: score nets in the thresholds file', () => {
 });
 
 describe('§117 C: G4 and the tripwire cell legs take a cross-over RED-EXPECTED entry', () => {
-    it('this PR adds no entry: the list on main stays empty (the DIGIN PR adds its own)', () => {
-        expect(gate.EXPECTED_RED).toEqual([]);
+    it('main carries exactly Fable 17 appendix B\'s G4 record, once per mode (DIGIN-EXECUTION-RELEASE)', () => {
+        expect(JSON.parse(JSON.stringify(gate.EXPECTED_RED))).toEqual([digin('historical'), digin('emergent')]);
+        expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
+        // dg1's own red, read with the default list: red-expected in both modes, nothing unused.
+        for (const mode of ['historical', 'emergent']) {
+            const s = gate.splitEarlyFallExpectedRed([fall(DONJA, 109, [SVJETLOST])], { mode });
+            expect(s.expected).toBe(true);
+            expect(s.unused).toEqual([]);
+        }
         expect(gate.EXPECTABLE_GATES).toEqual(['G1', 'G3', 'G4', 'TRIP_STOP', 'TRIP_HELD_188']);
         expect(gate.CROSSOVER_ONLY_GATES).toEqual(['G4', 'TRIP_STOP']);
     });

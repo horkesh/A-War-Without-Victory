@@ -53,7 +53,9 @@ describe('§97 early-fall GATE (bound 0, before week 144)', () => {
         // No brigade log: emergent fails closed, exactly as historical.
         expect(gate.earlyFallGate({ ...r, mode: 'emergent' })).toEqual(hist);
         expect(gate.earlyFallGate({ ...r, mode: 'emergent', standingAt: null })).toEqual(hist);
-        expect(gate.EXPECTED_RED.some((x: { gate: string }) => x.gate === 'TRIP_EARLY' || x.gate === 'G4')).toBe(false);
+        expect(gate.EXPECTED_RED.some((x: { gate: string }) => x.gate === 'TRIP_EARLY')).toBe(false);
+        // Main's only G4 entries (DIGIN, §117) name Donja Bočinja at t109, so this Spreča fall stays red.
+        expect(gate.EXPECTED_RED.filter((x: { gate: string }) => x.gate === 'G4').every((x: { cell: string }) => x.cell !== BRIJESNICA)).toBe(true);
         // §117 C: TRIP_EARLY stays retired; a G4 entry in the old engine-row shape is rejected, because
         // G4 is released only by a cross-over record that replays on main's code (guard_bar_contract).
         for (const mode of ['historical', 'emergent']) {
