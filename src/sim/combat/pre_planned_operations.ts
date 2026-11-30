@@ -2579,6 +2579,151 @@ function isLivePlanningApproachDestination(
         || isFriendlyFaction(controller, formation.faction, state);
 }
 
+/**
+ * The definition-level gates of a dated prestage (`prestageReservedPrePlannedElites`): its date,
+ * a staff-controlled faction, no live operation of that name past planning, not resolved, and not
+ * moot. Returns the live operation (possibly none) when the prestage runs, null when it does not.
+ * One copy, read by the prestage and by `getDatedPrestageHeldBrigadeIds`.
+ */
+function openDatedPrestageGate(
+    state: GameState,
+    def: PrePlannedOp,
+    turn: number,
+): { liveOperation: CorpsOperation | undefined } | null {
+    if (def.prestage_from == null || turn < def.prestage_from) return null;
+    if (!selectStaffControlledFactions(state).includes(def.faction)) return null;
+    const command = state.military.corps_command?.[def.corps];
+    const liveOperation = command?.active_operations?.find((operation) => operation.name === def.name);
+    if (liveOperation && liveOperation.phase !== 'planning') return null;
+    if (prePlannedOperationAlreadyResolved(state, def)) return null;
+    // PRESTAGE-OWNED-GUARD (rulings §111.2): a dated prestage marshals nothing for an operation
+    // whose objectives are all owned while no operation of that name is live. It is the injection's
+    // own test, re-read every turn. Zvezda 94 (t79-93) and Brčko Counterpressure (t82-91) held named
+    // brigades at staging for operations that were already moot.
+    if (!liveOperation && allPrePlannedObjectivesOwnedByFaction(state, def)) return null;
+    return { liveOperation };
+}
+
+/**
+ * The per-brigade skips of a dated prestage, before it reads any movement: a brigade the queued
+ * head is marshaling, a brigade another operation commits, and a loan this operation does not own.
+ */
+function prestageSkipsBrigade(
+    state: GameState,
+    def: PrePlannedOp,
+    brigadeId: FormationId,
+    formation: FormationState,
+    headHeldBrigadeIds: ReadonlySet<FormationId>,
+): boolean {
+    // A lower queued plan must not retask a brigade the head is already
+    // marshaling; its own nonshared brigades continue.
+    if (headHeldBrigadeIds.has(brigadeId)) return true;
+    if (hasConflictingOperationCommitment(state, brigadeId, def.name)) return true;
+    // A Main Staff loan may pass directly from one completed dated
+    // operation to another in the same receiving corps. The active-op
+    // check still protects a live earlier commitment.
+    return Boolean(formation.elite_loan_state?.on_loan
+        && (formation.elite_loan_state.loaned_to_corps !== def.corps
+            || !isEliteAuthoredForHistoricalOperation(brigadeId, def.name)));
+}
+
+/** At its staging cell: whether the brigade's own movement leads away, and whether the prestage may cancel it. */
+function prestageAtStagingAwayMovement(
+    state: GameState,
+    brigadeId: FormationId,
+    formation: FormationState,
+    stagingOsid: string,
+): { orderedAway: boolean; reclaimable: boolean } {
+    const transit = state.military.brigade_movement_state?.[brigadeId];
+    const order = state.military.brigade_movement_orders?.[brigadeId];
+    // Legacy at-staging datum selection: ANY retained movement
+    // state's destinations are considered, including packing and
+    // unpacking where status is not yet in_transit.
+    const legacyDestinations = transit?.destination_sids ?? order?.destination_sids ?? [];
+    const orderedAway = legacyDestinations.length > 0
+        && !legacyDestinations.includes(stagingOsid as SettlementId);
+    // Original at-staging rule: ANY Main Staff exempt formation's
+    // away movement is reclaimable, independent of authored elite
+    // reservation membership.
+    const reclaimable = transit?.owner === 'bot_discretionary'
+        || order?.owner === 'bot_discretionary'
+        || isSectorAssignmentExemptCorpsId(formation.corps_id);
+    return { orderedAway, reclaimable };
+}
+
+/**
+ * The queue gate of the every-turn caller (`prestageDeferredPrePlannedElites`) for a definition
+ * with an enqueue date, read without its side effect: the operation is queued or live, or that
+ * step enqueues it this turn; and it is not declined. A definition without an enqueue date passes.
+ */
+function datedPrestageQueueOpen(state: GameState, def: PrePlannedOp, turn: number): boolean {
+    if (def.enqueue_from == null) return true;
+    const command = state.military.corps_command?.[def.corps];
+    if (!command || hasDeclinedPrePlannedAuthorization(state, def)) return false;
+    if (command.queued_operations?.includes(def.name)
+        || command.active_operations.some((op) => op.name === def.name)) return true;
+    return turn >= def.enqueue_from && !prePlannedOperationAlreadyResolved(state, def);
+}
+
+/**
+ * PRESTAGE-OWNED-GUARD part 2 (rulings §105.4, §111.2): the brigades a dated prestage holds at
+ * their staging cell this turn. Such a brigade has NO movement order, because the prestage's
+ * at-staging branch only keeps it there (or cancels a reclaimable departure), so a reader that
+ * selects brigades "under no order and not moving" must also exclude these: the corps
+ * commander's home-sector recall (DLNR, `commander/decide.ts`) would otherwise recall it, and the
+ * next prestage would pull it back.
+ *
+ * The same gates as the every-turn prestage, from one copy: the queue gate
+ * (`datedPrestageQueueOpen`), the definition gates (`openDatedPrestageGate`: date, staff
+ * faction, live op absent or in planning, not resolved, not moot), the per-brigade skips
+ * (`prestageSkipsBrigade`), then the brigade on an axis roster standing at that axis's staging
+ * cell, with no away movement the prestage would keep. A brigade marching to its live op's
+ * approach is that op's, not the prestage's hold. The per-turn re-injection for a manual player
+ * (`injectPrePlannedOperations` with a faction) is inert while the staff runs the player's side,
+ * and headless skips it, so it is not read here.
+ *
+ * Read-only. Deterministic: definitions in authored order, rosters in `strictCompare` order; the
+ * Set is membership only.
+ */
+export function getDatedPrestageHeldBrigadeIds(
+    state: GameState,
+    turn: number = state.meta.turn,
+): Set<FormationId> {
+    const held = new Set<FormationId>();
+    const formations = state.military.formations ?? {};
+    for (const def of ALL_PRE_PLANNED) {
+        if (!datedPrestageQueueOpen(state, def, turn)) continue;
+        if (!openDatedPrestageGate(state, def, turn)) continue;
+        const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
+        for (const axis of def.axes) {
+            if (!axis.staging_osid) continue;
+            for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
+                const resolved = resolveOperationFormation(formations, authoredFormationId);
+                const brigadeId = resolved.formation_id;
+                const formation = resolved.formation;
+                if (!brigadeId || !formation) continue;
+                if (prestageSkipsBrigade(state, def, brigadeId, formation, headHeldBrigadeIds)) continue;
+                if (formation.location_osid !== axis.staging_osid) continue;
+                const { orderedAway, reclaimable } = prestageAtStagingAwayMovement(
+                    state, brigadeId, formation, axis.staging_osid,
+                );
+                if (orderedAway && !reclaimable) continue;
+                held.add(brigadeId);
+            }
+        }
+    }
+    return held;
+}
+
+/** True when a dated prestage holds this brigade at its staging cell this turn (`getDatedPrestageHeldBrigadeIds`). */
+export function isHeldByLiveDatedPrestage(
+    state: GameState,
+    brigadeId: FormationId,
+    turn: number = state.meta.turn,
+): boolean {
+    return getDatedPrestageHeldBrigadeIds(state, turn).has(brigadeId);
+}
+
 function prestageReservedPrePlannedElites(
     state: GameState,
     def: PrePlannedOp,
@@ -2586,17 +2731,9 @@ function prestageReservedPrePlannedElites(
     adjacency?: Map<Osid, Osid[]>,
     reverseMap?: OperationalToCanonicalReverseMap,
 ): void {
-    if (def.prestage_from == null || turn < def.prestage_from) return;
-    if (!selectStaffControlledFactions(state).includes(def.faction)) return;
-    const command = state.military.corps_command?.[def.corps];
-    const liveOperation = command?.active_operations?.find((operation) => operation.name === def.name);
-    if (liveOperation && liveOperation.phase !== 'planning') return;
-    if (prePlannedOperationAlreadyResolved(state, def)) return;
-    // PRESTAGE-OWNED-GUARD (rulings §111.2): a dated prestage marshals nothing for an operation
-    // whose objectives are all owned while no operation of that name is live. It is the injection's
-    // own test, re-read every turn. Zvezda 94 (t79-93) and Brčko Counterpressure (t82-91) held named
-    // brigades at staging for operations that were already moot.
-    if (!liveOperation && allPrePlannedObjectivesOwnedByFaction(state, def)) return;
+    const gate = openDatedPrestageGate(state, def, turn);
+    if (!gate) return;
+    const liveOperation = gate.liveOperation;
     const formations = state.military.formations ?? {};
     const movementState = state.military.brigade_movement_state ?? {};
     const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
@@ -2609,14 +2746,7 @@ function prestageReservedPrePlannedElites(
             if (!brigadeId || !formation) continue;
             // A lower queued plan must not retask a brigade the head is already
             // marshaling; its own nonshared brigades continue below.
-            if (headHeldBrigadeIds.has(brigadeId)) continue;
-            if (hasConflictingOperationCommitment(state, brigadeId, def.name)) continue;
-            // A Main Staff loan may pass directly from one completed dated
-            // operation to another in the same receiving corps. The active-op
-            // check above still protects a live earlier commitment.
-            if (formation.elite_loan_state?.on_loan
-                && (formation.elite_loan_state.loaned_to_corps !== def.corps
-                    || !isEliteAuthoredForHistoricalOperation(brigadeId, def.name))) continue;
+            if (prestageSkipsBrigade(state, def, brigadeId, formation, headHeldBrigadeIds)) continue;
             const location = formation.location_osid;
             const atStaging = location === axis.staging_osid;
             const transit = movementState[brigadeId];
@@ -2655,18 +2785,9 @@ function prestageReservedPrePlannedElites(
 
             if (atStaging) {
                 if (consumedApproach) continue;
-                // Legacy at-staging datum selection: ANY retained movement
-                // state's destinations are considered, including packing and
-                // unpacking where status is not yet in_transit.
-                const legacyDestinations = transit?.destination_sids ?? order?.destination_sids ?? [];
-                const orderedAway = legacyDestinations.length > 0
-                    && !legacyDestinations.includes(axis.staging_osid as SettlementId);
-                // Original at-staging rule: ANY Main Staff exempt formation's
-                // away movement is reclaimable, independent of authored elite
-                // reservation membership.
-                const reclaimable = transit?.owner === 'bot_discretionary'
-                    || order?.owner === 'bot_discretionary'
-                    || isSectorAssignmentExemptCorpsId(formation.corps_id);
+                const { orderedAway, reclaimable } = prestageAtStagingAwayMovement(
+                    state, brigadeId, formation, axis.staging_osid,
+                );
                 if (orderedAway && reclaimable) {
                     delete state.military.brigade_movement_state?.[brigadeId];
                     delete state.military.brigade_movement_orders?.[brigadeId];
@@ -2740,6 +2861,7 @@ export function prestageDeferredPrePlannedElites(
             }
             // A terminal queue removal (declined or already owned) must also
             // stop this dated plan from continuing to marshal its old force.
+            // `datedPrestageQueueOpen` reads this gate without its side effect; keep the two together.
             if (!command?.queued_operations?.includes(def.name)
                 && !command?.active_operations.some((op) => op.name === def.name)) continue;
             if (hasDeclinedPrePlannedAuthorization(state, def)) continue;

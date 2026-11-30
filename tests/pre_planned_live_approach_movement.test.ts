@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     _ALL_PRE_PLANNED,
+    isHeldByLiveDatedPrestage,
     prestageDeferredPrePlannedElites,
 } from '../src/sim/combat/pre_planned_operations.js';
 import { processOsidColumnMovement } from '../src/sim/combat/osid_column_movement.js';
@@ -726,5 +727,41 @@ describe('PRESTAGE-OWNED-GUARD (rulings §111.2, §105.4): no dated prestage for
         state.political.political_controllers![OBJECTIVE] = 'RBiH';
         prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
         expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+});
+
+describe('isHeldByLiveDatedPrestage (rulings §105.4, §111.2): the prestage hold that DLNR reads', () => {
+    const LUKAVAC_OBJECTIVES = LUKAVAC_DEF.axes.flatMap((axis) => axis.objectives);
+
+    it('a roster brigade standing on its staging cell, prestage date reached, no live op: held', () => {
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, active: false }), BRIGADE)).toBe(true);
+    });
+
+    it('a live op still in planning keeps the hold', () => {
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING }), BRIGADE)).toBe(true);
+    });
+
+    it('not held: before the prestage date, off the staging cell, a live op past planning, a moot op, another brigade', () => {
+        const early = makeState({ location: STAGING, active: false });
+        early.meta.turn = PRESTAGE_TURN - 1;
+        expect(isHeldByLiveDatedPrestage(early, BRIGADE)).toBe(false);
+        expect(isHeldByLiveDatedPrestage(makeState({ location: MID, active: false }), BRIGADE)).toBe(false);
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, phase: 'execution' }), BRIGADE)).toBe(false);
+        const moot = makeState({ location: STAGING, active: false });
+        for (const osid of LUKAVAC_OBJECTIVES) moot.political.political_controllers![osid] = 'RS';
+        expect(isHeldByLiveDatedPrestage(moot, BRIGADE)).toBe(false);
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, active: false }), 'rs_not_on_any_roster')).toBe(false);
+    });
+
+    it('a brigade another operation commits is not held by this prestage', () => {
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, conflictingOperation: true }), BRIGADE)).toBe(false);
+    });
+
+    it('agrees with the prestage itself: a held brigade is left where it stands, with no order', () => {
+        const state = makeState({ location: STAGING, active: false });
+        expect(isHeldByLiveDatedPrestage(state, BRIGADE)).toBe(true);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.formations![BRIGADE]!.location_osid).toBe(STAGING);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]).toBeUndefined();
     });
 });
