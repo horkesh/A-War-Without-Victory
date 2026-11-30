@@ -40,8 +40,9 @@ const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed
 });
 
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('is empty after the stack deletes the unfired G3 entry (§89 exact-main rule, §105)', () => {
-        expect(gate.EXPECTED_RED).toEqual([]);
+    it('holds no G1, G3 or tripwire entry after the stack deletes the unfired G3 entry (§89, §105); only DIGIN\'s G4 pair (§117)', () => {
+        expect(gate.EXPECTED_RED.filter((x: { gate: string }) => x.gate !== 'G4')).toEqual([]);
+        expect(gate.EXPECTED_RED.map((x: { gate: string; mode: string }) => `${x.gate}:${x.mode}`)).toEqual(['G4:historical', 'G4:emergent']);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
         expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
         // With the list empty, the SDS shape stays red on G3: nothing is released by default.
@@ -87,7 +88,7 @@ describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, e
     });
 
     it('§97: TRIP_EARLY is not an expectable leg, and an entry naming it is rejected in either mode', () => {
-        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_HELD_188']);
+        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_STOP', 'TRIP_HELD_188']);
         for (const mode of ['historical', 'emergent']) {
             const early = [{ gate: 'TRIP_EARLY', mode, cell: DONJA, turn: 115, ...meta }];
             expect(() => gate.splitFarzExpectedRed({
