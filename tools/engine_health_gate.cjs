@@ -41,6 +41,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { idleRowsFromWeeklyLines, splitIdleAttributed, evaluateIdleNet } = require('./lib/idle_attributed.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_THRESH_PATH = path.join(REPO_ROOT, 'data', 'calibration', 'engine_health_thresholds.json');
@@ -592,13 +593,24 @@ hard('invalid_op_weeks', measured.dead_ops <= band.dead_ops_max, `${measured.dea
 // --engine-integrity-only keeps its pinned five-check contract; the full gate (CI, --strict) sees it.
 if (!flags.engineIntegrityOnly && typeof band.idle_execution_ops_max === 'number') {
   const got = measured.idle_execution_op_weeks;
+  // §126 (B4/B5): subtract only IDLE_ATTRIBUTED op-weeks that match exactly on this run's path
+  // (tools/lib/idle_attributed.cjs). The check is on the net; attributed weeks print ATTRIBUTED, never green.
+  const idleMode = (save.meta && save.meta.decision_mode) === 'emergent' ? 'emergent' : 'historical';
+  const idleRows = fs.existsSync(weeklyPath) ? idleRowsFromWeeklyLines(fs.readFileSync(weeklyPath, 'utf8').split('\n')) : [];
+  const idleX = splitIdleAttributed(idleRows, { mode: idleMode });
+  const idleNet = evaluateIdleNet({ raw: got, attributed: idleX.attributed, max: band.idle_execution_ops_max });
   hard(
     'idle_execution_ops',
-    got != null && got <= band.idle_execution_ops_max,
+    idleNet.ok,
     got == null
       ? `run emitted no idle_execution_op_weeks (expected <= ${band.idle_execution_ops_max}) — engine predates the counter`
-      : `${got} <= ${band.idle_execution_ops_max} (stationary ${measured.idle_execution_stationary_op_weeks ?? '?'}, masked ${measured.idle_execution_masked_op_weeks ?? '?'})`
+      : idleX.attributed > 0
+        ? `net ${idleNet.net} <= ${band.idle_execution_ops_max} (raw ${got}, ATTRIBUTED ${idleX.attributed} — NOT green; stationary ${measured.idle_execution_stationary_op_weeks ?? '?'}, masked ${measured.idle_execution_masked_op_weeks ?? '?'})`
+        : `${got} <= ${band.idle_execution_ops_max} (stationary ${measured.idle_execution_stationary_op_weeks ?? '?'}, masked ${measured.idle_execution_masked_op_weeks ?? '?'})`
   );
+  for (const m of idleX.matched) console.log(`  [ATTRIBUTED] idle t${m.week} ${m.op} (${m.corps}) — ${m.entry.ruling}, ${m.entry.pr}: ${m.entry.mechanism}; NOT green`);
+  for (const x of idleX.unused) console.log(`  [ATTRIBUTED-UNUSED] ${x.op} ${x.mode} weeks ${x.weeks.join(',')} (${x.ruling}) matched no idle week on this path; under §89 the PR deletes it`);
+  for (const u of idleX.unmatchedWeeks) console.log(`  [ATTRIBUTED-PARTIAL] ${u.entry.op} ${u.entry.mode}: listed weeks ${u.weeks.join(',')} were not idle on this path (not subtracted)`);
 }
 
 // ── P3 RIDER ADVISORY, NEVER GATED ──────────────────────────────────────────────────────────

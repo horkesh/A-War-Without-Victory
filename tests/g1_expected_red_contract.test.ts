@@ -69,6 +69,23 @@ describe('G1 expected-red (§77)', () => {
         expect(s.unexpected).toHaveLength(1);
     });
 
+    it('§126.2: a standing entry with window [166, 170] and a corps matches inside the window, for that corps only', () => {
+        const LOPARE = 'op:lopare:jablanica_2';
+        const standing = [{
+            gate: 'G1', mode: 'historical', cell: LOPARE, turn: 169, window: [166, 170], corps: 'arbih_2nd_corps',
+            recorded: '2026-11-30', ruling: '§125.3', row: 'G1-LOPARE-STANDING',
+        }];
+        const at = (turn: number, attacker = 'arbih_116th_mountain') => gate.splitG1ExpectedRed([row(LOPARE, turn, attacker)], { mode: 'historical', corpsOf, expected: standing });
+        for (const t of [166, 168, 169, 170]) expect(at(t).matched).toHaveLength(1);
+        for (const t of [165, 171]) expect(at(t).unexpected).toHaveLength(1);
+        expect(at(169, 'b3').unexpected).toHaveLength(1); // the 3rd Corps is not the entry's corps
+        expect(gate.splitG1ExpectedRed([row(LOPARE, 169)], { mode: 'emergent', corpsOf, expected: standing }).unexpected).toHaveLength(1);
+        expect(gate.splitG1ExpectedRed([row('op:kalesija:gojcin_2', 169)], { mode: 'historical', corpsOf, expected: standing }).unexpected).toHaveLength(1);
+        // A malformed window, or a turn outside its own window, is rejected.
+        expect(() => gate.splitG1ExpectedRed([], { mode: 'historical', expected: [{ ...standing[0], window: [170, 166] }] })).toThrow(/window/);
+        expect(() => gate.splitG1ExpectedRed([], { mode: 'historical', expected: [{ ...standing[0], turn: 175 }] })).toThrow(/outside window/);
+    });
+
     it('an entry that does not fire is reported unused (stale records stay visible)', () => {
         const s = split([], 'historical');
         expect(s.unused.map((x: { cell: string }) => x.cell)).toEqual([KASTIJELJ]);
