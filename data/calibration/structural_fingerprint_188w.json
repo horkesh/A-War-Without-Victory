@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
-  "fingerprint": "d97eb0160f4dc2fc",
+  "fingerprint": "3b2222dafc131abd",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
     "weeks": 40,
     "final_turn": 40,
     "control_counts": {
-      "HRHB": 86,
-      "RBiH": 264,
-      "RS": 362
+      "HRHB": 87,
+      "RBiH": 266,
+      "RS": 359
     },
     "control_flips": [
       {
@@ -74,12 +74,6 @@
       },
       {
         "settlement_id": "op:bosanska_krupa:arapusa_2",
-        "municipality_id": "bosanska_krupa",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:bosanska_krupa:veliki_badic",
         "municipality_id": "bosanska_krupa",
         "from": "RBiH",
         "to": "RS"
@@ -343,6 +337,12 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:kakanj:biljesevo",
+        "municipality_id": "kakanj",
+        "from": "RS",
+        "to": "RBiH"
+      },
+      {
         "settlement_id": "op:kalinovik:golubici_2",
         "municipality_id": "kalinovik",
         "from": "RBiH",
@@ -429,12 +429,6 @@
       {
         "settlement_id": "op:odzak:potocani_2",
         "municipality_id": "odzak",
-        "from": "HRHB",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:orasje:ostra_luka",
-        "municipality_id": "orasje",
         "from": "HRHB",
         "to": "RS"
       },

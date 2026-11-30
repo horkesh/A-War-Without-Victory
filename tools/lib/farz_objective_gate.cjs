@@ -353,20 +353,61 @@ function assertExpectable(list) {
   return list;
 }
 
-const EXPECTED_RED = Object.freeze(assertExpectable([]));
+// MULTI-AXIS-SCOPE A (2026-11-30; ruling §125.3, the §6 G1 sitting, unanimous 5/5 in round 2,
+// AWWV-coordination evidence/laneb_s51_20261130/laneb_s51_g1_s6_ruling.md): a STANDING READING of
+// main's engine, not a release. Lopare `jablanica_2` is a knife-edge cell on main. Main's code takes
+// it from the PR pair mxa3's W104 and W156 saves (t168, Magla 2 launched t165) and from W39 emer, but
+// not from W39 hist or on main's own pair. The per-corps count does not buy it: the defender sits at
+// multiplier 1.0 under either rule, and the battle is decisive at 4.31. The capture is AHISTORICAL (a
+// static Majevica front). Scope: historical only, Operacija Magla 2 on this objective, 2nd Corps,
+// any brigade, window t166-170. Another cell, corps, operation or window needs a fresh §6 ruling.
+// It matches by `window` and `corps` (§126.2's turn_window), so a 2nd Corps fire at another turn
+// inside t166-170 needs no new sitting. Expiry: by count at the freeze candidate (D4: k/8 against main's own 8 control runs),
+// where it needs a data-only clearing configuration or the final-behaviour line.
+const G1_LOPARE_STANDING = Object.freeze({
+  gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
+  operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
+  recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
+});
+const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
 
+/**
+ * §126.2 (the §6 G1 sitting, §125.3): a G1 STANDING entry may carry `window: [lo, hi]` (inclusive
+ * turns) instead of matching its exact `turn`, so a knife-edge cell that fires a week earlier or later
+ * on another path needs no new sitting. An entry may also carry `corps`; when the caller passes
+ * `corpsOf`, the attacker's corps must equal it. Cell and mode always match exactly.
+ */
+function g1WindowProblem(x) {
+  if (x.window === undefined) return null;
+  const w = x.window;
+  if (!Array.isArray(w) || w.length !== 2 || !w.every(Number.isInteger) || w[0] > w[1]) return 'window must be [lo, hi] integer turns with lo <= hi';
+  if (Number.isInteger(x.turn) && (x.turn < w[0] || x.turn > w[1])) return `turn t${x.turn} lies outside window [${w[0]}, ${w[1]}]`;
+  return null;
+}
+function g1Matches(x, r, corpsOf) {
+  if (x.cell !== r.osid) return false;
+  const inTime = Array.isArray(x.window) ? r.turn >= x.window[0] && r.turn <= x.window[1] : x.turn === r.turn;
+  if (!inTime) return false;
+  if (x.corps && typeof corpsOf === 'function' && corpsOf(r.attacker) !== x.corps) return false;
+  return true;
+}
+
 /** G1 rows ({osid, turn, attacker}) split into matched / unexpected, plus this mode's unused G1 entries. */
-function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
+function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED, corpsOf }) {
   assertExpectable(expected);
   const entries = expectedRedFor('G1', mode, expected);
+  for (const x of entries) {
+    const why = g1WindowProblem(x);
+    if (why) throw new Error(`EXPECTED_RED entry G1 ${x.cell}: ${why}`);
+  }
   const used = new Set();
   const matched = [];
   const unexpected = [];
   for (const r of rows) {
-    const i = entries.findIndex((x, k) => !used.has(k) && x.cell === r.osid && x.turn === r.turn);
+    const i = entries.findIndex((x, k) => !used.has(k) && g1Matches(x, r, corpsOf));
     if (i >= 0) { used.add(i); matched.push({ ...r, entry: entries[i] }); } else unexpected.push(r);
   }
   const unused = entries.filter((x, k) => !used.has(k));
