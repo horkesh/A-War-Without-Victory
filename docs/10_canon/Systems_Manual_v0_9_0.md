@@ -579,6 +579,7 @@ When War phase runs, attack orders are resolved as **discrete attacks** per targ
 - The defender reads its own `corps_id`. A brigade with no corps takes no penalty.
 - The rule is the same for every faction. It replaced a count per attacking faction, under which an operation anywhere weakened every defender of the enemy faction.
 - Stalled axes still count. Excluding them is a separate row.
+- Known limit: the VRS Main Staff did move elite reserves between corps. For a VRS defender, above all in 1994-95, the rule undercounts the drain on the whole faction from attacks elsewhere (BB1 p.178, p.413, p.426, p.429). It fits the ARBiH corps and the HVO operative zones, whose reserves stayed local (BB1 p.178; BB2 p.437).
 - The count is a transient projection derived before every war step (FRESH-COUNT) and is never saved. Module: `src/sim/combat/active_offensives_count.ts`.
 
 **Siege bombardment attrition (n292): retired 2026-11-17.** Bombardment losses of besieged formations are not modelled; shelling of the besieged fell mainly on civilians, and defender losses come from combat resolution. The retired module (`siege_attrition.ts`) never reached Sarajevo or Bihać (neither is ever a critical-supply pocket), sized its fire from faction-wide average firepower rather than the guns around a pocket, and bled any small isolated pocket every turn; measured alone it put about 10.8k casualties on Goražde and 4.4k on Srebrenica (several times the worst ground battle) and none on Sarajevo. See SB1 in the final-behaviour record.

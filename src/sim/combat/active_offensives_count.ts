@@ -94,7 +94,6 @@ export function countActiveOffensivesAgainstCorps(state: GameState): Record<Form
     const ordered: Record<FormationId, number> = {};
     for (const k of Object.keys(cache).sort(strictCompare)) ordered[k] = cache[k];
     return ordered;
-    return cache;
 }
 
 /** Writes the fresh count into the transient field. War phase only, as the old step did. */
