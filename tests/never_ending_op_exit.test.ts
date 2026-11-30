@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     advanceSectorOffensives,
+    MAX_SILENT_TURNS_AFTER_ENGAGEMENT,
     recordExecutionOrderSilence,
 } from '../src/sim/combat/sector_offensive.js';
 import type { CorpsOperation, GameState } from '../src/state/game_state.js';
@@ -13,6 +14,11 @@ import { makeCorps, makeFormation } from './test_factories.js';
 // silent sat in execution until max_failures (Operation Posavina Corridor, weeks 34-111 in the
 // candidate-B run). An executing operation whose participants issue no attack order and have no
 // move in flight for 5 consecutive emission turns now leaves through the same exit.
+//
+// Row B (rulings §119.2, §127, §130; Fable 17 register 3): an operation that has FOUGHT (a logged
+// attack, on the op or summed over its axes) and then falls silent ends after
+// MAX_SILENT_TURNS_AFTER_ENGAGEMENT = 3 silent turns, not 5. A 1-3 week pause is the historical
+// norm; after that the attacker has culminated. A never-fought operation keeps the 5-turn rule.
 
 const APPROACH = 'op:front:approach_a';
 const OBJECTIVE = 'op:target:objective';
@@ -145,21 +151,62 @@ function runTurn(state: GameState, turn: number, emission: Emission): void {
 }
 
 describe('never-ending-op exit', () => {
-    it('ends an op that attacked and then issued no orders for 5 consecutive turns, via the no-attack exit', () => {
+    it('§130: the post-engagement limit is its own named constant, 3', () => {
+        expect(MAX_SILENT_TURNS_AFTER_ENGAGEMENT).toBe(3);
+    });
+
+    it('ends an op that attacked and then issued no orders for 3 consecutive turns (§130), via the no-attack exit', () => {
         const state = makeExecutionState({ lifetimeAttacks: 3 });
-        for (let turn = 20; turn <= 24; turn++) {
+        for (let turn = 20; turn <= 22; turn++) {
             runTurn(state, turn, 'silent');
             expect(opOf(state).phase).toBe('execution');
         }
-        expect(opOf(state).silent_execution_turn_streak).toBe(5);
+        expect(opOf(state).silent_execution_turn_streak).toBe(3);
 
-        state.meta.turn = 25;
+        state.meta.turn = 23;
         advanceSectorOffensives(state);
         expect(opOf(state).phase).toBe('recovery');
-        expect(opOf(state).phase_started_turn).toBe(25);
+        expect(opOf(state).phase_started_turn).toBe(23);
         // Same outcome class as the existing no-attack exit for an op that attacked.
         expect(opOf(state).recovery_reason).toBe('max_failures');
         expect(opOf(state).silent_execution_turn_streak).toBeUndefined();
+    });
+
+    it('§130: two silent turns after a fight do not end it (a short pause is not culmination)', () => {
+        const state = makeExecutionState({ lifetimeAttacks: 3 });
+        runTurn(state, 20, 'silent');
+        runTurn(state, 21, 'silent');
+        state.meta.turn = 22;
+        advanceSectorOffensives(state);
+        expect(opOf(state).phase).toBe('execution');
+        expect(opOf(state).silent_execution_turn_streak).toBe(2);
+    });
+
+    it('§130: "fought" counts attacks logged on the axes when the op-level count is 0', () => {
+        const state = makeExecutionState({ lifetimeAttacks: 0 });
+        opOf(state).axes![0]!.attack_attempt_count = 2;
+        for (let turn = 20; turn <= 22; turn++) runTurn(state, turn, 'silent');
+        state.meta.turn = 23;
+        advanceSectorOffensives(state);
+        expect(opOf(state).phase).toBe('recovery');
+        expect(opOf(state).recovery_reason).toBe('max_failures');
+    });
+
+    it('§130: reads only saved state: a save/resume mid-streak ends the op on the same turn', () => {
+        const straight = makeExecutionState({ lifetimeAttacks: 3 });
+        for (let turn = 20; turn <= 22; turn++) runTurn(straight, turn, 'silent');
+        straight.meta.turn = 23;
+        advanceSectorOffensives(straight);
+
+        const saved = makeExecutionState({ lifetimeAttacks: 3 });
+        runTurn(saved, 20, 'silent');
+        runTurn(saved, 21, 'silent');
+        const resumed = JSON.parse(JSON.stringify(saved)) as GameState;
+        runTurn(resumed, 22, 'silent');
+        resumed.meta.turn = 23;
+        advanceSectorOffensives(resumed);
+        expect(opOf(resumed).phase).toBe('recovery');
+        expect(JSON.stringify(resumed.military.corps_command)).toBe(JSON.stringify(straight.military.corps_command));
     });
 
     it('does not end a silent op with move orders or a column in flight', () => {
@@ -174,7 +221,7 @@ describe('never-ending-op exit', () => {
 
     it('an attack order resets the silence streak', () => {
         const state = makeExecutionState({ lifetimeAttacks: 3 });
-        const emissions: Emission[] = ['silent', 'silent', 'silent', 'silent', 'attacking', 'silent', 'silent'];
+        const emissions: Emission[] = ['silent', 'silent', 'attacking', 'silent', 'silent'];
         emissions.forEach((emission, i) => runTurn(state, 20 + i, emission));
         expect(opOf(state).phase).toBe('execution');
         expect(opOf(state).silent_execution_turn_streak).toBe(2);
@@ -201,7 +248,7 @@ describe('never-ending-op exit', () => {
         expect(opOf(state).silent_execution_turn_streak).toBeUndefined();
     });
 
-    it('pin: the lifetime-0 no-attack exit is unchanged (5 turns after launch, no_logged_attempt)', () => {
+    it('pin: the lifetime-0 no-attack exit is unchanged (5 turns after launch, no_logged_attempt; §130 keeps 5 for a never-fought op)', () => {
         // Without the silence pass at all: the existing exit alone.
         const bare = makeExecutionState({ lifetimeAttacks: 0 });
         for (let turn = 20; turn <= 24; turn++) {
