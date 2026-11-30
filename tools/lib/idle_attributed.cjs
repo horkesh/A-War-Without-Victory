@@ -16,7 +16,7 @@
  * it deletes it. Entry shape: { op, mode, weeks, ruling, pr, mechanism, recorded }, with an optional
  * `corps` that must then match too.
  *
- * The list lands EMPTY (§126.2). The PR that a ruling attributes weeks to adds its own entry.
+ * The list landed EMPTY (§126.2). The PR that a ruling attributes weeks to adds its own entry.
  */
 
 const IDLE_ATTRIBUTED_MODES = Object.freeze(['historical', 'emergent']);
@@ -45,7 +45,18 @@ function assertAttributable(list) {
   return list;
 }
 
-const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([]));
+// MULTI-AXIS-SCOPE A (2026-11-30; ruling §126.1, B4 table AWWV-coordination
+// evidence/laneb_s51_20261130/laneb_s51_mxa3_b4_table.md): Bosanska Krupa Takeover's w6-8 is
+// DEFECT-BOUGHT in both modes. Main's decisive w3 battle at `veliki_badic` has the 5th Corps defender
+// at n=5 (x0.7) from four RS operations aimed at other corps; counted per corps it reads
+// 2.57 x 0.7 = 1.80, under the 2.0 decisive bar. The PR's own reading is 1.92, so the op takes one
+// objective, then burns out in execution at w6-8. The w3 battle is on the calibration list.
+const KRUPA_MECHANISM = 'main takes both objectives at w3 only while the per-faction multi-axis count weakens the 5th Corps defender (n=5, x0.7); per corps the op burns out in execution w6-8';
+const krupa = (mode) => Object.freeze({
+  op: 'Bosanska Krupa Takeover', mode, weeks: Object.freeze([6, 7, 8]), corps: 'vrs_2nd_krajina',
+  ruling: '§126.1', pr: 'MULTI-AXIS-SCOPE A', mechanism: KRUPA_MECHANISM, recorded: '2026-11-30',
+});
+const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([krupa('historical'), krupa('emergent')]));
 
 /**
  * Idle op-week rows from weekly_report.jsonl lines: every operation_diagnostics row with a truthy
