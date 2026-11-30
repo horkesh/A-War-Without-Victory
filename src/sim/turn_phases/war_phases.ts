@@ -3055,7 +3055,8 @@ export const warPhases: NamedPhase[] = [
     {
         // ── Fall-1995 mechanic E-A3: multi-axis simultaneity penalty ──────
         // `active_offensives_against_corps`: the count of enemy offensives in execution
-        // against each defender corps's faction (active_offensives_count.ts).
+        // against each defender corps, per corps sector territory (active_offensives_count.ts;
+        // MULTI-AXIS-SCOPE, ruling §119.2).
         // Consumer: `computeDefenderPowerBreakdown` in combat_math.ts applies a
         //   multiplier (1.0× / 0.9× / 0.8× / 0.7× capped) to defender power.
         // FRESH-COUNT (rulings §75): `runNamedPhase` (turn_pipeline.ts) already derives the

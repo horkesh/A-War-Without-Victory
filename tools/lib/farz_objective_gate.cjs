@@ -353,7 +353,23 @@ function assertExpectable(list) {
   return list;
 }
 
-const EXPECTED_RED = Object.freeze(assertExpectable([]));
+// MULTI-AXIS-SCOPE A (2026-11-30; ruling §125.3, the §6 G1 sitting, unanimous 5/5 in round 2,
+// AWWV-coordination evidence/laneb_s51_20261130/laneb_s51_g1_s6_ruling.md): a STANDING READING of
+// main's engine, not a release. Lopare `jablanica_2` is a knife-edge cell on main. Main's code takes
+// it from the PR pair mxa3's W104 and W156 saves (t168, Magla 2 launched t165) and from W39 emer, but
+// not from W39 hist or on main's own pair. The per-corps count does not buy it: the defender sits at
+// multiplier 1.0 under either rule, and the battle is decisive at 4.31. The capture is AHISTORICAL (a
+// static Majevica front). Scope: historical only, Operacija Magla 2 on this objective, 2nd Corps,
+// any brigade, window t166-170. Another cell, corps, operation or window needs a fresh §6 ruling.
+// It matches by `window` and `corps` (§126.2's turn_window), so a 2nd Corps fire at another turn
+// inside t166-170 needs no new sitting. Expiry: by count at the freeze candidate (D4: k/8 against main's own 8 control runs),
+// where it needs a data-only clearing configuration or the final-behaviour line.
+const G1_LOPARE_STANDING = Object.freeze({
+  gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
+  operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
+  recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
+});
+const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
