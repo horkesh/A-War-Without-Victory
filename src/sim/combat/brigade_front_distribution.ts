@@ -47,7 +47,7 @@ import { bfsDistance } from './sector_utils.js';
 import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
 import { ENABLE_STANDING_OG_RESERVE_COMMIT } from './standing_og_defense.js';
 import { isEnclaveMovementDestinationAllowed } from './enclave_resilience.js';
-import { getQueuedDatedPrestageBrigadeIds, getQueuedPrePlannedBrigadeIds } from './pre_planned_operations.js';
+import { getDatedPrestageHeldBrigadeIds, getQueuedDatedPrestageBrigadeIds, getQueuedPrePlannedBrigadeIds } from './pre_planned_operations.js';
 import { createFrontDistributionRecorder, type FrontDistributionCallsite, type FrontDistributionDiagnostics, type FrontDistributionRecorder } from './front_distribution_diagnostic.js';
 import { computeDefenderPower } from './combat_math.js';
 import {
@@ -139,6 +139,15 @@ function isSarajevoSiegeSector(sector: CorpsFrontSector): boolean {
 function buildOperationParticipantSet(state: GameState): Set<string> {
     const participants = new Set<string>();
     for (const brigadeId of getQueuedDatedPrestageBrigadeIds(state)) participants.add(brigadeId);
+    // PRESTAGE-HOLD-FRONT-DIST (rulings §142.1, §143; #924's class): a brigade a dated prestage
+    // holds at its staging cell this turn is committed, even when its operation is not the
+    // corps's queued head. Without this, Phase A unstacked Zvezda 94's roster off its staging
+    // stack and the must-hold pin ordered it to Zvornik, and the next prestage pulled it back
+    // (t92-106, both modes). Every pass reads this one set, so none can re-open the ping-pong.
+    // A partial snapshot without `meta` has no turn, so no dated prestage can hold anything.
+    if (state.meta) {
+        for (const brigadeId of getDatedPrestageHeldBrigadeIds(state)) participants.add(brigadeId);
+    }
     const formations: Record<string, CorpsAssetFormationState> = state.military.formations ?? {};
     for (const fid of Object.keys(formations)) {
         const f = formations[fid];
