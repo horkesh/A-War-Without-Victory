@@ -46,12 +46,14 @@
  */
 
 import type {
+    CorpsDirective,
+    CorpsFrontSector,
     CorpsOperation,
     FormationState,
     GameState,
     OperationAxis,
 } from '../../state/game_state.js';
-import type { Osid } from './osid_adjacency.js';
+import { munFromOsid, type Osid } from './osid_adjacency.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
 import { getSectorOffensiveApproachOsids, isOperationParticipant } from './operation_approach_osids.js';
 import { getTacticalAdjacentOsids } from './tactical_adjacency.js';
@@ -454,6 +456,64 @@ export function isEmptySectorReliefColumnOrder(
     return isMovementAuthorizedByCorpsReassignment(state, brigade, destinationOsid, adjacency, reverseMap);
 }
 
+type SectorReassignmentEntry = NonNullable<CorpsDirective['sector_reassignment_orders']>[number];
+
+/**
+ * DISPLACED-LINE-NO-RETURN, sector-id-free (rulings §99 (j), §100): the cells a home-sector recall
+ * marches to, derived from the brigade alone: the front (sub-segment friendly) cells of every sector
+ * of its own corps that lie in the municipality of its `home_osid`. Empty when the brigade has no
+ * corps or home, or its corps holds no front cell there (then a recall has no target). Membership
+ * only; callers that need an order sort it.
+ */
+export function homeRecallTargetOsidsFromSectors(
+    sectors: Iterable<CorpsFrontSector>,
+    brigade: Pick<FormationState, 'corps_id' | 'home_osid'>,
+): Set<string> {
+    const cells = new Set<string>();
+    const corpsId = brigade.corps_id;
+    const homeMunicipality = brigade.home_osid ? munFromOsid(brigade.home_osid) : undefined;
+    if (!corpsId || !homeMunicipality) return cells;
+    for (const sector of sectors) {
+        if (sector?.corps_id !== corpsId) continue;
+        for (const subSegment of sector.sub_segments ?? []) {
+            for (const osid of subSegment.friendly_osids ?? []) {
+                if (munFromOsid(osid) === homeMunicipality) cells.add(osid);
+            }
+        }
+    }
+    return cells;
+}
+
+/** `homeRecallTargetOsidsFromSectors` over the state's current corps front sectors. */
+export function homeRecallTargetOsids(
+    state: GameState,
+    brigade: Pick<FormationState, 'corps_id' | 'home_osid'>,
+): Set<string> {
+    return homeRecallTargetOsidsFromSectors(Object.values(state.military.corps_front_sectors ?? {}), brigade);
+}
+
+/**
+ * The front cells a directive reassignment entry sends the brigade to. A home-sector recall
+ * (`home_recall`) is derived from the brigade (`homeRecallTargetOsids`) and never reads
+ * `to_sector_id`. Every other entry resolves its `to_sector_id` (an id that no longer resolves gives
+ * no target). Shared by every consumer: both Rule 5b2 sites, the dig-in release and the scope
+ * authority below (and through it the correction step).
+ */
+export function sectorReassignmentTargetOsids(
+    state: GameState,
+    brigade: FormationState,
+    reassign: SectorReassignmentEntry,
+): Set<string> {
+    if (reassign.home_recall === true) return homeRecallTargetOsids(state, brigade);
+    const targetFront = new Set<string>();
+    const targetSector = state.military.corps_front_sectors?.[reassign.to_sector_id];
+    if (!targetSector) return targetFront;
+    for (const subSegment of targetSector.sub_segments ?? []) {
+        for (const osid of subSegment.friendly_osids ?? []) targetFront.add(osid);
+    }
+    return targetFront;
+}
+
 export function isMovementAuthorizedByCorpsReassignment(
     state: GameState,
     brigade: FormationState,
@@ -468,12 +528,7 @@ export function isMovementAuthorizedByCorpsReassignment(
     const reassign = (directive.sector_reassignment_orders ?? []).find((r) => r.brigade_id === brigade.id);
     if (!reassign) return false;
 
-    const targetSector = state.military.corps_front_sectors?.[reassign.to_sector_id];
-    if (!targetSector) return false;
-    const targetFront = new Set<string>();
-    for (const subSegment of targetSector.sub_segments ?? []) {
-        for (const osid of subSegment.friendly_osids ?? []) targetFront.add(osid);
-    }
+    const targetFront = sectorReassignmentTargetOsids(state, brigade, reassign);
     if (targetFront.size === 0) return false;
 
     // The authority supports movement TOWARD the ordered sector — not anywhere at all while the

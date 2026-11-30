@@ -30,6 +30,9 @@
  * which uses `<` strictly. Lapsed assertions tighten thresholds accordingly.
  * NOTE: `alliance_above` uses strict `>` (event_types.ts:497).
  * NOTE: `patron_pressure_above` reads `.override_authority` (event_types.ts:553).
+ *
+ * DEAD-FLAGS (rulings §62.2, §102): the events of this wave gated on event flags that nothing writes were
+ * retired from consequences.json and their cases removed here. Names in this header are the original authoring list.
  */
 import { describe, it, expect } from 'vitest';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
@@ -115,8 +118,6 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
 // csq_supply_corridor_chronic_strain_RS and csq_winter_supply_attrition_RBiH retired 2026-11-17
 // (supply is connection, not stock).
 const WAVE_9_REDO_IDS = [
-    'csq_war_exhaustion_high_streak_RS',
-    'csq_post_cease_fire_recruitment_decline',
     'csq_third_party_arms_channel',
     'csq_arbih_resistance_revival',
 ];
@@ -128,56 +129,8 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-9-REDO: 4 surviving Ring-1 dive
         }
     });
 
-    // ── 1. csq_war_exhaustion_high_streak_RS ────────────────────────────────
-    it('csq_war_exhaustion_high_streak_RS: predicate + recruitment 0.88x + cohesion drain', () => {
-        const def = getEvent('csq_war_exhaustion_high_streak_RS');
-        const cond = def.trigger.condition!;
-        const fires = baseState(75);
-        // Need at least one active RS brigade with morale<50 for morale_average_below(RS, 50)
-        fires.military.formations = {
-            'rs_b1': { id: 'rs_b1', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs1', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-            'rs_b2': { id: 'rs_b2', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs2', created_turn: 0, assignment: null, morale: 45, cohesion: 60 } as any,
-        };
-        fires.military.event_flags = { war_exhaustion_x100_RS: 75 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: war_exhaustion below threshold
-        const lapsed = baseState(75);
-        lapsed.military.formations = {
-            'rs_b1': { id: 'rs_b1', faction: 'RS', kind: 'brigade', status: 'active', name: 'rs1', created_turn: 0, assignment: null, morale: 40, cohesion: 60 } as any,
-        };
-        lapsed.military.event_flags = { war_exhaustion_x100_RS: 50 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RS' && m.pool_multiplier === 0.88)).toBe(true);
-        expect(fires.military.formations.rs_b1.cohesion).toBe(57); // 60 - 3
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'war_exhaustion_high_streak_RS')).toBeTruthy();
-    });
-
     // ── 2-3. csq_supply_corridor_chronic_strain_RS and csq_winter_supply_attrition_RBiH:
     //    retired 2026-11-17 (supply is connection, not stock) ──
-
-    // ── 4. csq_post_cease_fire_recruitment_decline ──────────────────────────
-    it('csq_post_cease_fire_recruitment_decline: predicate + recruitment 0.90x', () => {
-        const def = getEvent('csq_post_cease_fire_recruitment_decline');
-        const cond = def.trigger.condition!;
-        // alliance_above uses strict `>`: need > 0.55
-        const fires = baseState(70, { political: { war_alliance_rbih_hrhb: 0.65 } });
-        fires.military.event_flags = { cumulative_casualties_x100_RBiH: 50 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: alliance at/below 0.55 threshold
-        const lapsed = baseState(70, { political: { war_alliance_rbih_hrhb: 0.40 } });
-        lapsed.military.event_flags = { cumulative_casualties_x100_RBiH: 50 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RBiH' && m.pool_multiplier === 0.90)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'post_cease_fire_recruitment_decline')).toBeTruthy();
-    });
 
     // ── 5. csq_third_party_arms_channel ─────────────────────────────────────
     it('csq_third_party_arms_channel: predicate + equipment_quality 1.05x', () => {

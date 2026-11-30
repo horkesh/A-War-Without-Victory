@@ -8,6 +8,8 @@ import { generateAllBotOrdersOsid } from '../src/sim/combat/bot_brigade_ai_osid.
 import { hasAvailableSlotIgnoringRecovery } from '../src/sim/combat/corps_operation_helpers.js';
 import type { CorpsOperation, GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
+import { deserializeState, serializeState } from '../src/state/serialize.js';
+import { validateGameStateShape } from '../src/state/validateGameState.js';
 import { makeCorps, makeFormation } from './test_factories.js';
 
 // P3 mismatch rider, fix B: an operation that launches (planning -> execution) and then gets
@@ -192,6 +194,83 @@ describe('launch order confirmation', () => {
         advanceSectorOffensives(state);
         const cmd = state.military.corps_command!.rbih_corps!;
         expect(hasAvailableSlotIgnoringRecovery(cmd, 1)).toBe(true);
+    });
+
+    it('RECOVERY-ROSTER (§88): the launch stamps execution_started_turn; a demotion deletes it; the re-launch stamps again', () => {
+        const state = makeLaunchState();
+        expect(opOf(state)?.execution_started_turn).toBeUndefined();
+
+        runTurn(state, 20, STRONG_DEFENDER);
+        expect(opOf(state)?.phase).toBe('planning');
+        expect(opOf(state)?.execution_started_turn).toBeUndefined();
+        expect('execution_started_turn' in opOf(state)!).toBe(false);
+
+        runTurn(state, 21, WEAK_DEFENDER);
+        expect(opOf(state)?.phase).toBe('execution');
+        expect(opOf(state)?.execution_started_turn).toBe(21);
+    });
+
+    it('RECOVERY-ROSTER (§88): a zero_eligible_axis end leaves a recovering op with no execution stamp', () => {
+        const state = makeLaunchState();
+        runTurn(state, 20, STRONG_DEFENDER);
+        runTurn(state, 21, STRONG_DEFENDER);
+        expect(opOf(state)?.phase).toBe('recovery');
+        expect(opOf(state)?.recovery_reason).toBe('zero_eligible_axis');
+        expect('execution_started_turn' in opOf(state)!).toBe(false);
+    });
+
+    it('RECOVERY-ROSTER (§88): a confirmed launch keeps its stamp', () => {
+        const state = makeLaunchState();
+        runTurn(state, 20, WEAK_DEFENDER);
+        expect(opOf(state)?.phase).toBe('execution');
+        expect(opOf(state)?.execution_started_turn).toBe(20);
+    });
+
+    /** The fixture's sector carries only what the lifecycle reads; the save shape needs the rest. */
+    function makeSaveableLaunchState(): GameState {
+        const state = makeLaunchState();
+        const sector = state.military.corps_front_sectors![SECTOR] as any;
+        Object.assign(sector, {
+            faction: 'RBiH', opposing_factions: ['RS'], edge_ids: [], density: 1, threat_ratio: 0,
+            defensive_power: 0, sector_stance: 'defend', stance_source: 'bot',
+        });
+        Object.assign(sector.sub_segments[0], { edge_ids: [], primary_brigade_ids: ['b1'], length_edges: 1 });
+        return state;
+    }
+
+    it('RECOVERY-ROSTER (§88): the stamp survives a save round-trip, and a bad value is rejected', () => {
+        const state = makeSaveableLaunchState();
+        runTurn(state, 20, WEAK_DEFENDER);
+        expect(opOf(state)?.execution_started_turn).toBe(20);
+        const reloaded = deserializeState(serializeState(state));
+        expect(reloaded.military.corps_command!.rbih_corps!.active_operations[0]!.execution_started_turn).toBe(20);
+        expect(serializeState(reloaded)).toBe(serializeState(state));
+
+        const bad = JSON.parse(serializeState(state));
+        bad.military.corps_command.rbih_corps.active_operations[0].execution_started_turn = -1;
+        const result = validateGameStateShape(bad);
+        expect(result.ok).toBe(false);
+        expect(result.ok ? [] : result.errors).toContain(
+            'military.corps_command.rbih_corps.active_operations[0].execution_started_turn must be a non-negative integer when present',
+        );
+    });
+
+    it('RECOVERY-ROSTER (§88): a save taken after the stamp and continued equals the uninterrupted run', () => {
+        const uninterrupted = makeSaveableLaunchState();
+        runTurn(uninterrupted, 20, WEAK_DEFENDER);
+        let resumed = deserializeState(serializeState(uninterrupted));
+        const trace = (s: GameState) => `${opOf(s)?.phase ?? 'none'}:${opOf(s)?.execution_started_turn ?? '-'}`;
+        const seen: string[] = [];
+        for (let turn = 21; turn <= 26; turn++) {
+            runTurn(uninterrupted, turn, STRONG_DEFENDER);
+            runTurn(resumed, turn, STRONG_DEFENDER);
+            expect(trace(resumed)).toBe(trace(uninterrupted));
+            seen.push(trace(resumed));
+            if (turn === 22) resumed = deserializeState(serializeState(resumed));
+        }
+        // The save at turn 22 is taken between the stamp and the operation's end.
+        expect(seen[1]).toMatch(/^(execution|recovery):20$/);
+        expect(serializeState(resumed)).toBe(serializeState(uninterrupted));
     });
 
     it('leaves a launch with a participant attack order untouched', () => {

@@ -25,7 +25,8 @@ import type { OperationalToCanonicalReverseMap, OsidPopulationMap } from '../../
 import type { OsidEthnicComposition } from './ethnic_defense.js';
 import type { Osid } from './osid_adjacency.js';
 import { getPlayerSafeOperationBalancePresentation } from '../../shared/playerSafeOperationBalance';
-import { predictCombatOutcome, type CombatPrediction } from './combat_predictor.js';
+import { predictCombatOutcome, type AttackFirePricing, type CombatPrediction } from './combat_predictor.js';
+import { withFreshActiveOffensivesCount } from './active_offensives_count.js';
 import {
     getPreparationMaxTurns,
     getRequiredForceRatio,
@@ -59,9 +60,15 @@ export type EntrenchmentLevel = 'light' | 'moderate' | 'heavy' | 'unknown';
 
 export interface AxisPrediction {
     axisId: string;
+    /** MASS-DOCTRINE-CARD (§75): the outcome, ratio and losses shown to the player are PRICED
+     *  (the attacker's firepower deficit applied, as in the launch estimate and the battle). */
     predictedOutcome: PredictedOutcome;
     forceRatio: number;
     estimatedCasualties: number;
+    /** The commander's own by-mass ratio (no fire comparison), which his go/no-go reads. */
+    forceRatioByMass: number;
+    /** The attacker's firepower deficit multiplier on this axis (1 = no deficit). */
+    firepowerDeficitMult: number;
     /** Defender combat power (rounded) for G-2 raw intel “defense strength” column. */
     defenderPower: number;
     terrain: TerrainType;
@@ -84,7 +91,10 @@ export interface CommanderAssessmentText {
 
 export interface OperationPredictionResponse {
     overall: {
+        /** Priced (MASS-DOCTRINE-CARD, §75). */
         forceRatio: number;
+        /** By mass: the forecast the commander's recommendation reads. */
+        forceRatioByMass: number;
         intelConfidence: number;
         supplyReadiness: number;
         totalEstimatedCasualties: number;
@@ -122,6 +132,11 @@ function classifyEntrenchment(level: number): EntrenchmentLevel {
  * Delegates to the existing `predictCombatOutcome` from combat_predictor.ts,
  * then maps the result into the AxisPrediction shape for the UI.
  *
+ * MASS-DOCTRINE-CARD (rulings §75, Fable consult 14 appendix B): `firePricing` is explicit,
+ * with no default. `'priced'` gives the numbers the player is shown; `'by_mass'` gives the
+ * commander's doctrine forecast, which his recommendation reads. `forceRatioByMass` always
+ * comes from a by-mass forecast.
+ *
  * Returns null if the axis has no brigades or no objectives.
  */
 export function predictAxisOutcome(
@@ -130,6 +145,7 @@ export function predictAxisOutcome(
     adjacency: Map<Osid, Osid[]>,
     reverseMap: OperationalToCanonicalReverseMap,
     terrainCache: Record<string, number>,
+    firePricing: AttackFirePricing,
     supplyStateByOsid?: SupplyStateByOsidReport | null,
     osidPopulationMap?: OsidPopulationMap | null,
     slopeByOsid?: Record<string, number> | null,
@@ -141,7 +157,8 @@ export function predictAxisOutcome(
     const primaryBrigade = axis.brigadeIds[0]!;
     const additionalAttackers = axis.brigadeIds.slice(1);
 
-    const prediction = predictCombatOutcome(
+    const forecast = (pricing: AttackFirePricing): CombatPrediction | null => predictCombatOutcome(
+        pricing,
         state,
         primaryBrigade,
         targetOsid,
@@ -155,6 +172,8 @@ export function predictAxisOutcome(
         slopeByOsid,
         ethnicComposition,
     );
+    const prediction = forecast(firePricing);
+    const byMass = firePricing === 'by_mass' ? prediction : forecast('by_mass');
 
     if (!prediction) {
         return {
@@ -162,6 +181,8 @@ export function predictAxisOutcome(
             predictedOutcome: 'stalemate',
             forceRatio: 0,
             estimatedCasualties: 0,
+            forceRatioByMass: byMass?.power_ratio ?? 0,
+            firepowerDeficitMult: 1,
             defenderPower: 0,
             terrain: classifyTerrain(terrainCache[targetOsid] ?? 1.0),
             entrenchment: 'unknown',
@@ -175,6 +196,8 @@ export function predictAxisOutcome(
         predictedOutcome: prediction.predicted_outcome as PredictedOutcome,
         forceRatio: prediction.power_ratio,
         estimatedCasualties: prediction.expected_attacker_casualties,
+        forceRatioByMass: byMass?.power_ratio ?? 0,
+        firepowerDeficitMult: prediction.firepower_deficit_mult,
         defenderPower: Math.round(prediction.defender_power),
         terrain: classifyTerrain(prediction.defender_terrain_mult),
         entrenchment: classifyEntrenchment(prediction.defender_entrenchment),
@@ -334,7 +357,7 @@ export function generateCommanderAssessment(
  * All inputs are read-only — no mutation of GameState.
  */
 export function computeOperationPrediction(
-    state: GameState,
+    snapshot: GameState,
     request: OperationPredictionRequest,
     adjacency: Map<Osid, Osid[]>,
     reverseMap: OperationalToCanonicalReverseMap,
@@ -344,21 +367,36 @@ export function computeOperationPrediction(
     slopeByOsid?: Record<string, number> | null,
     ethnicComposition?: OsidEthnicComposition | null,
 ): OperationPredictionResponse {
+    // FRESH-COUNT (rulings §75): a between-turn forecast reads the multi-axis count derived
+    // from this snapshot, not last turn's value or none after a load. The snapshot is not mutated.
+    const state = withFreshActiveOffensivesCount(snapshot);
+    // MASS-DOCTRINE-CARD (rulings §75): the player is shown the PRICED forecast; the
+    // commander's recommendation reads the BY-MASS forecast (his doctrine), so
+    // `forced_over_objection` is set in the same cases as before and no played state moves.
     const axisPredictions: AxisPrediction[] = [];
+    const byMassAxisPredictions: AxisPrediction[] = [];
     for (const axis of request.axes) {
         const pred = predictAxisOutcome(
-            state, axis, adjacency, reverseMap, terrainCache,
+            state, axis, adjacency, reverseMap, terrainCache, 'priced',
             supplyStateByOsid, osidPopulationMap, slopeByOsid, ethnicComposition,
         );
-        if (pred) {
+        const byMassPred = predictAxisOutcome(
+            state, axis, adjacency, reverseMap, terrainCache, 'by_mass',
+            supplyStateByOsid, osidPopulationMap, slopeByOsid, ethnicComposition,
+        );
+        if (pred && byMassPred) {
             // Reserve-based supply readiness retired 2026-11-17 (Fable consult 6).
             axisPredictions.push(pred);
+            byMassAxisPredictions.push(byMassPred);
         }
     }
 
     const totalCasualties = axisPredictions.reduce((s, a) => s + a.estimatedCasualties, 0);
+    const byMassCasualties = byMassAxisPredictions.reduce((s, a) => s + a.estimatedCasualties, 0);
     const avgForceRatio = axisPredictions.length > 0
         ? axisPredictions.reduce((s, a) => s + a.forceRatio, 0) / axisPredictions.length : 0;
+    const avgForceRatioByMass = byMassAxisPredictions.length > 0
+        ? byMassAxisPredictions.reduce((s, a) => s + a.forceRatio, 0) / byMassAxisPredictions.length : 0;
     const avgIntel = axisPredictions.length > 0
         ? axisPredictions.reduce((s, a) => s + a.intelConfidence, 0) / axisPredictions.length : 0;
     const avgSupply = axisPredictions.length > 0
@@ -388,13 +426,14 @@ export function computeOperationPrediction(
 
     const cmdAssessment = generateCommanderAssessment(
         commanderProfile,
-        { forceRatio: avgForceRatio, intelConfidence: avgIntel, supplyReadiness: avgSupply, totalCasualties },
-        axisPredictions,
+        { forceRatio: avgForceRatioByMass, intelConfidence: avgIntel, supplyReadiness: avgSupply, totalCasualties: byMassCasualties },
+        byMassAxisPredictions,
     );
 
     return {
         overall: {
             forceRatio: avgForceRatio,
+            forceRatioByMass: avgForceRatioByMass,
             intelConfidence: avgIntel,
             supplyReadiness: avgSupply,
             totalEstimatedCasualties: totalCasualties,

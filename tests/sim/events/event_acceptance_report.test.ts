@@ -75,7 +75,6 @@ const EXPECTED_PACKET_2B_DEFAULTS = new Map([
 
 const EXPECTED_PACKET_3_DEFAULTS = new Map([
     ['os_rbih_tactical_acceptance_1993', 'reject_via_assembly'],
-    ['csq_patron_recovery_offer', 'accept_recovery'],
 ]);
 
 const EXPECTED_PACKET_4_DEFAULTS = new Map([
@@ -334,7 +333,6 @@ describe('event acceptance diagnostic report', () => {
             'dayton_talks_begin_1995',
             'hrhb_dayton_acceptance_1995',
             'rs_dayton_acceptance_1995',
-            'csq_patron_recovery_offer',
         ]);
         expect(report.summary.acceptance_status).toBe('NOT_READY');
         expect(report.summary.full_catalog_accepted).toBe(false);
@@ -423,7 +421,6 @@ describe('event acceptance diagnostic report', () => {
         expect(defaultBlockedIds).toEqual(expect.arrayContaining([
             'srebrenica_demilitarization_1993',
             'karadzic_mladic_split_1995',
-            'csq_separate_peace_overture',
             'csq_tripartite_federation_overture',
         ]));
         for (const id of defaultBlockedIds) {

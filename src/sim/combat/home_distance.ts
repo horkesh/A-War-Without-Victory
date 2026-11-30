@@ -10,6 +10,8 @@
  */
 
 import type { Osid } from './osid_adjacency.js';
+import type { GameState } from '../../state/game_state.js';
+import { strictCompare } from '../../state/validateGameState.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Constants
@@ -146,4 +148,20 @@ export function buildHomeDistanceCache(
         cache[fid] = Number.isFinite(dist) ? dist : HOME_DISTANCE_UNREACHABLE_HOPS;
     }
     return cache;
+}
+
+/**
+ * Derive the transient `home_distance_cache` on `state` from the full OSID adjacency (the same
+ * `buildOsidAdjacency(edges)` map the war phase's pre-combat spatial context holds) and the current
+ * placements. The one writer of the field: the war phase calls it before each consumer, and the
+ * desktop load path calls it before its ratings (HOME-DISTANCE-FRESH, ruling §100). War phase only.
+ */
+export function refreshHomeDistanceCacheOnState(state: GameState, adjacency: Map<Osid, Osid[]>): void {
+    if (state.meta.phase !== 'war') return;
+    const formations = state.military.formations ?? {};
+    state.military.home_distance_cache = buildHomeDistanceCache(
+        formations,
+        adjacency,
+        Object.keys(formations).sort(strictCompare),
+    );
 }

@@ -80,24 +80,9 @@ describe('historical defaults carry a visible source line', () => {
         }
     });
 
-    it('the Patron Recovery Offer says it is a game construct, with no invented offer or "Patriarch Paper"', () => {
-        const def = byId('csq_patron_recovery_offer');
-        const en = resolveEventSourceLine(def, 'en') ?? '';
-        const bcs = resolveEventSourceLine(def, 'bcs') ?? '';
-        expect(en).toMatch(/^Not a documented offer: a game construct/);
-        expect(bcs).toMatch(/^Nije dokumentirana ponuda, nego konstrukcija igre/);
-        expect(en).toMatch(/29 August 1995.*para\. 424/);
-        expect(bcs).toMatch(/29\. augusta 1995.*par\. 424/);
-        expect(bcs).toContain('rukovodstvo u Palama');
-        for (const line of [en, bcs]) {
-            expect(line).not.toMatch(/Patriarch|Patrijarh|30 August|30\. august|4985|§/i);
-        }
-    });
-
     it('no source line reads like developer text', () => {
         const developerText = /\b(LANE-|lane |worksheet|docs\/|\.md\b|\.json\b|design_counterfactual|memory\/|packet)\b/i;
         for (const id of [
-            'csq_patron_recovery_offer',
             'gornji_vakuf_clashes_1993',
             'hrhb_1992_graz_cooperation_collapse',
             'rbih_late_war_offensive_1995',

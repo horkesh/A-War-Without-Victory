@@ -1,0 +1,125 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+// Orchestrator rulings §83, §84 and §89 (2026-11-28). DRINA fix 1 was released ONCE on the
+// historical run's G3 and tripwire reds, recorded as dated EXPECTED-RED entries in the one shared
+// list (shape { gate, mode, cell, turn, recorded, ruling, row }), owned by the open engine row
+// FARZ-NEVER-LAUNCHES (§81). §89: the list describes main exactly, so each PR's list equals what its
+// own merge pair fires. SOLE-DEFENDER-STRIP's pair fires G3 on Gornja Bočinja only (the same row,
+// the same mechanism, a strict subset), so G3 is re-recorded to that cell and the two unfired w188
+// entries are deleted. Matching is exact and historical only. Entries print RED-EXPECTED, never
+// green, and an entry that does not fire is reported unused.
+// EXPIRY: the PR that resolves §81 deletes them.
+// §97 (2026-11-29): the tripwire's early count leg (TRIP_EARLY) retired, with its release history
+// (§67, §84, §94). TRIP_EARLY is no longer an expectable leg, and an entry naming it is rejected.
+// ERC-3 + DLNR (2026-11-29; §89, §105): the stack's pair attacks all four Farz cells in the
+// historical run, so the G3 entry does not fire and is DELETED. The list is empty. The matching
+// tests below keep their force by passing the deleted record as an explicit fixture.
+const require = createRequire(import.meta.url);
+const gate = require('../tools/lib/farz_objective_gate.cjs');
+
+const DONJA = 'op:maglaj:donja_bocinja_2';
+const GORNJA = 'op:maglaj:gornja_bocinja';
+const VOZUCA = 'op:zavidovici:vozuca_2';
+const SPRECA = 'op:lukavac:brijesnica_donja_2';
+const fail = (osid: string, reason = 'neither_attacked_nor_taken') => ({ name: osid, osid, ok: false, reason });
+const pass = (osid: string) => ({ name: osid, osid, ok: true, reason: 'attacked', attack_turn: 180 });
+const held = (...cells: string[]) => cells.map((cell) => ({ cell, turn: 188 }));
+const meta = { recorded: '2026-11-28', ruling: '§83/§89', row: 'FARZ-NEVER-LAUNCHES' };
+// The deleted §83/§89 record, as a fixture: one G3 entry, historical only, in the shared shape.
+const SDS_RECORD = Object.freeze([Object.freeze({ gate: 'G3', mode: 'historical', cell: GORNJA, turn: 177, ...meta })]);
+// SDS's pair (sds3): Vozuća taken t178, Donja Bočinja taken t182, Gornja Bočinja neither; tripwire within bounds.
+const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed({
+    mode: 'historical',
+    livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)],
+    trippedLegs: [],
+    legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) },
+    expected: SDS_RECORD,
+    ...over,
+});
+
+describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
+    it('is empty after the stack deletes the unfired G3 entry (§89 exact-main rule, §105)', () => {
+        expect(gate.EXPECTED_RED).toEqual([]);
+        expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
+        expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
+        // With the list empty, the SDS shape stays red on G3: nothing is released by default.
+        const bare = gate.splitFarzExpectedRed({
+            mode: 'historical',
+            livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)],
+            trippedLegs: [],
+            legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) },
+        });
+        expect(bare.g3.expected).toBe(false);
+        expect(bare.unused).toEqual([]);
+        // §89: no tripwire entries remain; §97 retired the early leg, so no TRIP_EARLY entry can exist.
+        expect(gate.expectedRedFor('TRIP_HELD_188', 'historical')).toEqual([]);
+        expect(gate.expectedRedFor('TRIP_EARLY', 'emergent')).toEqual([]);
+        expect(gate.expectedRedFor('TRIP_EARLY', 'historical')).toEqual([]);
+    });
+
+    it('a record matching the historical case exactly is red-expected on G3, and nothing else is used', () => {
+        const s = theSds();
+        expect(s.g3.expected).toBe(true);
+        expect(s.g3.entries.map((x: { cell: string }) => x.cell)).toEqual([GORNJA]);
+        expect(s.trip.expected).toBe(false);
+        expect(s.unused).toEqual([]);
+    });
+
+    it('the emergent run never matches and has no entries', () => {
+        const s = theSds({ mode: 'emergent' });
+        expect(s.g3.expected).toBe(false);
+        expect(s.trip.expected).toBe(false);
+        expect(s.unused).toEqual([]);
+    });
+
+    it('a different or larger G3 cell set stays red (widening needs a ruling, §89)', () => {
+        expect(theSds({ livenessRows: [fail(DONJA), fail(GORNJA)] }).g3.expected).toBe(false);
+        expect(theSds({ livenessRows: [fail(DONJA), pass(GORNJA)] }).g3.expected).toBe(false);
+        expect(theSds({ livenessRows: [fail(VOZUCA), fail(GORNJA)] }).g3.expected).toBe(false);
+    });
+
+    it('any tripped leg stays tripped: no tripwire entries remain', () => {
+        for (const legs of [['TRIP_HELD_188'], ['TRIP_STOP'], ['TRIP_ANCHORS']]) {
+            expect(theSds({ trippedLegs: legs, legCells: { TRIP_HELD_188: held(VOZUCA) } }).trip.expected).toBe(false);
+        }
+    });
+
+    it('§97: TRIP_EARLY is not an expectable leg, and an entry naming it is rejected in either mode', () => {
+        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_HELD_188']);
+        for (const mode of ['historical', 'emergent']) {
+            const early = [{ gate: 'TRIP_EARLY', mode, cell: DONJA, turn: 115, ...meta }];
+            expect(() => gate.splitFarzExpectedRed({
+                mode, livenessRows: [], trippedLegs: [], legCells: { TRIP_HELD_188: [] }, expected: early,
+            })).toThrow(/not an expectable gate/);
+            expect(() => gate.splitG1ExpectedRed([], { mode, expected: early })).toThrow(/not an expectable gate/);
+        }
+    });
+
+    it('trippedLegIds names the same legs receiptTripwire trips', () => {
+        const anchors = { known: true, passed: 31, total: 31, failed: [] };
+        expect(gate.trippedLegIds({ stoppingCells: [], farzCellsAt188: 2, anchors })).toEqual(['TRIP_HELD_188']);
+        expect(gate.trippedLegIds({ stoppingCells: [1, 2, 3, 4], farzCellsAt188: 4, anchors: { known: false } }))
+            .toEqual(['TRIP_STOP', 'TRIP_ANCHORS']);
+        expect(gate.receiptTripwire({ stoppingCells: [], farzCellsAt188: 2, anchors })).toHaveLength(1);
+    });
+
+    it('an entry that does not fire is reported unused', () => {
+        const s = theSds({ livenessRows: [pass(DONJA), pass(GORNJA)] });
+        expect(s.g3.expected).toBe(false);
+        expect(s.trip.expected).toBe(false);
+        expect(s.unused.map((x: { cell: string }) => x.cell)).toEqual([GORNJA]);
+    });
+
+    it('the verify tool releases G3 and the tripwire only on the exact match and never prints them as a pass', () => {
+        const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
+        expect(src).toMatch(/const farzX = splitFarzExpectedRed\(\{/);
+        expect(src).toMatch(/trippedLegs: trippedLegIds\(\{ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors \}\)/);
+        expect(src).toMatch(/if \(!liveness\.ok && !farzX\.g3\.expected\) farzGateBroken\+\+;/);
+        expect(src).toMatch(/const tripped = trips\.length > 0 && !farzX\.trip\.expected && FARZ_GUARD_ENFORCED;/);
+        expect(src).toMatch(/RED-EXPECTED \$\{r\.reason\}[^\n]*NOT green/);
+        expect(src).toMatch(/RED-EXPECTED: \$\{t\}[^\n]*NOT within bounds/);
+        expect(src).toMatch(/tripwire'\]\.filter\(Boolean\)\.join\(' \+ '\)\} RED-EXPECTED, owned by[^\n]*NOT green/);
+    });
+});

@@ -154,6 +154,22 @@ describe('FARZ-END: completion reopens when a credited objective is lost', () =>
         expect(armyHq.recovery_started_turn).toBeUndefined();
     });
 
+    it('RECOVERY-ROSTER (§88): the reopen keeps the first execution stamp, and backfills a missing one', () => {
+        const stamped = farzOperation({ planning_phase_started_turn: 28, execution_started_turn: 31 } as Partial<CorpsOperation>);
+        const stampedState = makeState(stamped, { [A]: 'RS', [B]: 'RBiH' });
+        advanceSectorOffensives(stampedState, null);
+        expect(stamped.phase).toBe('execution');
+        expect(stamped.phase_started_turn).toBe(41);
+        expect(stamped.execution_started_turn).toBe(31);
+
+        // An old save's recovering op that executed before the field existed: the reopen stamps it.
+        const legacy = farzOperation({ planning_phase_started_turn: 28 } as Partial<CorpsOperation>);
+        const legacyState = makeState(legacy, { [A]: 'RS', [B]: 'RBiH' });
+        advanceSectorOffensives(legacyState, null);
+        expect(legacy.phase).toBe('execution');
+        expect(legacy.execution_started_turn).toBe(41);
+    });
+
     it('(2) a loss in the same turn as completion reopens instead of completing', () => {
         const op = farzOperation({
             phase: 'execution',

@@ -815,7 +815,9 @@ test('inventory documents conditional consequence rows as design counterfactuals
     // not stock): csq_black_market_supply_route, csq_arms_pipeline_disrupted (+_RBiH, _HRHB),
     // csq_supply_corridor_chronic_strain (+_RS, _HRHB, _RBiH), csq_winter_supply_attrition (+_RBiH,
     // _HRHB, _RS), csq_spring_thaw_supply_recovery_RBiH/_RS/_HRHB, csq_grain_corridor_reopened (+_RS, _HRHB).
-    assert.strictEqual(claims.length, 483);
+    // 254: -229 for the 54 design-counterfactual events retired by DEAD-FLAGS (rulings §62.2, §102; triggers
+    // gated on event flags nothing writes, so they could never fire).
+    assert.strictEqual(claims.length, 254);
     assert.strictEqual(claims.every((claim: { status: string }) => (
         claim.status === 'documented'
     )), true);

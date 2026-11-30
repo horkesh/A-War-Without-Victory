@@ -19,8 +19,6 @@ const ALL_EVENTS: EventDefinition[] = loadEventDefinitions(0);
 // csq_winter_supply_attrition_RS retired 2026-11-17 (supply is connection, not stock).
 const WAVE_18_IDS = [
     'csq_third_party_arms_channel_HRHB',
-    'csq_captured_equipment_windfall_HRHB',
-    'csq_doctrine_drift_RS',
 ];
 
 function getEvent(id: string): EventDefinition {
@@ -155,56 +153,7 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-18', () => {
         expect(buildCostLedger(fires).annotations?.find((a) => a.tag === 'third_party_arms_channel_HRHB')).toBeTruthy();
     });
 
-    it('csq_captured_equipment_windfall_HRHB: predicate and morale uplift', () => {
-        const def = getEvent('csq_captured_equipment_windfall_HRHB');
-        const turn_summaries = [
-            { turn: 75, territory_snapshot: { RBiH: 0.31, RS: 0.50, HRHB: 0.19 } },
-            { turn: 74, territory_snapshot: { RBiH: 0.32, RS: 0.49, HRHB: 0.19 } },
-            { turn: 73, territory_snapshot: { RBiH: 0.33, RS: 0.48, HRHB: 0.19 } },
-            { turn: 72, territory_snapshot: { RBiH: 0.34, RS: 0.47, HRHB: 0.19 } },
-            { turn: 71, territory_snapshot: { RBiH: 0.34, RS: 0.47, HRHB: 0.19 } },
-            { turn: 70, territory_snapshot: { RBiH: 0.35, RS: 0.46, HRHB: 0.19 } },
-        ];
-        const fires = baseState(75, { turn_summaries });
-        fires.military.formations = hrhbFormation(50);
-        fires.military.event_flags = { major_operation_success_HRHB: 1 };
-        expect(evaluateCondition(def.trigger.condition!, fires)).toBe(true);
-
-        const lapsed = baseState(75, { turn_summaries });
-        lapsed.military.formations = hrhbFormation(50);
-        expect(evaluateCondition(def.trigger.condition!, lapsed)).toBe(false);
-
-        const before = fires.military.formations.h_b1.morale ?? 0;
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.h_b1.morale).toBeGreaterThan(before);
-        expect(buildCostLedger(fires).annotations?.find((a) => a.tag === 'captured_equipment_windfall_HRHB')).toBeTruthy();
-    });
-
     // csq_winter_supply_attrition_RS: retired 2026-11-17 (supply is connection, not stock)
-
-    it('csq_doctrine_drift_RS: predicate and late-war institutional drag', () => {
-        const def = getEvent('csq_doctrine_drift_RS');
-        const fires = baseState(105);
-        fires.military.formations = rsFormation(40, 60);
-        fires.military.event_flags = {
-            corps_reorganization_active_RS: 1,
-            war_exhaustion_x100_RS: 75,
-        };
-        expect(evaluateCondition(def.trigger.condition!, fires)).toBe(true);
-
-        const lapsed = baseState(105);
-        lapsed.military.formations = rsFormation(50, 60);
-        lapsed.military.event_flags = {
-            corps_reorganization_active_RS: 1,
-            war_exhaustion_x100_RS: 75,
-        };
-        expect(evaluateCondition(def.trigger.condition!, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.formations.rs_b1.cohesion).toBe(57);
-        expect(fires.military.recruitment_modifiers?.some((m) => m.faction === 'RS' && m.pool_multiplier === 0.94)).toBe(true);
-        expect(buildCostLedger(fires).annotations?.find((a) => a.tag === 'doctrine_drift_RS')).toBeTruthy();
-    });
 
     it('Wave 18 authoring stays within existing event substrate', () => {
         const allowedConditions = new Set([

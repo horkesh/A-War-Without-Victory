@@ -501,19 +501,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 minimum_staged_brigades: 1,
                 minimum_forward_brigades: 1,
             },
-            {
-                axis_id: 'foca_southern_flank',
-                name: 'Foča Southern Flank',
-                brigades: [
-                    'rs_1st_birac',
-                    'rs_1st_zvornik',
-                    'rs_1st_milii',
-                ],
-                objectives: ['op:foca:donje_zesce'],
-                staging_osid: 'op:foca:izbisno',
-                minimum_staged_brigades: 2,
-                minimum_forward_brigades: 2,
-            },
+            // No Foča axis (ruling §79). BB2 p0478-0480 (Annex 49) gives Zvezda's
+            // Foča/Čajniče side to the Herzegovina Corps (Lakićević's group), and
+            // BB2 p0494/p0496 keep the 1st Birač and 1st Milići on home ground in 1994.
+            // A Herzegovina Corps Foča axis is a calibration-pass data check, not authored here.
         ],
     },
     {

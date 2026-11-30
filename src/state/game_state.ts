@@ -116,7 +116,12 @@ export interface BrigadePostureOrder {
 export type BrigadeMovementStatus = 'deployed' | 'packing' | 'in_transit' | 'unpacking';
 
 /** Authority that created a brigade movement record. Untagged legacy records are protected. */
-export type BrigadeMovementOwner = 'bot_discretionary' | 'authored_preplanned';
+/**
+ * `sole_defender_return` (SOLE-DEFENDER-STRIP, rulings §82, §90): the post-operation return of a drawn
+ * sole defender to the cell it left. The routine march correction (T3/T6) exempts it; every other
+ * reader treats it like an untagged record. Optional-persisted: an old save never carries it.
+ */
+export type BrigadeMovementOwner = 'bot_discretionary' | 'authored_preplanned' | 'sole_defender_return';
 
 /** Deployment posture action staged by UI/IPC. */
 export type BrigadeDeployAction = 'deploy' | 'undeploy';
@@ -531,6 +536,9 @@ export interface AxisOrderGenerationDetail {
     threshold: string | null;
     predicted_outcome: string | null;
     power_ratio: number | null;
+    /** The attacker's firepower deficit the battle would apply (1 = none). `power_ratio`
+     *  is by mass and leaves it out (MASS-DOCTRINE, rulings §75). Null when no forecast. */
+    firepower_deficit_mult: number | null;
     concentrated_outcome: string | null;
     decision:
         | 'objective_missing_or_friendly'
@@ -633,6 +641,17 @@ export interface CorpsOperation {
      * Optional; absent until the first demotion.
      */
     launch_demotion_count?: number;
+    /**
+     * RECOVERY-ROSTER (ruling §88). The turn this operation first entered execution, stamped only
+     * if absent by `markOperationExecuting` (all four execution writers call it) and deleted by
+     * `confirmLaunchedOperationOrders` when a same-turn launch is demoted or ended
+     * `zero_eligible_axis`. A recovering operation without it went from planning straight to
+     * recovery, so its participants never left the line and stay on their own sector's defence
+     * roster (`isStandingOgDefenseBrigadeAvailable`). Optional: an old save without it reads as
+     * "never executed". A pure function of the turn; no wall-clock.
+     * @persistence optional-persisted
+     */
+    execution_started_turn?: number;
     target_settlements?: SettlementId[];
     participating_brigades: FormationId[];
     // --- Multi-axis structure (standard for all operations) ---
@@ -794,6 +813,21 @@ export interface CorpsOperation {
     active_probe?: OperationActiveProbe;
     /** Ownership link for a subordinate probe created by an opted-in planning parent. */
     preparation_probe_link?: PreparationProbeLink;
+    /**
+     * SOLE-DEFENDER-STRIP (rulings §80, §82): brigade id -> the OSID it stood on when this
+     * operation drew it although it was the last own brigade on that enemy-adjacent own cell
+     * (a floor re-admission, or the exempt phased-axis handoff brigade). Written once, at spawn
+     * (`spawnCorpsOperationFromOpportunity`), as a pure function of state at spawn; read once, at
+     * operation end (`issuePostOperationReturnMarches`), which sends each listed brigade back to
+     * that cell or the nearest vacant enemy-adjacent cell of its own sector. Nothing else reads it.
+     * Keys are sorted (strictCompare) when written and iterated in strictCompare order.
+     * Omitted when empty, so operations that drew no sole defender stay byte-identical.
+     * An old save without it means no return for that operation.
+     * The finished-op copy in `CorpsCommandState.last_completed_operation` keeps the field; it is
+     * inert there (nothing reads it), per ruling §84.
+     * @persistence optional-persisted
+     */
+    drawn_sole_defender_cells?: Record<FormationId, string>;
 
     // --- AAR accumulator fields (populated during lifecycle) ---
     /** Per-turn log entries for the operation AAR. */
@@ -1036,10 +1070,20 @@ export interface CorpsDirective {
         brigade_id: string;
         to_sector_id: string;
         /**
-         * Set on an empty-sector relief reassignment (computeEmptySectorReliefReassignments). Its
-         * march releases a dug-in donor, like an operation-authorized order (package P2 step 1).
+         * Set on a relief march the corps commander has committed: an empty-sector relief
+         * (computeEmptySectorReliefReassignments) or a home-sector recall of a displaced brigade
+         * (computeHomeSectorReliefReassignments, DISPLACED-LINE-NO-RETURN, ruling §90). Its march
+         * releases a dug-in donor, like an operation-authorized order (package P2 step 1).
          */
         empty_sector_relief?: true;
+        /**
+         * DISPLACED-LINE-NO-RETURN (rulings §90, §99 (j), §100): set, with `empty_sector_relief`, on
+         * a home-sector recall. Its target is derived from the brigade at every consumer (its corps's
+         * front cells in its home municipality, `homeRecallTargetOsids`), so `to_sector_id` is NOT
+         * read for it: sector ids are re-numbered after corps orders. Optional; absent on every
+         * other entry and in older saves (no recall then).
+         */
+        home_recall?: true;
     }>;
 }
 
@@ -3332,9 +3376,10 @@ home_distance_cache?: Record<string, number>;
 /** Fall-1995 mechanic E-A3 (multi-axis simultaneity penalty): count of active
  *  enemy offensive CorpsOperations (phase==='execution') whose objectives
  *  include at least one OSID currently controlled by this defender corps's
- *  faction. Built turn-start in `war_phases.ts` before combat resolution;
+ *  faction. Derived from state before every war step (`runNamedPhase`) and by
+ *  between-turn forecast readers (`active_offensives_count.ts`, FRESH-COUNT §75);
  *  read in `combat_math.ts` `computeDefenderPowerBreakdown`. Keyed by defender
- *  corps FormationId. Derived each turn (transient cache; safe to drop). @persistence derived/transient */
+ *  corps FormationId. Transient: never saved, safe to drop. @persistence derived/transient */
 active_offensives_against_corps?: Record<FormationId, number>;
 /** Player-issued permanent sector assignments. Overrides bot assignment in classifyBrigadesByTerritory.
  *  Keyed by brigadeId → sector_id. Persists until manually cleared. */

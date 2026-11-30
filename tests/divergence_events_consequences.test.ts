@@ -94,7 +94,6 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
             'csq_alliance_holds_past_w35',
             'csq_paramilitary_authorization_refused',
             'csq_enclave_held_alt_intervention',
-            'csq_patron_pressure_resisted_streak',
             'csq_early_peace_acceptance_w120',
             'csq_force_quality_inversion',
         ];
@@ -163,8 +162,16 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
     it('csq_enclave_held_alt_intervention: predicate + cost_ledger_annotation', () => {
         const def = getEvent('csq_enclave_held_alt_intervention');
         const cond = def.trigger.condition!;
-        const fires = baseState(145, {
+        // ZEPA-ALT-PREFIRE (ruling §60): autumn 1995 (t186), and the three enclave towns held.
+        const held = {
+            'op:srebrenica:srebrenica_2': 'RBiH',
+            'op:rogatica:zepa_2': 'RBiH',
+            'op:gorazde:gorazde_2': 'RBiH',
+        };
+        const fires = baseState(186, {
+            military: { event_flags: { srebrenica_enclave_formed: true } },
             political: {
+                political_controllers: held,
                 enclave_resilience: {
                     srebrenica: { resilience: 0.35, isolation_turns: 0, hardening_active: false },
                     zepa: 0.40,
@@ -173,32 +180,26 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
             },
         });
         expect(evaluateCondition(cond, fires)).toBe(true);
-        const lapsed = baseState(145, {
+        const lapsed = baseState(186, {
+            military: { event_flags: { srebrenica_enclave_formed: true } },
             political: {
+                political_controllers: held,
                 enclave_resilience: { srebrenica: 0.10, zepa: 0.10, gorazde: 0.10 },
             },
         });
         expect(evaluateCondition(cond, lapsed)).toBe(false);
+        const lost = baseState(186, {
+            military: { event_flags: { srebrenica_enclave_formed: true } },
+            political: {
+                political_controllers: { ...held, 'op:gorazde:gorazde_2': 'RS' },
+                enclave_resilience: { srebrenica: 0.50, zepa: 0.50, gorazde: 0.50 },
+            },
+        });
+        expect(evaluateCondition(cond, lost)).toBe(false);
         applyEventEffects(fires, effectsOf(def));
         expect(fires.military.cost_ledger_annotations?.[0]?.tag).toBe('un_safe_areas_intact');
         const ledger = buildCostLedger(fires);
         expect(ledger.annotations?.find(a => a.tag === 'un_safe_areas_intact')).toBeTruthy();
-    });
-
-    // ── 4. csq_patron_pressure_resisted_streak ─────────────────────────────
-    it('csq_patron_pressure_resisted_streak: flag_at_least + patron_pressure + recruitment_modifier', () => {
-        const def = getEvent('csq_patron_pressure_resisted_streak');
-        const cond: EventCondition = def.trigger.condition!;
-        const fires = baseState(15);
-        fires.military.event_flags = { patron_resist_streak: 3 };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-        const lapsed = baseState(15);
-        lapsed.military.event_flags = { patron_resist_streak: 2 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-        applyEventEffects(fires, effectsOf(def));
-        const supportLevel = (fires.military.negotiation?.patron_relationships?.RS as any)?.support_level;
-        expect(supportLevel).toBeLessThanOrEqual(70 - 15 + 0.0001);
-        expect(fires.military.recruitment_modifiers?.some(m => m.faction === 'RS' && m.pool_multiplier === 0.85)).toBe(true);
     });
 
     // ── 5. csq_early_peace_acceptance_w120 ─────────────────────────────────
@@ -210,7 +211,7 @@ describe('LANE-NIGHTSHIFT-ROUND2: divergence event seeds', () => {
         for (let i = 0; i < 60; i++) baselineCtl[`op:m:o${i}`] = 'RS';
         for (let i = 60; i < 100; i++) baselineCtl[`op:m:o${i}`] = 'RBiH';
         const fires = baseState(100, { political: { political_controllers: baselineCtl } });
-        fires.military.event_flags = { peace_plan_accepted: true };
+        fires.military.event_flags = { war_ended_early: true };
         expect(evaluateCondition(cond, fires)).toBe(true);
         const lapsed = baseState(100, { political: { political_controllers: baselineCtl } });
         // Missing peace flag

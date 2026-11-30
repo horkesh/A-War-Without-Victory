@@ -177,10 +177,17 @@ function checkFarzObjectiveCaptures({ cells, at188, events, battleById, aars, co
 
 const JOINT_CORPS = ['arbih_2nd_corps', 'arbih_3rd_corps'];
 const LATE_SCAN_START = 160;
-// P-A liveness and the early-fall row both read week 177, the week of the Farz planning order
+// P-A liveness and the early-fall shape row both read week 177, the week of the Farz planning order
 // (seats' ruling 2026-11-17; Uragan 95 ran 10-14 Sep 1995, BB1 file p.423).
 const FARZ_LIVENESS_TURN = 177;
-const TRIPWIRE_BOUNDS = Object.freeze({ maxEarlyFarzCells: 1, maxStoppingLineCells: 3, minFarzCellsAt188: 3, minAnchorsPassed: 29 });
+// §97 (2026-11-29; Fable consult 16, appendix B and Rulings (c)): the early-fall GATE. Any Farz cell
+// falling before week 144 (January 1995) fails it, in either mode; the bound is 0 cells. Falls in
+// weeks [FARZ_EARLY_GATE_BEFORE_TURN, FARZ_LIVENESS_TURN) are a recorded SHAPE row. Historian frame:
+// Ozren held through 1994; Farz is September 1995. This replaces the tripwire's early COUNT leg
+// (bound 1, TRIP_EARLY) and supersedes its release history (§67, §84, §94).
+const FARZ_EARLY_GATE_BEFORE_TURN = 144;
+const FARZ_EARLY_GATE_MAX_CELLS = 0;
+const TRIPWIRE_BOUNDS = Object.freeze({ maxStoppingLineCells: 3, minFarzCellsAt188: 3, minAnchorsPassed: 29 });
 
 const battleOperationIds = (battle) => {
   if (!battle) return [];
@@ -191,6 +198,7 @@ const battleOperationIds = (battle) => {
 };
 const munOf = (osid) => String(osid).split(':')[1];
 const distinct = (rows) => [...new Set(rows.map((r) => r.osid))].sort();
+const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * GATE (§6, not loosened): a late RBiH combat capture in the nine eastern municipalities by a
@@ -203,6 +211,113 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
     && easternMuns.includes(munOf(e.settlement_id)) && factionOf(e.attacker_brigade) === 'RBiH'
     && !(ref.apr1995[e.settlement_id] === 'RS' && ref.oct1995[e.settlement_id] === 'RBiH'))
     .map((e) => ({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade }));
+}
+
+/**
+ * EXPECTED-RED (rulings §77, §83, §84; 2026-11-28). ONE list, one shape for every gate:
+ *   { gate, mode, cell, turn, recorded, ruling, row }
+ * Each entry is a DATED record of a red that a named engine row owns. It is NOT a waiver: the
+ * report prints RED-EXPECTED, never green, and an entry that does not fire is reported as unused
+ * so a stale record stays visible. Matching is exact per gate and mode:
+ *   - 'G1':            a late ARBiH capture in the nine eastern municipalities; cell + capture turn.
+ *   - 'G3':            a Farz liveness failure; turn = FARZ_LIVENESS_TURN. G3 is red-expected only
+ *                      when the set of failing cells equals this gate's entries.
+ *   - 'TRIP_HELD_188': the tripwire's w188 leg; a Farz cell held at w188; turn = 188.
+ *   A tripwire leg is red-expected only when its cell set equals that leg's entries, and the
+ *   tripwire only when EVERY tripped leg is; the stopping-line and anchor legs never are.
+ *   No other gate is expectable (assertExpectable throws): §97 retired 'TRIP_EARLY' with the early
+ *   count leg, and the early-fall gate that replaced it (G4) has no release in either mode.
+ *
+ * History: §77's G1 entry (op:sekovici:kastijelj_2, t176, hist; DRINA-HOME-DEFENCE) EXPIRED with
+ * DRINA fix 1 (§79, §83), which ends that fall in both modes, and was deleted.
+ *
+ * The §83 entries (FARZ-NEVER-LAUNCHES, §81): with DRINA fix 1 (data only), the historical run's
+ * 3rd Corps takes Vozuća with Jelen 2 at week 178, before Farz 95 is triggered. Farz's first
+ * objective shifts to Gornja Bočinja and Farz never attacks before the ceasefire. So G3 fails on
+ * exactly the two Bočinja cells, and the w188 leg holds exactly Vozuća and Spreča.
+ * EXPIRY: the PR that resolves §81 deletes them. If §81 returns (iii), G3 goes to a ruling.
+ *
+ * §89 (2026-11-28): the list describes main exactly, so each PR's list equals what its own merge
+ * pair fires. SOLE-DEFENDER-STRIP's pair (sds3, on 9a61a19b4) fires the same row by the same
+ * mechanism on a strict subset: Slap 2 takes Donja Bočinja at t182, and Farz 95 (t179-185, zero
+ * attacks) leaves only Gornja Bočinja. So G3 is re-recorded to {Gornja Bočinja}, keeping the row
+ * and the expiry; the two w188 entries do not fire there (the tripwire is within bounds) and are
+ * deleted.
+ *
+ * ERC-3 + DLNR (2026-11-29; rulings §89, §101, §105): the stack's pair (stk2) attacks all four Farz
+ * cells at t180-185 in the historical run, so the G3 Gornja Bočinja entry does not fire, and under
+ * §89's exact-main rule it is DELETED. The list is empty; the mechanism stays for a future dated
+ * record.
+ */
+const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_HELD_188']);
+// The gates an EXPECTED_RED entry may name. The early-fall gate (G4, §97) is deliberately absent, and
+// TRIP_EARLY retired with the count leg: an entry naming either (or any unknown gate) is rejected.
+const EXPECTABLE_GATES = Object.freeze(['G1', 'G3', ...TRIP_EXPECTABLE_LEGS]);
+function assertExpectable(list) {
+  for (const x of list) {
+    if (!EXPECTABLE_GATES.includes(x && x.gate)) {
+      throw new Error(`EXPECTED_RED entry ${x && x.gate} ${x && x.cell} t${x && x.turn}: not an expectable gate `
+        + `(${EXPECTABLE_GATES.join(', ')}; §97 retired TRIP_EARLY and the early-fall gate has no release)`);
+    }
+  }
+  return list;
+}
+
+const EXPECTED_RED = Object.freeze(assertExpectable([]));
+const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
+const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
+const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
+
+/** G1 rows ({osid, turn, attacker}) split into matched / unexpected, plus this mode's unused G1 entries. */
+function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
+  assertExpectable(expected);
+  const entries = expectedRedFor('G1', mode, expected);
+  const used = new Set();
+  const matched = [];
+  const unexpected = [];
+  for (const r of rows) {
+    const i = entries.findIndex((x, k) => !used.has(k) && x.cell === r.osid && x.turn === r.turn);
+    if (i >= 0) { used.add(i); matched.push({ ...r, entry: entries[i] }); } else unexpected.push(r);
+  }
+  const unused = entries.filter((x, k) => !used.has(k));
+  return { matched, unexpected, unused };
+}
+
+/** The tripwire legs that trip, by gate id (same conditions as receiptTripwire). */
+function trippedLegIds({ stoppingCells, farzCellsAt188, anchors, bounds = TRIPWIRE_BOUNDS }) {
+  const legs = [];
+  if (stoppingCells.length > bounds.maxStoppingLineCells) legs.push('TRIP_STOP');
+  if (farzCellsAt188 < bounds.minFarzCellsAt188) legs.push('TRIP_HELD_188');
+  if (!anchors.known || anchors.passed < bounds.minAnchorsPassed) legs.push('TRIP_ANCHORS');
+  return legs;
+}
+
+/**
+ * G3 and the tripwire against EXPECTED_RED. `legCells` gives each expectable leg's actual cells as
+ * {cell, turn}: TRIP_HELD_188 = each Farz cell held at w188 at turn 188. Returns { g3, trip, unused };
+ * g3/trip carry { expected, entries }, true only on an exact match. An entry naming a gate that is
+ * not expectable (TRIP_EARLY, G4, anything unknown) throws.
+ */
+function splitFarzExpectedRed({ mode, livenessRows, trippedLegs, legCells, expected = EXPECTED_RED }) {
+  assertExpectable(expected);
+  const unused = [];
+  const g3Entries = expectedRedFor('G3', mode, expected);
+  const failing = livenessRows.filter((r) => !r.ok).map((r) => ({ cell: r.osid, turn: FARZ_LIVENESS_TURN }));
+  const g3Hit = failing.length > 0 && g3Entries.length > 0 && cellTurnKey(failing) === cellTurnKey(g3Entries);
+  if (!g3Hit) unused.push(...g3Entries);
+  const legHit = {};
+  for (const leg of TRIP_EXPECTABLE_LEGS) {
+    const entries = expectedRedFor(leg, mode, expected);
+    legHit[leg] = trippedLegs.includes(leg) && entries.length > 0 && cellTurnKey(legCells[leg] ?? []) === cellTurnKey(entries);
+    if (!legHit[leg]) unused.push(...entries);
+  }
+  const tripHit = trippedLegs.length > 0 && trippedLegs.every((leg) => legHit[leg] === true);
+  const tripEntries = tripHit ? trippedLegs.flatMap((leg) => expectedRedFor(leg, mode, expected)) : [];
+  return {
+    g3: { expected: g3Hit, entries: g3Hit ? g3Entries : [] },
+    trip: { expected: tripHit, entries: tripEntries },
+    unused,
+  };
 }
 
 /**
@@ -261,12 +376,74 @@ function farzLivenessGate({ cells, stateAt, farz, battles, events, battleById, w
   return { started, roster, rows, ok: rows.every((r) => r.ok) };
 }
 
-/** SHAPE: an RBiH capture of a Farz cell before week 177, from week 0, any mechanism. */
-function earlyFarzFalls({ cells, events, battleById, before = FARZ_LIVENESS_TURN }) {
+/**
+ * An RBiH capture of a Farz cell in weeks [from, before), any mechanism, as
+ * { osid, turn, attacker, mechanism, operation_ids }, sorted by week, then cell, then attacker.
+ */
+function earlyFarzFalls({ cells, events, battleById, from = 0, before = FARZ_LIVENESS_TURN }) {
   const farzCells = cells.map(([, osid]) => osid);
-  return events.filter((e) => e.to === 'RBiH' && farzCells.includes(e.settlement_id) && (e.turn ?? -1) < before)
-    .map((e) => ({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade,
-      operation_ids: classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids ?? [] }));
+  return events.filter((e) => e.to === 'RBiH' && farzCells.includes(e.settlement_id)
+    && (e.turn ?? -1) >= from && (e.turn ?? -1) < before)
+    .map((e) => ({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade ?? null, mechanism: e.mechanism ?? null,
+      operation_ids: classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids ?? [] }))
+    .sort((a, b) => (a.turn - b.turn) || cmpStr(a.osid, b.osid) || cmpStr(String(a.attacker), String(b.attacker)));
+}
+
+/**
+ * GATE G4, the early fall (§97, amended §99): a Farz cell falling to RBiH before week 144 (January
+ * 1995), by any mechanism; the bound is FARZ_EARLY_GATE_MAX_CELLS (0) and there is no EXPECTED_RED
+ * release.
+ * - historical mode: every such fall is gated (the historian's frame: Ozren held through 1994).
+ * - emergent mode (§99, Fable 16 follow-up 1): a fall is gated only when it is UNMANNED, i.e. no
+ *   non-RBiH brigade stands on the cell at the end of the week before it falls
+ *   (`standingAt(osid, turn - 1)` is empty): the posting-defect class the gate exists for. A MANNED
+ *   fall (a cell lost in combat with a brigade on it) is returned in `manned`, each row with its
+ *   `standing` brigade ids, for the S2 record; it is not a merge bar. Without `standingAt` (no
+ *   brigade log) every fall counts as unmanned, so the gate fails closed.
+ * Returns { ok, cells (distinct gated cells, sorted), rows (gated), manned }.
+ */
+function earlyFallGate({ cells, events, battleById, mode = 'historical', standingAt = null }) {
+  const all = earlyFarzFalls({ cells, events, battleById, from: 0, before: FARZ_EARLY_GATE_BEFORE_TURN });
+  let rows = all;
+  let manned = [];
+  if (mode === 'emergent') {
+    const standingOf = (r) => (standingAt ? [...(standingAt(r.osid, r.turn - 1) || [])].sort(cmpStr) : []);
+    const withStanding = all.map((row) => ({ row, standing: standingOf(row) }));
+    rows = withStanding.filter((x) => x.standing.length === 0).map((x) => x.row);
+    manned = withStanding.filter((x) => x.standing.length > 0).map((x) => ({ ...x.row, standing: x.standing }));
+  }
+  const fallen = distinct(rows);
+  return { ok: fallen.length <= FARZ_EARLY_GATE_MAX_CELLS, cells: fallen, rows, manned };
+}
+
+/**
+ * The non-RBiH brigades standing on each cell after each week, from a run's
+ * brigade_temporal_log.jsonl text (one post-turn snapshot per brigade per `turn`). Returns
+ * `standingAt(osid, turn)` (sorted brigade ids), or null when the text is absent, so that
+ * earlyFallGate fails closed.
+ */
+function standingFromTemporalLog(text) {
+  if (text == null) return null;
+  const at = new Map();
+  for (const line of String(text).split('\n')) {
+    if (!line) continue;
+    let r;
+    try { r = JSON.parse(line); } catch { continue; }
+    if (!r || r.location_osid == null || r.turn == null || r.faction === 'RBiH') continue;
+    const key = `${r.turn}|${r.location_osid}`;
+    const list = at.get(key) || [];
+    list.push(r.brigade_id);
+    at.set(key, list);
+  }
+  return (osid, turn) => [...(at.get(`${turn}|${osid}`) || [])].sort(cmpStr);
+}
+
+/**
+ * SHAPE S2 (§97): a Farz cell falling in weeks 144-176, before the Farz liveness / planning turn
+ * (FARZ_LIVENESS_TURN, 177). Recorded with its cell, week and operation; not a merge bar.
+ */
+function earlyFallShapeRows({ cells, events, battleById }) {
+  return earlyFarzFalls({ cells, events, battleById, from: FARZ_EARLY_GATE_BEFORE_TURN, before: FARZ_LIVENESS_TURN });
 }
 
 /**
@@ -292,13 +469,12 @@ function anchorContract(runSummary) {
 }
 
 /**
- * TRIPWIRE ("hold and trace"): more than one Farz cell early, more than three stopping-line cells,
- * fewer than three Farz cells RBiH at week 188, or anchors under 29. An unknown anchor contract
- * trips (fail closed).
+ * TRIPWIRE ("hold and trace"): more than three stopping-line cells, fewer than three Farz cells RBiH
+ * at week 188, or anchors under 29. An unknown anchor contract trips (fail closed). The early-fall
+ * count leg is retired (§97): early falls are the G4 gate and the S2 shape row.
  */
-function receiptTripwire({ earlyCells, stoppingCells, farzCellsAt188, anchors, bounds = TRIPWIRE_BOUNDS }) {
+function receiptTripwire({ stoppingCells, farzCellsAt188, anchors, bounds = TRIPWIRE_BOUNDS }) {
   const trips = [];
-  if (earlyCells.length > bounds.maxEarlyFarzCells) trips.push(`${earlyCells.length} Farz cells fell early (bound ${bounds.maxEarlyFarzCells})`);
   if (stoppingCells.length > bounds.maxStoppingLineCells) trips.push(`${stoppingCells.length} stopping-line cells (bound ${bounds.maxStoppingLineCells})`);
   if (farzCellsAt188 < bounds.minFarzCellsAt188) trips.push(`${farzCellsAt188} Farz cells RBiH at w188 (bound ${bounds.minFarzCellsAt188})`);
   if (!anchors.known) trips.push('anchor contract missing from run_summary.json');
@@ -309,6 +485,10 @@ function receiptTripwire({ earlyCells, stoppingCells, farzCellsAt188, anchors, b
 module.exports = {
   checkFarzObjectiveCaptures, registeredFarzAarIds,
   JOINT_CORPS, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
-  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, stoppingLineRows,
+  FARZ_EARLY_GATE_BEFORE_TURN, FARZ_EARLY_GATE_MAX_CELLS,
+  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, earlyFallGate, earlyFallShapeRows,
+  standingFromTemporalLog, stoppingLineRows,
+  EXPECTED_RED, expectedRedFor, G1_EXPECTED_RED, splitG1ExpectedRed, trippedLegIds, splitFarzExpectedRed,
+  TRIP_EXPECTABLE_LEGS, EXPECTABLE_GATES,
   anchorContract, receiptTripwire, distinctCells: distinct,
 };
