@@ -342,7 +342,9 @@ describe('war-phase step ordering', () => {
         //        generate-bot-corps-orders (live RS a1 left the headless war at turn 1).
         // +1 from pocket-fall (2026-11-25, 8-seat §6 ruling D1): directly after update-displacement,
         //        after every control writer; records an enclave fall's civilian outcome (A9 P0-A).
-        expect(stepNames.length).toBe(192);
+        // -1 from retiring update-enclave-integrity (2026-11-30, F1i-1/2, rulings §6, §134.2a):
+        //        its only reader was its own previous political.enclaves record (behaviour-neutral, §142.4).
+        expect(stepNames.length).toBe(191);
         expect(stepNames).not.toContain('generate-player-stance-recommendations');
         expect(stepNames).not.toContain('compute-supply-reserves');
         expect(stepNames).not.toContain('update-smuggling-routes');
