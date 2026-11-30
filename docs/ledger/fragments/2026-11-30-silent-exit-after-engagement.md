@@ -23,4 +23,17 @@ Authority: orchestrator rulings §119.2, §127 and §130. The design packet, the
 - the lifetime-0 pin keeps 5;
 - the attack-reset test is shortened to stay inside the new limit.
 
-**Measured.** PENDING: one 188w pair on main after #904 (§130), with save-resume at w20/104/170.
+**Measured (§131, §133).** The first pair, rb1 on main 1366d6f7a, was HELD under B4 at jan1993 687 (§131): one cell, Čardak, lost to timing. Under §133's ledger (Fable 18 B7) it reads 692.
+
+Row B re-paired once, as rb2 on main c424f72e0 (RESERVE #929 and the ledger #930):
+- **Hashes:** hist `38e73022d0cc0d94`, emer `08f51b9489208dab`.
+- **A passes:**
+  - consistency in both modes, and strict health exit 0;
+  - non-repeat battles 380 / 399, against the 354 / 353 floor;
+  - the guard is intact in both modes;
+  - first divergence w9: Koridor exits at its third silent week, where main sits a fourth week all-stationary.
+- **B passes, net of the ledger:**
+  - checkpoints 692/692/687/657 hist and 692/690/685/658 emer;
+  - idle raw 42 / 42, attributed 7, net 35 / 35 (main rs2: 35 / 34).
+- **G1:** hist Lopare does not fire on this path. Its standing entry stays: §126.3 gives it expiry by count at the freeze, and the §6 panel is re-keying it (§133.3).
+- Re-pin, fingerprint and live parity: see the PR.
