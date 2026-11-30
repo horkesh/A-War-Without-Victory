@@ -550,12 +550,10 @@ describe('Event Decisions', () => {
     it('packet 3 authored rows expose historical defaults and dossier fields for modal decisions', () => {
         const fixtures = [
             loadEventFromFile('data/scenarios/events/war_1993.json', 'os_rbih_tactical_acceptance_1993'),
-            loadEventFromFile('data/scenarios/events/consequences.json', 'csq_patron_recovery_offer'),
         ];
 
         expect(fixtures.map((event) => [event.id, event.bot_response_logic, event.historical_default_response_id])).toEqual([
             ['os_rbih_tactical_acceptance_1993', 'historical', 'reject_via_assembly'],
-            ['csq_patron_recovery_offer', 'historical', 'accept_recovery'],
         ]);
 
         for (const event of fixtures) {

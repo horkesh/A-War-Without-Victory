@@ -33,16 +33,36 @@
  *    2026-11-26). GATE rows fail the run (exit 1) at every merge, in both modes. SHAPE rows
  *    are printed and do not fail it: they are the calibration pass's target. TRIPWIRE rows
  *    fail it (exit 1, "hold and trace") when the shape drifts past bounds set from the 57
- *    runs measured in consult 10. The tier logic lives in tools/lib/farz_objective_gate.cjs.
+ *    runs measured in consult 10. §97 (2026-11-29) re-ruled the early leg: any Farz cell
+ *    falling before week 144 fails gate G4 in either mode (bound 0), and a fall in weeks
+ *    144-176 is shape row S2; the tripwire has no early leg. The tier logic lives in
+ *    tools/lib/farz_objective_gate.cjs.
+ *
+ *  - EVENT-ANCHORS (SHAPE, orchestrator ruling §61): every Type 2 event anchor in
+ *    src/scenario/historical_anchors.ts, read from that file at run time, judged on the save's fire
+ *    turns. Hands-off historical runs must take the primary leg on time and not the alternative;
+ *    emergent and player runs pass on either leg. Printed, never changes the exit code.
+ *
+ *  - AREA-BANDS (RECORDED, ruling §63): every HISTORICAL_AREA_BANDS_* band, the faction's area
+ *    share at the band week replayed from the run's flip log. Recorded under the calibration hold,
+ *    not a merge bar; never changes the exit code. Both rows: tools/lib/historical_anchor_rows.cjs.
  */
 const fs = require('fs');
 const path = require('path');
 const { classifyCombatCapture } = require('./lib/capture_provenance.cjs');
 const {
   checkFarzObjectiveCaptures, LATE_SCAN_START, FARZ_LIVENESS_TURN, TRIPWIRE_BOUNDS,
-  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, stoppingLineRows,
+  FARZ_EARLY_GATE_BEFORE_TURN, FARZ_EARLY_GATE_MAX_CELLS,
+  easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFallGate, earlyFallShapeRows, standingFromTemporalLog, stoppingLineRows,
+  splitG1ExpectedRed,
+  splitFarzExpectedRed,
+  splitEarlyFallExpectedRed,
+  trippedLegIds,
   anchorContract, receiptTripwire, distinctCells,
 } = require('./lib/farz_objective_gate.cjs');
+const {
+  loadHistoricalAnchors, printEventAnchorsRow, printAreaBandsRow, loadOsidAreas,
+} = require('./lib/historical_anchor_rows.cjs');
 
 const runDir = process.argv[2];
 if (!runDir) {
@@ -153,6 +173,8 @@ const contestCount = {};
 const battleById = new Map();
 // Every battle with its turn (the weekly row's `week_index` is the turn), for the Farz liveness gate.
 const battlesWithTurn = [];
+// First week each event appears in `events_fired`, for the EVENT-ANCHORS row (recurring events only).
+const weeklyFirstFire = new Map();
 try {
   const wrPath = path.join(runDir, 'weekly_report.jsonl');
   let lineNo = 0;
@@ -162,6 +184,10 @@ try {
     let rec;
     try { rec = JSON.parse(line); } catch { continue; }
     const turn = Number.isFinite(rec.week_index) ? rec.week_index : lineNo;
+    for (const ev of rec.events_fired || []) {
+      const id = ev && (typeof ev === 'string' ? ev : ev.id);
+      if (typeof id === 'string' && !weeklyFirstFire.has(id)) weeklyFirstFire.set(id, turn);
+    }
     for (const b of rec.battles || []) {
       if (!b || !b.target_osid) continue;
       contestCount[b.target_osid] = (contestCount[b.target_osid] || 0) + 1;
@@ -369,7 +395,8 @@ const FARZ_GUARD_ENFORCED = !process.argv.includes('--no-farz-guard');
 // p.423; Uragan's enqueue/prestage turn is 177). An RBiH capture of a Farz cell in [160, 177) is
 // the early fall the guard exists to catch and fails that cell. The late 2nd/3rd Corps scans keep
 // their own start (LATE_SCAN_START, 160), so tightening P-A does not shrink them.
-// Under the §26 tiers the credit rows below are SHAPE; the early-fall SHAPE row reads every week.
+// Under the §26 tiers the credit rows below are SHAPE. §97: a fall before t144 is gate G4 (any week
+// from 0, either mode); a fall in t144-t176 is shape row S2.
 const FARZ_PA_WINDOW_START = FARZ_LIVENESS_TURN;
 const FARZ_EARLY_FALL_START = LATE_SCAN_START;
 // Emergent mode (GameStateMeta.decision_mode === 'emergent') credits any RBiH operation-owned
@@ -411,15 +438,53 @@ let farzGateBroken = 0;
 const eastRows = easternCaptureGate({ events, ref, factionOf, easternMuns: EASTERN_SURPLUS_MUNS });
 const ownershipRows = operationOwnershipGate({ events, battleById, cells: FARZ_CELLS, corpsOf });
 const liveness = farzLivenessGate({ cells: FARZ_CELLS, stateAt, farz, battles: battlesWithTurn, events, battleById });
+// §97: G4 is the early-fall gate (bound 0, before t144, no expected-red release); S2 is the t144-t176
+// shape row. §99: in emergent mode G4 gates only an UNMANNED fall (no brigade on the cell the week
+// before, from brigade_temporal_log.jsonl; absent log = unmanned, fail closed); manned early falls
+// are recorded in S2.
+let temporalLogText = null;
+try { temporalLogText = fs.readFileSync(path.join(runDir, 'brigade_temporal_log.jsonl'), 'utf8'); } catch { /* fail closed */ }
+const earlyGate = earlyFallGate({ cells: FARZ_CELLS, events, battleById, mode: farzMode, standingAt: standingFromTemporalLog(temporalLogText) });
+const earlyShape = earlyFallShapeRows({ cells: FARZ_CELLS, events, battleById });
+const stopRows = stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns: EASTERN_SURPLUS_MUNS });
+const stopCells = distinctCells(stopRows);
+const anchors = anchorContract(runSummary);
+const heldOsids = FARZ_CELLS.filter(([, osid]) => at188[osid] === 'RBiH').map(([, osid]) => osid);
+const heldAt188 = heldOsids.length;
+const trips = receiptTripwire({ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors });
+// §83/§84: dated EXPECTED-RED entries owned by named engine rows (lib: EXPECTED_RED). Exact match only.
+const farzX = splitFarzExpectedRed({
+  mode: farzMode, livenessRows: liveness.rows,
+  trippedLegs: trippedLegIds({ stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors }),
+  legCells: {
+    TRIP_STOP: [...new Set(stopRows.map((r) => `${r.osid}@${r.turn}`))].map((k) => ({ cell: k.slice(0, k.lastIndexOf('@')), turn: Number(k.slice(k.lastIndexOf('@') + 1)) })),
+    TRIP_HELD_188: heldOsids.map((cell) => ({ cell, turn: 188 })),
+  },
+});
+// §117 C: a gated early fall that replays on main's code by the cross-over may carry a G4 entry.
+const g4X = splitEarlyFallExpectedRed(earlyGate.rows, { mode: farzMode });
+const opLabel = (ids) => (ids.length ? ids.join('+') : 'none');
+// Who owns an entry: a named engine row (§83 shape) or main's own engine by the §117 cross-over.
+const ownerOf = (e) => (e.crossover
+  ? `main's engine by cross-over (W${e.crossover.from_w.join('/')} -> w${e.crossover.at_w}, ${e.crossover.replay === 'hash-equal' ? `hash-equal ${e.crossover.main_hash}` : `rows-equal: ${e.crossover.replay_note}`}; ${e.operation}; ${e.mechanism})`
+  : `engine row ${e.row}`);
+const xr = (es) => `${[...new Set(es.map(ownerOf))].join('+')} (${[...new Set(es.map((e) => e.ruling))].join('+')}, recorded ${[...new Set(es.map((e) => e.recorded))].join('+')})`;
 
 console.log('');
 console.log(`OPERATION FARZ / "Uragan 95" RECEIPTS — GATE tier (every merge, both modes; mode read: ${farz.mode})${FARZ_GUARD_ENFORCED ? '' : '  [--no-farz-guard: informational, not a breach]'}`);
 console.log(`  G1 eastern municipalities (§6, any ARBiH corps, from t${LATE_SCAN_START}) — a red goes to the §6 panel`);
+// §77: a dated single-cell EXPECTED-RED owned by an engine row. It does not break the gate, and
+// it is never printed as a pass. Every other row stays a red (lib: splitG1ExpectedRed).
+const g1 = splitG1ExpectedRed(eastRows, { mode: farzMode, corpsOf });
 if (eastRows.length === 0) console.log(`    no late ARBiH capture in ${EASTERN_SURPLUS_MUNS.length} municipalities ** PASS **`);
-else {
-  farzGateBroken++;
-  for (const r of eastRows) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — §6 panel matter; do not merge ***`);
+for (const r of g1.matched) {
+  console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — engine row ${r.entry.row} (${r.entry.ruling}, recorded ${r.entry.recorded}); NOT green, expires when that row lands`);
 }
+if (g1.unexpected.length > 0) {
+  farzGateBroken++;
+  for (const r of g1.unexpected) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — §6 panel matter; do not merge ***`);
+}
+for (const x of g1.unused) console.log(`    (expected-red entry ${x.cell} t${x.turn} did not fire in this run; ${x.row}'s PR removes it)`);
 console.log(`  G2 operation ownership — every Farz-cell capture, and every late (t${LATE_SCAN_START}+) 2nd/3rd Corps capture, is operation-owned combat`);
 if (ownershipRows.length === 0) console.log('    all operation-owned ** PASS **');
 else {
@@ -428,21 +493,28 @@ else {
 }
 console.log(`  G3 Farz liveness — an objective still not RBiH entering t${FARZ_LIVENESS_TURN}: the authored Farz starts (t${LATE_SCAN_START}+) with its roster; Farz/Uragan attacks it or an operation takes it`);
 if (farz.provisional) console.log('    (Farz has no AAR yet: still in progress at the last turn; read from the live operation)');
-if (liveness.rows.length === 0) console.log(`    every objective was RBiH before t${FARZ_LIVENESS_TURN}; nothing to attack (see the early-fall row and the tripwire)`);
+if (liveness.rows.length === 0) console.log(`    every objective was RBiH before t${FARZ_LIVENESS_TURN}; nothing to attack (see G4 and the S2 early-fall row)`);
 for (const r of liveness.rows) {
-  console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : `*** ${r.reason.toUpperCase()} ***`}`);
+  console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : farzX.g3.expected ? `RED-EXPECTED ${r.reason} — ${xr(farzX.g3.entries)}; NOT green, expires when that row lands` : `*** ${r.reason.toUpperCase()} ***`}`);
 }
-if (!liveness.ok) farzGateBroken++;
+if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
+for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; ${x.row ? `the PR that resolves ${x.row} removes it` : 'under §89 the PR deletes it'})`);
+// §97/§99, with §117 C: a gated fall is red unless a G4 EXPECTED_RED entry (a cross-over record that
+// replays on main's code) matches the whole gated set exactly; then it prints RED-EXPECTED, never green.
+console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism; ${farzMode === 'emergent' ? 'emergent: UNMANNED falls only, manned falls go to S2 (§99)' : 'historical: every fall'} (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
+if (earlyGate.ok) console.log(`    no Farz cell fell before t${FARZ_EARLY_GATE_BEFORE_TURN} ** PASS **`);
+if (!earlyGate.ok && g4X.expected) {
+  for (const r of earlyGate.rows) console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) — ${xr(g4X.entries)}; NOT green, §89 deletes the entry when it stops firing`);
+}
+if (!earlyGate.ok && !g4X.expected) {
+  farzGateBroken++;
+  for (const r of earlyGate.rows) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) — fell before t${FARZ_EARLY_GATE_BEFORE_TURN}; do not merge ***`);
+}
+for (const x of g4X.unused) console.log(`    (expected-red entry G4 ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; under §89 the PR deletes it)`);
 if (farzGateBroken > 0 && FARZ_GUARD_ENFORCED) breached = true;
 else if (farzGateBroken > 0) console.log(`  Farz gates NOT ENFORCED (--no-farz-guard): ${farzGateBroken} finding(s) above are informational.`);
 
 // ── SHAPE tier: recorded, exit 0; must be green at the end of the calibration pass. ──
-const early = earlyFarzFalls({ cells: FARZ_CELLS, events, battleById });
-const earlyCells = distinctCells(early);
-const stopRows = stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns: EASTERN_SURPLUS_MUNS });
-const stopCells = distinctCells(stopRows);
-const anchors = anchorContract(runSummary);
-const heldAt188 = FARZ_CELLS.filter(([, osid]) => at188[osid] === 'RBiH').length;
 let shapeRed = 0;
 
 console.log('');
@@ -451,10 +523,15 @@ console.log(`  S1 P1 — all four Ozren cells RBiH at w188: ${heldAt188}/${FARZ_
 for (const [name, osid] of FARZ_CELLS) {
   if (at188[osid] !== 'RBiH') { shapeRed++; console.log(`    ${name.padEnd(26)} ${String(at188[osid])}  -- SHAPE RED`); }
 }
-console.log(`  S2 early falls — a Farz cell taken before t${FARZ_LIVENESS_TURN}, any week: ${earlyCells.length} cell(s)`);
-for (const r of early) {
+console.log(`  S2 early falls — a Farz cell taken in t${FARZ_EARLY_GATE_BEFORE_TURN}-t${FARZ_LIVENESS_TURN - 1}, before the t${FARZ_LIVENESS_TURN} planning turn; recorded, not a merge bar (§97; earlier falls are G4): ${distinctCells(earlyShape).length} cell(s)`);
+for (const r of earlyShape) {
   shapeRed++;
-  console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'}${r.operation_ids.length ? ` (${r.operation_ids.join('+')})` : ''}  -- SHAPE RED`);
+  console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)})  -- SHAPE RED`);
+}
+// §99: emergent-mode falls before t144 with a brigade on the cell (lost in combat) are recorded here.
+for (const r of earlyGate.manned) {
+  shapeRed++;
+  console.log(`    t${r.turn} ${r.osid} by ${r.attacker ?? '?'} (${r.mechanism ?? '?'}; operation: ${opLabel(r.operation_ids)}) MANNED before t${FARZ_EARLY_GATE_BEFORE_TURN} by ${r.standing.join('+')} (§99, emergent)  -- SHAPE RED`);
 }
 console.log(`  S3 credit per cell (${farz.mode === 'emergent' ? 'emergent: any operation in the window' : 'historical: Farz, Uragan or the joint path'}, t${FARZ_PA_WINDOW_START}+)`);
 for (const row of farz.rows) {
@@ -478,12 +555,12 @@ else {
 console.log(`  shape rows red: ${shapeRed}`);
 
 // ── TRIPWIRE tier: hold and trace. ──
-const trips = receiptTripwire({ earlyCells, stoppingCells: stopCells, farzCellsAt188: heldAt188, anchors });
 console.log('');
-console.log(`OPERATION FARZ RECEIPTS — TRIPWIRE (bounds: early <= ${TRIPWIRE_BOUNDS.maxEarlyFarzCells}, stopping line <= ${TRIPWIRE_BOUNDS.maxStoppingLineCells}, held at w188 >= ${TRIPWIRE_BOUNDS.minFarzCellsAt188}, anchors >= ${TRIPWIRE_BOUNDS.minAnchorsPassed})`);
+console.log(`OPERATION FARZ RECEIPTS — TRIPWIRE (bounds: stopping line <= ${TRIPWIRE_BOUNDS.maxStoppingLineCells}, held at w188 >= ${TRIPWIRE_BOUNDS.minFarzCellsAt188}, anchors >= ${TRIPWIRE_BOUNDS.minAnchorsPassed}; the early leg is gate G4, §97)`);
 if (trips.length === 0) console.log('  within bounds ** PASS **');
+else if (farzX.trip.expected) for (const t of trips) console.log(`  RED-EXPECTED: ${t} [${farzX.trip.entries.map((e) => e.cell).join(', ')}] — ${xr(farzX.trip.entries)}; NOT within bounds, expires when that row lands`);
 else for (const t of trips) console.log(`  *** TRIPPED: ${t} — hold and trace ***`);
-const tripped = trips.length > 0 && FARZ_GUARD_ENFORCED;
+const tripped = trips.length > 0 && !farzX.trip.expected && FARZ_GUARD_ENFORCED;
 if (trips.length > 0 && !FARZ_GUARD_ENFORCED) console.log('  tripwire NOT ENFORCED (--no-farz-guard): informational.');
 
 // P-B, THE UNIVERSAL GUARD, is now two rows: G1 (the nine eastern municipalities, every ARBiH corps)
@@ -549,6 +626,21 @@ if (cascadeBase != null) {
   console.log('  (no --cascade-base supplied — reported, not gated)');
 }
 
+// ---- EVENT-ANCHORS (SHAPE, §61) and AREA-BANDS (RECORDED, §63) ----
+// Both read their lists from src/scenario/historical_anchors.ts at run time (tools/lib/historical_anchor_rows.cjs).
+// Neither touches `breached`, `tripped` or `regressed`: like the Farz SHAPE tier they are printed and
+// do not fail the run, and their reds are counted on their own summary lines, not in `shapeRed`.
+let historicalAnchors = null;
+let anchorsLoadError = null;
+try { historicalAnchors = loadHistoricalAnchors(); } catch (err) { anchorsLoadError = String((err && err.message) || err).split('\n')[0]; }
+printEventAnchorsRow({
+  log: console.log, anchors: historicalAnchors ? historicalAnchors.eventAnchors : [], save, weeklyFirstFire, loadError: anchorsLoadError,
+});
+printAreaBandsRow({
+  log: console.log, bands: historicalAnchors ? historicalAnchors.areaBands : [], save, stateAt,
+  loadError: anchorsLoadError, osidAreas: historicalAnchors ? loadOsidAreas() : null,
+});
+
 // ---- exit status ----
 // Previously `process.exit(breached ? 1 : 0)` with `breached` set by the Teočak loop
 // alone, so checkpoint scores and the cascade were NON-GATING. Scores now gate whenever
@@ -572,6 +664,6 @@ console.log('');
 if (breached) console.log('RESULT: GUARD BREACHED — inspect failed guard(s). Do not merge.');
 else if (tripped) console.log('RESULT: TRIPWIRE — the Farz shape drifted past its bounds. Hold and trace.');
 else if (regressed) console.log('RESULT: SCORE REGRESSION beyond tolerance. Not a guard breach; explain or revert.');
-else console.log(`RESULT: guard intact.${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
+else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected || g4X.expected ? ` ${[farzX.g3.expected && 'G3', g4X.expected && 'G4', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...g4X.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
 
 process.exit(breached || tripped || regressed ? 1 : 0);

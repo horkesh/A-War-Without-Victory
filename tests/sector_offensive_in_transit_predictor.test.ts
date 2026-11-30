@@ -519,6 +519,7 @@ describe('LANE-2026-06-03-STANDING-OG-Foca T8: static approach overlay for launc
         });
         const adjacency = buildOsidAdjacencyFromFrontEdges(state);
         const solo = predictCombatOutcome(
+            'by_mass',
             state,
             'synth_west' as FormationId,
             'op:test:objective_a',
@@ -528,6 +529,7 @@ describe('LANE-2026-06-03-STANDING-OG-Foca T8: static approach overlay for launc
             'attack',
         );
         const converged = predictCombatOutcome(
+            'by_mass',
             state,
             'synth_west' as FormationId,
             'op:test:objective_a',
@@ -589,6 +591,7 @@ describe('LANE-2026-06-03-STANDING-OG-Foca T8: static approach overlay for launc
             terrainMultByOsid,
         };
         const direct = predictCombatOutcome(
+            'by_mass',
             state,
             'synth_alpha' as FormationId,
             'op:test:objective_a',
@@ -658,6 +661,7 @@ describe('LANE-2026-06-03-STANDING-OG-Foca T8: static approach overlay for launc
         const adjacency = buildOsidAdjacencyFromFrontEdges(state);
         const context = { adjacency, reverseMap: new Map(), terrainMultByOsid: {} };
         const solo = predictCombatOutcome(
+            'by_mass',
             state,
             'synth_alpha' as FormationId,
             'op:test:objective_a',
@@ -667,6 +671,7 @@ describe('LANE-2026-06-03-STANDING-OG-Foca T8: static approach overlay for launc
             'attack',
         );
         const stack = predictCombatOutcome(
+            'by_mass',
             state,
             'synth_alpha' as FormationId,
             'op:test:objective_a',
@@ -1116,6 +1121,10 @@ function prepTwoAxisState(state: GameState): GameState {
     state.military.corps_front_sectors = {};
     state.political!.political_controllers!['op:test:approach_a'] = 'TEST_FACTION';
     state.political!.political_controllers!['op:test:approach_b'] = 'TEST_FACTION';
+    // Axis B's objective is hostile, like objective_a. Without a controller the planning gate
+    // now reads the launch view (PRIM-RAW-AXIS, rulings §34), which drops the axis as the
+    // launch reconcile would; every production OSID has a controller.
+    state.political!.political_controllers!['op:test:objective_b'] = 'OTHER_FACTION';
     return state;
 }
 

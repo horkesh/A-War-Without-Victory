@@ -102,7 +102,8 @@ const notPinned = (line: string): boolean => !PINNED_KNOWN.some((k) => line.star
 describe('Balkan Battlegrounds references in event and essay data', () => {
     it('is not vacuous: the corrections are recorded', () => {
         const marked = ENTRIES.filter((e) => /the earlier cite: BB Vol\. II has annexes and addenda, not chapters/.test(e.text));
-        expect(marked.length).toBeGreaterThanOrEqual(30);
+        // DEAD-FLAGS (rulings §62.2) retired 8 never-firing events that carried a marked correction: 22 remain.
+        expect(marked.length).toBeGreaterThanOrEqual(20);
     });
 
     it('no Vol. II chapter reference stands uncorrected (BB Vol. II has addenda and annexes, not chapters)', () => {

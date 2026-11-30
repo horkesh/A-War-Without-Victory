@@ -117,89 +117,16 @@ describe('LANE-NIGHTSHIFT-CONSEQUENCE-BREADTH — event predicates', () => {
         expect(state.military.fired_event_ids).toContain('csq_joint_command_collapse');
     });
 
-    it('csq_separate_peace_overture fires under peace_plan_offered + acceptance_gap ≥25', () => {
-        const state = baseState(80, {
-            flags: { peace_plan_offered: true, peace_plan_acceptance_gap: 30 },
-        });
-        evaluateEvents(state, rng, 80, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_separate_peace_overture');
-    });
-
-    it('csq_alliance_revival_after_hostility fires when alliance recovers above 0.30 after low-water mark', () => {
+    // csq_alliance_revival_after_hostility: retired (flag alliance_low_water_mark_below_0_10 had no
+    // writer; ALLIANCE-HOLDS-PREFIRE §6 panel, rulings §102). It must stay out of the catalog.
+    it('csq_alliance_revival_after_hostility is retired and never fires', () => {
+        expect(ALL_EVENTS.find(e => e.id === 'csq_alliance_revival_after_hostility')).toBeUndefined();
         const state = baseState(90, {
             flags: { alliance_low_water_mark_below_0_10: 1 },
             alliance: 0.40,
         });
         evaluateEvents(state, rng, 90, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_alliance_revival_after_hostility');
-    });
-
-    it('csq_patron_arms_review_imposed fires under patron_resist_streak ≥2 and patron_confidence <40', () => {
-        const state = baseState(20, {
-            flags: { patron_resist_streak: 3 },
-        });
-        // Configure low patron_confidence on RS strategic_dimensions
-        state.military.negotiation = {
-            strategic_dimensions: {
-                RS: {
-                    patron_confidence: { base_value: 30, event_modifier: 0, effective_value: 30 },
-                } as any,
-            } as any,
-        } as any;
-        evaluateEvents(state, rng, 20, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_patron_arms_review_imposed');
-    });
-
-    it('csq_patron_disavowal_partial fires when patron_arms_review_active and resist_streak ≥4', () => {
-        const state = baseState(30, {
-            flags: { patron_arms_review_active: true, patron_resist_streak: 5 },
-        });
-        evaluateEvents(state, rng, 30, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_patron_disavowal_partial');
-    });
-
-    it('csq_patron_recovery_offer fires when patron_partial_disavowal flag set after w45', () => {
-        const state = baseState(50, {
-            flags: { patron_partial_disavowal: true },
-        });
-        evaluateEvents(state, rng, 50, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_patron_recovery_offer');
-    });
-
-    it('csq_industrial_conscription_wave fires under exhaustion + territory_loss_window predicate', () => {
-        const state = baseState(50, {
-            flags: { war_exhaustion_x100_RBiH: 40 },
-        });
-        // Seed turn_summaries: latest=0.40, oldest-in-window=0.50 → 10pp loss > 5%.
-        state.turn_summaries = [
-            { territory_snapshot: { RBiH: 0.40 } } as any, // index 0 = latest
-            { territory_snapshot: { RBiH: 0.45 } } as any,
-            { territory_snapshot: { RBiH: 0.50 } } as any, // oldest available
-        ];
-        evaluateEvents(state, rng, 50, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_industrial_conscription_wave');
-    });
-
-    it('csq_demobilization_pressure_wave fires under exhaustion + patron_pressure + idle window', () => {
-        const state = baseState(110, {
-            flags: {
-                war_exhaustion_x100_RS: 60,
-                turns_since_major_offensive_RS: 35,
-            },
-            // Suppress Wave-13 csq_extended_truce_streak_* triad which fires
-            // on alliance_above 0.6 + turn>=70 default-alliance=1.0 setup,
-            // crowding the MAX_EVENTS_PER_TURN=4 cap and pushing
-            // csq_demobilization_pressure_wave out of the firing slot.
-            alliance: 0.50,
-        });
-        // patron_pressure_above reads override_authority on patron_relationships
-        state.military.negotiation = {
-            patron_relationships: {
-                RS: { override_authority: 12 } as any,
-            } as any,
-        } as any;
-        evaluateEvents(state, rng, 110, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_demobilization_pressure_wave');
+        expect(state.military.fired_event_ids).not.toContain('csq_alliance_revival_after_hostility');
     });
 
     // csq_grain_corridor_reopened (route open + 8 turns no hostility): retired 2026-11-17

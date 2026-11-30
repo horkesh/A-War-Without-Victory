@@ -68,6 +68,12 @@ import { finalizeOperationAAR } from './operation_aar.js';
 import { linkOpportunityResolutionToAAR } from './operation_opportunities.js';
 import { applyOperationExperience, gradeStarsToOutcome, checkDefeatism } from './officer_experience.js';
 import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
+import {
+    createSoleDefenderReturnOrder,
+    findNearestVacantSectorFrontCell,
+    isSoleDefenderOfFrontCell,
+    isVacantEnemyAdjacentOwnCell,
+} from './sole_defender_gate.js';
 import { isEastHerzegovinaPair, isGrazAccordsActive, shouldGrazBlockAttack } from '../local_truces.js';
 import { isFriendlyFaction as isFriendlyFactionCtrl, isRbihHrhbCombatBlocked } from '../early_war/alliance_update.js';
 import { isEnclaveBrigade, isOsidInSameEnclave } from './enclave_resilience.js';
@@ -769,21 +775,63 @@ export function getTargetOsidIntelConfidenceForCorps(
  * Called at the moment the operation is about to be cleared, while
  * participating_brigades is still available on the op.
  */
-function issuePostOperationReturnMarches(state: GameState, op: CorpsOperation): void {
+export function issuePostOperationReturnMarches(
+    state: GameState,
+    op: CorpsOperation,
+    adjacency?: Map<string, string[]>,
+): void {
     const formations = state.military.formations ?? {};
     const allBrigades = isMultiAxis(op) ? getAllAxisBrigades(op) : (op.participating_brigades ?? []);
     const lineAssigned = new Set<string>();
     for (const sector of Object.values(state.military.corps_front_sectors ?? {})) {
         for (const bid of sector.assigned_brigade_ids ?? []) lineAssigned.add(bid);
     }
-
-    for (const bid of allBrigades) {
+    const isReturnableBrigade = (bid: string): boolean => {
         const f = formations[bid];
-        if (!f || f.status !== 'active') continue;
-        if ((f.kind ?? 'brigade') !== 'brigade' && f.kind !== 'hv_phantom') continue;
+        if (!f || f.status !== 'active') return false;
+        if ((f.kind ?? 'brigade') !== 'brigade' && f.kind !== 'hv_phantom') return false;
         // Line-assigned brigades should return to their assigned sector fronts via
         // brigade AI, not be force-pulled to home municipality after each operation.
-        if (lineAssigned.has(bid)) continue;
+        return !lineAssigned.has(bid);
+    };
+
+    // SOLE-DEFENDER-STRIP (rulings §80, §82): the return restores only what the draw stripped.
+    // A brigade listed in `drawn_sole_defender_cells` was the last own brigade on an
+    // enemy-adjacent own cell when this operation drew it. It goes back to that cell if the cell
+    // is still own, enemy-adjacent and vacant; otherwise to the nearest such vacant cell of its
+    // own corps sector (friendly BFS; ties by distance, then strictCompare); otherwise nowhere.
+    // It is not sent if it already stands on that cell, or is itself now the last defender of an
+    // enemy-adjacent cell. Every other brigade, and every op without the field (an old save),
+    // takes the unchanged path below. Keys in strictCompare order; `claimed` keeps two brigades
+    // off the same vacancy.
+    const drawnCells = op.drawn_sole_defender_cells ?? {};
+    const onOperation = new Set<string>(allBrigades);
+    const claimed = new Set<string>();
+    const returnedToLine = new Set<string>();
+    for (const bid of Object.keys(drawnCells).sort(strictCompare)) {
+        if (!onOperation.has(bid) || !isReturnableBrigade(bid)) continue;
+        const f = formations[bid]!;
+        const loc = f.location_osid;
+        const recorded = drawnCells[bid as FormationId];
+        if (!loc || !recorded || !f.faction || !f.corps_id || loc === recorded) continue;
+        if (getPoliticalControllerOSID(state, loc, undefined) !== f.faction) continue;
+        if ((f.disrupted_turns ?? 0) > 0) continue;
+        if (state.military.brigade_movement_orders?.[bid as FormationId]) continue;
+        if (isSoleDefenderOfFrontCell(state, bid as FormationId, new Set(), adjacency)) continue;
+        const target = isVacantEnemyAdjacentOwnCell(state, f.faction, recorded, adjacency, claimed)
+            ? recorded
+            : findNearestVacantSectorFrontCell(state, f.faction, f.corps_id, loc, adjacency, claimed);
+        if (!target) continue;
+        claimed.add(target);
+        const movementOrders = state.military.brigade_movement_orders
+            ?? (state.military.brigade_movement_orders = {});
+        movementOrders[bid as FormationId] = createSoleDefenderReturnOrder(target);
+        returnedToLine.add(bid);
+    }
+
+    for (const bid of allBrigades) {
+        if (returnedToLine.has(bid) || !isReturnableBrigade(bid)) continue;
+        const f = formations[bid]!;
 
         const loc = f.location_osid;
         const homeOsid = f.home_osid;
@@ -1040,6 +1088,8 @@ export function confirmLaunchedOperationOrders(
             const operationId = `${corpsId}:${op.name}:t${op.started_turn}`;
             const demotions = (op.launch_demotion_count ?? 0) + 1;
             op.launch_demotion_count = demotions;
+            // RECOVERY-ROSTER (§88): this launch never executed, so its execution stamp goes.
+            if (op.execution_started_turn === turn) delete op.execution_started_turn;
             if (demotions >= 2) {
                 for (const axis of axes) {
                     if (axis.status === 'executing') axis.launch_blocker = 'zero_eligible_axis';
@@ -1951,7 +2001,7 @@ export function advanceSectorOffensives(
                     beginRecovery(
                         op,
                         turn,
-                        hasOnlyPoliticallyBlockedCurrentObjectives(state, corpsId, faction, op)
+                        hasOnlyPoliticallyBlockedCurrentObjectives(state, corpsId, faction, op, operationStaticAdjacency)
                             ? 'political_blocked'
                             : 'defender_power_too_high',
                         state,
@@ -2011,7 +2061,7 @@ export function advanceSectorOffensives(
             // reconciliation, but never consume launch readiness or create a
             // failed-objective cooldown while the political gate is closed.
             // PRIM-A2 (rulings §25.3): this runs before the estimate floor below.
-            if (hasOnlyPoliticallyBlockedCurrentObjectives(state, corpsId, faction, op)) {
+            if (hasOnlyPoliticallyBlockedCurrentObjectives(state, corpsId, faction, op, operationStaticAdjacency)) {
                 beginRecovery(op, turn, 'political_blocked', state);
                 continue;
             }
@@ -2087,7 +2137,7 @@ export function advanceSectorOffensives(
             // turn, then let the existing readiness and opening-attack gates decide.
             const plannedLaunchReady = elapsed >= 1 && (preparationReady || stagedEarly);
             if (plannedLaunchReady || elapsed > planDuration || forcedLaunch) {
-                if (hasOnlyPoliticallyBlockedCurrentObjectives(state, corpsId, faction, op)) {
+                if (hasOnlyPoliticallyBlockedCurrentObjectives(state, corpsId, faction, op, operationStaticAdjacency)) {
                     beginRecovery(op, turn, 'political_blocked', state);
                     continue;
                 }
@@ -2365,7 +2415,7 @@ export function advanceSectorOffensives(
                 // Without this, brigades stay at their operation endpoint and get classified
                 // into whatever sector owns that OSID — potentially far from home.
                 if (op.preparation_probe_link?.restored_to_parent !== true) {
-                    issuePostOperationReturnMarches(state, op);
+                    issuePostOperationReturnMarches(state, op, staticAdjacency);
                 }
 
                 // Only reset probe counter when a FULL operation completes.
@@ -2793,17 +2843,25 @@ function updateMultiAxisResults(
     }
 }
 
-function hasOnlyPoliticallyBlockedCurrentObjectives(
+export function hasOnlyPoliticallyBlockedCurrentObjectives(
     state: GameState,
     corpsId: FormationId,
     faction: FactionId,
     op: CorpsOperation,
+    staticAdjacency?: Map<string, string[]>,
 ): boolean {
     if (isMultiAxis(op) && op.axes) {
+        // PRIM-RAW-AXIS (rulings §31/§34): in planning read each axis's launch view objectives[0]
+        // and skip axes the reconcile would drop; execution reads the stored index.
+        const planning = op.phase !== 'execution';
         const activeAxes = op.axes.filter((axis) => axis.status === 'executing');
-        if (activeAxes.length === 0) return false;
-        return activeAxes.every((axis) => {
-            const objective = axis.objectives[axis.current_objective_index ?? 0];
+        const currentObjectives = planning
+            ? activeAxes
+                .map((axis) => launchAxisObjectiveView(state, corpsId, faction, op, axis, staticAdjacency)?.objectives[0])
+                .filter((objective): objective is string => objective !== undefined)
+            : activeAxes.map((axis) => axis.objectives[axis.current_objective_index ?? 0]);
+        if (currentObjectives.length === 0) return false;
+        return currentObjectives.every((objective) => {
             if (!objective) return false;
             return isObjectivePoliticallyBlocked(state, corpsId, faction, objective);
         });

@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
-  "fingerprint": "bbc8ff9d62081998",
+  "fingerprint": "d97eb0160f4dc2fc",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
     "weeks": 40,
     "final_turn": 40,
     "control_counts": {
-      "HRHB": 87,
-      "RBiH": 261,
-      "RS": 364
+      "HRHB": 86,
+      "RBiH": 264,
+      "RS": 362
     },
     "control_flips": [
       {
@@ -151,6 +151,12 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:bratunac:jezestica_2",
+        "municipality_id": "bratunac",
+        "from": "RS",
+        "to": "RBiH"
+      },
+      {
         "settlement_id": "op:bratunac:zapolje_2",
         "municipality_id": "bratunac",
         "from": "RBiH",
@@ -205,28 +211,10 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:donji_vakuf:donji_vakuf_2",
-        "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
         "settlement_id": "op:donji_vakuf:jemanlici",
         "municipality_id": "donji_vakuf",
         "from": "RS",
         "to": "RBiH"
-      },
-      {
-        "settlement_id": "op:donji_vakuf:korenici",
-        "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:donji_vakuf:oborci_2",
-        "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
       },
       {
         "settlement_id": "op:donji_vakuf:torlakovac_2",
@@ -343,16 +331,16 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:jajce:lupnica",
+        "municipality_id": "jajce",
+        "from": "HRHB",
+        "to": "RS"
+      },
+      {
         "settlement_id": "op:jajce:vinac_2",
         "municipality_id": "jajce",
         "from": "RBiH",
         "to": "RS"
-      },
-      {
-        "settlement_id": "op:kakanj:biljesevo",
-        "municipality_id": "kakanj",
-        "from": "RS",
-        "to": "RBiH"
       },
       {
         "settlement_id": "op:kalinovik:golubici_2",

@@ -156,7 +156,40 @@ describe('standing OG reactive-defense availability', () => {
         expect(isStandingOgDefenseBrigadeAvailable(state, 'operation_participant' as FormationId)).toBe(false);
 
         op.phase = 'recovery';
+        op.execution_started_turn = 1;
         expect(isStandingOgDefenseBrigadeAvailable(state, 'operation_participant' as FormationId)).toBe(false);
+    });
+
+    it('RECOVERY-ROSTER (Obala 2): a participant of an operation that went from planning straight to recovery stays on the roster', () => {
+        const state = makeState();
+        const op = (state.military.corps_command as any).arbih_test_corps.active_operations[0];
+
+        // A politically blocked operation: planning -> recovery, never executed (no stamp).
+        op.phase = 'recovery';
+        op.recovery_reason = 'political_blocked';
+        delete op.execution_started_turn;
+        expect(isStandingOgDefenseBrigadeAvailable(state, 'operation_participant' as FormationId)).toBe(true);
+
+        // The reason does not decide it: the same reason on an operation that executed stays excluded.
+        op.execution_started_turn = 3;
+        expect(isStandingOgDefenseBrigadeAvailable(state, 'operation_participant' as FormationId)).toBe(false);
+
+        op.recovery_reason = 'completed';
+        expect(isStandingOgDefenseBrigadeAvailable(state, 'operation_participant' as FormationId)).toBe(false);
+
+        // Any reason without the stamp keeps the brigade on its own sector's roster.
+        delete op.execution_started_turn;
+        expect(isStandingOgDefenseBrigadeAvailable(state, 'operation_participant' as FormationId)).toBe(true);
+    });
+
+    it('RECOVERY-ROSTER: the empty-sector fallback still excludes every operation participant', () => {
+        const state = makeState();
+        const op = (state.military.corps_command as any).arbih_test_corps.active_operations[0];
+        op.phase = 'recovery';
+        op.recovery_reason = 'political_blocked';
+        expect(isStandingOgDefenseBrigadeAvailable(
+            state, 'operation_participant' as FormationId, { planningParticipantsDefend: false },
+        )).toBe(false);
     });
 
     it('defence fix D1: a planning-phase participant that has marched or holds an order is still excluded', () => {

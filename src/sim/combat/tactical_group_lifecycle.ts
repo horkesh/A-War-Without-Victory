@@ -404,12 +404,22 @@ export function engageTacticalGroup(state: GameState, tgId: TgId): void {
     if (anchorLocation) tg.location_osid = anchorLocation;
 }
 
-/** Synchronize live TG and Army-HQ receipts after a CorpsOperation enters execution. */
+/**
+ * Synchronize live TG and Army-HQ receipts after a CorpsOperation enters execution.
+ *
+ * Every `phase = 'execution'` writer calls this right after it sets `phase_started_turn` to the
+ * current turn, so it also stamps `op.execution_started_turn` from that turn, only if absent.
+ * Stamp-if-absent keeps the first execution turn across a recovery -> execution reopen and
+ * backfills an old save's executing op on its next reopen. A same-turn launch demotion or a
+ * `zero_eligible_axis` end in `confirmLaunchedOperationOrders` deletes a stamp written this turn,
+ * because that launch never executed (RECOVERY-ROSTER, ruling §88).
+ */
 export function markOperationExecuting(
     state: GameState,
     hostCorpsId: FormationId,
     op: CorpsOperation,
 ): void {
+    if (op.execution_started_turn === undefined) op.execution_started_turn = op.phase_started_turn;
     const tgIds = resolveTacticalGroupIdsForOperation(state, hostCorpsId, op);
     for (const tgId of tgIds) engageTacticalGroup(state, tgId);
 

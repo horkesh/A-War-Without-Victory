@@ -62,8 +62,11 @@ export const COST_LEDGER_TEMPLATES: readonly CostLedgerTemplate[] = Object.freez
             'Open hostility between RBiH and HRHB {war_active_text} during the conflict.',
         data_sources: [
             'state.political.war_alliance_rbih_hrhb',
-            'state.military.event_flags.alliance_low_water_mark_below_0_10',
-            'state.military.event_flags.rbih_hrhb_war_active',
+            // ALLIANCE-HOLDS-PREFIRE (rulings §102): the two event flags named here before
+            // (alliance_low_water_mark_below_0_10, rbih_hrhb_war_active) had no writer. The live
+            // keys are the engine's war-start turn and the HVO-ARBiH war flag the 1993 cards set.
+            'state.political.rbih_hrhb_state.war_started_turn',
+            'state.military.event_flags.hvo_arbih_war_active',
         ],
     },
     {

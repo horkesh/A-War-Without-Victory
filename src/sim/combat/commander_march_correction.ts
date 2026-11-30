@@ -359,6 +359,7 @@ export function reconcileStaleOperationMarchOrders(
         if (observer) observer.guards.participating = membership.participating;
         if (!membership.participating) { if (observer) finishReconciliationCandidate(observer, 'not_participating'); continue; }
         const operation = membership.operation;
+        // PRIM-RAW-AXIS (rulings §31/§34): a planning op fails closed below: its index is 0, so it can never pass `currentIndex > priorIndex`.
         const activePhase = operation.phase === 'planning' || operation.phase === 'execution';
         if (observer) observer.guards.operation_phase_active = activePhase;
         if (!activePhase) { if (observer) finishReconciliationCandidate(observer, 'operation_phase'); continue; }
@@ -523,6 +524,10 @@ export function correctMarchOrders(state: GameState, adjacency: Map<string, stri
         if (!order) continue;
         const dest = order.destination_sids?.[0];
         if (!dest) continue;
+        // SOLE-DEFENDER-STRIP (§82, §90): the post-operation return of a drawn sole defender goes
+        // back to the cell it left, which may lie outside its current sub-segment. Routine scope
+        // does not override it, as it does not override an authored concentration.
+        if (order.owner === 'sole_defender_return') continue;
         if (frontOsids.has(dest)) continue; // Destination already correct
         if (isDestinationAuthorizedByOperation(state, bid, dest, adjacency)
             || isMovementAuthorizedByCorpsReassignment(state, f, dest, adjacency)) continue;
@@ -591,6 +596,8 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
         // still queued behind another authored operation. They outrank the
         // brigade's routine front assignment until that concentration ends.
         if (transitState.owner === 'authored_preplanned') continue;
+        // SOLE-DEFENDER-STRIP (§82, §90): the return of a drawn sole defender to the cell it left.
+        if (transitState.owner === 'sole_defender_return') continue;
 
         const loc = f.location_osid;
         if (!loc) continue;
@@ -608,12 +615,20 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
             // Destination became isolated — fall through to cancel + re-route below
         }
 
+        // A corps-directive reassignment authorizes its march whether or not the brigade stands on
+        // its sub-segment's front. DISPLACED-LINE-NO-RETURN (ruling §90, Fable 15 appendix A): it is
+        // tested before the on-front split, so a recalled brigade standing off its front (a rear or
+        // reserve brigade carrying a sub-segment id) keeps its march. That authority only; the
+        // operation and completed-prefix authorities stay on-front-only below.
+        if (!frontOsids.has(transitDest) && isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)) {
+            continue;
+        }
+
         // Wrong transit destination — cancel transit state first, then issue corrected order
         if (
             brigadeAlreadyAtValidFront
             && !frontOsids.has(transitDest)
             && (isDestinationAuthorizedByOperation(state, bid, transitDest, adjacency)
-                || isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)
                 || isActiveAxisCompletedPrefixTransit(state, bid, f, transitState, adjacency))
         ) {
             continue;

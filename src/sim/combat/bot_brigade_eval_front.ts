@@ -10,6 +10,7 @@ import {
     hasActiveOperationCommitment,
     isDestinationInRoutineScope,
     resolveRoutineMovementScope,
+    sectorReassignmentTargetOsids,
     withOperationAuthorizedDestinations,
 } from './brigade_routine_scope.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
@@ -58,6 +59,7 @@ function restrictSectorMarchDestinations(
         isEnclaveSectorMarchDestinationAllowed(brigade, loc, osid)
     )));
 }
+
 
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -198,17 +200,17 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
         if (directive?.sector_reassignment_orders && state.military.corps_front_sectors) {
             const reassign = directive.sector_reassignment_orders.find(r => r.brigade_id === brigade.id);
             if (reassign) {
-                const targetSec = state.military.corps_front_sectors[reassign.to_sector_id];
+                // A home-sector recall's target is derived from the brigade (§99 (j)); any other
+                // entry resolves its sector id. Either way an empty set means no target.
+                const targetOsids = sectorReassignmentTargetOsids(state, brigade, reassign);
                 if (obs) {
                     obs.reassignment_order_present = true;
                     obs.reassignment_to_sector_id = reassign.to_sector_id;
-                    obs.reassignment_target_found = targetSec != null;
+                    obs.reassignment_target_found = reassign.home_recall === true
+                        ? targetOsids.size > 0
+                        : state.military.corps_front_sectors[reassign.to_sector_id] != null;
                 }
-                if (targetSec) {
-                    const targetOsids = new Set<string>();
-                    for (const ss of targetSec.sub_segments) {
-                        for (const o of ss.friendly_osids) targetOsids.add(o);
-                    }
+                if (targetOsids.size > 0) {
                     const allowedTargetOsids = restrictSectorMarchDestinations(brigade, loc, targetOsids);
                     if (allowedTargetOsids.size > 0 && !allowedTargetOsids.has(loc)) {
                         const dest = findNearestFriendlyOsidDestination(state, faction, loc, adjacency, reverseMap, allowedTargetOsids);
@@ -792,25 +794,20 @@ export function evaluateFrontCoverage(ctx: BrigadeEvaluationContext): boolean {
     if (directive?.sector_reassignment_orders && state.military.corps_front_sectors) {
         const reassign = directive.sector_reassignment_orders.find(r => r.brigade_id === brigade.id);
         if (reassign) {
-            const targetSec = state.military.corps_front_sectors[reassign.to_sector_id];
-            if (targetSec) {
-                const targetOsids = new Set<string>();
-                for (const ss of targetSec.sub_segments) {
-                    for (const o of ss.friendly_osids) targetOsids.add(o);
-                }
-                if (targetOsids.size > 0 && !targetOsids.has(loc)) {
-                    const dest = findNearestFriendlyOsidInSet(state, faction, loc, adjacency, reverseMap, targetOsids);
-                    if (dest) {
-                        // Use column march for distant moves, 1-hop for adjacent
-                        const hops = computeHopsToFront(loc, faction, adjacency, state, reverseMap, graphAnalysis);
-                        if (hops >= COLUMN_MARCH_MIN_HOPS) {
-                            result.column_march_orders[brigade.id] = dest;
-                        } else {
-                            result.movement_orders[brigade.id] = dest;
-                        }
-                        result.posture_orders.push({ brigade_id: brigade.id, posture: 'defend' });
-                        return true;
+            // §99 (j): a home-sector recall's target is derived from the brigade, never its sector id.
+            const targetOsids = sectorReassignmentTargetOsids(state, brigade, reassign);
+            if (targetOsids.size > 0 && !targetOsids.has(loc)) {
+                const dest = findNearestFriendlyOsidInSet(state, faction, loc, adjacency, reverseMap, targetOsids);
+                if (dest) {
+                    // Use column march for distant moves, 1-hop for adjacent
+                    const hops = computeHopsToFront(loc, faction, adjacency, state, reverseMap, graphAnalysis);
+                    if (hops >= COLUMN_MARCH_MIN_HOPS) {
+                        result.column_march_orders[brigade.id] = dest;
+                    } else {
+                        result.movement_orders[brigade.id] = dest;
                     }
+                    result.posture_orders.push({ brigade_id: brigade.id, posture: 'defend' });
+                    return true;
                 }
             }
         }

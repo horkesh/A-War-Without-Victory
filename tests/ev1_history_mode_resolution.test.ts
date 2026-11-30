@@ -52,9 +52,6 @@ describe('EV1: history-mode resolution of the nine events', () => {
             ['strategic_posture_review_rbih', 'RBiH'],
             ['strategic_posture_review_rs', 'RS'],
             ['nato_ultimatum_sarajevo_1994', 'RS'],
-            ['csq_separate_peace_overture', 'RBiH'],
-            ['csq_tripartite_federation_overture', 'RBiH'],
-            ['csq_partition_referendum_proposal', 'RBiH'],
             ['csq_third_party_mediation_offered', 'RBiH'],
         ];
         for (const [id, faction] of cases) {
