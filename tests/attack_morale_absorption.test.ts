@@ -20,7 +20,6 @@ import { initializeCasualtyLedger } from '../src/state/casualty_ledger.js';
 import type { FactionId, FormationState, BrigadeComposition } from '../src/state/game_state.js';
 import type { CombatOutcome } from '../src/sim/combat/combat_math.js';
 import type { AttackResolutionOsidReport, AttackResolutionOsidSnapEvent } from '../src/sim/combat/attack_resolution_types.js';
-import type { OsidEthnicComposition } from '../src/sim/combat/ethnic_defense.js';
 import {
     makeAttackComposition as makeComposition,
     makeAttackFormation as makeFormation,
@@ -45,9 +44,6 @@ function makeReport(): AttackResolutionOsidReport {
     };
 }
 
-function makeEthnicMap(osid: string, bosniak: number, serb: number, croat: number): OsidEthnicComposition {
-    return new Map([[osid, { bosniak, serb, croat }]]);
-}
 
 const TARGET_OSID = 'op:test:test_2';
 const ENCLAVE_CAPITAL_OSID = 'op:srebrenica:srebrenica_2';
@@ -67,7 +63,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -98,7 +93,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'decisive_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -122,7 +116,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -148,7 +141,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -163,13 +155,13 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
     });
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // 3. ARBiH homeland (homelandLastStand, >= 50% co-ethnic)
+    // 3. RBiH on co-ethnic ground below its floor: no faction-named last stand
+    //    (P2-F3, rulings §5 and §134.3: the RBiH-only homeland branch is deleted;
+    //    tests/p2_f3_faction_blind_last_stand.test.ts covers the co-ethnic input)
     // ═══════════════════════════════════════════════════════════════════════════
 
-    describe('ARBiH homeland last stand', () => {
-        const ethnicMap = makeEthnicMap(TARGET_OSID, 0.6, 0.3, 0.1);
-
-        it('costly_victory -> absorbed', () => {
+    describe('RBiH below its morale floor (no homeland last stand, P2-F3)', () => {
+        it('costly_victory -> NOT absorbed', () => {
             const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 30 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
@@ -179,7 +171,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: ethnicMap,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -188,12 +179,12 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 firstAttackerId: 'atk_1',
                 battleSnapEvents: snapEvents,
             });
-            expect(result.moraleAbsorbed).toBe(true);
-            expect(result.flip).toBe(false);
-            expect(snapEvents[0].description).toContain('ARBiH homeland last stand');
+            expect(result.moraleAbsorbed).toBe(false);
+            expect(result.flip).toBe(true);
+            expect(snapEvents).toEqual([]);
         });
 
-        it('victory -> absorbed', () => {
+        it('victory -> NOT absorbed', () => {
             const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 30 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
@@ -202,7 +193,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: ethnicMap,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -211,8 +201,8 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 firstAttackerId: 'atk_1',
                 battleSnapEvents: [],
             });
-            expect(result.moraleAbsorbed).toBe(true);
-            expect(result.flip).toBe(false);
+            expect(result.moraleAbsorbed).toBe(false);
+            expect(result.flip).toBe(true);
         });
 
         it('decisive_victory -> NOT absorbed', () => {
@@ -224,7 +214,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'decisive_victory',
                 flip: true,
-                ethnicComposition: ethnicMap,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -246,7 +235,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'stalemate',
                 flip: false,
-                ethnicComposition: ethnicMap,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -261,7 +249,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
     });
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // 4. Professional resilience (non-RBiH, morale >= floor)
+    // 4. Professional resilience (any faction, morale >= its floor)
     // ═══════════════════════════════════════════════════════════════════════════
 
     describe('professional resilience', () => {
@@ -276,7 +264,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -299,7 +286,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -321,7 +307,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'decisive_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -349,7 +334,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -371,7 +355,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -407,7 +390,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas,
                 finalDefenderCas,
@@ -437,7 +419,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas,
@@ -465,7 +446,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 100,
                 finalDefenderCas,
@@ -503,7 +483,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 100,
                 finalDefenderCas: 80,
@@ -534,7 +513,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -554,7 +532,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: ENCLAVE_CAPITAL_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -582,7 +559,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 50,
                 finalDefenderCas: 30,
@@ -622,7 +598,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'decisive_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 100,
                 finalDefenderCas: 80,
@@ -652,7 +627,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: 1000,
                 finalAttackerCas: 100,
                 finalDefenderCas: 80,
@@ -691,7 +665,6 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
                 targetOsid: TARGET_OSID,
                 outcome: 'costly_victory',
                 flip: true,
-                ethnicComposition: null,
                 personnelAttacker: atks.reduce((s, a) => s + (a.personnel ?? 0), 0),
                 finalAttackerCas: 100,
                 finalDefenderCas: 80,
