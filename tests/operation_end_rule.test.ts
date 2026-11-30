@@ -60,14 +60,16 @@ function rule(operation: CorpsOperation, ctx: Partial<OperationEndRuleContext> =
 }
 
 describe('deriveOperationEndRule: one label per exit rule', () => {
-    it('silent_execution: attacked earlier, prior-week silence streak at the exit threshold', () => {
+    it('silent_execution: attacked earlier, prior-week silence streak at the exit threshold (row B: 3 once fought)', () => {
         const ended = op({ recovery_reason: 'max_failures', attack_attempt_count: 2, objectives: ['o1', 'o2'], failure_count: 1 });
+        expect(END_RULE_MIRRORED_CONSTANTS.MAX_SILENT_TURNS_AFTER_ENGAGEMENT).toBe(3);
+        expect(rule(ended, { prior: executingPrior(3) })).toBe('silent_execution');
         expect(rule(ended, { prior: executingPrior(5) })).toBe('silent_execution');
     });
 
     it('a prior-week streak one short of the threshold cannot have fired the silent exit', () => {
         const ended = op({ recovery_reason: 'max_failures', attack_attempt_count: 2, objectives: ['o1', 'o2'], failure_count: 1 });
-        expect(rule(ended, { prior: executingPrior(4) })).toBe('unattributed:max_failures');
+        expect(rule(ended, { prior: executingPrior(2) })).toBe('unattributed:max_failures');
     });
 
     it('lifetime_no_attack: zero lifetime attacks after five execution turns', () => {

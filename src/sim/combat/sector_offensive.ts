@@ -609,8 +609,17 @@ const MAX_CONSECUTIVE_FAILURES_ON_CURRENT = 3;
 const MAX_MOVEMENT_ONLY_EXECUTION_TURNS = 4;
 
 /** Execution turns without a logged attack (lifetime 0), or without any participant attack or
- *  move order (any lifetime), before the no-attack exit ends the operation. */
+ *  move order (an operation that has never fought), before the no-attack exit ends the operation. */
 const MAX_EXECUTION_TURNS_ZERO_ATTACKS = 5;
+
+/** Row B (rulings §119.2, §127, §130; Fable consult 17 register 3): consecutive silent execution
+ *  turns (no participant attack or move order: `silent_execution_turn_streak`) after which an
+ *  operation that HAS fought ends through the no-attack exit. A 1-3 week pause is the 1992-95
+ *  norm; three silent weeks after the last fight mean the attacker has culminated, and the corps
+ *  calls the operation off rather than holding it on paper for five (the burnt-out tail).
+ *  A never-fought operation keeps MAX_EXECUTION_TURNS_ZERO_ATTACKS. Its own constant, so the
+ *  calibration pass can move it without moving the per-objective failure cap. */
+export const MAX_SILENT_TURNS_AFTER_ENGAGEMENT = 3;
 
 /** Zero-progress failure abort threshold for multi-axis operations (Issue #29).
  *  When total axis failures reach this number AND zero objectives have been
@@ -1393,14 +1402,18 @@ function getRecoveryDuration(op: CorpsOperation): number {
     }
 }
 
+/** True when the operation has a logged attack: summed over its axes for a multi-axis op, else on
+ *  the op itself (the same test getNoAttemptRecoveryReason uses). */
+function hasLoggedAttack(op: CorpsOperation): boolean {
+    if (isMultiAxis(op)) return sumAxesField(op.axes!, 'attack_attempt_count') > 0;
+    return (op.attack_attempt_count ?? 0) > 0;
+}
+
 function getNoAttemptRecoveryReason(op: CorpsOperation): CorpsOperation['recovery_reason'] {
     if (op.type === 'probe') {
         return 'planning_invalidated';
     }
-    if (isMultiAxis(op)) {
-        return sumAxesField(op.axes!, 'attack_attempt_count') > 0 ? 'max_failures' : 'no_logged_attempt';
-    }
-    return (op.attack_attempt_count ?? 0) > 0 ? 'max_failures' : 'no_logged_attempt';
+    return hasLoggedAttack(op) ? 'max_failures' : 'no_logged_attempt';
 }
 
 function getTotalObjectiveCount(op: CorpsOperation): number {
@@ -2320,10 +2333,12 @@ export function advanceSectorOffensives(
                     continue;
                 }
             }
-            // Never-ending-op exit: the same exit for an op that attacked earlier and has since
-            // issued no attack or move order for MAX_EXECUTION_TURNS_ZERO_ATTACKS consecutive
-            // emission turns (streak kept by recordExecutionOrderSilence).
-            if ((op.silent_execution_turn_streak ?? 0) >= MAX_EXECUTION_TURNS_ZERO_ATTACKS) {
+            // Never-ending-op exit: the same exit for an op that has issued no attack or move order
+            // for consecutive emission turns (streak kept by recordExecutionOrderSilence; a saved
+            // CorpsOperation field). The limit is MAX_SILENT_TURNS_AFTER_ENGAGEMENT once the op
+            // has fought (§130), MAX_EXECUTION_TURNS_ZERO_ATTACKS while it never has.
+            const silentLimit = hasLoggedAttack(op) ? MAX_SILENT_TURNS_AFTER_ENGAGEMENT : MAX_EXECUTION_TURNS_ZERO_ATTACKS;
+            if ((op.silent_execution_turn_streak ?? 0) >= silentLimit) {
                 beginRecovery(op, turn, getNoAttemptRecoveryReason(op), state);
                 continue;
             }
