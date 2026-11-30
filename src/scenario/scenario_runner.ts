@@ -1525,6 +1525,14 @@ interface ScenarioStartupBuildResult {
     historicalEquipmentClassLookup?: HistoricalOrdinalLookup;
     sidToMun: Map<string, string>;
     initOverrideChangeCount: number;
+    /**
+     * RUNNER-PARITY (rulings §136): true once OOB formations exist, i.e. setup already ran
+     * `createOobFormations` (a war-start scenario) or the scenario never creates them. The single
+     * owner of the flag: the weekly loop reads it instead of re-deriving it from scenario fields,
+     * which ran `createOobFormations` a second time after week 1 (recruitment re-initialised,
+     * bot recruitment re-run, brigades re-spread) where the desktop game never does.
+     */
+    oobCreated: boolean;
 }
 
 export interface BuildScenarioStartupStateOptions {
@@ -2043,7 +2051,8 @@ export async function buildScenarioStartupState(
         historicalOobIdLookup,
         historicalEquipmentClassLookup,
         sidToMun,
-        initOverrideChangeCount
+        initOverrideChangeCount,
+        oobCreated
     };
 }
 
@@ -2640,7 +2649,8 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
             historicalOobIdLookup,
             historicalEquipmentClassLookup,
             sidToMun,
-            initOverrideChangeCount
+            initOverrideChangeCount,
+            oobCreated: startupOobCreated
         } = startup;
         const operationalSettlementGraph = await timedAsync(
             emitTimingJson,
@@ -2680,9 +2690,10 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
                 )
             );
         }
+        // RUNNER-PARITY (§136): a fresh run takes setup's answer (one owner); a resume reads the save.
         let oobCreated = resumeFromSavePath
             ? state.meta.phase === 'war' || Object.keys(state.military.formations ?? {}).length > 0
-            : !scenario.init_formations_oob && scenario.recruitment_mode !== 'player_choice';
+            : startupOobCreated;
         const serializedState = timedSync(emitTimingJson, timingTotals, 'serialization_artifacts', () =>
             serializeState(state)
         );

@@ -1,0 +1,27 @@
+## 2026-11-30 — RUNNER-PARITY: the scenario runner equals the desktop game by construction (hash-moving)
+
+Authority: orchestrator rulings §135 and §136. The trace is in AWWV-coordination `evidence/laneb_s54_20261130/rowb_split_trace.md`. Seats (read-only): systems-programmer and scenario-harness-engineer.
+
+**Why.** Owner rules: a hands-off live game equals the headless sim, and LIVE calibration is the target. The game the player plays (`desktop_sim.advanceTurn` from the startup snapshot) is the reference; the scenario runner is the calibration instrument.
+- Saving every turn on both paths (main c424f72e0 plus row B), the two agree at t0 and split at **t1 in both modes**: displacement, faction exhaustion, recruitment, militia pools and formations.
+- The split was pre-existing on main. rs2 matched its pair on control at the four checkpoints, but the final saves differed in thousands of leaves.
+- Two writes that only the runner made explain all of it. A runner copy without them equalled the desktop path at 0 differing leaves for t1-t110, historical and emergent.
+
+**Change.**
+- **A, harness-only pressure removed from the calibrated line.** `use_harness_bots` is dropped from `apr1992_definitive_188w.json` and `apr1992_definitive_188w_dayton_close.json`. The local emergent twin drops it too: it is the historical scenario plus `decision_mode`.
+  - The flag made `scenario_loader.ts` inject a Phase H `baseline_ops` action every week. The runner then added exhaustion and displacement for it after each turn, which the game never does.
+  - The code and its opt-in stay for the sensitivity tools. Nothing is ported into the game.
+- **B, a defect fixed (`src/scenario/scenario_runner.ts`).** `oobCreated` now has one owner: `buildScenarioStartupState` returns it, and a fresh run's weekly loop reads it. A resume still reads the save.
+  - Before, the loop re-derived a local flag from scenario fields, which is false for `recruitment_mode: player_choice` although setup had already run `createOobFormations`.
+  - So it ran AGAIN after week 1: recruitment was re-initialised, bot recruitment re-ran (4 extra HVO brigades) and brigades were re-spread.
+
+**Tests.**
+- New: `tests/runner_desktop_turn_parity.test.ts`.
+  - The runner from t0 against `advanceTurn` from the startup snapshot, for 3 turns, historical and emergent: the canonical saves are byte-identical every turn.
+  - Recruitment is initialised once (setup's `createOobFormations` is the only one).
+  - The definitive scenario carries no `baseline_ops`.
+  - It was red before the change (3 of 3) and is green after.
+- Updated: `tests/desktop_midrun_execution_contract.test.ts` and `tests/desktop_calibration_compare.test.ts`, which pinned the old flag.
+- The startup snapshot is unchanged (`desktop:startup-snapshot:check`).
+
+**Measured.** See the PR: the pair under §117 + B7, with main's DESKTOP hands-off run as B4's counterfactual (§136.3); the full-save §135.2 bar; the re-pin.

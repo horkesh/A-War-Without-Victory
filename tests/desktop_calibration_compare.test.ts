@@ -179,7 +179,7 @@ describe('desktop calibration comparison provenance', () => {
     expect(Object.keys(output.execution_profiles.gameplay.entrypoint_source_sha256)).toEqual(['src/desktop/desktop_sim.ts','src/sim/turn_pipeline.ts','tools/ai_play/desktop_calibration_compare.ts']);
     for(const [path,hash] of Object.entries(output.execution_profiles.gameplay.entrypoint_source_sha256))expect(hash).toBe(createHash('sha256').update(readFileSync(resolve(process.cwd(),path))).digest('hex'));
     expect(output.execution_profiles.gameplay.scenario_source_sha256).toBe(createHash('sha256').update(readFileSync(resolve(process.cwd(),output.scenario.source_path))).digest('hex'));
-    expect(output.execution_profiles.historical_regression).toMatchObject({profile_id:'definitive-harness-regression-v1',entrypoint:'src/scenario/scenario_runner.ts#runScenario',source_scenario_use_harness_bots:true,benchmark_authority:'retained_original_targets_and_receipts',qualifies_gameplay:false});
+    expect(output.execution_profiles.historical_regression).toMatchObject({profile_id:'definitive-harness-regression-v1',entrypoint:'src/scenario/scenario_runner.ts#runScenario',source_scenario_use_harness_bots:false,benchmark_authority:'retained_original_targets_and_receipts',qualifies_gameplay:false});
     expect(output.execution_profiles.historical_regression.scenario_source_sha256).toBe(output.execution_profiles.gameplay.scenario_source_sha256);
 
     expect(output.player_policy).toEqual({
