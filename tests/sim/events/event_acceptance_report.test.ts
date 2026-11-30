@@ -421,8 +421,9 @@ describe('event acceptance diagnostic report', () => {
         expect(defaultBlockedIds).toEqual(expect.arrayContaining([
             'srebrenica_demilitarization_1993',
             'karadzic_mladic_split_1995',
-            'csq_tripartite_federation_overture',
         ]));
+        // csq_tripartite_federation_overture retired (rulings §102): no longer an acceptance debt row.
+        expect(defaultBlockedIds).not.toContain('csq_tripartite_federation_overture');
         for (const id of defaultBlockedIds) {
             const row = report.required_response_rows.find((entry) => entry.id === id);
             expect(row, id).toBeDefined();

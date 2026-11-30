@@ -37,6 +37,7 @@ import { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } from '../brigade_assignment.js'
 import { stableSectorKey } from '../sector_intel.js';
 import { munFromOsid } from '../osid_adjacency.js';
 import { homeRecallTargetOsidsFromSectors } from '../brigade_routine_scope.js';
+import { getDatedPrestageHeldBrigadeIds } from '../pre_planned_operations.js';
 import type {
     CommanderBeliefState,
     CommanderBriefing,
@@ -517,9 +518,11 @@ export function computeEmptySectorReliefReassignments(
  * - TRIGGER: the home sector is at or under its minimum line, or its threat is over 250.
  * - CANDIDATES: the corps's brigades whose home sector it is, rostered in another sector (any
  *   tier), not standing on the home sector's front, not pinned by the player, in no operation, not
- *   disrupted, not on loan, under no order and not moving, not already on a recall target cell, and
- *   reachable (enclave rule and friendly distance within the relief's reach) to the recall target:
- *   the corps's front cells IN THE HOME MUNICIPALITY.
+ *   disrupted, not on loan, under no order and not moving, not held at its staging cell by a dated
+ *   prestage (`getDatedPrestageHeldBrigadeIds`; PRESTAGE-OWNED-GUARD, rulings §105.4, §111.2: that
+ *   hold gives the brigade no order, and the next prestage would pull a recalled brigade back),
+ *   not already on a recall target cell, and reachable (enclave rule and friendly distance within
+ *   the relief's reach) to the recall target: the corps's front cells IN THE HOME MUNICIPALITY.
  * - RELEASE (`canReleaseHomeRecallDonor`): rear and reserve brigades always; a line brigade as
  *   `canReleaseReliefDonor` rules (source above its minimum line, threat <= 250), OR (§97) when the
  *   home sector is over threat 250, the source is at or under 250, and the source keeps at least one
@@ -651,6 +654,9 @@ export function computeHomeSectorReliefReassignments(
         const transitDestination = transit?.status === 'in_transit' ? transit.destination_sids?.[0] : undefined;
         return transitDestination != null && !sourceFront.has(transitDestination);
     };
+    // Built once, and only when a needy home sector reaches its candidate filter.
+    let prestageHeld: Set<FormationId> | null = null;
+    const prestageHeldIds = (): Set<FormationId> => (prestageHeld ??= getDatedPrestageHeldBrigadeIds(state));
     const isUnfit = (brigade: FormationState): boolean =>
         operationParticipants.has(brigade.id)
         || (brigade.disrupted_turns ?? 0) > 0 || brigade.disrupted === true
@@ -721,6 +727,7 @@ export function computeHomeSectorReliefReassignments(
                 if (orders[brigade.id]) return false;
                 const movementState = movement[brigade.id];
                 if (movementState && movementState.status !== 'deployed') return false;
+                if (prestageHeldIds().has(brigade.id)) return false;
                 const placement = placements.get(brigade.id);
                 if (!placement || placement.sector.sector_id === homeSector.sector_id) return false;
                 return canReleaseHomeRecallDonor(brigade, placement, homeSector);

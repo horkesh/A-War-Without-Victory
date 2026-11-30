@@ -271,8 +271,15 @@ export function applyPostureCosts(state: GameState): void {
             // dig_in lockout in `processOsidColumnMovement`. The lockout is unchanged, and a participant
             // of a live operation keeps its posture: an authorized operation releases it through its own
             // column order, and an emergent one must leave it where it is.
+            // DIGIN-EXECUTION-RELEASE (rulings §103, §111): the hold lasts only while that operation
+            // is planning. Once it is in execution its own column order must move the brigade, so the
+            // stale dig_in stands down (Usjek t32-t41: the column was issued and deleted at the
+            // lockout nine turns running, and the operation idled at its objective).
+            const liveOp = normalizePosture(brigade.posture) === 'dig_in'
+                ? findBrigadeLiveOperationAnywhere(state, id)
+                : null;
             if (normalizePosture(brigade.posture) === 'dig_in'
-                && findBrigadeLiveOperationAnywhere(state, id) == null) {
+                && (liveOp == null || liveOp.op.phase === 'execution')) {
                 brigade.posture = 'defend';
                 brigade.dig_in_progress = 0;
             }

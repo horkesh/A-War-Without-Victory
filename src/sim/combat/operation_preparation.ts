@@ -855,13 +855,27 @@ function firstContestedAxisObjective(
     state: GameState,
     ax: OperationAxis,
     attackerFaction: FactionId,
-    allowed: ReadonlySet<string>,
+    allowed: ReadonlySet<string> | undefined,
     launchView: LaunchAxisObjectiveView | null,
 ): string | undefined {
     if (launchView === null) return undefined;
-    const launchObjectives = launchView.objectives;
-    for (let i = 0; i < launchObjectives.length; i++) {
-        const o = launchObjectives[i];
+    return firstContestedObjective(state, launchView.objectives, attackerFaction, allowed);
+}
+
+/**
+ * The walk behind `firstContestedAxisObjective`, over any authored objective list: the first
+ * objective held by neither the attacker nor an ally and not uncontrolled, or none if that cell is
+ * combat-blocked. PROBE-TARGET-OWNED (rulings §44, §46, §102) aims the preparation probe with it,
+ * so the probe and the first battle have one owner.
+ */
+function firstContestedObjective(
+    state: GameState,
+    objectives: readonly string[],
+    attackerFaction: FactionId,
+    allowed?: ReadonlySet<string>,
+): string | undefined {
+    for (let i = 0; i < objectives.length; i++) {
+        const o = objectives[i];
         if (typeof o !== 'string' || o.length === 0) continue;
         if (allowed && !allowed.has(o)) continue;
         const controller = getPoliticalControllerOSID(state, o, undefined);
@@ -1242,9 +1256,14 @@ export function resolveLinkedPreparationProbeBattle(
 }
 
 /**
- * Find the best target OSID for a probe (first objective of the operation).
- * PRIM-RAW-AXIS (rulings §31/§34): with axes, the first objective of axis 0's launch view (the
- * probe runs in preparation, before the reconcile); a dropped view gives no target.
+ * The cell a preparation probe is aimed at.
+ * PRIM-RAW-AXIS (rulings §31/§34): with axes, axis 0's launch view (the probe runs in
+ * preparation, before the reconcile); a dropped view gives no target.
+ * PROBE-TARGET-OWNED (rulings §44, §46, §102 addendum; operations seat): the first battle cell of
+ * that view (`firstContestedAxisObjective`), not its first entry. The view keeps every foreign
+ * cell, so its first entry could be an ally's cell or a combat-blocked one (Operacija Sjena probed
+ * the HRHB-held, blocked `op:busovaca:bare_2` at t99-101), where a probe earns nothing. An op
+ * without axes reads its objectives with the same walk. No target means no probe is ordered.
  */
 export function getProbeTargetOsid(
     state: GameState,
@@ -1255,16 +1274,17 @@ export function getProbeTargetOsid(
 ): string | undefined {
     const leadAxis = op.axes?.[0];
     if (leadAxis) {
-        return launchAxisObjectiveView(
+        const view = launchAxisObjectiveView(
             state,
             corpsId,
             faction,
             op,
             leadAxis,
             op.is_pre_planned === true ? staticAdjacency : undefined,
-        )?.objectives[0];
+        );
+        return firstContestedAxisObjective(state, leadAxis, faction, undefined, view);
     }
-    return op.objectives?.[0];
+    return firstContestedObjective(state, op.objectives ?? [], faction);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1861,9 +1881,11 @@ export function tickPreparation(
                     return result;
                 }
 
-                // If probe just resolved, apply confidence gain
-                if (op.active_probe?.resolved && op.active_probe.result_confidence_gain) {
-                    op.active_probe = undefined; // Clear completed probe
+                // A resolved probe is cleared, whatever it earned (its gain is already in the sector
+                // intel). PROBE-TARGET-OWNED (c) (rulings §44): a gain-0 resolution used to stay on
+                // the op, so no probe was ever ordered again.
+                if (op.active_probe?.resolved) {
+                    op.active_probe = undefined;
                 }
 
                 // Re-read confidence after potential probe resolution
