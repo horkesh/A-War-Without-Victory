@@ -31,10 +31,13 @@ const ROSTER = ['rs_1st_bratunac', 'rs_1st_podrinje', 'rs_visegrad_brigade'];
 const FREE = 'rs_zz_free_drina_brigade';
 const PRESTAGE_TURN = ZVEZDA.prestage_from!;
 const OBJECTIVES = ZVEZDA.axes.flatMap((axis) => axis.objectives);
-const CELLS = [STAGING, SPREAD, ...PATH, MUST_HOLD];
+const REAR = 'op:test:rear';
+const CELLS = [REAR, STAGING, SPREAD, ...PATH, MUST_HOLD];
 
-// STAGING - SPREAD - r1 - r2 - r3 - r4 - MUST_HOLD (Zvornik is 6 hops from staging).
+// REAR - STAGING - SPREAD - r1 - r2 - r3 - r4 - MUST_HOLD (Zvornik is 6 hops from staging,
+// 5 from SPREAD, 7 from REAR).
 const ADJ = makeAdjacency([
+    [REAR, STAGING],
     [STAGING, SPREAD],
     [SPREAD, PATH[0]!],
     [PATH[0]!, PATH[1]!],
@@ -102,7 +105,11 @@ function sectorsFor(state: any): any[] {
         sub_segments: [{
             sub_segment_id: 'sector:vrs_drina:0:0',
             friendly_osids: [STAGING, SPREAD],
-            primary_brigade_ids: Object.keys(state.military.formations).sort(),
+            // Only brigades standing on the sub-segment's cells are its primaries; a corps
+            // reserve elsewhere on the path is not.
+            primary_brigade_ids: Object.keys(state.military.formations)
+                .filter((id) => [STAGING, SPREAD].includes(state.military.formations[id].location_osid))
+                .sort(),
         }],
     }];
 }
@@ -142,8 +149,10 @@ describe('PRESTAGE-HOLD-FRONT-DIST (§143): a dated prestage hold binds front di
     });
 
     it('Zvornik is still garrisoned: the pin takes the next eligible same-corps brigade that is not held', () => {
+        // The free reserve stands BEHIND staging (7 hops), farther than a roster brigade
+        // unstacked to SPREAD (5 hops), so on main the pin took the roster brigade.
         const formations: Record<string, any> = Object.fromEntries(ROSTER.map((id) => [id, brigade(STAGING)]));
-        formations[FREE] = brigade(PATH[1]!, { personnel: 800 });
+        formations[FREE] = brigade(REAR, { personnel: 800 });
         const state = makeState({ formations });
         distribute(state);
         for (const id of ROSTER) expect(state.military.brigade_movement_orders[id]).toBeUndefined();
