@@ -369,20 +369,7 @@ const G1_LOPARE_STANDING = Object.freeze({
   operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
   recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
 });
-// RESERVE-AS-SPENT (2026-11-30; rulings §125.3 and §126.3, the same §6 G1 sitting, verdict S,
-// unanimous 5/5): a STANDING READING of main's engine for Gojčin, not a release. `op:kalesija:gojcin_2`
-// is §117.1's known inert-control G1 row: main's code takes it from the PR pair rsv1's W156 save
-// (both modes, t163, Operacija Znak 2 launched t142, arbih_116th_mountain). Never licensed as history
-// (historian: AHISTORICAL for a hands-off game). Scope: both modes, the 2nd Corps on this cell, any
-// brigade, window t160-176 (§126.3). Applies at RESERVE's re-pair, with the per-step probe at
-// `gojcin_2` answering whether the PR's code buys the capture; the fire-rate check (PR k/8 <= main
-// k/8) runs at the FREEZE (D3/D4). The s42 PROBE-LOOP-GOJCIN row stays open.
-const g1GojcinStanding = (mode) => Object.freeze({
-  gate: 'G1', mode, cell: 'op:kalesija:gojcin_2', turn: 163,
-  operation: 'arbih_2nd_corps:Operacija Znak 2:t142', corps: 'arbih_2nd_corps', window: Object.freeze([160, 176]),
-  recorded: '2026-11-30', ruling: '§125.3, §126.3 (§6 sitting, unanimous)', row: 'G1-GOJCIN-STANDING (inert-control knife-edge; freeze D4)',
-});
-const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING, g1GojcinStanding('historical'), g1GojcinStanding('emergent')]));
+const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');

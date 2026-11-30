@@ -50,8 +50,8 @@ const PRESTAGE_RECORD = Object.freeze([Object.freeze({
 })]);
 
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('holds no Farz-gate entry: INTEL-RESET\'s ir3 does not fire PRESTAGE-OWNED-GUARD\'s G3 entry, so §89 deleted it; only the §125.3 / §126.3 G1 standing readings remain', () => {
-        expect(gate.EXPECTED_RED.map((x: { gate: string }) => x.gate)).toEqual(['G1', 'G1', 'G1']);
+    it('holds no Farz-gate entry: INTEL-RESET\'s ir3 does not fire PRESTAGE-OWNED-GUARD\'s G3 entry, so §89 deleted it; only the §125.3 G1 standing reading remains', () => {
+        expect(gate.EXPECTED_RED.map((x: { gate: string }) => x.gate)).toEqual(['G1']);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
         expect(gate.expectedRedFor('G3', 'emergent')).toEqual([]);
         expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
