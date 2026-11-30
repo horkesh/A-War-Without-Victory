@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "fingerprint": "59d9b15d2262985f",
+  "fingerprint": "9455d0231b012c47",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
@@ -8,8 +8,8 @@
     "final_turn": 40,
     "control_counts": {
       "HRHB": 86,
-      "RBiH": 260,
-      "RS": 366
+      "RBiH": 261,
+      "RS": 365
     },
     "control_flips": [
       {
@@ -211,10 +211,10 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:donji_vakuf:korenici",
+        "settlement_id": "op:donji_vakuf:jemanlici",
         "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
+        "from": "RS",
+        "to": "RBiH"
       },
       {
         "settlement_id": "op:donji_vakuf:oborci_2",
@@ -579,6 +579,12 @@
       {
         "settlement_id": "op:travnik:gornje_krcevine",
         "municipality_id": "travnik",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:trnovo:delijas",
+        "municipality_id": "trnovo",
         "from": "RBiH",
         "to": "RS"
       },
