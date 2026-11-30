@@ -26,4 +26,4 @@ Authority: orchestrator rulings §62.1, §102 and its addendum (the §6 panel's 
 
 Otherwise it fails as before. That covers a sector already empty a turn earlier, and any run without previous-turn evidence; the report says when the evidence is unavailable. Tool only; no hash moves.
 
-**Measured.** See the PR: the 188w pair in both modes (ah2: hist `22f46e6e866be92a`, emer `a67ca542a9dd4575`), the alliance chain's fire turns, stage-2 parity with a reload, the re-pin and fingerprint.
+**Measured.** See the PR. The final pair is ah3, on main 33dde2986 (#919 merged in): hist `d0814b60130c51e6`, emer `3a2b390ae310ddb1`. ah2 on 7329acefb read `22f46e6e866be92a` / `a67ca542a9dd4575`. The PR also carries the alliance chain's fire turns, stage-2 parity ap3 with a reload (EQUAL, 0 paths), the re-pin from ah3 hist, and the fingerprint (`59d9b15d2262985f`, unchanged).
