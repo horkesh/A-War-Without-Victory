@@ -65,7 +65,8 @@ export interface DefenderPowerBreakdown {
     equipmentQualityMult: number;
     /** Fall-1995 mechanic E-A3: 1.0× when defender corps faces ≤1 enemy offensive
      *  (byte-stable historical path). 0.9× / 0.8× / 0.7× when facing 2 / 3 / 4+
-     *  simultaneous enemy offensives. Source: `state.military.active_offensives_against_corps`. */
+     *  simultaneous enemy offensives against the defender's own corps sector territory (per corps,
+     *  MULTI-AXIS-SCOPE, ruling §119.2). Source: `state.military.active_offensives_against_corps`. */
     multiAxisMult: number;
     /** Fall-1995 mechanic E-A4: 1.0× when no cascade penalty active on this OSID
      *  (byte-stable historical path). <1.0× when an adjacent OSID just flipped
@@ -1780,7 +1781,9 @@ export function computeDefenderPowerBreakdown(
     // When the defending corps is facing multiple simultaneous enemy
     // offensive operations, it cannot laterally redeploy and effective
     // power degrades by 10% per additional offensive, capped at 4+ offensives
-    // (i.e. min(n-1, 3) → 1.0× / 0.9× / 0.8× / 0.7×).
+    // (i.e. min(n-1, 3) → 1.0× / 0.9× / 0.8× / 0.7×). The count is per defending CORPS:
+    // an enemy operation counts only when one of its current objectives lies in this
+    // corps' sector territory (MULTI-AXIS-SCOPE, ruling §119.2; Systems Manual §7.4).
     // Source: `state.military.active_offensives_against_corps`, a transient count derived
     // from state before every war step (`runNamedPhase`, turn_pipeline.ts) and by
     // between-turn forecast readers (active_offensives_count.ts; FRESH-COUNT, rulings §75).

@@ -41,6 +41,8 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { idleRowsFromWeeklyLines, splitIdleAttributed, evaluateIdleNet } = require('./lib/idle_attributed.cjs');
+const { CHECKPOINT_ATTRIBUTED, controllersAt, splitCheckpointAttributed, evaluateCheckpointNet } = require('./lib/checkpoint_attributed.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_THRESH_PATH = path.join(REPO_ROOT, 'data', 'calibration', 'engine_health_thresholds.json');
@@ -261,9 +263,11 @@ const matchedOsids =
 // jan1993 by 20 OSIDs and pass green so long as oct1995 held. Same semantics as
 // matched_osids -- a ratcheting floor with NO headroom.
 const checkpointMatched = {};
+const checkpointWeek = {};
 for (const c of (summary.historical_fit && summary.historical_fit.checkpoints) || []) {
   if (c && c.reference_key && c.osid_pair_match) {
     checkpointMatched[c.reference_key] = c.osid_pair_match.matched_osids || 0;
+    if (typeof c.week === 'number') checkpointWeek[c.reference_key] = c.week;
   }
 }
 
@@ -592,13 +596,24 @@ hard('invalid_op_weeks', measured.dead_ops <= band.dead_ops_max, `${measured.dea
 // --engine-integrity-only keeps its pinned five-check contract; the full gate (CI, --strict) sees it.
 if (!flags.engineIntegrityOnly && typeof band.idle_execution_ops_max === 'number') {
   const got = measured.idle_execution_op_weeks;
+  // §126 (B4/B5): subtract only IDLE_ATTRIBUTED op-weeks that match exactly on this run's path
+  // (tools/lib/idle_attributed.cjs). The check is on the net; attributed weeks print ATTRIBUTED, never green.
+  const idleMode = (save.meta && save.meta.decision_mode) === 'emergent' ? 'emergent' : 'historical';
+  const idleRows = fs.existsSync(weeklyPath) ? idleRowsFromWeeklyLines(fs.readFileSync(weeklyPath, 'utf8').split('\n')) : [];
+  const idleX = splitIdleAttributed(idleRows, { mode: idleMode });
+  const idleNet = evaluateIdleNet({ raw: got, attributed: idleX.attributed, max: band.idle_execution_ops_max });
   hard(
     'idle_execution_ops',
-    got != null && got <= band.idle_execution_ops_max,
+    idleNet.ok,
     got == null
       ? `run emitted no idle_execution_op_weeks (expected <= ${band.idle_execution_ops_max}) — engine predates the counter`
-      : `${got} <= ${band.idle_execution_ops_max} (stationary ${measured.idle_execution_stationary_op_weeks ?? '?'}, masked ${measured.idle_execution_masked_op_weeks ?? '?'})`
+      : idleX.attributed > 0
+        ? `net ${idleNet.net} <= ${band.idle_execution_ops_max} (raw ${got}, ATTRIBUTED ${idleX.attributed} — NOT green; stationary ${measured.idle_execution_stationary_op_weeks ?? '?'}, masked ${measured.idle_execution_masked_op_weeks ?? '?'})`
+        : `${got} <= ${band.idle_execution_ops_max} (stationary ${measured.idle_execution_stationary_op_weeks ?? '?'}, masked ${measured.idle_execution_masked_op_weeks ?? '?'})`
   );
+  for (const m of idleX.matched) console.log(`  [ATTRIBUTED] idle t${m.week} ${m.op} (${m.corps}) — ${m.entry.ruling}, ${m.entry.pr}: ${m.entry.mechanism}; NOT green`);
+  for (const x of idleX.unused) console.log(`  [ATTRIBUTED-UNUSED] ${x.op} ${x.mode} weeks ${x.weeks.join(',')} (${x.ruling}) matched no idle week on this path; under §89 the PR deletes it`);
+  for (const u of idleX.unmatchedWeeks) console.log(`  [ATTRIBUTED-PARTIAL] ${u.entry.op} ${u.entry.mode}: listed weeks ${u.weeks.join(',')} were not idle on this path (not subtracted)`);
 }
 
 // ── P3 RIDER ADVISORY, NEVER GATED ──────────────────────────────────────────────────────────
@@ -651,19 +666,48 @@ if (planningDeaths) {
 hard('ghost_destroyed', measured.ghost_destroyed <= band.ghost_destroyed_max, `${measured.ghost_destroyed} <= ${band.ghost_destroyed_max}`);
 hard('stranded_brigades', measured.stranded_brigades <= band.stranded_brigades_max, `${measured.stranded_brigades} <= ${band.stranded_brigades_max}`);
 if (!flags.engineIntegrityOnly) {
-  hard('matched_osids', measured.matched_osids >= band.matched_osids_min, `${measured.matched_osids} >= ${band.matched_osids_min}`);
+  // §133 (Fable 18 appendix A, B7): each listed CHECKPOINT_ATTRIBUTED cell the run misses with the
+  // listed controller adds one to that checkpoint's reading (tools/lib/checkpoint_attributed.cjs).
+  // The check is on the net; attributed cells print ATTRIBUTED, never green. A listed cell the run
+  // matches adds nothing and prints ATTRIBUTED-UNUSED (§89).
+  const cpMode = (save.meta && save.meta.decision_mode) === 'emergent' ? 'emergent' : 'historical';
+  const cpAttr = {};
+  // Only the checkpoints this band gates: a 40w band has no checkpoint floors, so nothing is attributed there.
+  const gatedKeys = Object.keys((band && band.checkpoint_matched_min) || {});
+  for (const key of Object.keys(checkpointWeek).filter((k) => gatedKeys.includes(k)).sort()) {
+    if (!CHECKPOINT_ATTRIBUTED.some((x) => x.mode === cpMode && x.checkpoints.includes(key))) continue;
+    const refPath = path.join(REPO_ROOT, 'data', 'source', 'calibration', `painted_control_${key}.json`);
+    if (!fs.existsSync(refPath)) continue;
+    const painted = JSON.parse(fs.readFileSync(refPath, 'utf8')).by_settlement_id || {};
+    const sim = controllersAt(save, checkpointWeek[key]);
+    cpAttr[key] = splitCheckpointAttributed((cell) => ({ sim: sim[cell], painted: painted[cell] }), { mode: cpMode, checkpoint: key });
+  }
+  const NONE = { attributed: 0, matched: [], unused: [], otherController: [], unscored: [] };
+  const cpCheck = (name, label, got, floor, cpX = NONE) => {
+    const cpNet = evaluateCheckpointNet({ raw: got, attributed: cpX.attributed, floor });
+    hard(
+      name,
+      cpNet.ok,
+      got == null
+        ? `run emitted no ${label} (expected >= ${floor}) — scoring may be off`
+        : cpX.attributed > 0
+          ? `net ${cpNet.net} >= ${floor} (raw ${got}, ATTRIBUTED ${cpX.attributed} — NOT green)`
+          : `${got} >= ${floor}`
+    );
+  };
+  // matched_osids IS the October 1995 checkpoint (§117 B1), so it reads the same net.
+  cpCheck('matched_osids', 'matched_osids', measured.matched_osids, band.matched_osids_min, cpAttr.oct1995);
   // One hard check per checkpoint the band knows about. A band predating this feature has
   // no checkpoint_matched_min, so nothing is checked and the gate stays green until blessed.
   for (const key of Object.keys((band && band.checkpoint_matched_min) || {}).sort()) {
-    const floor = band.checkpoint_matched_min[key];
-    const got = measured.checkpoint_matched[key];
-    hard(
-      `checkpoint_${key}`,
-      got != null && got >= floor,
-      got == null
-        ? `run emitted no ${key} checkpoint (expected >= ${floor}) — scoring may be off`
-        : `${got} >= ${floor}`
-    );
+    cpCheck(`checkpoint_${key}`, `${key} checkpoint`, measured.checkpoint_matched[key], band.checkpoint_matched_min[key], cpAttr[key]);
+  }
+  for (const key of Object.keys(cpAttr).sort()) {
+    const cpX = cpAttr[key];
+    for (const m of cpX.matched) console.log(`  [ATTRIBUTED] ${key} cell ${m.cell} (${m.sim}, painted ${m.painted}) — ${m.ruling}, ${m.pr}: ${m.mechanism}; NOT green`);
+    for (const x of cpX.unused) console.log(`  [ATTRIBUTED-UNUSED] cell ${x.cell} ${x.mode} at ${key} (${x.ruling}) matches the reference on this path; under §89 the PR deletes it`);
+    for (const o of cpX.otherController) console.log(`  [ATTRIBUTED-OTHER] cell ${o.cell} ${o.mode} at ${key}: run shows ${o.sim}, listed ${o.controller} (not added)`);
+    for (const u of cpX.unscored) console.log(`  [ATTRIBUTED-UNSCORED] cell ${u.cell} at ${key} is not in the painted reference (not added)`);
   }
 }
 

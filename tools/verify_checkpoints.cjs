@@ -317,9 +317,10 @@ const at188 = stateAt(188);
 //
 // Captures gate only when their battle causality is missing, contradictory, or not operation-owned.
 // An operation-owned capture is mechanically admissible and is reported as calibration variance;
-// geography alone cannot prove an engine defect. Counterattacks are a valid operationless exception,
-// but the default artifact does not carry their order reason, so an operationless receipt remains a
-// fail-closed review stop rather than being mislabeled as a proven defect.
+// geography alone cannot prove an engine defect. Counterattacks are a valid operationless exception
+// (Engine Invariants §6.3). G2 reads them from the control-event log (§138.2,
+// `classifyCaptureWithRetake`); this §6 eastern block deliberately does not, so an operationless
+// receipt here remains a fail-closed review stop rather than being mislabeled as a proven defect.
 const provenanceStops = [];
 const operationOwnedVariance = [];
 const neverLost = [];
@@ -478,7 +479,7 @@ console.log(`  G1 eastern municipalities (§6, any ARBiH corps, from t${LATE_SCA
 const g1 = splitG1ExpectedRed(eastRows, { mode: farzMode, corpsOf });
 if (eastRows.length === 0) console.log(`    no late ARBiH capture in ${EASTERN_SURPLUS_MUNS.length} municipalities ** PASS **`);
 for (const r of g1.matched) {
-  console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — engine row ${r.entry.row} (${r.entry.ruling}, recorded ${r.entry.recorded}); NOT green, expires when that row lands`);
+  console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — ${r.entry.row} (${r.entry.ruling}, recorded ${r.entry.recorded}); NOT green, expires when that row lands or at the freeze count`);
 }
 if (g1.unexpected.length > 0) {
   farzGateBroken++;
@@ -486,10 +487,17 @@ if (g1.unexpected.length > 0) {
 }
 for (const x of g1.unused) console.log(`    (expected-red entry ${x.cell} t${x.turn} did not fire in this run; ${x.row}'s PR removes it)`);
 console.log(`  G2 operation ownership — every Farz-cell capture, and every late (t${LATE_SCAN_START}+) 2nd/3rd Corps capture, is operation-owned combat`);
+// §138.2: a canon retake counter-attack (Engine Invariants §6.3) prints RETAKE. It does not gate and
+// it is never green; on a Farz cell it also needs an operation-owned origin in the chain back.
+const g2Retakes = ownershipRows.filter((r) => !r.red);
+const g2Reds = ownershipRows.filter((r) => r.red);
 if (ownershipRows.length === 0) console.log('    all operation-owned ** PASS **');
-else {
+for (const r of g2Retakes) {
+  console.log(`    RETAKE t${r.turn} ${r.osid} by ${r.attacker ?? '?'} — retake_counter_attack (Engine Invariants §6.3): lost t${r.lost_turn}${r.origin_operation_ids ? `, held by ${r.origin_operation_ids.join('+')} from t${r.origin_turn}` : ''}${r.farz_cell ? ' (Farz cell)' : ''}; NOT green`);
+}
+if (g2Reds.length > 0) {
   farzGateBroken++;
-  for (const r of ownershipRows) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker ?? '?'} — ${r.kind}${r.farz_cell ? ' (Farz cell)' : ''} ***`);
+  for (const r of g2Reds) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker ?? '?'} — ${r.kind}${r.farz_cell ? ' (Farz cell)' : ''} ***`);
 }
 console.log(`  G3 Farz liveness — an objective still not RBiH entering t${FARZ_LIVENESS_TURN}: the authored Farz starts (t${LATE_SCAN_START}+) with its roster; Farz/Uragan attacks it or an operation takes it`);
 if (farz.provisional) console.log('    (Farz has no AAR yet: still in progress at the last turn; read from the live operation)');
@@ -498,7 +506,7 @@ for (const r of liveness.rows) {
   console.log(`    ${r.name.padEnd(26)} ${r.ok ? (r.reason === 'attacked' ? `attacked by Farz/Uragan t${r.attack_turn} ** PASS **` : `taken t${r.taken_turn} by ${r.operation_ids.join('+')} ** PASS **`) : farzX.g3.expected ? `RED-EXPECTED ${r.reason} — ${xr(farzX.g3.entries)}; NOT green, expires when that row lands` : `*** ${r.reason.toUpperCase()} ***`}`);
 }
 if (!liveness.ok && !farzX.g3.expected) farzGateBroken++;
-for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; the PR that resolves ${x.row} removes it)`);
+for (const x of farzX.unused) console.log(`    (expected-red entry ${x.gate} ${x.cell} t${x.turn} (${x.ruling}) did not fire in this run; ${x.row ? `the PR that resolves ${x.row} removes it` : 'under §89 the PR deletes it'})`);
 // §97/§99, with §117 C: a gated fall is red unless a G4 EXPECTED_RED entry (a cross-over record that
 // replays on main's code) matches the whole gated set exactly; then it prints RED-EXPECTED, never green.
 console.log(`  G4 early fall — a Farz cell taken before t${FARZ_EARLY_GATE_BEFORE_TURN} (January 1995), any mechanism; ${farzMode === 'emergent' ? 'emergent: UNMANNED falls only, manned falls go to S2 (§99)' : 'historical: every fall'} (§97; bound ${FARZ_EARLY_GATE_MAX_CELLS} cells): ${earlyGate.cells.length} cell(s)`);
@@ -664,6 +672,6 @@ console.log('');
 if (breached) console.log('RESULT: GUARD BREACHED — inspect failed guard(s). Do not merge.');
 else if (tripped) console.log('RESULT: TRIPWIRE — the Farz shape drifted past its bounds. Hold and trace.');
 else if (regressed) console.log('RESULT: SCORE REGRESSION beyond tolerance. Not a guard breach; explain or revert.');
-else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected || g4X.expected ? ` ${[farzX.g3.expected && 'G3', g4X.expected && 'G4', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...g4X.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
+else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${g2Retakes.length > 0 ? ` G2 RETAKE: ${g2Retakes.length} canon retake counter-attack(s) (Engine Invariants §6.3, §138.2); G2 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected || g4X.expected ? ` ${[farzX.g3.expected && 'G3', g4X.expected && 'G4', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...g4X.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
 
 process.exit(breached || tripped || regressed ? 1 : 0);

@@ -24,15 +24,25 @@ const EXPIRED_77 = [{
 const split = (rows: Array<ReturnType<typeof row>>, mode: string) => gate.splitG1ExpectedRed(rows, { mode, corpsOf, expected: EXPIRED_77 });
 
 describe('G1 expected-red (§77)', () => {
-    it('the §77 entry has expired (DRINA fix 1, §83): the list is empty and frozen', () => {
-        expect(gate.G1_EXPECTED_RED).toEqual([]);
-        expect(gate.expectedRedFor('G1', 'historical')).toEqual([]);
+    it('the §77 entry has expired (DRINA fix 1, §83); the one G1 entry is §125.3\'s Lopare standing reading (historical only), and it is frozen', () => {
+        expect(gate.G1_EXPECTED_RED.map((x: { mode: string; cell: string; turn: number }) => `${x.mode}:${x.cell}:t${x.turn}`))
+            .toEqual(['historical:op:lopare:jablanica_2:t169']);
         expect(gate.expectedRedFor('G1', 'emergent')).toEqual([]);
         expect(Object.isFrozen(gate.G1_EXPECTED_RED)).toBe(true);
+        const [lopare] = gate.G1_EXPECTED_RED;
+        expect(lopare).toMatchObject({ corps: 'arbih_2nd_corps', window: [166, 170], ruling: '§125.3 (§6 sitting, unanimous)' });
+        // MULTI-AXIS A's pair mxa3 fires exactly this row: it is red-expected, never green.
+        const hist = gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 169, 'arbih_1st_olovo')], { mode: 'historical' });
+        expect(hist.matched).toHaveLength(1);
+        expect(hist.unexpected).toEqual([]);
+        // The same capture in emergent mode, at another turn, or at another cell stays an unexpected G1 red.
+        expect(gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 169)], { mode: 'emergent' }).unexpected).toHaveLength(1);
+        expect(gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 175)], { mode: 'historical' }).unexpected).toHaveLength(1);
+        expect(gate.splitG1ExpectedRed([row('op:kalesija:gojcin_2', 169)], { mode: 'historical' }).unexpected).toHaveLength(1);
     });
 
     it('with the list empty, the Kastijelj fall at week 176 is an unexpected G1 red again', () => {
-        const s = gate.splitG1ExpectedRed([row(KASTIJELJ, 176)], { mode: 'historical', corpsOf });
+        const s = gate.splitG1ExpectedRed([row(KASTIJELJ, 176)], { mode: 'historical', corpsOf, expected: [] });
         expect(s.matched).toEqual([]);
         expect(s.unexpected.map((r: { osid: string }) => r.osid)).toEqual([KASTIJELJ]);
         expect(s.unused).toEqual([]);
@@ -67,6 +77,23 @@ describe('G1 expected-red (§77)', () => {
         const s = split([row(KASTIJELJ, 176), row(KASTIJELJ, 176, 'b2')], 'historical');
         expect(s.matched).toHaveLength(1);
         expect(s.unexpected).toHaveLength(1);
+    });
+
+    it('§126.2: a standing entry with window [166, 170] and a corps matches inside the window, for that corps only', () => {
+        const LOPARE = 'op:lopare:jablanica_2';
+        const standing = [{
+            gate: 'G1', mode: 'historical', cell: LOPARE, turn: 169, window: [166, 170], corps: 'arbih_2nd_corps',
+            recorded: '2026-11-30', ruling: '§125.3', row: 'G1-LOPARE-STANDING',
+        }];
+        const at = (turn: number, attacker = 'arbih_116th_mountain') => gate.splitG1ExpectedRed([row(LOPARE, turn, attacker)], { mode: 'historical', corpsOf, expected: standing });
+        for (const t of [166, 168, 169, 170]) expect(at(t).matched).toHaveLength(1);
+        for (const t of [165, 171]) expect(at(t).unexpected).toHaveLength(1);
+        expect(at(169, 'b3').unexpected).toHaveLength(1); // the 3rd Corps is not the entry's corps
+        expect(gate.splitG1ExpectedRed([row(LOPARE, 169)], { mode: 'emergent', corpsOf, expected: standing }).unexpected).toHaveLength(1);
+        expect(gate.splitG1ExpectedRed([row('op:kalesija:gojcin_2', 169)], { mode: 'historical', corpsOf, expected: standing }).unexpected).toHaveLength(1);
+        // A malformed window, or a turn outside its own window, is rejected.
+        expect(() => gate.splitG1ExpectedRed([], { mode: 'historical', expected: [{ ...standing[0], window: [170, 166] }] })).toThrow(/window/);
+        expect(() => gate.splitG1ExpectedRed([], { mode: 'historical', expected: [{ ...standing[0], turn: 175 }] })).toThrow(/outside window/);
     });
 
     it('an entry that does not fire is reported unused (stale records stay visible)', () => {

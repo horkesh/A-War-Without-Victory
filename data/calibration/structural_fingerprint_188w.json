@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
-  "fingerprint": "9fa4494f94e5cc71",
+  "fingerprint": "3b2222dafc131abd",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
     "weeks": 40,
     "final_turn": 40,
     "control_counts": {
-      "HRHB": 86,
-      "RBiH": 259,
-      "RS": 367
+      "HRHB": 87,
+      "RBiH": 266,
+      "RS": 359
     },
     "control_flips": [
       {
@@ -74,12 +74,6 @@
       },
       {
         "settlement_id": "op:bosanska_krupa:arapusa_2",
-        "municipality_id": "bosanska_krupa",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:bosanska_krupa:veliki_badic",
         "municipality_id": "bosanska_krupa",
         "from": "RBiH",
         "to": "RS"
@@ -175,6 +169,12 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:breza:podgora",
+        "municipality_id": "breza",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
         "settlement_id": "op:capljina:tasovcici_2",
         "municipality_id": "capljina",
         "from": "RS",
@@ -205,22 +205,10 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:donji_vakuf:donji_vakuf_2",
+        "settlement_id": "op:donji_vakuf:jemanlici",
         "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:donji_vakuf:korenici",
-        "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:donji_vakuf:oborci_2",
-        "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
+        "from": "RS",
+        "to": "RBiH"
       },
       {
         "settlement_id": "op:donji_vakuf:torlakovac_2",
@@ -445,18 +433,6 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:orasje:ostra_luka",
-        "municipality_id": "orasje",
-        "from": "HRHB",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:pale:podgrab",
-        "municipality_id": "pale",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
         "settlement_id": "op:pale:praca",
         "municipality_id": "pale",
         "from": "RBiH",
@@ -583,12 +559,6 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:trnovo:delijas",
-        "municipality_id": "trnovo",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
         "settlement_id": "op:trnovo:kijevo_2",
         "municipality_id": "trnovo",
         "from": "RBiH",
@@ -665,6 +635,12 @@
         "municipality_id": "vogosca",
         "from": "RBiH",
         "to": "RS"
+      },
+      {
+        "settlement_id": "op:zavidovici:cardak_2",
+        "municipality_id": "zavidovici",
+        "from": "RS",
+        "to": "RBiH"
       },
       {
         "settlement_id": "op:zvornik:donja_kamenica",

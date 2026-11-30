@@ -1,6 +1,6 @@
 'use strict';
 
-const { classifyCombatCapture } = require('./capture_provenance.cjs');
+const { classifyCombatCapture, classifyCaptureWithRetake } = require('./capture_provenance.cjs');
 
 const FARZ_HQ_ID = /^ahq:RBiH:\d+:farz_95$/;
 // Uragan 95 is the 2nd Corps half of the same joint offensive (Delić judgment §§285,397-399;
@@ -271,6 +271,12 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * 0a6eabc82 continued from the PR's W104 and W156 saves reaches w188 on the PR's own hash,
  * 9e6818c21090aee5, with the same red (lane C s43 runs xo4_104_hist, xo4_156_hist). The emergent
  * mode is green. EXPIRY: §89 deletes the entry when the merge pair of a later PR no longer fires it.
+ *
+ * INTEL-RESET (2026-11-30; rulings §89, §117, §120): its merge pair ir3 on main a9d357a02 (hist
+ * 1da9fe245aeeb13b, emer cf6663ad2d527df0) has Farz attack Gornja Bočinja at t183 (hist) and t182
+ * (emer), so the PRESTAGE-OWNED-GUARD G3 entry does not fire and under §89's exact-main rule it is
+ * DELETED. ir3 has no other cell-guard red. The list is empty; the mechanism stays for a future
+ * dated record.
  */
 // §117 (Fable consult 17, appendix A C, 2026-11-30): the cell guards G3, G4 and the tripwire's cell
 // legs may carry a dated RED-EXPECTED entry when §50 4b's cross-over replays the red on main's code.
@@ -347,30 +353,61 @@ function assertExpectable(list) {
   return list;
 }
 
-const PRESTAGE_G3_ENTRY = Object.freeze({
-  gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN,
-  operation: 'arbih_3rd_corps:Operation Farz 95:t179',
-  crossover: Object.freeze({
-    from_w: Object.freeze([104, 156]), at_w: 188,
-    pr_hash: '9e6818c21090aee5', main_hash: '9e6818c21090aee5', replay: 'hash-equal',
-  }),
-  mechanism: "Farz's last objective: three serial objectives need until week 185 and the ceasefire is week 186; Farz attacks only Vozuća (t180)",
-  recorded: '2026-11-30', ruling: '§117',
+// MULTI-AXIS-SCOPE A (2026-11-30; ruling §125.3, the §6 G1 sitting, unanimous 5/5 in round 2,
+// AWWV-coordination evidence/laneb_s51_20261130/laneb_s51_g1_s6_ruling.md): a STANDING READING of
+// main's engine, not a release. Lopare `jablanica_2` is a knife-edge cell on main. Main's code takes
+// it from the PR pair mxa3's W104 and W156 saves (t168, Magla 2 launched t165) and from W39 emer, but
+// not from W39 hist or on main's own pair. The per-corps count does not buy it: the defender sits at
+// multiplier 1.0 under either rule, and the battle is decisive at 4.31. The capture is AHISTORICAL (a
+// static Majevica front). Scope: historical only, Operacija Magla 2 on this objective, 2nd Corps,
+// any brigade, window t166-170. Another cell, corps, operation or window needs a fresh §6 ruling.
+// It matches by `window` and `corps` (§126.2's turn_window), so a 2nd Corps fire at another turn
+// inside t166-170 needs no new sitting. Expiry: by count at the freeze candidate (D4: k/8 against main's own 8 control runs),
+// where it needs a data-only clearing configuration or the final-behaviour line.
+const G1_LOPARE_STANDING = Object.freeze({
+  gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
+  operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
+  recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
 });
-const EXPECTED_RED = Object.freeze(assertExpectable([PRESTAGE_G3_ENTRY]));
+const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
 
+/**
+ * §126.2 (the §6 G1 sitting, §125.3): a G1 STANDING entry may carry `window: [lo, hi]` (inclusive
+ * turns) instead of matching its exact `turn`, so a knife-edge cell that fires a week earlier or later
+ * on another path needs no new sitting. An entry may also carry `corps`; when the caller passes
+ * `corpsOf`, the attacker's corps must equal it. Cell and mode always match exactly.
+ */
+function g1WindowProblem(x) {
+  if (x.window === undefined) return null;
+  const w = x.window;
+  if (!Array.isArray(w) || w.length !== 2 || !w.every(Number.isInteger) || w[0] > w[1]) return 'window must be [lo, hi] integer turns with lo <= hi';
+  if (Number.isInteger(x.turn) && (x.turn < w[0] || x.turn > w[1])) return `turn t${x.turn} lies outside window [${w[0]}, ${w[1]}]`;
+  return null;
+}
+function g1Matches(x, r, corpsOf) {
+  if (x.cell !== r.osid) return false;
+  const inTime = Array.isArray(x.window) ? r.turn >= x.window[0] && r.turn <= x.window[1] : x.turn === r.turn;
+  if (!inTime) return false;
+  if (x.corps && typeof corpsOf === 'function' && corpsOf(r.attacker) !== x.corps) return false;
+  return true;
+}
+
 /** G1 rows ({osid, turn, attacker}) split into matched / unexpected, plus this mode's unused G1 entries. */
-function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
+function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED, corpsOf }) {
   assertExpectable(expected);
   const entries = expectedRedFor('G1', mode, expected);
+  for (const x of entries) {
+    const why = g1WindowProblem(x);
+    if (why) throw new Error(`EXPECTED_RED entry G1 ${x.cell}: ${why}`);
+  }
   const used = new Set();
   const matched = [];
   const unexpected = [];
   for (const r of rows) {
-    const i = entries.findIndex((x, k) => !used.has(k) && x.cell === r.osid && x.turn === r.turn);
+    const i = entries.findIndex((x, k) => !used.has(k) && g1Matches(x, r, corpsOf));
     if (i >= 0) { used.add(i); matched.push({ ...r, entry: entries[i] }); } else unexpected.push(r);
   }
   const unused = entries.filter((x, k) => !used.has(k));
@@ -417,6 +454,11 @@ function splitFarzExpectedRed({ mode, livenessRows, trippedLegs, legCells, expec
 /**
  * GATE: every capture of a Farz cell (any week, any mechanism) and every late combat capture by a
  * 2nd or 3rd Corps formation is combat owned by an operation (`classifyCombatCapture`).
+ *
+ * Ruling §138.2: an operationless capture that is the canon retake counter-attack (Engine Invariants
+ * §6.3; `classifyCaptureWithRetake`) is returned as a RETAKE row with `red: false`. It does not gate,
+ * and it is never green. On a Farz cell the retake also needs an operation-owned origin in the chain
+ * back. Every other returned row has `red: true`. `events` must be chronological.
  */
 function operationOwnershipGate({ events, battleById, cells, corpsOf, fromTurn = LATE_SCAN_START }) {
   const farzCells = cells.map(([, osid]) => osid);
@@ -426,8 +468,14 @@ function operationOwnershipGate({ events, battleById, cells, corpsOf, fromTurn =
     const isFarz = farzCells.includes(e.settlement_id);
     const isLateJoint = (e.turn ?? -1) >= fromTurn && e.mechanism === 'combat' && JOINT_CORPS.includes(corpsOf(e.attacker_brigade));
     if (!isFarz && !isLateJoint) continue;
-    const p = classifyCombatCapture(e, battleById.get(e.battle_id));
-    if (p.kind !== 'operation_owned') out.push({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade, kind: p.kind, farz_cell: isFarz });
+    const p = classifyCaptureWithRetake(e, { events, battleById, requireOperationOrigin: isFarz });
+    if (p.kind === 'operation_owned') continue;
+    const row = { osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade, kind: p.kind, farz_cell: isFarz, red: p.kind !== 'retake_counter_attack' };
+    if (!row.red) {
+      row.lost_turn = p.lost_turn;
+      if (isFarz) Object.assign(row, { origin_turn: p.origin_turn, origin_operation_ids: p.origin_operation_ids });
+    }
+    out.push(row);
   }
   return out;
 }

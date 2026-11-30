@@ -14,7 +14,6 @@
     "kind": "both"
   },
   "turns": [],
-  "use_harness_bots": true,
   "use_smart_bots": true,
   "bot_difficulty": "medium",
   "recruitment_mode": "player_choice",
