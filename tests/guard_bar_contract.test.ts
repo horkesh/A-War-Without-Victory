@@ -17,11 +17,12 @@ const DONJA = 'op:maglaj:donja_bocinja_2';
 const GORNJA = 'op:maglaj:gornja_bocinja';
 const SVJETLOST = 'arbih_3rd_corps:Operacija Svjetlost:t108';
 const HASH = 'deb1e040ee2e508b';
+const OTHER = '0000000000000000';
 
 // Fable 17 appendix B's G4 record for DIGIN-EXECUTION-RELEASE, used here as a fixture only.
 const digin = (mode: string, over: Record<string, unknown> = {}) => ({
     gate: 'G4', mode, cell: DONJA, turn: 109, operation: SVJETLOST,
-    crossover: { from_w: [104, 39], at_w: 110, pr_hash: HASH, main_hash: HASH },
+    crossover: { from_w: [104, 39], at_w: 110, pr_hash: HASH, main_hash: HASH, replay: 'hash-equal' },
     mechanism: "the 2nd Corps' Izlaz wears the Ozren sector for five weeks; three ARBiH operations in execution",
     recorded: '2026-11-30', ruling: '§117', ...over,
 });
@@ -114,22 +115,41 @@ describe('§117 C: G4 and the tripwire cell legs take a cross-over RED-EXPECTED 
 
     it('rejects a record that does not replay on main, or is incomplete', () => {
         const bad: Record<string, unknown>[] = [
-            { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: '0000000000000000' } },
-            { crossover: { from_w: [100], at_w: 110, pr_hash: HASH, main_hash: HASH } },
-            { crossover: { from_w: [104], at_w: 104, pr_hash: HASH, main_hash: HASH } },
-            { crossover: { from_w: [104], at_w: 110, pr_hash: 'abc', main_hash: 'abc' } },
+            { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: OTHER, replay: 'hash-equal' } },
+            { crossover: { from_w: [100], at_w: 110, pr_hash: HASH, main_hash: HASH, replay: 'hash-equal' } },
+            { crossover: { from_w: [104], at_w: 104, pr_hash: HASH, main_hash: HASH, replay: 'hash-equal' } },
+            { crossover: { from_w: [104], at_w: 110, pr_hash: 'abc', main_hash: 'abc', replay: 'hash-equal' } },
+            { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: HASH } },
+            { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: HASH, replay: 'close-enough' } },
+            { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: OTHER, replay: 'rows-equal' } },
+            { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: OTHER, replay: 'rows-equal', replay_note: '  ' } },
             { operation: '' },
             { mechanism: undefined },
             { mode: 'player' },
         ];
         for (const over of bad) expect(() => gate.assertExpectable([digin('historical', over)])).toThrow();
-        expect(() => gate.assertExpectable([digin('historical', { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: '0000000000000000' } })]))
+        expect(() => gate.assertExpectable([digin('historical', { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: OTHER, replay: 'hash-equal' } })]))
             .toThrow(/does not replay on main code/);
+        expect(() => gate.assertExpectable([digin('historical', { crossover: { from_w: [104], at_w: 110, pr_hash: HASH, main_hash: HASH } })]))
+            .toThrow(/must be 'hash-equal' or 'rows-equal'/);
         // G4 and TRIP_STOP never take the older engine-row shape.
         for (const g of ['G4', 'TRIP_STOP']) {
             expect(() => gate.assertExpectable([{ gate: g, mode: 'historical', cell: DONJA, turn: 109, recorded: 'x', ruling: 'x', row: 'X' }]))
                 .toThrow(/needs a §117 cross-over record/);
         }
+    });
+
+    it('§119: a rows-equal record with a replay note is accepted with differing hashes, and matches like any entry', () => {
+        const rows = digin('historical', { crossover: {
+            from_w: [104], at_w: 110, pr_hash: HASH, main_hash: OTHER, replay: 'rows-equal',
+            replay_note: 'weekly_report diff w104-w110: G4 rows identical; only csq_winter_held_audit differs (the PR retires it)',
+        } });
+        expect(() => gate.assertExpectable([rows])).not.toThrow();
+        expect(gate.splitEarlyFallExpectedRed([fall(DONJA, 109, [SVJETLOST])], { mode: 'historical', expected: [rows] }).expected).toBe(true);
+        // hash-equal with equal hashes needs no note.
+        expect(() => gate.assertExpectable([digin('historical')])).not.toThrow();
+        const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
+        expect(src).toMatch(/rows-equal: \$\{e\.crossover\.replay_note\}/);
     });
 
     it('one open entry per gate per mode; a second needs the orchestrator ruling', () => {
