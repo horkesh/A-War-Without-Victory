@@ -361,8 +361,8 @@ function assertExpectable(list) {
 // multiplier 1.0 under either rule, and the battle is decisive at 4.31. The capture is AHISTORICAL (a
 // static Majevica front). Scope: historical only, Operacija Magla 2 on this objective, 2nd Corps,
 // any brigade, window t166-170. Another cell, corps, operation or window needs a fresh §6 ruling.
-// Exact-turn matching stays until the turn_window tools PR; a covered fire at another turn is read
-// by hand. Expiry: by count at the freeze candidate (D4: k/8 against main's own 8 control runs),
+// It matches by `window` and `corps` (§126.2's turn_window), so a 2nd Corps fire at another turn
+// inside t166-170 needs no new sitting. Expiry: by count at the freeze candidate (D4: k/8 against main's own 8 control runs),
 // where it needs a data-only clearing configuration or the final-behaviour line.
 const G1_LOPARE_STANDING = Object.freeze({
   gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
