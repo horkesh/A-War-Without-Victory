@@ -39,25 +39,45 @@ const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed
     ...over,
 });
 
+// The deleted PRESTAGE-OWNED-GUARD §117 cross-over record (INTEL-RESET's ir3 attacks Gornja Bočinja
+// at t183 hist / t182 emer, so under §89 it is deleted from main's list), kept as a fixture.
+const PRESTAGE_RECORD = Object.freeze([Object.freeze({
+    gate: 'G3', mode: 'historical', cell: GORNJA, turn: 177,
+    operation: 'arbih_3rd_corps:Operation Farz 95:t179',
+    crossover: { from_w: [104, 156], at_w: 188, pr_hash: '9e6818c21090aee5', main_hash: '9e6818c21090aee5', replay: 'hash-equal' },
+    mechanism: "Farz's last objective: three serial objectives need until week 185 and the ceasefire is week 186",
+    recorded: '2026-11-30', ruling: '§117',
+})]);
+
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('holds only PRESTAGE-OWNED-GUARD\'s G3 historical cross-over entry (§117 C); the earlier G3 and DIGIN G4 entries were deleted (§89)', () => {
-        expect(gate.EXPECTED_RED.map((x: { gate: string; mode: string; cell: string }) => `${x.gate}:${x.mode}:${x.cell}`))
-            .toEqual(['G3:historical:op:maglaj:gornja_bocinja']);
+    it('is EMPTY: INTEL-RESET\'s ir3 does not fire PRESTAGE-OWNED-GUARD\'s G3 entry, so §89 deleted it (the earlier G3 and DIGIN G4 entries went before)', () => {
+        expect(gate.EXPECTED_RED).toEqual([]);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
         expect(gate.expectedRedFor('G3', 'emergent')).toEqual([]);
-        const [entry] = gate.expectedRedFor('G3', 'historical');
-        expect(entry.turn).toBe(177);
-        expect(entry.crossover).toEqual({ from_w: [104, 156], at_w: 188, pr_hash: '9e6818c21090aee5', main_hash: '9e6818c21090aee5', replay: 'hash-equal' });
-        // The SDS shape (Gornja Bočinja the only liveness red) is red-expected in historical mode only.
+        expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
+        expect(gate.expectedRedFor('G4', 'historical')).toEqual([]);
+        expect(gate.expectedRedFor('G4', 'emergent')).toEqual([]);
+        // ir3's shape (all four Farz cells attacked or taken) has no G3 red, and with the list empty
+        // nothing is red-expected or unused: verify prints "guard intact".
+        const ir3 = { livenessRows: [pass(VOZUCA), pass(DONJA), pass(GORNJA), pass(SPRECA)], trippedLegs: [], legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA, GORNJA) } };
+        for (const mode of ['historical', 'emergent']) {
+            const s = gate.splitFarzExpectedRed({ mode, ...ir3 });
+            expect(s.g3.expected).toBe(false);
+            expect(s.trip.expected).toBe(false);
+            expect(s.unused).toEqual([]);
+        }
+        // The deleted record still matches only the SDS shape (Gornja Bočinja the only red), in historical mode only.
         const liveness = { livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)], trippedLegs: [], legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) } };
-        const hist = gate.splitFarzExpectedRed({ mode: 'historical', ...liveness });
+        const hist = gate.splitFarzExpectedRed({ mode: 'historical', ...liveness, expected: PRESTAGE_RECORD });
         expect(hist.g3.expected).toBe(true);
         expect(hist.unused).toEqual([]);
-        const bare = gate.splitFarzExpectedRed({ mode: 'emergent', ...liveness });
+        const bare = gate.splitFarzExpectedRed({ mode: 'emergent', ...liveness, expected: PRESTAGE_RECORD });
         expect(bare.g3.expected).toBe(false);
         expect(bare.unused).toEqual([]);
-        // A different red cell set is not released by the entry, and the entry is reported unused.
-        const other = gate.splitFarzExpectedRed({ mode: 'historical', ...liveness, livenessRows: [pass(VOZUCA), fail(DONJA), fail(GORNJA)] });
+        // On ir3's shape the deleted record would be unused: that is why §89 deletes it.
+        expect(gate.splitFarzExpectedRed({ mode: 'historical', ...ir3, expected: PRESTAGE_RECORD }).unused).toHaveLength(1);
+        // A different red cell set is not released by the record, and the record is reported unused.
+        const other = gate.splitFarzExpectedRed({ mode: 'historical', ...liveness, livenessRows: [pass(VOZUCA), fail(DONJA), fail(GORNJA)], expected: PRESTAGE_RECORD });
         expect(other.g3.expected).toBe(false);
         expect(other.unused).toHaveLength(1);
         // §89: no tripwire entries remain; §97 retired the early leg, so no TRIP_EARLY entry can exist.

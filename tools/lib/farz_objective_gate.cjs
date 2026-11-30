@@ -271,6 +271,12 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * 0a6eabc82 continued from the PR's W104 and W156 saves reaches w188 on the PR's own hash,
  * 9e6818c21090aee5, with the same red (lane C s43 runs xo4_104_hist, xo4_156_hist). The emergent
  * mode is green. EXPIRY: §89 deletes the entry when the merge pair of a later PR no longer fires it.
+ *
+ * INTEL-RESET (2026-11-30; rulings §89, §117, §120): its merge pair ir3 on main a9d357a02 (hist
+ * 1da9fe245aeeb13b, emer cf6663ad2d527df0) has Farz attack Gornja Bočinja at t183 (hist) and t182
+ * (emer), so the PRESTAGE-OWNED-GUARD G3 entry does not fire and under §89's exact-main rule it is
+ * DELETED. ir3 has no other cell-guard red. The list is empty; the mechanism stays for a future
+ * dated record.
  */
 // §117 (Fable consult 17, appendix A C, 2026-11-30): the cell guards G3, G4 and the tripwire's cell
 // legs may carry a dated RED-EXPECTED entry when §50 4b's cross-over replays the red on main's code.
@@ -347,17 +353,7 @@ function assertExpectable(list) {
   return list;
 }
 
-const PRESTAGE_G3_ENTRY = Object.freeze({
-  gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN,
-  operation: 'arbih_3rd_corps:Operation Farz 95:t179',
-  crossover: Object.freeze({
-    from_w: Object.freeze([104, 156]), at_w: 188,
-    pr_hash: '9e6818c21090aee5', main_hash: '9e6818c21090aee5', replay: 'hash-equal',
-  }),
-  mechanism: "Farz's last objective: three serial objectives need until week 185 and the ceasefire is week 186; Farz attacks only Vozuća (t180)",
-  recorded: '2026-11-30', ruling: '§117',
-});
-const EXPECTED_RED = Object.freeze(assertExpectable([PRESTAGE_G3_ENTRY]));
+const EXPECTED_RED = Object.freeze(assertExpectable([]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
