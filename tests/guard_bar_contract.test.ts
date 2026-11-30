@@ -74,12 +74,15 @@ describe('§117 B: score nets in the thresholds file', () => {
 });
 
 describe('§117 C: G4 and the tripwire cell legs take a cross-over RED-EXPECTED entry', () => {
-    it('main carries exactly Fable 17 appendix B\'s G4 record, once per mode (DIGIN-EXECUTION-RELEASE)', () => {
-        expect(JSON.parse(JSON.stringify(gate.EXPECTED_RED))).toEqual([digin('historical'), digin('emergent')]);
+    it('§89 deleted DIGIN\'s G4 record when ALLIANCE\'s merge pair ah4 stopped firing it: main carries none', () => {
+        expect(gate.EXPECTED_RED).toEqual([]);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
-        // dg1's own red, read with the default list: red-expected in both modes, nothing unused.
         for (const mode of ['historical', 'emergent']) {
-            const s = gate.splitEarlyFallExpectedRed([fall(DONJA, 109, [SVJETLOST])], { mode });
+            // dg1's red, read with the default (empty) list, is red again: nothing is released by default.
+            const bare = gate.splitEarlyFallExpectedRed([fall(DONJA, 109, [SVJETLOST])], { mode });
+            expect(bare.expected).toBe(false);
+            // The record itself still matches the fall it was written for.
+            const s = gate.splitEarlyFallExpectedRed([fall(DONJA, 109, [SVJETLOST])], { mode, expected: [digin(mode)] });
             expect(s.expected).toBe(true);
             expect(s.unused).toEqual([]);
         }

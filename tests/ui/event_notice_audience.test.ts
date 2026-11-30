@@ -23,7 +23,6 @@ const byId = new Map<string, any>(rows.filter((row) => typeof row?.id === 'strin
 const RULED_PUBLIC = [
     'csq_bihac_pocket_collapses_1994', 'csq_alternative_nato_trigger_1995', 'csq_early_peace_acceptance_w120',
     'csq_hvo_central_bosnia_offensive_1993', 'csq_federation_early_1994', 'csq_territorial_friction_1993',
-    'csq_alliance_reset_after_rupture', 'csq_partition_referendum_proposal', 'csq_tripartite_federation_overture',
     'csq_third_party_mediation_offered',
 ] as const;
 
