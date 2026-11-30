@@ -63,7 +63,6 @@ import {
     renderScenarioReadComparison,
     type ScenarioReadContext,
 } from './scenario_read_context.js';
-import { runOneTurn } from '../state/turn_pipeline.js';
 import { summarizeCorpsFireSupport } from '../sim/combat/corps_fire_support.js';
 import { strictCompare } from '../state/validateGameState.js';
 import { stableStringify } from '../utils/stable_json.js';
@@ -2936,87 +2935,65 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
 
             let turnReport: Awaited<ReturnType<typeof runTurn>>['report'];
             let consumedSuccessfulPublicWarTurn = false;
-            if (state.meta.phase === 'peace') {
-                const result = runOneTurn(state, { seed: state.meta.seed });
-                state = result.state;
-                turnReport = {
-                    seed: state.meta.seed,
-                    phases: result.phasesExecuted.map((name) => ({ name })),
-                    control_flip: { flips: [], municipalities_evaluated: 0, control_events: [] },
-                    phase_f_displacement: undefined,
-                    front_emergence_report: []
-                } as Awaited<ReturnType<typeof runTurn>>['report'];
-                if (!oobCreated && state.meta.phase === 'war') {
-                    await createOobFormations(
-                        state,
-                        scenario,
-                        oobCorps,
-                        oobBrigades,
-                        graph.settlements,
-                        municipalityHqSettlement,
-                        sidToMun,
-                        municipalityPopulation1991,
-                        operationalData?.canonicalToOperational,
-                        operationalData,
-                        baseDir
-                    );
-                    oobCreated = true;
-                }
-            } else {
-                const runResult = await runTurn(state, {
+            // S2 (§1, §142.6): the in-sim peace phase is retired. Only 'war' is ever written to
+            // meta.phase; a pre-v40 peace-phase save is refused here exactly as the desktop game
+            // refuses to advance it (desktop_sim advanceTurn), so the runner never plays it on.
+            if (state.meta.phase !== 'war') {
+                throw new Error(`Unknown phase: ${state.meta.phase}`);
+            }
+            const runResult = await runTurn(state, {
                 dataBaseDir: baseDir,
-                    seed: state.meta.seed,
-                    settlementGraph: graph,
-                    operationalSettlementGraph,
-                    operationalData: operationalData && operationalCentroids
-                        ? {
-                            opData: operationalData,
-                            edges: operationalSettlementGraph.edges,
-                            centroids: operationalCentroids,
-                        }
-                        : undefined,
-                    settlementEdges: graph.edges,
-                    municipalityPopulation1991,
-                    settlementPopulationBySid,
-                    settlementDataRaw,
-                    municipalityHqSettlement: Object.keys(municipalityHqSettlement).length > 0 ? municipalityHqSettlement : undefined,
-                    historicalNameLookup,
-                    historicalCorpsLookup,
-                    historicalOobIdLookup,
-                    historicalEquipmentClassLookup,
-                    eventDefinitions,
-                    // LANE D-CONTENT (Path A): wire per-turn displacement event sink.
-                    // Engine clear-displacement-event-log step calls this with the
-                    // turn's events right before truncating the buffer.
-                    displacementEventStreamSink: (events) => {
-                        for (const evt of events) {
-                            displacementEventStream.write(stableStringify(evt) + '\n');
-                        }
+                seed: state.meta.seed,
+                settlementGraph: graph,
+                operationalSettlementGraph,
+                operationalData: operationalData && operationalCentroids
+                    ? {
+                        opData: operationalData,
+                        edges: operationalSettlementGraph.edges,
+                        centroids: operationalCentroids,
                     }
-                });
-                assertTurnSuccess(runResult);
-                state = runResult.nextState;
-                consumedSuccessfulPublicWarTurn = true;
-                turnReport = runResult.report;
-                // RUNNER-PARITY (rulings §139): no post-turn opportunity pass. The pipeline's
-                // apply-bot-opportunity-decisions step is the game's only staff pass; a second one
-                // here approved what that step had left pending (emer t178), which the game never does.
-                if (!oobCreated && state.meta.phase === 'war') {
-                    await createOobFormations(
-                        state,
-                        scenario,
-                        oobCorps,
-                        oobBrigades,
-                        graph.settlements,
-                        municipalityHqSettlement,
-                        sidToMun,
-                        municipalityPopulation1991,
-                        operationalData?.canonicalToOperational,
-                        operationalData,
-                        baseDir
-                    );
-                    oobCreated = true;
+                    : undefined,
+                settlementEdges: graph.edges,
+                municipalityPopulation1991,
+                settlementPopulationBySid,
+                settlementDataRaw,
+                municipalityHqSettlement: Object.keys(municipalityHqSettlement).length > 0 ? municipalityHqSettlement : undefined,
+                historicalNameLookup,
+                historicalCorpsLookup,
+                historicalOobIdLookup,
+                historicalEquipmentClassLookup,
+                eventDefinitions,
+                // LANE D-CONTENT (Path A): wire per-turn displacement event sink.
+                // Engine clear-displacement-event-log step calls this with the
+                // turn's events right before truncating the buffer.
+                displacementEventStreamSink: (events) => {
+                    for (const evt of events) {
+                        displacementEventStream.write(stableStringify(evt) + '\n');
+                    }
                 }
+            });
+            assertTurnSuccess(runResult);
+            state = runResult.nextState;
+            consumedSuccessfulPublicWarTurn = true;
+            turnReport = runResult.report;
+            // RUNNER-PARITY (rulings §139): no post-turn opportunity pass. The pipeline's
+            // apply-bot-opportunity-decisions step is the game's only staff pass; a second one
+            // here approved what that step had left pending (emer t178), which the game never does.
+            if (!oobCreated && state.meta.phase === 'war') {
+                await createOobFormations(
+                    state,
+                    scenario,
+                    oobCorps,
+                    oobBrigades,
+                    graph.settlements,
+                    municipalityHqSettlement,
+                    sidToMun,
+                    municipalityPopulation1991,
+                    operationalData?.canonicalToOperational,
+                    operationalData,
+                    baseDir
+                );
+                oobCreated = true;
             }
 
             // VLAŠÍC MARCH-TIMING DIAGNOSTIC: opt-in, read-only. Inert unless
