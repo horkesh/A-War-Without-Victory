@@ -63,6 +63,7 @@ const {
 const {
   loadHistoricalAnchors, printEventAnchorsRow, printAreaBandsRow, loadOsidAreas,
 } = require('./lib/historical_anchor_rows.cjs');
+const { splitG1Recorded, operationCorpsOf } = require('./lib/g1_recorded.cjs');
 
 const runDir = process.argv[2];
 if (!runDir) {
@@ -481,11 +482,24 @@ if (eastRows.length === 0) console.log(`    no late ARBiH capture in ${EASTERN_S
 for (const r of g1.matched) {
   console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — ${r.entry.row} (${r.entry.ruling}, recorded ${r.entry.recorded}); NOT green, expires when that row lands or at the freeze count`);
 }
-if (g1.unexpected.length > 0) {
+// §148.2/§149: a still-unexpected row that G1_RECORDED lists is main's engine from a PR-forked state.
+// It prints AHISTORICAL-RECORDED, never green; it does not break the gate and binds the freeze (D3).
+// The operation is read by who fights in it: op_corps is the corps behind the capture's operation ids.
+const withOpCorps = (r) => {
+  const e = events.find((x) => x.settlement_id === r.osid && x.turn === r.turn && x.attacker_brigade === r.attacker && x.to === 'RBiH' && x.mechanism === 'combat');
+  const opCorps = e ? operationCorpsOf(classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids) : null;
+  return opCorps ? { ...r, op_corps: opCorps } : r;
+};
+const g1Rec = splitG1Recorded(g1.unexpected.map(withOpCorps), { mode: farzMode, corpsOf });
+for (const r of g1Rec.recorded) {
+  console.log(`    AHISTORICAL-RECORDED (PR-FORKED) t${r.turn} ${r.osid} by ${r.attacker} — source ${r.entry.source_pr}, fork ${r.entry.fork}, ruling ${r.entry.ruling}; NOT green, binds the freeze (D3)`);
+}
+if (g1Rec.unexpected.length > 0) {
   farzGateBroken++;
-  for (const r of g1.unexpected) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — §6 panel matter; do not merge ***`);
+  for (const r of g1Rec.unexpected) console.log(`    *** t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — §6 panel matter; do not merge ***`);
 }
 for (const x of g1.unused) console.log(`    (expected-red entry ${x.cell} t${x.turn} did not fire in this run; ${x.row}'s PR removes it)`);
+for (const x of g1Rec.unused) console.log(`    (G1_RECORDED entry ${x.cell} (${x.source_pr}) did not fire in this run; unused — exact-main deletion when main's own pair stops firing it)`);
 console.log(`  G2 operation ownership — every Farz-cell capture, and every late (t${LATE_SCAN_START}+) 2nd/3rd Corps capture, is operation-owned combat`);
 // §138.2: a canon retake counter-attack (Engine Invariants §6.3) prints RETAKE. It does not gate and
 // it is never green; on a Farz cell it also needs an operation-owned origin in the chain back.
@@ -672,6 +686,6 @@ console.log('');
 if (breached) console.log('RESULT: GUARD BREACHED — inspect failed guard(s). Do not merge.');
 else if (tripped) console.log('RESULT: TRIPWIRE — the Farz shape drifted past its bounds. Hold and trace.');
 else if (regressed) console.log('RESULT: SCORE REGRESSION beyond tolerance. Not a guard breach; explain or revert.');
-else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${g2Retakes.length > 0 ? ` G2 RETAKE: ${g2Retakes.length} canon retake counter-attack(s) (Engine Invariants §6.3, §138.2); G2 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected || g4X.expected ? ` ${[farzX.g3.expected && 'G3', g4X.expected && 'G4', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...g4X.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
+else console.log(`RESULT: guard intact.${g1.matched.length > 0 ? ` G1 RED-EXPECTED: ${g1.matched.length} cell(s) owned by an engine row (§77); G1 is NOT green.` : ''}${g1Rec.recorded.length > 0 ? ` G1 AHISTORICAL-RECORDED: ${g1Rec.recorded.length} cell(s); G1 is NOT green.` : ''}${g2Retakes.length > 0 ? ` G2 RETAKE: ${g2Retakes.length} canon retake counter-attack(s) (Engine Invariants §6.3, §138.2); G2 is NOT green.` : ''}${farzX.g3.expected || farzX.trip.expected || g4X.expected ? ` ${[farzX.g3.expected && 'G3', g4X.expected && 'G4', farzX.trip.expected && 'tripwire'].filter(Boolean).join(' + ')} RED-EXPECTED, owned by ${xr([...farzX.g3.entries, ...g4X.entries, ...farzX.trip.entries])}; NOT green.` : ''}${shapeRed > 0 ? ` ${shapeRed} SHAPE row(s) red: list them on Part 6.` : ''}`);
 
 process.exit(breached || tripped || regressed ? 1 : 0);
