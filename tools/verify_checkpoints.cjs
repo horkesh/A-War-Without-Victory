@@ -493,7 +493,7 @@ const g2Retakes = ownershipRows.filter((r) => !r.red);
 const g2Reds = ownershipRows.filter((r) => r.red);
 if (ownershipRows.length === 0) console.log('    all operation-owned ** PASS **');
 for (const r of g2Retakes) {
-  console.log(`    RETAKE t${r.turn} ${r.osid} by ${r.attacker ?? '?'} — retake_counter_attack (Engine Invariants §6.3): lost t${r.lost_turn}${r.farz_cell ? `, held by ${r.origin_operation_ids.join('+')} from t${r.origin_turn} (Farz cell)` : ''}; NOT green`);
+  console.log(`    RETAKE t${r.turn} ${r.osid} by ${r.attacker ?? '?'} — retake_counter_attack (Engine Invariants §6.3): lost t${r.lost_turn}${r.origin_operation_ids ? `, held by ${r.origin_operation_ids.join('+')} from t${r.origin_turn}` : ''}${r.farz_cell ? ' (Farz cell)' : ''}; NOT green`);
 }
 if (g2Reds.length > 0) {
   farzGateBroken++;
