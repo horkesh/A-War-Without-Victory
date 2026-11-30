@@ -16,10 +16,13 @@ const KRUPA = Object.freeze({
 const idle = (week: number, op = 'Bosanska Krupa Takeover', corps = 'vrs_2nd_krajina') => ({ week, op, corps });
 
 describe('IDLE_ATTRIBUTED (§126): exact-path attribution of idle op-weeks', () => {
-    it('carries exactly MULTI-AXIS A\'s Krupa Takeover rows (§126.1), hist and emer, frozen', () => {
+    it('carries MULTI-AXIS A\'s Krupa Takeover rows (§126.1) and the ledger\'s Operation Donji Vakuf rows (§133), hist and emer, frozen', () => {
         expect(Object.isFrozen(ia.IDLE_ATTRIBUTED)).toBe(true);
-        expect(ia.IDLE_ATTRIBUTED.map((x: { mode: string }) => x.mode)).toEqual(['historical', 'emergent']);
-        for (const x of ia.IDLE_ATTRIBUTED) {
+        expect(ia.IDLE_ATTRIBUTED.map((x: { op: string; mode: string }) => `${x.op}:${x.mode}`)).toEqual([
+            'Bosanska Krupa Takeover:historical', 'Bosanska Krupa Takeover:emergent',
+            'Operation Donji Vakuf:historical', 'Operation Donji Vakuf:emergent',
+        ]);
+        for (const x of ia.IDLE_ATTRIBUTED.filter((e: { op: string }) => e.op === 'Bosanska Krupa Takeover')) {
             expect(Object.isFrozen(x)).toBe(true);
             expect(x).toMatchObject({
                 op: 'Bosanska Krupa Takeover', weeks: [6, 7, 8], corps: 'vrs_2nd_krajina',
