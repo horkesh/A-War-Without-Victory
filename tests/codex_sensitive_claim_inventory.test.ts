@@ -817,12 +817,19 @@ test('inventory documents conditional consequence rows as design counterfactuals
     // _HRHB, _RS), csq_spring_thaw_supply_recovery_RBiH/_RS/_HRHB, csq_grain_corridor_reopened (+_RS, _HRHB).
     // 254: -229 for the 54 design-counterfactual events retired by DEAD-FLAGS (rulings §62.2, §102; triggers
     // gated on event flags nothing writes, so they could never fire).
-    assert.strictEqual(claims.length, 254);
+    // 223: -31 for the 5 events retired by ALLIANCE-HOLDS-PREFIRE (rulings §102): csq_alliance_revival_after_hostility,
+    // csq_alliance_reset_after_rupture, csq_tripartite_federation_overture, csq_partition_referendum_proposal
+    // (flags nothing writes) and csq_winter_held_audit (false history).
+    assert.strictEqual(claims.length, 223);
     assert.strictEqual(claims.every((claim: { status: string }) => (
         claim.status === 'documented'
     )), true);
-    assert.strictEqual(claims.every((claim: { source_tier: string }) => (
-        claim.source_tier === 'design_counterfactual'
+    // csq_alliance_drift_silent_w20 was re-sourced to Balkan Battlegrounds I Ch.31 by ALLIANCE-HOLDS-PREFIRE
+    // (rulings §102): it is history-backed, not a design counterfactual. Every other row stays one.
+    assert.strictEqual(claims.every((claim: { source_tier: string; subject_id: string }) => (
+        claim.subject_id === 'csq_alliance_drift_silent_w20'
+            ? claim.source_tier === 'balkan_battlegrounds'
+            : claim.source_tier === 'design_counterfactual'
     )), true);
 });
 

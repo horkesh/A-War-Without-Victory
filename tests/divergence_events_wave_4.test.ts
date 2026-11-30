@@ -98,16 +98,21 @@ function baseState(turn: number, overrides: { political?: any; military?: any; d
     } as unknown as GameState;
 }
 
-describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergence events', () => {
-    it('all 9 surviving authored events load via event_loader (csq_black_market_supply_route retired)', () => {
+// csq_alliance_reset_after_rupture, csq_tripartite_federation_overture and csq_partition_referendum_proposal RETIRED
+// (their gating flags had no writer; ALLIANCE-HOLDS-PREFIRE §6 panel, rulings §102): 9 -> 6 surviving.
+describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 6 surviving Ring-1 divergence events', () => {
+    it('the three retired events are absent from the catalog', () => {
+        for (const id of ['csq_alliance_reset_after_rupture', 'csq_tripartite_federation_overture', 'csq_partition_referendum_proposal']) {
+            expect(ALL_EVENTS.find(e => e.id === id), id).toBeUndefined();
+        }
+    });
+
+    it('all 6 surviving authored events load via event_loader (csq_black_market_supply_route retired)', () => {
         const expected = [
             'csq_separate_track_recovery',
-            'csq_alliance_reset_after_rupture',
-            'csq_tripartite_federation_overture',
             'csq_patron_equipment_delivery_confirmed',
             'csq_international_tribunal_observation',
             'csq_refugee_labor_mobilization',
-            'csq_partition_referendum_proposal',
         ];
         for (const id of expected) {
             expect(ALL_EVENTS.find(e => e.id === id)?.id).toBe(id);
@@ -133,58 +138,7 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
         expect(ledger.annotations?.find(a => a.tag === 'separate_track_recovery')).toBeTruthy();
     });
 
-    // ── 2. csq_alliance_reset_after_rupture ─────────────────────────────────
-    it('csq_alliance_reset_after_rupture: predicate + alliance floor lock', () => {
-        const def = getEvent('csq_alliance_reset_after_rupture');
-        const cond = def.trigger.condition!;
-        const fires = baseState(105, { political: { war_alliance_rbih_hrhb: 0.15 } });
-        fires.military.event_flags = {
-            alliance_low_water_mark_below_0_10: 1,
-            joint_command_collapsed: 1,
-        };
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: war active flag set
-        const lapsed = baseState(105, { political: { war_alliance_rbih_hrhb: 0.15 } });
-        lapsed.military.event_flags = {
-            alliance_low_water_mark_below_0_10: 1,
-            joint_command_collapsed: 1,
-            rbih_hrhb_war_active: true,
-        };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.alliance_locks?.some(l => l.mode === 'floor' && l.value === 0.10)).toBe(true);
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'alliance_reset_after_rupture')).toBeTruthy();
-    });
-
-    // ── 3. csq_tripartite_federation_overture ───────────────────────────────
-    it('csq_tripartite_federation_overture: predicate + decision shape + ledger', () => {
-        const def = getEvent('csq_tripartite_federation_overture');
-        const cond = def.trigger.condition!;
-        const fires = baseState(85);
-        fires.military.event_flags = { alliance_reset_completed: true };
-        // dimension_above RBiH international_standing > 50
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.international_standing.effective_value = 60;
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: international_standing dropped below threshold (50).
-        // (NOTE: `dimension_above` uses `>=` despite the name; threshold 50 fires at 50.
-        // To reliably miss, set effective_value strictly below 50.)
-        const lapsed = baseState(85);
-        lapsed.military.event_flags = { alliance_reset_completed: true };
-        (lapsed.military.negotiation as any).strategic_dimensions.RBiH.international_standing.effective_value = 40;
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        const ledger = buildCostLedger(fires);
-        expect(ledger.annotations?.find(a => a.tag === 'tripartite_federation_overture')).toBeTruthy();
-        // Decision event: requires_player_response true and binary response_options shape.
-        expect(def.requires_player_response).toBe(true);
-        expect(def.response_options?.length).toBe(2);
-        expect(def.response_options?.map(r => r.id).sort()).toEqual(['decline_proposal', 'engage_proposal']);
-    });
+    // ── 2./3. csq_alliance_reset_after_rupture + csq_tripartite_federation_overture: retired (see top) ──
 
     // ── 4. csq_patron_equipment_delivery_confirmed ─────────────────────────
     it('csq_patron_equipment_delivery_confirmed: predicate + equipment_quality_modifier (supply uplift retired)', () => {
@@ -256,49 +210,15 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 9 surviving Ring-1 divergenc
         expect(ledger.annotations?.find(a => a.tag === 'refugee_labor_mobilization')).toBeTruthy();
     });
 
-    // ── 10. csq_partition_referendum_proposal ──────────────────────────────
-    it('csq_partition_referendum_proposal: predicate + decision shape + ledger + AUDIT-ONLY', () => {
-        const def = getEvent('csq_partition_referendum_proposal');
-        const cond = def.trigger.condition!;
-        const fires = baseState(120);
-        fires.military.event_flags = { tripartite_overture_engaged: 1 };
-        // dimension_below RBiH negotiating_leverage < 45
-        (fires.military.negotiation as any).strategic_dimensions.RBiH.negotiating_leverage.effective_value = 40;
-        expect(evaluateCondition(cond, fires)).toBe(true);
-
-        // Lapsed: dimension at default 50 (not below 45)
-        const lapsed = baseState(120);
-        lapsed.military.event_flags = { tripartite_overture_engaged: 1 };
-        expect(evaluateCondition(cond, lapsed)).toBe(false);
-
-        applyEventEffects(fires, effectsOf(def));
-        const ledger = buildCostLedger(fires);
-        const annotation = ledger.annotations?.find(a => a.tag === 'partition_referendum_proposal');
-        expect(annotation).toBeTruthy();
-        expect(annotation?.text).toMatch(/AUDIT-ONLY/);
-        // Decision event shape
-        expect(def.requires_player_response).toBe(true);
-        expect(def.response_options?.length).toBe(2);
-        expect(def.response_options?.map(r => r.id).sort()).toEqual(['engage_referendum', 'refuse_referendum']);
-        // No control_change effect anywhere — partition referendum must not flip OSIDs.
-        const allEffects = [
-            def.effect,
-            ...(def.effects ?? []),
-            ...(def.response_options?.flatMap(r => r.effects) ?? []),
-        ];
-        expect(allEffects.some(e => e.kind === 'control_change')).toBe(false);
-    });
-
     // ── Faction-symmetric audit: every event predicate is parameterized over faction
-    it('all 9 surviving events are faction-agnostic (no hardcoded enclave OSIDs in conditions)', () => {
+    // csq_partition_referendum_proposal: retired (only reachable via the retired tripartite overture; rulings §102).
+
+    it('all 6 surviving events are faction-agnostic (no hardcoded enclave OSIDs in conditions)', () => {
         const expectedIds = [
             'csq_separate_track_recovery',
-            'csq_alliance_reset_after_rupture',
-            'csq_tripartite_federation_overture',
             'csq_patron_equipment_delivery_confirmed',
             'csq_international_tribunal_observation',
             'csq_refugee_labor_mobilization',
-            'csq_partition_referendum_proposal',
         ];
         for (const id of expectedIds) {
             const def = getEvent(id);

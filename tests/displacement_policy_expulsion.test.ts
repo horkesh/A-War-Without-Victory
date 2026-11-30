@@ -3,7 +3,8 @@
 // open bilateral war begins, one bounded wave for the other community in OSIDs it holds
 // inside its POLICY_EXPULSION_SCOPE municipalities. A human-controlled faction's staff apply it
 // once the halt card's decision is on record, unless the player ordered a halt (RB5)
-// (wave A after the standard delay, wave B POLICY_WAVE_B_DELAY_TURNS later). Control never
+// (wave A timers start POLICY_WAVE_A_DELAY_TURNS after the seed and mature after the standard delay;
+// wave B timers start POLICY_WAVE_B_DELAY_TURNS after wave A). Control never
 // changes; the waves are booked to the holder and recorded as one authorized war crime.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +14,9 @@ import { expect, test } from 'vitest';
 import type { SettlementRecord } from '../src/map/settlements.js';
 import {
     BOT_MINORITY_EXPULSION_POLICY,
+    MINORITY_POLICY_HALT_FLAG_BY_FACTION,
     POLICY_EXPULSION_SCOPE,
+    POLICY_WAVE_A_DELAY_TURNS,
     POLICY_WAVE_B_DELAY_TURNS,
     minorityPolicyAppliedFlag,
     minorityPolicyWarCrimeFlag,
@@ -88,6 +91,15 @@ function warState(turn: number): GameState {
     };
 }
 
+/** TAKEOVER_DISPLACEMENT_DELAY_TURNS in src/state/displacement_takeover.ts (not exported). */
+const MATURATION_TURNS = 4;
+/** The fixture's seed turn: warState(50) has war_started_turn 49, and the seed runs on turn 50. */
+const SEED = 50;
+const WAVE_A_START = SEED + POLICY_WAVE_A_DELAY_TURNS;
+const WAVE_A_FIRE = WAVE_A_START + MATURATION_TURNS;
+const WAVE_B_START = WAVE_A_START + POLICY_WAVE_B_DELAY_TURNS;
+const WAVE_B_FIRE = WAVE_B_START + MATURATION_TURNS;
+
 function run(state: GameState) {
     return processDisplacementTakeover(state, new Map(), { battles: [] }, pop1991, osidSettlements);
 }
@@ -134,7 +146,7 @@ test('a human-controlled HRHB with no halt-card decision on record expels as the
     const bot = warState(50);
     const state = warState(50);
     state.meta.player_faction = 'HRHB';
-    for (let t = 50; t <= 70; t++) {
+    for (let t = SEED; t <= WAVE_B_FIRE + 2; t++) {
         bot.meta.turn = t;
         state.meta.turn = t;
         run(bot);
@@ -142,6 +154,7 @@ test('a human-controlled HRHB with no halt-card decision on record expels as the
     }
     expect(Object.keys(policyTimers(state)).length).toBeGreaterThan(0);
     expect(policyTimers(state)).toEqual(policyTimers(bot));
+    expect(hrhbEvents(state)).toHaveLength(2); // both waves fired inside the window
     expect(hrhbEvents(state)).toEqual(hrhbEvents(bot));
     expect(state.military.event_flags[minorityPolicyAppliedFlag('HRHB')]).toBe(50);
 });
@@ -168,8 +181,8 @@ test('bot HRHB seeds held OSIDs in scope only; wave B starts later; control unto
     const timers = policyTimers(state);
     // Travnik (HRHB-held but out of scope) and RBiH-held OSIDs are never seeded.
     expect(Object.keys(timers)).toEqual(['op:mostar:zapad|RBiH', 'op:vitez:vitez|RBiH']);
-    expect(timers['op:vitez:vitez|RBiH']).toMatchObject({ from_faction: 'RBiH', to_faction: 'HRHB', started_turn: 50 });
-    expect(timers['op:mostar:zapad|RBiH']).toMatchObject({ started_turn: 50 + POLICY_WAVE_B_DELAY_TURNS });
+    expect(timers['op:vitez:vitez|RBiH']).toMatchObject({ from_faction: 'RBiH', to_faction: 'HRHB', started_turn: WAVE_A_START });
+    expect(timers['op:mostar:zapad|RBiH']).toMatchObject({ started_turn: WAVE_B_START });
     expect(state.military.event_flags[minorityPolicyAppliedFlag('HRHB')]).toBe(50);
     expect(state.political.political_controllers!['op:mostar:zapad']).toBe('HRHB');
     expect(state.political.political_controllers!['op:vitez:vitez']).toBe('HRHB');
@@ -194,14 +207,14 @@ test('no seeding while the pair is allied', () => {
 
 test('two bounded waves, booked to the holder, one war crime, no sustained drain', () => {
     const state = warState(50);
-    run(state); // seed at t50
-    for (let t = 51; t <= 53; t++) {
+    run(state); // seed at SEED
+    for (let t = SEED + 1; t < WAVE_A_FIRE; t++) {
         state.meta.turn = t;
         run(state);
     }
     expect(hrhbEvents(state)).toEqual([]);
 
-    state.meta.turn = 54; // wave A matures after 4 turns
+    state.meta.turn = WAVE_A_FIRE; // wave A: the lag, then the standard maturation delay
     run(state);
     const vitezFraction = POLICY_EXPULSION_SCOPE.HRHB!.vitez.fraction;
     expect(hrhbEvents(state)).toHaveLength(1);
@@ -214,8 +227,8 @@ test('two bounded waves, booked to the holder, one war crime, no sustained drain
     expect(state.military.negotiation!.capital.HRHB.war_crimes_events).toBe(1);
     expect(state.military.negotiation!.capital.RBiH.war_crimes_events_emergent).toBe(0);
 
-    const waveB = 50 + POLICY_WAVE_B_DELAY_TURNS + 4;
-    for (let t = 55; t < waveB; t++) {
+    const waveB = WAVE_B_FIRE;
+    for (let t = WAVE_A_FIRE + 1; t < waveB; t++) {
         state.meta.turn = t;
         run(state);
     }
@@ -245,7 +258,7 @@ test('recapture by the expelled side clears the policy timer before it fires', (
     run(state);
     state.political.political_controllers!['op:vitez:vitez'] = 'RBiH';
     state.political.political_controllers!['op:mostar:zapad'] = 'RBiH';
-    state.meta.turn = 54;
+    state.meta.turn = WAVE_A_FIRE;
     run(state);
     expect(policyTimers(state)).toEqual({});
     expect(state.military.negotiation!.capital.HRHB.war_crimes_events_emergent).toBe(0);
@@ -264,7 +277,7 @@ test('a policy wave against RBiH-aligned people counts declared Bosniaks only, n
             population_others: 200
         }
     } as unknown as SettlementRecord);
-    for (let t = 50; t <= 54; t++) {
+    for (let t = SEED; t <= WAVE_A_FIRE; t++) {
         state.meta.turn = t;
         processDisplacementTakeover(state, new Map(), { battles: [] }, pop1991, withOthers);
     }
@@ -285,7 +298,7 @@ test('a third side taking a seeded OSID drops the policy timer: nothing booked t
     const timer = state.displacement.hostile_takeover_timers['op:vitez:vitez|RBiH'];
     expect(timer).toMatchObject({ to_faction: 'RS', started_turn: 50 });
     expect(timer.cause).toBeUndefined();
-    for (let t = 51; t <= 54; t++) {
+    for (let t = SEED + 1; t <= WAVE_A_FIRE; t++) {
         state.meta.turn = t;
         run(state);
     }
@@ -297,14 +310,14 @@ for (const path of ['flip helper', 'battle capture'] as const) {
     test(`a capture after the policy wave fired draws only on the people who remain (${path})`, () => {
         // Vitez OSID: 1,000 people, 400 Bosniaks. The policy wave expels 200; RS then takes it.
         const state = warState(50);
-        for (let t = 50; t <= 54; t++) {
+        for (let t = SEED; t <= WAVE_A_FIRE; t++) {
             state.meta.turn = t;
             run(state);
         }
         const policyWave = Math.floor(400 * POLICY_EXPULSION_SCOPE.HRHB!.vitez.fraction);
         expect(hrhbEvents(state).map(waveOf)).toEqual([policyWave]);
 
-        state.meta.turn = 55;
+        state.meta.turn = WAVE_A_FIRE + 1;
         state.political.political_controllers!['op:vitez:vitez'] = 'RS';
         if (path === 'flip helper') {
             seedDisplacementTimerOnFlip(state, 'op:vitez:vitez', 'HRHB', 'RS');
@@ -322,7 +335,7 @@ for (const path of ['flip helper', 'battle capture'] as const) {
             to_faction: 'RS',
             cumulative_displaced: policyWave
         });
-        for (let t = 56; t <= 90; t++) {
+        for (let t = WAVE_A_FIRE + 2; t <= WAVE_A_FIRE + 36; t++) {
             state.meta.turn = t;
             run(state);
         }
@@ -341,7 +354,7 @@ test('a policy timer whose holder lost the OSID without a seeding flip is delete
     const state = warState(50);
     run(state);
     state.political.political_controllers!['op:vitez:vitez'] = 'RS';
-    state.meta.turn = 54;
+    state.meta.turn = WAVE_A_FIRE;
     run(state);
     expect(policyTimers(state)['op:vitez:vitez|RBiH']).toBeUndefined();
     expect(hrhbEvents(state)).toEqual([]);
@@ -351,11 +364,11 @@ test('alliance restored before the wave clears policy timers; the policy is not 
     const state = warState(50);
     run(state);
     state.political.war_alliance_rbih_hrhb = 0.8;
-    state.meta.turn = 54;
+    state.meta.turn = WAVE_A_FIRE;
     run(state);
     expect(policyTimers(state)).toEqual({});
     state.political.war_alliance_rbih_hrhb = 0.05;
-    state.meta.turn = 55;
+    state.meta.turn = WAVE_A_FIRE + 1;
     run(state);
     expect(policyTimers(state)).toEqual({});
 });
@@ -366,7 +379,7 @@ test('a policy wave gives the expelling side no manpower: only the expelled comm
         'vitez:RBiH': { mun_id: 'vitez', faction: 'RBiH', available: 1000, committed: 0, exhausted: 0, updated_turn: 0 },
         'vitez:HRHB': { mun_id: 'vitez', faction: 'HRHB', available: 1000, committed: 0, exhausted: 0, updated_turn: 0 }
     } as any;
-    for (let t = 50; t <= 54; t++) {
+    for (let t = SEED; t <= WAVE_A_FIRE; t++) {
         state.meta.turn = t;
         run(state);
     }
@@ -379,7 +392,7 @@ test('a policy wave gives the expelling side no manpower: only the expelled comm
 test('war crime is not flagged as recorded when the faction has no capital to record it on', () => {
     const state = warState(50);
     delete (state.military.negotiation!.capital as any).HRHB;
-    for (let t = 50; t <= 54; t++) {
+    for (let t = SEED; t <= WAVE_A_FIRE; t++) {
         state.meta.turn = t;
         run(state);
     }
@@ -390,7 +403,7 @@ test('war crime is not flagged as recorded when the faction has no capital to re
 test('deterministic: two identical runs produce identical displacement state and logs', () => {
     const simulate = () => {
         const state = warState(50);
-            for (let t = 50; t <= 70; t++) {
+        for (let t = SEED; t <= WAVE_B_FIRE + 2; t++) {
             state.meta.turn = t;
             run(state);
         }
@@ -440,7 +453,7 @@ test('a policy wave does not move people already sheltering in the municipality 
             displaced_in_by_faction: { HRHB: 500 }, lost_population: 0, last_updated_turn: 0
         }
     } as any;
-    for (let t = 50; t <= 54; t++) {
+    for (let t = SEED; t <= WAVE_A_FIRE; t++) {
         state.meta.turn = t;
         run(state);
     }
@@ -463,4 +476,121 @@ test('warroom displacement snapshot does not report policy timers as hostile-tak
     const snap = extractDisplacement(state, 'RBiH');
     expect(snap.activeHostileTakeoverTimers).toBe(1);
     expect(snap.hostileTakeoverMunicipalities).toEqual(['zvornik']);
+});
+
+// ── Wave-A lag (§6 panel round 3, ALLIANCE-HOLDS-PREFIRE, 2026-11-29) ──
+// The seed stays on the engine RBiH-HRHB war start; only wave A's timer start moves
+// POLICY_WAVE_A_DELAY_TURNS later. With the seed at turn S: wave A timers start at S+7 and fire
+// at S+11; wave B timers start at S+19 and fire at S+23.
+
+/**
+ * Runs the engine war start at `breakTurn` the way the turn does: war_started_turn is written on the
+ * break turn after this step has run (so nothing seeds then), and the seed runs one turn later.
+ */
+function runBreakAt(breakTurn: number, lastTurn: number, beforeSeed?: (state: GameState) => void) {
+    const state = warState(breakTurn);
+    (state.political as any).rbih_hrhb_state = { war_started_turn: null };
+    run(state);
+    expect(policyTimers(state)).toEqual({});
+    (state.political as any).rbih_hrhb_state = { war_started_turn: breakTurn };
+    const seed = breakTurn + 1;
+    const timersAfterSeed: Record<string, any> = {};
+    for (let t = seed; t <= lastTurn; t++) {
+        state.meta.turn = t;
+        if (t === seed) beforeSeed?.(state);
+        run(state);
+        if (t === seed) Object.assign(timersAfterSeed, structuredClone(policyTimers(state)));
+    }
+    return { state, seed, timersAfterSeed };
+}
+
+function waveTurnsByOsid(state: GameState): Record<string, number[]> {
+    const out: Record<string, number[]> = {};
+    for (const e of hrhbEvents(state)) {
+        const key = e.origin_osid ?? '';
+        out[key] = [...new Set([...(out[key] ?? []), e.turn])];
+    }
+    return out;
+}
+
+// The panel's "t81/t93" for a t70 break assumed the seed on the war-start turn. The seed runs one
+// turn after it (war_started_turn is written later in the break turn), so a t70 break seeds at t71
+// and the waves fire at t82 and t94. Likewise a t42 break seeds at t43: waves t54 and t66.
+for (const { breakTurn, waveA, waveB } of [
+    { breakTurn: 42, waveA: 54, waveB: 66 },
+    { breakTurn: 70, waveA: 82, waveB: 94 },
+]) {
+    test(`wave-A lag: a break at t${breakTurn} seeds at t${breakTurn + 1}; wave A fires at t${waveA}, wave B at t${waveB}, nothing earlier`, () => {
+        const { state, seed, timersAfterSeed } = runBreakAt(breakTurn, waveB + 6);
+        expect(seed).toBe(breakTurn + 1);
+        expect(state.military.event_flags[minorityPolicyAppliedFlag('HRHB')]).toBe(seed);
+        expect(timersAfterSeed['op:vitez:vitez|RBiH']).toMatchObject({ started_turn: seed + POLICY_WAVE_A_DELAY_TURNS });
+        expect(timersAfterSeed['op:mostar:zapad|RBiH']).toMatchObject({
+            started_turn: seed + POLICY_WAVE_A_DELAY_TURNS + POLICY_WAVE_B_DELAY_TURNS
+        });
+        expect(seed + POLICY_WAVE_A_DELAY_TURNS + MATURATION_TURNS).toBe(waveA);
+        expect(seed + POLICY_WAVE_A_DELAY_TURNS + POLICY_WAVE_B_DELAY_TURNS + MATURATION_TURNS).toBe(waveB);
+        // Vitez is wave A, Mostar wave B; each fires once, on its turn, and nothing fires before.
+        expect(waveTurnsByOsid(state)).toEqual({ 'op:vitez:vitez': [waveA], 'op:mostar:zapad': [waveB] });
+        expect(Math.min(...hrhbEvents(state).map((e) => e.turn))).toBe(waveA);
+    });
+}
+
+test('halt before the seed: a halt on record on the seed turn (card answered earlier that turn) seeds no policy timer at all', () => {
+    const haltFlag = MINORITY_POLICY_HALT_FLAG_BY_FACTION.HRHB!;
+    expect(haltFlag).toBe('hrhb_minority_policy_halted');
+    const { state, seed, timersAfterSeed } = runBreakAt(42, 42 + 40, (s) => {
+        s.meta.player_faction = 'HRHB';
+        s.military.event_flags[haltFlag] = s.meta.turn;
+    });
+    // The code path: hasMinorityExpulsionPolicy is false for the halted human side, so step 0b
+    // skips the faction: no timer is seeded and the policy is not marked applied.
+    expect(timersAfterSeed).toEqual({});
+    expect(policyTimers(state)).toEqual({});
+    expect(state.military.event_flags[minorityPolicyAppliedFlag('HRHB')]).toBeUndefined();
+    expect(state.military.event_flags[haltFlag]).toBe(seed);
+    expect(hrhbEvents(state)).toEqual([]);
+    expect(state.military.negotiation!.capital.HRHB.war_crimes_events_emergent).toBe(0);
+});
+
+for (let offset = 1; offset <= POLICY_WAVE_A_DELAY_TURNS; offset++) {
+    test(`alliance above 0.20 during the wave-A wait (seed + ${offset}) retires the waiting timer; it never fires`, () => {
+        const state = warState(SEED);
+        run(state);
+        expect(policyTimers(state)['op:vitez:vitez|RBiH']).toMatchObject({ started_turn: WAVE_A_START });
+        for (let t = SEED + 1; t < SEED + offset; t++) {
+            state.meta.turn = t;
+            run(state);
+        }
+        state.political.war_alliance_rbih_hrhb = 0.21;
+        state.meta.turn = SEED + offset;
+        run(state);
+        expect(policyTimers(state)['op:vitez:vitez|RBiH']).toBeUndefined();
+        expect(policyTimers(state)).toEqual({});
+        state.political.war_alliance_rbih_hrhb = 0.05;
+        for (let t = SEED + offset + 1; t <= WAVE_B_FIRE + 6; t++) {
+            state.meta.turn = t;
+            run(state);
+        }
+        expect(hrhbEvents(state)).toEqual([]);
+        expect(policyTimers(state)).toEqual({});
+        expect(state.military.event_flags[minorityPolicyAppliedFlag('HRHB')]).toBe(SEED);
+        expect(state.military.negotiation!.capital.HRHB.war_crimes_events_emergent).toBe(0);
+    });
+}
+
+test('source pin: POLICY_WAVE_A_DELAY_TURNS is 7 and its doc comment cites Prlić and names no turn number', () => {
+    expect(POLICY_WAVE_A_DELAY_TURNS).toBe(7);
+    const src = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'state', 'displacement_takeover.ts'), 'utf8');
+    const decl = src.indexOf('export const POLICY_WAVE_A_DELAY_TURNS = 7;');
+    expect(decl).toBeGreaterThan(0);
+    const open = src.lastIndexOf('/**', decl);
+    const close = src.indexOf('*/', open);
+    expect(open).toBeGreaterThanOrEqual(0);
+    expect(src.slice(close + 2, decl).trim()).toBe('');
+    const doc = src.slice(open, close + 2);
+    expect(doc).toContain('Prlić');
+    expect(doc).not.toMatch(/\bt\d+/i);
+    expect(doc).not.toMatch(/\bturns?\s*\d+/i);
+    expect(doc).not.toMatch(/\bweeks?\s*\d+/i);
 });

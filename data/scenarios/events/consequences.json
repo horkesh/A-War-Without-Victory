@@ -1575,10 +1575,10 @@
   {
     "id": "csq_alliance_holds_past_w35",
     "title": "An Alliance That Did Not Break",
-    "narrative": "No guns have opened up in Mostar, and the Ahmići road has not burned. Past week thirty-five, around the start of December 1992, the RBiH-HRHB alliance is still functioning. Historically, Croat-Muslim fighting flared at Novi Travnik in October 1992 and spread through Central Bosnia from January 1993; the Lašva Valley offensive began on 16 April 1993. The Washington table the Americans would later set becomes a different table: not a cease-fire forced on belligerents, but a coordination of two fronts that never split. Cohesion in the joint sectors holds.",
+    "narrative": "No guns have opened up in Mostar, and the Ahmići road has not burned. The RBiH-HRHB alliance is still holding. In the historical record the two sides had clashed in October 1992 and January 1993, and by mid-May 1993 were at open war in the Lašva Valley (from 16 April) and in Mostar (from 9 May). The Washington table the Americans would later set becomes a different table: not a cease-fire forced on belligerents, but a coordination of two fronts that never split. Cohesion in the joint sectors holds.",
     "category": "diplomatic",
     "trigger": {
-      "turn_min": 35,
+      "turn_min": 57,
       "phase": "war",
       "condition": {
         "type": "and",
@@ -1589,11 +1589,16 @@
           },
           {
             "type": "flag_not_set",
-            "flag": "rbih_hrhb_war_active"
+            "flag": "hvo_arbih_war_active"
           },
           {
-            "type": "flag_not_set",
-            "flag": "hvo_arbih_war_active"
+            "type": "rbih_hrhb_war_started",
+            "value": false
+          },
+          {
+            "type": "event_fire_count",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "max_count": 0
           }
         ]
       }
@@ -1603,7 +1608,7 @@
     "priority": 80,
     "effect": {
       "kind": "narrative",
-      "text": "RBiH-HRHB alliance survives past w35; Washington alt-path opens."
+      "text": "RBiH-HRHB alliance survives past mid-May 1993; Washington alt-path opens."
     },
     "effects": [
       {
@@ -1627,7 +1632,7 @@
       "washington_agreement_alt_path": true,
       "alliance_held_past_w35": true
     },
-    "historical_source": "Counterfactual: the alliance holds. Historically, HVO-ARBiH fighting began at Novi Travnik in October 1992 and at Gornji Vakuf and Busovača in January 1993, and the Lašva Valley attack came on 16 April 1993 (ICTY, Prosecutor v. Kordić and Čerkez, trial judgment, IT-95-14/2-T, 26 February 2001; ICTY, Prosecutor v. Prlić et al., trial judgment, IT-04-74-T, vol. 2, para. 336).",
+    "historical_source": "Counterfactual: the alliance holds. Historically, HVO-ARBiH fighting began at Novi Travnik in October 1992 and at Gornji Vakuf and Busovača in January 1993, and the Lašva Valley attack came on 16 April 1993 (ICTY, Prosecutor v. Kordić and Čerkez, trial judgment, IT-95-14/2-T, 26 February 2001; ICTY, Prosecutor v. Prlić et al., trial judgment, IT-04-74-T, vol. 2, para. 336). Open war in Mostar from 9 May 1993: ICTY, Prosecutor v. Prlić et al., trial judgment, IT-04-74-T.",
     "source_tier": "design_counterfactual",
     "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
   },
@@ -1858,10 +1863,11 @@
     "id": "csq_alliance_drift_silent_w20",
     "image": "event_central_bosnia_front.webp",
     "title": "The Silent Drift",
-    "narrative": "No declaration, no incident — the alliance simply thins. Joint patrols stop coordinating. Liaison officers are reassigned without replacements. The press communiqués grow shorter. By any measurable count the partnership still exists; in the practice of it the trust has gone elsewhere. Capitals on both sides note the change and adjust their expectations downward.",
+    "narrative": "No declaration, no open break — the alliance simply thins. Joint patrols stop coordinating. Liaison officers are reassigned without replacements. The press communiqués grow shorter. By any measurable count the partnership still exists; in the practice of it the trust has gone elsewhere. Capitals on both sides note the change and adjust their expectations downward.",
     "category": "diplomatic",
     "trigger": {
       "turn_min": 20,
+      "turn_max": 38,
       "phase": "war",
       "condition": {
         "type": "and",
@@ -1873,7 +1879,7 @@
           },
           {
             "type": "flag_not_set",
-            "flag": "rbih_hrhb_war_active"
+            "flag": "hvo_arbih_war_active"
           }
         ]
       }
@@ -1911,9 +1917,9 @@
     "sets_flags": {
       "alliance_silent_drift": true
     },
-    "historical_source": "LANE-NIGHTSHIFT-CONSEQUENCE-BREADTH (alliance/diplomacy A1). Predicate uses additive `alliance_drift` condition kind. Faction-agnostic; alliance is intrinsically RBiH-HRHB. Mirrors pre-Croat-Bosniak-war 1992-1993 erosion documented in Burg & Shoup (2000) and CIA 'Balkan Battlegrounds' I p.157-160.",
-    "source_tier": "design_counterfactual",
-    "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
+    "historical_source": "Balkan Battlegrounds I, Ch.31 'The 1992 Croat-Muslim Clashes', PDF pp.195-196 / printed 158-159; Burg & Shoup (2000). Predicate uses the additive `alliance_drift` condition kind; faction-agnostic, since the alliance is intrinsically RBiH-HRHB.",
+    "source_tier": "balkan_battlegrounds",
+    "source_note": "Balkan Battlegrounds I, Ch.31 'The 1992 Croat-Muslim Clashes', PDF pp.195-196 / printed 158-159: through the second half of 1992 the RBiH-HRHB alliance against the VRS wore thin in local clashes and disputes (Otes in mid-August, printed 159; Novi Travnik and Prozor in October), without an open break. BB1 n.274 (PDF p.205 / printed 168) records the joint commission at Mostar on 26 October 1992 and is cited for that commission only. Open Croat-Muslim war is a 1993 phenomenon, so the event is capped in 1992 (turn 38) and does not fire once the HVO-ARBiH war is on. PAGE CONVENTION: PDF = printed + 37."
   },
   {
     "id": "csq_joint_command_collapse",
@@ -1982,70 +1988,6 @@
       "joint_operations_agreement_active": false
     },
     "historical_source": "LANE-NIGHTSHIFT-CONSEQUENCE-BREADTH (alliance/diplomacy A2). Floor lock at -1.0 effectively clears any prior alliance_lock floor (overriding instead of mutating). Mirrors the operational collapse of HVO-ARBiH cooperation winter 1992-1993.",
-    "source_tier": "design_counterfactual",
-    "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
-  },
-  {
-    "id": "csq_alliance_revival_after_hostility",
-    "title": "Cooperation Returns",
-    "narrative": "After the hostility recedes the practical reasons for working together return faster than the trust does. Joint patrols are scheduled tentatively, then routinely. Mediators note quiet visits between capitals. Neither side calls it a revival; both sides act as if the partnership had never quite been retired.",
-    "category": "diplomatic",
-    "trigger": {
-      "turn_min": 80,
-      "phase": "war",
-      "condition": {
-        "type": "and",
-        "conditions": [
-          {
-            "type": "alliance_above",
-            "value": 0.3
-          },
-          {
-            "type": "flag_at_least",
-            "flag": "alliance_low_water_mark_below_0_10",
-            "min": 1
-          },
-          {
-            "type": "flag_not_set",
-            "flag": "rbih_hrhb_war_active"
-          }
-        ]
-      }
-    },
-    "once": true,
-    "priority": 50,
-    "responding_faction": "RBiH",
-    "effect": {
-      "kind": "narrative",
-      "text": "RBiH-HRHB cooperation reasserts itself after a hostile interlude."
-    },
-    "effects": [
-      {
-        "kind": "alliance_lock",
-        "mode": "floor",
-        "value": 0.2,
-        "duration_turns": 20
-      },
-      {
-        "kind": "cohesion_change",
-        "faction": "RBiH",
-        "delta": 3
-      },
-      {
-        "kind": "cohesion_change",
-        "faction": "HRHB",
-        "delta": 3
-      },
-      {
-        "kind": "cost_ledger_annotation",
-        "tag": "alliance_revival_after_hostility",
-        "text": "Alliance recovered above 0.30 after a prior low-water mark <0.10; floor-locked at 0.20 for 20 turns."
-      }
-    ],
-    "sets_flags": {
-      "alliance_revived_after_hostility": true
-    },
-    "historical_source": "LANE-NIGHTSHIFT-CONSEQUENCE-BREADTH (alliance/diplomacy A4). Mirrors the Washington Agreement / Federation rebuild pattern of 1994. The `alliance_low_water_mark_below_0_10` flag is the existing watermark counter set by alliance_update.ts.",
     "source_tier": "design_counterfactual",
     "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
   },
@@ -2188,7 +2130,7 @@
           },
           {
             "type": "flag_not_set",
-            "flag": "rbih_hrhb_war_active"
+            "flag": "hvo_arbih_war_active"
           }
         ]
       }
@@ -2227,193 +2169,6 @@
       "separate_track_recovery_active": true
     },
     "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4 (alliance/diplomacy). Faction-agnostic — alliance is intrinsically RBiH-HRHB. Builds on the silent-drift event (csq_alliance_drift_silent_w20) by providing a recovery path that does NOT restore full trust. Mirrors the partial Washington Agreement-era cooperation pattern documented in Burg & Shoup (2000) where formal alliance recovery preceded operational trust by months.",
-    "source_tier": "design_counterfactual",
-    "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
-  },
-  {
-    "id": "csq_alliance_reset_after_rupture",
-    "audience": "all",
-    "title": "The Alliance Resets",
-    "narrative": "After many months at the floor the alliance is, in effect, a new agreement. The hostile chapter is closed; what comes after is uncoded. Capitals neither celebrate nor recriminate. The negotiating positions are redrawn. Whatever the partnership becomes from this point will not be a continuation of what came before.",
-    "category": "diplomatic",
-    "trigger": {
-      "turn_min": 100,
-      "phase": "war",
-      "condition": {
-        "type": "and",
-        "conditions": [
-          {
-            "type": "alliance_above",
-            "value": 0.1
-          },
-          {
-            "type": "flag_at_least",
-            "flag": "alliance_low_water_mark_below_0_10",
-            "min": 1
-          },
-          {
-            "type": "flag_at_least",
-            "flag": "joint_command_collapsed",
-            "min": 1
-          },
-          {
-            "type": "flag_not_set",
-            "flag": "rbih_hrhb_war_active"
-          }
-        ]
-      }
-    },
-    "once": true,
-    "priority": 60,
-    "responding_faction": "RBiH",
-    "effect": {
-      "kind": "narrative",
-      "text": "Alliance resets to a new working baseline after a sustained rupture."
-    },
-    "effects": [
-      {
-        "kind": "alliance_lock",
-        "mode": "floor",
-        "value": 0.1,
-        "duration_turns": 30
-      },
-      {
-        "kind": "cost_ledger_annotation",
-        "tag": "alliance_reset_after_rupture",
-        "text": "RBiH-HRHB alliance reset above 0.10 after low-water-mark and joint-command collapse; floor-locked at 0.10 for 30 turns. Negotiating positions registered as redrawn."
-      }
-    ],
-    "dimension_shifts": [
-      {
-        "faction": "RBiH",
-        "dimension": "negotiating_leverage",
-        "delta": 3
-      },
-      {
-        "faction": "HRHB",
-        "dimension": "negotiating_leverage",
-        "delta": 3
-      }
-    ],
-    "sets_flags": {
-      "alliance_reset_completed": true
-    },
-    "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4 (alliance/diplomacy). Faction-agnostic. Predicate uses existing flag_at_least(alliance_low_water_mark_below_0_10) and flag_at_least(joint_command_collapsed) — both writers exist in current state. Mirrors the structural reset pattern of the post-Washington Agreement Federation as documented in CIA Balkan Battlegrounds II Ch.42-43 (the earlier cite: BB Vol. II has annexes and addenda, not chapters, and the claim has no BB anchor; Balkan Battlegrounds II Ch.42-43 is not a BB location), where the late-1994 cooperation was operationally distinct from pre-rupture cooperation.",
-    "source_tier": "design_counterfactual",
-    "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
-  },
-  {
-    "id": "csq_tripartite_federation_overture",
-    "audience": "all",
-    "image": "event_diplomatic_negotiation.webp",
-    "title": "Tripartite Federation Proposal",
-    "narrative": "An ambitious draft circulates through three capitals: not a peace plan but a constitutional one. A federation of three communities, each with autonomy, each with a veto, none with a majority. The mediators see in it the only structural answer to the war's grammar; the parties see in it whatever each side most fears or most wants. The decision is not whether the proposal is good — it is whether to keep the door open.",
-    "category": "diplomatic",
-    "trigger": {
-      "turn_min": 80,
-      "turn_max": 140,
-      "phase": "war",
-      "condition": {
-        "type": "and",
-        "conditions": [
-          {
-            "type": "flag_equals",
-            "flag": "alliance_reset_completed",
-            "value": true
-          },
-          {
-            "type": "dimension_above",
-            "faction": "RBiH",
-            "dimension": "international_standing",
-            "threshold": 50
-          }
-        ]
-      }
-    },
-    "once": true,
-    "priority": 40,
-    "responding_faction": "RBiH",
-    "requires_player_response": true,
-    "bot_response_logic": "strategic_weighted",
-    "staff_recommended_response_id": "decline_proposal",
-    "effect": {
-      "kind": "narrative",
-      "text": "A tripartite federation proposal is on the table; a binding response is required."
-    },
-    "effects": [
-      {
-        "kind": "cost_ledger_annotation",
-        "tag": "tripartite_federation_overture",
-        "text": "Tripartite federation overture circulated under alliance-reset and dimension_above(international_standing,50). AUDIT-ONLY framing; no rupture wiring."
-      }
-    ],
-    "response_options": [
-      {
-        "id": "engage_proposal",
-        "label": "Engage the proposal",
-        "description": "Open the door; trade some leverage for legitimacy.",
-        "effects": [
-          {
-            "kind": "alliance_lock",
-            "mode": "floor",
-            "value": 0.2,
-            "duration_turns": 20
-          },
-          {
-            "kind": "cost_ledger_annotation",
-            "tag": "tripartite_engaged",
-            "text": "Tripartite federation overture engaged; alliance floor-locked at 0.20."
-          }
-        ],
-        "dimension_shifts": [
-          {
-            "faction": "RBiH",
-            "dimension": "international_standing",
-            "delta": 5
-          },
-          {
-            "faction": "RBiH",
-            "dimension": "negotiating_leverage",
-            "delta": -3
-          }
-        ],
-        "sets_flags": {
-          "tripartite_overture_engaged": true
-        },
-        "aggression_affinity": -0.2,
-        "risk_level": 0.5
-      },
-      {
-        "id": "decline_proposal",
-        "label": "Decline; preserve current positions",
-        "description": "Hold the existing posture; refuse the tripartite frame.",
-        "effects": [
-          {
-            "kind": "cost_ledger_annotation",
-            "tag": "tripartite_declined",
-            "text": "Tripartite federation overture declined; current positions preserved."
-          }
-        ],
-        "dimension_shifts": [
-          {
-            "faction": "RBiH",
-            "dimension": "negotiating_leverage",
-            "delta": 3
-          },
-          {
-            "faction": "RBiH",
-            "dimension": "international_standing",
-            "delta": -3
-          }
-        ],
-        "sets_flags": {
-          "tripartite_overture_declined": true
-        },
-        "aggression_affinity": 0.2,
-        "risk_level": 0.3
-      }
-    ],
-    "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4 (alliance/diplomacy stretch). Decision event; bot uses strategic_weighted. Faction-agnostic predicate; responding_faction defaults to RBiH because the alliance is RBiH-HRHB. Mirrors the constitutional ambition behind the Owen-Stoltenberg and later Contact Group plans documented in BB II and Burg & Shoup (2000).",
     "source_tier": "design_counterfactual",
     "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
   },
@@ -2595,125 +2350,6 @@
       "refugee_labor_mobilization_active_RBiH": true
     },
     "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4 (economic/logistic). Predicate chains on the prior absorption-strain event (csq_refugee_absorption_strain). Faction-agnostic; authored RBiH by default. Mirrors documented refugee labor patterns in central Bosnia 1993-1995 documented in BB II Ch.41 (the earlier cite: BB Vol. II has annexes and addenda, not chapters, and the claim has no BB anchor; BB II Ch.41 is not a BB location).",
-    "source_tier": "design_counterfactual",
-    "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
-  },
-  {
-    "id": "csq_partition_referendum_proposal",
-    "audience": "all",
-    "image": "event_referendum.webp",
-    "title": "The Partition Question",
-    "narrative": "A draft proposal circulates in three languages. It does not name a settlement — it names a question, to be put to the populations. The mediators frame it as legitimacy; the parties read it as either a foothold or a precipice. The decision is whether the question gets asked at all. Refusal is a posture; engagement is, in its own way, an answer the parties have not given before.",
-    "category": "diplomatic",
-    "trigger": {
-      "turn_min": 110,
-      "turn_max": 150,
-      "phase": "war",
-      "condition": {
-        "type": "and",
-        "conditions": [
-          {
-            "type": "flag_at_least",
-            "flag": "tripartite_overture_engaged",
-            "min": 1
-          },
-          {
-            "type": "dimension_below",
-            "faction": "RBiH",
-            "dimension": "negotiating_leverage",
-            "threshold": 45
-          }
-        ]
-      }
-    },
-    "once": true,
-    "priority": 40,
-    "responding_faction": "RBiH",
-    "requires_player_response": true,
-    "bot_response_logic": "strategic_weighted",
-    "staff_recommended_response_id": "refuse_referendum",
-    "effect": {
-      "kind": "narrative",
-      "text": "A partition referendum proposal is on the table."
-    },
-    "effects": [
-      {
-        "kind": "cost_ledger_annotation",
-        "tag": "partition_referendum_proposal",
-        "text": "Partition referendum proposal circulated under tripartite_overture_engaged and dimension_below(negotiating_leverage,45). Stretch ahistorical / what-if framing. AUDIT-ONLY: no rupture wiring, no political_controllers touch."
-      }
-    ],
-    "response_options": [
-      {
-        "id": "engage_referendum",
-        "label": "Allow the question to be put",
-        "description": "Trade leverage for legitimacy and a defined endpoint.",
-        "effects": [
-          {
-            "kind": "cost_ledger_annotation",
-            "tag": "partition_referendum_engaged",
-            "text": "Partition referendum engaged; legitimacy traded for leverage."
-          }
-        ],
-        "dimension_shifts": [
-          {
-            "faction": "RBiH",
-            "dimension": "international_standing",
-            "delta": 6
-          },
-          {
-            "faction": "RBiH",
-            "dimension": "negotiating_leverage",
-            "delta": -5
-          },
-          {
-            "faction": "RBiH",
-            "dimension": "internal_cohesion",
-            "delta": -4
-          }
-        ],
-        "sets_flags": {
-          "partition_referendum_engaged": true
-        },
-        "aggression_affinity": -0.4,
-        "risk_level": 0.7
-      },
-      {
-        "id": "refuse_referendum",
-        "label": "Refuse the framing",
-        "description": "Hold the existing positions; refuse the partition question.",
-        "effects": [
-          {
-            "kind": "cost_ledger_annotation",
-            "tag": "partition_referendum_refused",
-            "text": "Partition referendum refused; existing positions held."
-          }
-        ],
-        "dimension_shifts": [
-          {
-            "faction": "RBiH",
-            "dimension": "negotiating_leverage",
-            "delta": 4
-          },
-          {
-            "faction": "RBiH",
-            "dimension": "internal_cohesion",
-            "delta": 3
-          },
-          {
-            "faction": "RBiH",
-            "dimension": "international_standing",
-            "delta": -3
-          }
-        ],
-        "sets_flags": {
-          "partition_referendum_refused": true
-        },
-        "aggression_affinity": 0.3,
-        "risk_level": 0.4
-      }
-    ],
-    "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4 (stretch ahistorical what-if). Decision event; bot uses strategic_weighted. Faction-agnostic predicate; responding_faction defaults to RBiH because the question presupposes the multi-ethnic civic state. AUDIT-ONLY framing per spec — annotation is the reckoning surface; no rupture wiring, no OOB, no political_controllers touch. Stretch counterfactual: a partition referendum was proposed but never put in any historical Bosnian war negotiation (Holbrooke, 'To End a War', 1998); this event represents a non-historical branch.",
     "source_tier": "design_counterfactual",
     "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
   },
@@ -3806,45 +3442,6 @@
       "third_party_arms_channel_active_HRHB": true
     },
     "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-18 (Wave-9 mirror — HRHB variant of csq_third_party_arms_channel). Predicate structurally mirrors the RBiH progenitor and feeds the already-authored HRHB attenuation event. Mirrors Croatia-side private-broker and depot-routing substitutions in the post-Washington period (Balkan Battlegrounds Vol. II Ch.41-42 (the earlier cite: BB Vol. II has annexes and addenda, not chapters, and the claim has no BB anchor; Balkan Battlegrounds Vol. II Ch.41-42 is not a BB location); Wiebes 2002 on Croatian arms-flow channels). Ring 1 logistics/patron consequence; no §6 surface.",
-    "source_tier": "design_counterfactual",
-    "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
-  },
-  {
-    "id": "csq_winter_held_audit",
-    "title": "The Lines Hold Through Winter",
-    "narrative": "The accountants of the war keep a quieter ledger than the front does. By this audit the cold has broken no faction's front: the wood details and the requisition runs held it at bay. It is not a victory. It is the absence of one more collapse.",
-    "category": "military",
-    "trigger": {
-      "turn_min": 80,
-      "phase": "war",
-      "condition": {
-        "type": "and",
-        "conditions": [
-          {
-            "type": "flag_not_set",
-            "flag": "winter_supply_attrition_active_RBiH"
-          },
-          {
-            "type": "flag_not_set",
-            "flag": "winter_supply_attrition_active_RS"
-          },
-          {
-            "type": "flag_not_set",
-            "flag": "winter_supply_attrition_active_HRHB"
-          }
-        ]
-      }
-    },
-    "once": true,
-    "priority": 90,
-    "effect": {
-      "kind": "narrative",
-      "text": "The cold broke no side's front this season."
-    },
-    "sets_flags": {
-      "winter_held_through_turn": true
-    },
-    "historical_source": "LANE-OBSERVER-FLAG-WRITER (owner decision #3, 2026-06-07). Deadline audit event: writes a POSITIVE observer flag, mirroring the existing negative-flag consequence pattern (csq_enclave_held_alt_intervention writes un_safe_areas_intact under flag_not_set guards). Pure flag-setter — narrative effect only, no control_change / dimension / morale / supply effect; calibration-flat by construction. Lights the corresponding dormant Wave-2 ghost-codex entry (src/sim/codex/dynamic_section_builder.ts). Faction-agnostic; no §6 surface.",
     "source_tier": "design_counterfactual",
     "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
   },

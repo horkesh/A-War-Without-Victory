@@ -660,24 +660,7 @@ function predParamilitaryStreakRefused(
     return operands ? matchGhost(operands, [operands[1]!], currentTurn, 80) : null;
 }
 
-// — Ghost 8: winter_held —
-//   Counterfactual: the seasonal supply-attrition predicate did NOT fire on
-//   the player faction's track by the audit turn. Requires an upstream
-//   observer to set `winter_held_through_turn` as a positive audit signal
-//   (analogous to enclave_held_through_turn) AND the per-faction
-//   winter_supply_attrition_active_<faction> flag remains unset.
-//   Faction-agnostic via player_faction.
-function predWinterHeld(
-    state: GhostEntryStateView,
-    currentTurn: number,
-    faction: FactionId,
-): GhostPredicateMatch | null {
-    const operands = requiredOperands(
-        flagOperand(state, 'winter_held_through_turn', true),
-        flagOperand(state, `winter_supply_attrition_active_${faction}`, false),
-    );
-    return operands ? matchGhost(operands, [operands[1]!], currentTurn, 80) : null;
-}
+// Ghost 8 (winter_held) retired: its only writer, csq_winter_held_audit, was retired (ALLIANCE-HOLDS-PREFIRE §6 panel, rulings §102).
 
 // — Ghost 9: corridor_blocked —
 //   Counterfactual: the Posavina corridor breakthrough did not occur.
@@ -785,7 +768,7 @@ function predNegotiationCapitalExhausted(state: GhostEntryStateView, currentTurn
 // pattern exactly:
 //   - Each gates on a POSITIVE faction-agnostic observer flag (`*_through_turn`)
 //     written by an upstream observation lane (same contract as Wave 2's
-//     winter_held_through_turn / corridor_blocked_through_turn etc.). Until that
+//     corridor_blocked_through_turn etc.). Until that
 //     lane lands the flag is unset, so the predicate is dormant (always false)
 //     and emission is byte-identical to the pre-wiring sim. No new state is
 //     written here.
@@ -964,13 +947,6 @@ const GHOST_ENTRIES: readonly GhostRegistryEntry[] = [
         variant: 'context',
         classification: 'divergence_context',
         predicate: predParamilitaryStreakRefused,
-    },
-    {
-        ghost_id: 'winter_held',
-        path: 'data/codex/ghost_entries/winter_held.md',
-        variant: 'context',
-        classification: 'path_not_taken',
-        predicate: predWinterHeld,
     },
     {
         ghost_id: 'corridor_blocked',
