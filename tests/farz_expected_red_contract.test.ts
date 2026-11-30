@@ -40,9 +40,8 @@ const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed
 });
 
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('holds no G1, G3 or tripwire entry after the stack deletes the unfired G3 entry (§89, §105); only DIGIN\'s G4 pair (§117)', () => {
-        expect(gate.EXPECTED_RED.filter((x: { gate: string }) => x.gate !== 'G4')).toEqual([]);
-        expect(gate.EXPECTED_RED.map((x: { gate: string; mode: string }) => `${x.gate}:${x.mode}`)).toEqual(['G4:historical', 'G4:emergent']);
+    it('is empty: the stack deleted the unfired G3 entry (§89, §105), and ALLIANCE\'s pair ah4 the unfired DIGIN G4 pair (§89, §117)', () => {
+        expect(gate.EXPECTED_RED).toEqual([]);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
         expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
         // With the list empty, the SDS shape stays red on G3: nothing is released by default.
