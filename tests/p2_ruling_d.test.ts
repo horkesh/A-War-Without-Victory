@@ -4,7 +4,8 @@
  *  Q3. A brigade that left the front while dug in stands down. Off the front `applyPostureOrders`
  *      rejected every posture change, so a dug-in brigade reclassified to reserve or rear kept
  *      `dig_in` for good and every later multi-hop column order to it died at the dig_in lockout.
- *      The posture pass now returns it to `defend` unless it is in a live operation.
+ *      The posture pass now returns it to `defend` unless it is a participant of an operation that
+ *      is still planning (DIGIN-EXECUTION-RELEASE, §111: in execution it stands down too).
  *  P3. Front distribution spread only brigades on their arrival turn, so a stack that survived one
  *      turn was permanent beside empty front cells. A brigade that is surplus on its cell (another
  *      staying brigade outranks it) may now spread to an adjacent empty front cell.
