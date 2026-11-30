@@ -1713,11 +1713,11 @@
   {
     "id": "sovici_doljani_attack_1993",
     "title": "Sovići-Doljani Attack",
-    "narrative": "On 17 April 1993, a day after the Ahmići massacre, HVO forces attack the Bosniak villages of Sovići and Doljani near Jablanica. About 400 Bosniak civilians are detained and 70 to 75 ARBiH soldiers are taken prisoner. Crimes committed in the attack and its aftermath were tried at the ICTY in the Naletilić and Martinović case.",
+    "narrative": "HVO forces attack the Bosniak villages of Sovići and Doljani near Jablanica. In the historical record about 400 Bosniak civilians were detained and 70 to 75 ARBiH soldiers taken prisoner; the attack came on 17 April 1993, a day after the Ahmići massacre, and crimes in it were tried at the ICTY in the Naletilić and Martinović case.",
     "localizations": {
       "bcs": {
         "title": "Napad na Soviće i Doljane",
-        "narrative": "Dana 17. aprila 1993, dan nakon masakra u Ahmićima, snage HVO-a napadaju bošnjačka sela Soviće i Doljane kod Jablanice. Oko 400 bošnjačkih civila je zatočeno, a 70 do 75 vojnika ARBiH zarobljeno. Za zločine počinjene u napadu i nakon njega sudilo se pred MKSJ-om u predmetu Naletilić i Martinović."
+        "narrative": "Snage HVO-a napadaju bošnjačka sela Soviće i Doljane kod Jablanice. U historijskom zapisu zatočeno je oko 400 bošnjačkih civila, a zarobljeno 70 do 75 vojnika ARBiH; napad se dogodio 17. aprila 1993, dan nakon masakra u Ahmićima, a za zločine u njemu sudilo se pred MKSJ-om u predmetu Naletilić i Martinović."
       }
     },
     "category": "military",
@@ -1725,11 +1725,15 @@
     "source_note": "The Naletilić and Martinović Trial Judgment supplies adjudicated findings concerning the attack, detention, and destruction record; Balkan Battlegrounds Vol. II p. 434 independently anchors the April 1993 operational chronology. The essay is original synthesis and does not infer responsibility beyond the cited findings.",
     "trigger": {
       "turn_min": 54,
-      "turn_max": 56,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
-      ]
+      ],
+      "condition": {
+        "type": "week_since_event",
+        "event_id": "croat_bosniak_war_begins_1993",
+        "max_weeks": 16
+      }
     },
     "once": true,
     "effects": [
@@ -1744,7 +1748,7 @@
       },
       {
         "kind": "narrative",
-        "text": "HVO forces attack Sovići and Doljani near Jablanica, a day after the Ahmići massacre."
+        "text": "HVO forces attack Sovići and Doljani near Jablanica."
       }
     ],
     "dimension_shifts": [
@@ -1764,17 +1768,21 @@
   {
     "id": "trusina_killings_1993",
     "title": "Trusina Killings",
-    "narrative": "ARBiH forces kill 15 Croat civilians and 7 HVO prisoners of war in the village of Trusina near Konjic, on the same day as the Ahmići massacre. The reciprocal atrocities illustrate the descending cycle of ethnic violence that the Croat-Bosniak war has unleashed across central Bosnia.",
+    "narrative": "ARBiH forces kill 15 Croat civilians and 7 HVO prisoners of war in the village of Trusina near Konjic. In the historical record the killings took place on 16 April 1993, the same day as the Ahmići massacre.",
     "category": "humanitarian",
     "source_tier": "icty_icj_un",
     "source_note": "The final Memic et al. proceeding supplies the adjudicated aggregate record of fifteen civilian and seven HVO deaths at Trusina; the separate Edin Dzeko appellate proceeding corroborates executions of surrendered HVO personnel and killings of civilians. The essay is original synthesis and does not use Trusina to mitigate, equate, or justify crimes committed elsewhere.",
     "trigger": {
       "turn_min": 54,
-      "turn_max": 58,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
-      ]
+      ],
+      "condition": {
+        "type": "week_since_event",
+        "event_id": "croat_bosniak_war_begins_1993",
+        "max_weeks": 16
+      }
     },
     "once": true,
     "effects": [
@@ -1785,7 +1793,7 @@
       },
       {
         "kind": "narrative",
-        "text": "The Trusina killings are documented as war crimes against Croat civilians and prisoners of war. They neither mitigate the HVO crimes committed the same day nor establish equivalent culpability between the parties."
+        "text": "The Trusina killings are documented as war crimes against Croat civilians and prisoners of war. They neither mitigate the HVO crimes committed in the same war nor establish equivalent culpability between the parties."
       }
     ],
     "dimension_shifts": [
@@ -2163,11 +2171,16 @@
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
     "trigger": {
       "turn_min": 55,
-      "turn_max": 70,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
-      ]
+      ],
+      "condition": {
+        "type": "week_since_event",
+        "event_id": "croat_bosniak_war_begins_1993",
+        "min_weeks": 12,
+        "max_weeks": 27
+      }
     },
     "once": true,
     "effects": [
@@ -2471,21 +2484,31 @@
     "id": "battle_of_travnik_1993",
     "image": "event_central_bosnia_front.webp",
     "title": "Battle of Travnik — HVO Position Falls",
-    "narrative": "The ARBiH 3rd Corps attacks HVO positions around Travnik in early June. A local HVO position falls after fighting while ARBiH retains the town it already held. The HVO's position in central Bosnia weakens.",
+    "narrative": "The ARBiH 3rd Corps attacks HVO positions around Travnik. A local HVO position falls after fighting while ARBiH retains the town it already held. In the historical record the fighting came in early June 1993.",
     "category": "military",
     "source_tier": "icty_icj_un",
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
     "trigger": {
       "turn_min": 60,
-      "turn_max": 68,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
       ],
       "condition": {
-        "type": "territory_control",
-        "osid": "op:travnik:puticevo_2",
-        "faction": "RBiH"
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "osid": "op:travnik:puticevo_2",
+            "faction": "RBiH"
+          },
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "min_weeks": 17,
+            "max_weeks": 25
+          }
+        ]
       }
     },
     "once": true,
@@ -2605,11 +2628,16 @@
     "category": "humanitarian",
     "trigger": {
       "turn_min": 63,
-      "turn_max": 70,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
-      ]
+      ],
+      "condition": {
+        "type": "week_since_event",
+        "event_id": "croat_bosniak_war_begins_1993",
+        "min_weeks": 20,
+        "max_weeks": 27
+      }
     },
     "once": true,
     "effects": [
@@ -2696,11 +2724,16 @@
     "source_note": "The Prlić Trial Judgment supplies adjudicated Croat-Bosniak conflict context; Balkan Battlegrounds Vol. I pp. 196-197 independently anchors the Maglaj enclave's siege conditions and local military chronology. The essay is original synthesis and keeps operational description distinct from legal findings.",
     "trigger": {
       "turn_min": 65,
-      "turn_max": 70,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
-      ]
+      ],
+      "condition": {
+        "type": "week_since_event",
+        "event_id": "croat_bosniak_war_begins_1993",
+        "min_weeks": 22,
+        "max_weeks": 27
+      }
     },
     "once": true,
     "effects": [
@@ -3015,15 +3048,25 @@
     "source_note": "The Hadžihasanović Trial Judgment supplies adjudicated findings concerning the Bugojno fighting and detention record; Balkan Battlegrounds Vol. II pp. 429-430 independently anchors the July 1993 operational chronology and force context. The essay is original synthesis and does not extend the judgment's responsibility findings.",
     "trigger": {
       "turn_min": 66,
-      "turn_max": 72,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
       ],
       "condition": {
-        "type": "territory_control",
-        "faction": "RBiH",
-        "osid": "op:bugojno:medini"
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "faction": "RBiH",
+            "osid": "op:bugojno:medini"
+          },
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "min_weeks": 23,
+            "max_weeks": 29
+          }
+        ]
       }
     },
     "once": true,
@@ -4166,7 +4209,6 @@
     "emergence_class": "compound",
     "trigger": {
       "turn_min": 76,
-      "turn_max": 82,
       "phase": "war",
       "requires_events": [
         "hvo_detention_camps_1993"
@@ -4184,6 +4226,12 @@
             "type": "war_crimes_above",
             "faction": "HRHB",
             "threshold": 2
+          },
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "min_weeks": 33,
+            "max_weeks": 39
           }
         ]
       }
@@ -5048,15 +5096,25 @@
     "source_note": "The Rajic Sentencing Judgment supplies the adjudicated crime and command record following the guilty plea; Balkan Battlegrounds Vol. II pp. 437-440 independently anchors the Vareš and Stupni Do operational chronology. The essay is original synthesis and keeps legal findings distinct from broader military context. Timing: the attack took place on 23 October 1993, the turn-81 week, while the HVO still held Vareš; the ARBiH entered the abandoned town on 3-4 November (BB2 printed pp. 438-440). The row therefore opens at turn 81 and requires HVO control of Vareš town.",
     "trigger": {
       "turn_min": 81,
-      "turn_max": 83,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
       ],
       "condition": {
-        "type": "territory_control",
-        "osid": "op:vares:vares_2",
-        "faction": "HRHB"
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "osid": "op:vares:vares_2",
+            "faction": "HRHB"
+          },
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "min_weeks": 38,
+            "max_weeks": 41
+          }
+        ]
       }
     },
     "once": true,

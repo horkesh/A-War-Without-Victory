@@ -128,6 +128,7 @@ export class NewsTicker {
                     ...Object.keys(military.event_last_fired_turn ?? {}),
                 ]),
             ],
+            firedEventTurns: { ...(military.event_last_fired_turn ?? {}) },
             ruptureIds: Array.isArray(negotiation?.rupture_consequences)
                 ? negotiation.rupture_consequences
                     .map((entry) => entry.id)
