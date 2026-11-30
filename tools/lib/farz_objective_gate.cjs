@@ -264,6 +264,13 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * mode, so the DIGIN G4 entry does not fire and under §89's exact-main rule it is DELETED from both
  * modes. ah4 also clears G3 and TRIP_HELD_188 in both modes, so the Farz-path entries §118.3 provided
  * for are not written. The list is empty; the mechanism stays for a future dated record.
+ *
+ * PRESTAGE-OWNED-GUARD (2026-11-30; ruling §117 C, Fable consult 17 appendix B): G3, historical,
+ * Gornja Bočinja NEITHER_ATTACKED_NOR_TAKEN entering t177. Operation Farz 95 (t179-185) attacks only
+ * Vozuća before the week-186 ceasefire. The §50 4b cross-over replays it on main's code: main
+ * 0a6eabc82 continued from the PR's W104 and W156 saves reaches w188 on the PR's own hash,
+ * 9e6818c21090aee5, with the same red (lane C s43 runs xo4_104_hist, xo4_156_hist). The emergent
+ * mode is green. EXPIRY: §89 deletes the entry when the merge pair of a later PR no longer fires it.
  */
 // §117 (Fable consult 17, appendix A C, 2026-11-30): the cell guards G3, G4 and the tripwire's cell
 // legs may carry a dated RED-EXPECTED entry when §50 4b's cross-over replays the red on main's code.
@@ -340,7 +347,17 @@ function assertExpectable(list) {
   return list;
 }
 
-const EXPECTED_RED = Object.freeze(assertExpectable([]));
+const PRESTAGE_G3_ENTRY = Object.freeze({
+  gate: 'G3', mode: 'historical', cell: 'op:maglaj:gornja_bocinja', turn: FARZ_LIVENESS_TURN,
+  operation: 'arbih_3rd_corps:Operation Farz 95:t179',
+  crossover: Object.freeze({
+    from_w: Object.freeze([104, 156]), at_w: 188,
+    pr_hash: '9e6818c21090aee5', main_hash: '9e6818c21090aee5', replay: 'hash-equal',
+  }),
+  mechanism: "Farz's last objective: three serial objectives need until week 185 and the ceasefire is week 186; Farz attacks only Vozuća (t180)",
+  recorded: '2026-11-30', ruling: '§117',
+});
+const EXPECTED_RED = Object.freeze(assertExpectable([PRESTAGE_G3_ENTRY]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');

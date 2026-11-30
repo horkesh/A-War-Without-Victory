@@ -74,8 +74,8 @@ describe('§117 B: score nets in the thresholds file', () => {
 });
 
 describe('§117 C: G4 and the tripwire cell legs take a cross-over RED-EXPECTED entry', () => {
-    it('§89 deleted DIGIN\'s G4 record when ALLIANCE\'s merge pair ah4 stopped firing it: main carries none', () => {
-        expect(gate.EXPECTED_RED).toEqual([]);
+    it('§89 deleted DIGIN\'s G4 record when ALLIANCE\'s merge pair ah4 stopped firing it: main carries no G4 entry', () => {
+        expect(gate.EXPECTED_RED.filter((x: { gate: string }) => x.gate === 'G4')).toEqual([]);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
         for (const mode of ['historical', 'emergent']) {
             // dg1's red, read with the default (empty) list, is red again: nothing is released by default.
