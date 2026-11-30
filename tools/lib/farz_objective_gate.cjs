@@ -225,8 +225,11 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  *   - 'TRIP_HELD_188': the tripwire's w188 leg; a Farz cell held at w188; turn = 188.
  *   A tripwire leg is red-expected only when its cell set equals that leg's entries, and the
  *   tripwire only when EVERY tripped leg is; the stopping-line and anchor legs never are.
+ *   - 'G4':            an early Farz fall (§117 C); cell + fall turn + operation, a cross-over record.
+ *   - 'TRIP_STOP':     the tripwire's stopping-line leg (§117 C); cell + capture turn, a cross-over record.
  *   No other gate is expectable (assertExpectable throws): §97 retired 'TRIP_EARLY' with the early
- *   count leg, and the early-fall gate that replaced it (G4) has no release in either mode.
+ *   count leg, and TRIP_ANCHORS is not a cell guard. §117's cross-over shape is documented at
+ *   crossOverProblem below; G1, G3 and TRIP_HELD_188 also accept the older engine-row shape.
  *
  * History: §77's G1 entry (op:sekovici:kastijelj_2, t176, hist; DRINA-HOME-DEFENCE) EXPIRED with
  * DRINA fix 1 (§79, §83), which ends that fall in both modes, and was deleted.
@@ -249,15 +252,76 @@ function easternCaptureGate({ events, ref, factionOf, easternMuns, fromTurn = LA
  * §89's exact-main rule it is DELETED. The list is empty; the mechanism stays for a future dated
  * record.
  */
-const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_HELD_188']);
-// The gates an EXPECTED_RED entry may name. The early-fall gate (G4, §97) is deliberately absent, and
-// TRIP_EARLY retired with the count leg: an entry naming either (or any unknown gate) is rejected.
-const EXPECTABLE_GATES = Object.freeze(['G1', 'G3', ...TRIP_EXPECTABLE_LEGS]);
+// §117 (Fable consult 17, appendix A C, 2026-11-30): the cell guards G3, G4 and the tripwire's cell
+// legs may carry a dated RED-EXPECTED entry when §50 4b's cross-over replays the red on main's code.
+// This replaces §50 4c ("once per leg") and §97's "no release" for G4. TRIP_ANCHORS stays
+// non-expectable: it counts anchor checks, not cells, and an unknown anchor contract must fail closed.
+// TRIP_EARLY stays retired (§97). An entry naming any other gate is rejected.
+const TRIP_EXPECTABLE_LEGS = Object.freeze(['TRIP_STOP', 'TRIP_HELD_188']);
+const EXPECTABLE_GATES = Object.freeze(['G1', 'G3', 'G4', ...TRIP_EXPECTABLE_LEGS]);
+// Gates whose entries MUST be §117 cross-over records (no engine-row release ever existed for them).
+const CROSSOVER_ONLY_GATES = Object.freeze(['G4', 'TRIP_STOP']);
+const CROSSOVER_CHECKPOINT_WEEKS = Object.freeze([39, 104, 156]);
+const HASH16 = /^[0-9a-f]{16}$/;
+/**
+ * A §117 cross-over record: { gate, mode, cell, turn, operation, crossover: { from_w, at_w, pr_hash,
+ * main_hash, replay, replay_note? }, mechanism, recorded, ruling }. `from_w` lists the checkpoint
+ * week(s) (39, 104, 156) the cross-over ran from; `pr_hash` and `main_hash` are the week-`at_w` hashes
+ * of the PR's run and of main's code continued from the PR's save. §50 4b asks only whether main's
+ * code trips the same leg, so the record states HOW it replays (ruling §119):
+ *   - replay 'hash-equal': the two hashes are equal;
+ *   - replay 'rows-equal': the hashes may differ, and `replay_note` names the weekly-report diff that
+ *     shows the gate's red rows (cell, turn, operation) are identical and every other difference is
+ *     the PR's own non-combat record. A combat, battle or control difference is not rows-equal; that
+ *     is the hold-and-trace case (§117 C3) and gets no entry.
+ * Returns the problem as a string, or null.
+ */
+function crossOverProblem(x) {
+  const c = x.crossover;
+  if (!c || typeof c !== 'object') return 'no crossover record';
+  if (!Array.isArray(c.from_w) || c.from_w.length === 0 || !c.from_w.every((w) => CROSSOVER_CHECKPOINT_WEEKS.includes(w))) {
+    return 'crossover.from_w must list checkpoint weeks (39, 104, 156)';
+  }
+  if (!Number.isInteger(c.at_w) || c.at_w <= Math.max(...c.from_w)) return 'crossover.at_w must be a week after every from_w';
+  if (!HASH16.test(String(c.pr_hash)) || !HASH16.test(String(c.main_hash))) return 'crossover hashes must be 16 hex digits';
+  if (c.replay === 'hash-equal') {
+    if (c.pr_hash !== c.main_hash) return 'replay hash-equal but the crossover hashes differ: the red does not replay on main code (hold and trace, §117 C3)';
+  } else if (c.replay === 'rows-equal') {
+    if (typeof c.replay_note !== 'string' || c.replay_note.trim() === '') {
+      return 'replay rows-equal needs a replay_note naming the weekly-report diff (§119)';
+    }
+  } else {
+    return "crossover.replay must be 'hash-equal' or 'rows-equal' (§119)";
+  }
+  for (const k of ['operation', 'mechanism', 'recorded', 'ruling']) {
+    if (typeof x[k] !== 'string' || x[k] === '') return `missing ${k}`;
+  }
+  if (!['historical', 'emergent'].includes(x.mode)) return 'mode must be historical or emergent';
+  return null;
+}
 function assertExpectable(list) {
+  const openCrossOver = new Map();
   for (const x of list) {
+    const label = `EXPECTED_RED entry ${x && x.gate} ${x && x.cell} t${x && x.turn}`;
     if (!EXPECTABLE_GATES.includes(x && x.gate)) {
-      throw new Error(`EXPECTED_RED entry ${x && x.gate} ${x && x.cell} t${x && x.turn}: not an expectable gate `
-        + `(${EXPECTABLE_GATES.join(', ')}; §97 retired TRIP_EARLY and the early-fall gate has no release)`);
+      throw new Error(`${label}: not an expectable gate `
+        + `(${EXPECTABLE_GATES.join(', ')}; §97 retired TRIP_EARLY, and TRIP_ANCHORS is not a cell guard)`);
+    }
+    const isCrossOver = x.crossover !== undefined;
+    if (CROSSOVER_ONLY_GATES.includes(x.gate) && !isCrossOver) {
+      throw new Error(`${label}: a ${x.gate} entry needs a §117 cross-over record`);
+    }
+    if (isCrossOver) {
+      const why = crossOverProblem(x);
+      if (why) throw new Error(`${label}: ${why}`);
+      // §117 C5: main carries one open entry per gate per mode; a second needs the orchestrator's ruling.
+      const key = `${x.gate}|${x.mode}`;
+      const n = (openCrossOver.get(key) || 0) + 1;
+      openCrossOver.set(key, n);
+      if (n > 1 && (typeof x.second_entry_ruling !== 'string' || x.second_entry_ruling === '')) {
+        throw new Error(`${label}: a second open ${x.gate} entry in ${x.mode} mode needs the orchestrator's ruling `
+          + '(second_entry_ruling, §117 C5)');
+      }
     }
   }
   return list;
@@ -391,8 +455,9 @@ function earlyFarzFalls({ cells, events, battleById, from = 0, before = FARZ_LIV
 
 /**
  * GATE G4, the early fall (§97, amended §99): a Farz cell falling to RBiH before week 144 (January
- * 1995), by any mechanism; the bound is FARZ_EARLY_GATE_MAX_CELLS (0) and there is no EXPECTED_RED
- * release.
+ * 1995), by any mechanism; the bound is FARZ_EARLY_GATE_MAX_CELLS (0). §117 C: a red that replays on
+ * main's code by §50 4b's cross-over may carry a G4 EXPECTED_RED entry (splitEarlyFallExpectedRed);
+ * it prints RED-EXPECTED, never green.
  * - historical mode: every such fall is gated (the historian's frame: Ozren held through 1994).
  * - emergent mode (§99, Fable 16 follow-up 1): a fall is gated only when it is UNMANNED, i.e. no
  *   non-RBiH brigade stands on the cell at the end of the week before it falls
@@ -414,6 +479,20 @@ function earlyFallGate({ cells, events, battleById, mode = 'historical', standin
   }
   const fallen = distinct(rows);
   return { ok: fallen.length <= FARZ_EARLY_GATE_MAX_CELLS, cells: fallen, rows, manned };
+}
+
+/**
+ * G4 against EXPECTED_RED (§117 C). The gated rows (earlyFallGate's `rows`) are red-expected only when
+ * their cell@turn set equals this mode's G4 entries exactly AND each row's operations include its
+ * entry's operation. Returns { expected, entries, unused }; with no entries every gated fall stays red.
+ */
+function splitEarlyFallExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
+  assertExpectable(expected);
+  const entries = expectedRedFor('G4', mode, expected);
+  const actual = rows.map((r) => ({ cell: r.osid, turn: r.turn }));
+  const hit = rows.length > 0 && entries.length > 0 && cellTurnKey(actual) === cellTurnKey(entries)
+    && rows.every((r) => entries.some((x) => x.cell === r.osid && x.turn === r.turn && (r.operation_ids || []).includes(x.operation)));
+  return { expected: hit, entries: hit ? entries : [], unused: hit ? [] : entries };
 }
 
 /**
@@ -489,6 +568,6 @@ module.exports = {
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, earlyFallGate, earlyFallShapeRows,
   standingFromTemporalLog, stoppingLineRows,
   EXPECTED_RED, expectedRedFor, G1_EXPECTED_RED, splitG1ExpectedRed, trippedLegIds, splitFarzExpectedRed,
-  TRIP_EXPECTABLE_LEGS, EXPECTABLE_GATES,
+  splitEarlyFallExpectedRed, assertExpectable, TRIP_EXPECTABLE_LEGS, EXPECTABLE_GATES, CROSSOVER_ONLY_GATES,
   anchorContract, receiptTripwire, distinctCells: distinct,
 };

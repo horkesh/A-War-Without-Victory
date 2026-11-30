@@ -44,7 +44,7 @@ describe('§97 early-fall GATE (bound 0, before week 144)', () => {
         expect(g.rows).toEqual([{ osid: BRIJESNICA, turn: 143, attacker: 'b3', mechanism: 'combat', operation_ids: [OP] }]);
     });
 
-    it('an unmanned fall fails in either mode, and no EXPECTED_RED entry can release it', () => {
+    it('an unmanned fall fails in either mode, and only a §117 cross-over record can release it', () => {
         // Main's own emergent Brijesnica Donja fall (wk 133, no brigade on the cell) is red, by any mechanism.
         const r = run([cap(BRIJESNICA, 133, 'b3', null, 'probe')]);
         const hist = gate.earlyFallGate({ ...r, mode: 'historical' });
@@ -54,13 +54,17 @@ describe('§97 early-fall GATE (bound 0, before week 144)', () => {
         expect(gate.earlyFallGate({ ...r, mode: 'emergent' })).toEqual(hist);
         expect(gate.earlyFallGate({ ...r, mode: 'emergent', standingAt: null })).toEqual(hist);
         expect(gate.EXPECTED_RED.some((x: { gate: string }) => x.gate === 'TRIP_EARLY' || x.gate === 'G4')).toBe(false);
+        // §117 C: TRIP_EARLY stays retired; a G4 entry in the old engine-row shape is rejected, because
+        // G4 is released only by a cross-over record that replays on main's code (guard_bar_contract).
         for (const mode of ['historical', 'emergent']) {
-            for (const g4 of ['G4', 'TRIP_EARLY']) {
-                expect(() => gate.splitFarzExpectedRed({
-                    mode, livenessRows: [], trippedLegs: [], legCells: { TRIP_HELD_188: [] },
-                    expected: [{ gate: g4, mode, cell: BRIJESNICA, turn: 133, recorded: '2026-11-29', ruling: '§97', row: 'X' }],
-                })).toThrow(/not an expectable gate/);
-            }
+            const rowShape = (g: string) => [{ gate: g, mode, cell: BRIJESNICA, turn: 133, recorded: '2026-11-29', ruling: '§97', row: 'X' }];
+            expect(() => gate.splitFarzExpectedRed({
+                mode, livenessRows: [], trippedLegs: [], legCells: { TRIP_HELD_188: [] }, expected: rowShape('TRIP_EARLY'),
+            })).toThrow(/not an expectable gate/);
+            expect(() => gate.splitFarzExpectedRed({
+                mode, livenessRows: [], trippedLegs: [], legCells: { TRIP_HELD_188: [] }, expected: rowShape('G4'),
+            })).toThrow(/needs a §117 cross-over record/);
+            expect(gate.splitEarlyFallExpectedRed(hist.rows, { mode }).expected).toBe(false);
         }
     });
 
@@ -159,7 +163,8 @@ describe('§97: TRIP_EARLY retires; the other tripwire legs are unchanged', () =
     const ok = { stoppingCells: ['a', 'b', 'c'], farzCellsAt188: 3, anchors };
 
     it('TRIP_EARLY is no longer an expectable leg and the bound has no early count', () => {
-        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_HELD_188']);
+        expect(gate.TRIP_EXPECTABLE_LEGS).toEqual(['TRIP_STOP', 'TRIP_HELD_188']);
+        expect(gate.TRIP_EXPECTABLE_LEGS).not.toContain('TRIP_EARLY');
         expect(gate.TRIPWIRE_BOUNDS).toEqual({ maxStoppingLineCells: 3, minFarzCellsAt188: 3, minAnchorsPassed: 29 });
         expect('maxEarlyFarzCells' in gate.TRIPWIRE_BOUNDS).toBe(false);
     });
@@ -194,11 +199,13 @@ describe('§97: TRIP_EARLY retires; the other tripwire legs are unchanged', () =
 describe('§97: verify_checkpoints reports the gate and the shape row', () => {
     const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
 
-    it('G4 breaks the Farz gates on a gated early fall, with the run mode and the brigade log, and no expected-red release', () => {
+    it('G4 breaks the Farz gates on a gated early fall, with the run mode and the brigade log, unless a §117 entry matches', () => {
         expect(src).toMatch(/const earlyGate = earlyFallGate\(\{ cells: FARZ_CELLS, events, battleById, mode: farzMode, standingAt: standingFromTemporalLog\(temporalLogText\) \}\);/);
         expect(src).toMatch(/readFileSync\(path\.join\(runDir, 'brigade_temporal_log\.jsonl'\)/);
         expect(src).toMatch(/for \(const r of earlyGate\.manned\)/);
-        expect(src).toMatch(/if \(!earlyGate\.ok\) \{\s*farzGateBroken\+\+;/);
+        expect(src).toMatch(/const g4X = splitEarlyFallExpectedRed\(earlyGate\.rows, \{ mode: farzMode \}\);/);
+        expect(src).toMatch(/if \(!earlyGate\.ok && !g4X\.expected\) \{\s*farzGateBroken\+\+;/);
+        expect(src).toMatch(/RED-EXPECTED t\$\{r\.turn\}[^\n]*xr\(g4X\.entries\)[^\n]*NOT green/);
         expect(src).toMatch(/G4 early fall/);
     });
 
