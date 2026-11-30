@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "fingerprint": "9455d0231b012c47",
+  "fingerprint": "9fa4494f94e5cc71",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
@@ -8,8 +8,8 @@
     "final_turn": 40,
     "control_counts": {
       "HRHB": 86,
-      "RBiH": 261,
-      "RS": 365
+      "RBiH": 259,
+      "RS": 367
     },
     "control_flips": [
       {
@@ -211,10 +211,10 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:donji_vakuf:jemanlici",
+        "settlement_id": "op:donji_vakuf:korenici",
         "municipality_id": "donji_vakuf",
-        "from": "RS",
-        "to": "RBiH"
+        "from": "RBiH",
+        "to": "RS"
       },
       {
         "settlement_id": "op:donji_vakuf:oborci_2",

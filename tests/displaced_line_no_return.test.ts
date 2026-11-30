@@ -37,6 +37,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeDecisions } from '../src/sim/combat/commander/decide.js';
 import { emitCommanderOutput } from '../src/sim/combat/commander/emit.js';
+import { _ALL_PRE_PLANNED } from '../src/sim/combat/pre_planned_operations.js';
 import { evaluateFrontCoverage, evaluateSectorMarch } from '../src/sim/combat/bot_brigade_eval_front.js';
 import {
     homeRecallTargetOsids,
@@ -840,5 +841,60 @@ describe('DISPLACED-LINE-NO-RETURN: the deficit-gate recall of a displaced briga
         const trailB = runUntil(b, 'b_home', HOME_F1, 12, ['b_home', 'b_src']);
         expect(trailA).toEqual(trailB);
         expect(JSON.stringify(a.state.military)).toBe(JSON.stringify(b.state.military));
+    });
+});
+
+describe('PRESTAGE-OWNED-GUARD x DLNR (rulings §105.4, §111.2): a brigade a live dated prestage holds at staging is never recalled', () => {
+    // A real dated prestage: Lukavac 93 (prestage_from 62, no enqueue date). Its first axis's
+    // first brigade stands on that axis's staging cell, which the fixture links to the source's
+    // rear so the recall target is reachable. A prestage holding a brigade at staging gives it NO
+    // order (its at-staging branch only `continue`s), so DLNR's "under no order and not moving"
+    // filter alone would recall it, and the next prestage would pull it back (§105).
+    const LUKAVAC = _ALL_PRE_PLANNED.find((def) => def.name === 'Operation Lukavac 93');
+    if (!LUKAVAC || LUKAVAC.prestage_from == null) throw new Error('Lukavac 93 lost its dated prestage');
+    const AXIS = LUKAVAC.axes.find((axis) => axis.staging_osid && axis.brigades.length > 0);
+    if (!AXIS) throw new Error('Lukavac 93 lost its staged axis');
+    const ELITE = [...AXIS.brigades].sort()[0]!;
+    const STAGE = AXIS.staging_osid!;
+    const PRESTAGE = LUKAVAC.prestage_from;
+
+    const prestageWorld = (turn: number) => {
+        const world = makeWorld({
+            brigades: [
+                { id: ELITE, at: SRC_REAR, home: HOME_F1, sector: SOURCE_ID, tier: 'rear' },
+                { id: 'b_src', at: SRC_F2, home: SRC_F2, sector: SOURCE_ID },
+                { id: 'b_h', at: NEAR_F1, home: NEAR_F1, sector: HOME_ID },
+            ],
+        });
+        world.state.meta.turn = turn;
+        world.state.military.formations![ELITE]!.location_osid = STAGE;
+        world.adjacency.set(STAGE as Osid, [SRC_REAR as Osid]);
+        world.adjacency.set(SRC_REAR as Osid, [...(world.adjacency.get(SRC_REAR as Osid) ?? []), STAGE as Osid].sort() as Osid[]);
+        world.friendlyOsids.add(STAGE);
+        world.state.political.political_controllers![STAGE] = FACTION;
+        return world;
+    };
+    const recalledElite = { brigade_id: ELITE, to_sector_id: HOME_ID, empty_sector_relief: true, home_recall: true };
+
+    it('control: before the prestage date the brigade at the staging cell is recalled', () => {
+        expect(reassignments(prestageWorld(PRESTAGE - 1))).toEqual([recalledElite]);
+    });
+
+    it('from the prestage date, the brigade the prestage holds at staging is not recalled', () => {
+        expect(reassignments(prestageWorld(PRESTAGE))).toEqual([]);
+    });
+
+    it('a moot operation (every objective owned, no live op) holds nothing, so its brigade is recalled', () => {
+        const world = prestageWorld(PRESTAGE);
+        for (const osid of LUKAVAC.axes.flatMap((axis) => axis.objectives)) {
+            world.state.political.political_controllers![osid] = LUKAVAC.faction;
+        }
+        expect(reassignments(world)).toEqual([recalledElite]);
+    });
+
+    it('a brigade of the roster standing off its staging cell is not held, so it is recalled', () => {
+        const world = prestageWorld(PRESTAGE);
+        world.state.military.formations![ELITE]!.location_osid = SRC_REAR;
+        expect(reassignments(world)).toEqual([recalledElite]);
     });
 });

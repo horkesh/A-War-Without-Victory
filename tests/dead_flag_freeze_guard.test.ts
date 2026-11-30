@@ -5,11 +5,15 @@
  * nothing writes is a dead guard: it can never fire (or never apply), and a counterfactual that
  * "exists" but cannot fire misleads the reader of the catalog. The rule: every flag an event JSON
  * reads must have a writer, either an event/option `sets_flags` key or a reviewed non-test src
- * writer listed in SRC_WRITERS below. The only exceptions are the ALLOWLIST flags, owned by the
- * ALLIANCE-HOLDS-PREFIRE lane.
+ * writer listed in SRC_WRITERS below. The ALLOWLIST is EMPTY since ALLIANCE-HOLDS-PREFIRE retired or
+ * retargeted the last six dead alliance/winter reads (rulings §102 and its addendum).
  *
- * Data only: reads `data/scenarios/events/*.json` and a text check of the named src files. No
- * simulation is run.
+ * Src readers too (ALLIANCE §6 panel, red-team R4): a non-test src file that reads a literal event
+ * flag (`flagOperand(state, '<flag>'`, `event_flags.<flag>`, `event_flags?.['<flag>']`) must read a
+ * flag with a writer, except the pre-existing dormant reads in SRC_DORMANT_READS, which may only shrink.
+ *
+ * Data and text only: reads `data/scenarios/events/*.json` and the text of src files. No simulation
+ * is run.
  */
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
@@ -51,17 +55,57 @@ const SRC_WRITERS: ReadonlyArray<{ key: string; file: string; needle?: string }>
 ];
 
 /**
- * Dead on purpose until the ALLIANCE-HOLDS-PREFIRE PR writes them. Nothing else may be added here:
- * a new dead flag is retired or given a writer (rulings §62.2, §102).
+ * Empty: ALLIANCE-HOLDS-PREFIRE (rulings §102) retired or retargeted every read it owned. Nothing may be
+ * added here: a new dead flag is retired or given a writer (rulings §62.2, §102).
  */
-const ALLOWLIST: ReadonlyArray<{ flag: string; note: string }> = [
-    { flag: 'rbih_hrhb_war_active', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
-    { flag: 'alliance_low_water_mark_below_0_10', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
-    { flag: 'winter_supply_attrition_active_RS', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
-    { flag: 'winter_supply_attrition_active_RBiH', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
-    { flag: 'winter_supply_attrition_active_HRHB', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
-    { flag: 'croat_bosniak_war_active', note: 'owned by ALLIANCE-HOLDS-PREFIRE (rulings §62.1/§102); remove when that PR lands' },
+const ALLOWLIST: ReadonlyArray<{ flag: string; note: string }> = [];
+
+/**
+ * Pre-existing src reads of event flags that nothing writes, found when the src scan was added
+ * (lane C s39, 2026-11-29) and sent to the register; they are outside ALLIANCE-HOLDS's scope. The
+ * Wave 2/3 codex ghost predicates read observer flags whose observer lane never landed (dormant by
+ * design, per dynamic_section_builder.ts); the patron_* cost-ledger data_sources lost their only
+ * writers when DEAD-FLAGS (#918) retired never-firing events. This list may only shrink: a new dead
+ * src read fails the test, and an entry that gains a writer or loses its reader must be removed.
+ */
+const SRC_DORMANT_READS: ReadonlyArray<{ flag: string; file: string }> = [
+    { flag: 'ceasefire_held_through_turn', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'civilian_displacement_contained_through_turn', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'enclave_held_through_turn', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'mediator_trust_held_through_turn', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'negotiation_capital_recovered', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'rear_pocket_discipline_held_through_turn', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'vrs_quality_inverted', file: 'src/sim/codex/dynamic_section_builder.ts' },
+    { flag: 'patron_arms_review_active', file: 'src/sim/endgame/cost_ledger_templates/index.ts' },
+    { flag: 'patron_partial_disavowal', file: 'src/sim/endgame/cost_ledger_templates/index.ts' },
+    { flag: 'patron_recovery_accepted', file: 'src/sim/endgame/cost_ledger_templates/index.ts' },
+    { flag: 'patron_recovery_refused', file: 'src/sim/endgame/cost_ledger_templates/index.ts' },
+    { flag: 'provide_promise_suspended', file: 'src/state/sarajevo_lifeline.ts' },
 ];
+
+const SRC_READ_PATTERNS: ReadonlyArray<RegExp> = [
+    /flagOperand\(\s*state,\s*'([A-Za-z0-9_]+)'/g,
+    /event_flags(?:\?\.|\.)([A-Za-z_][A-Za-z0-9_]*)/g,
+    /event_flags(?:\?\.)?\[\s*'([A-Za-z0-9_]+)'\s*\]/g,
+];
+
+function scanSrcReads(): Array<{ flag: string; file: string }> {
+    const out: Array<{ flag: string; file: string }> = [];
+    const walk = (dir: string): void => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) { walk(full); continue; }
+            if (!/\.(ts|tsx)$/.test(entry.name) || /\.test\./.test(entry.name)) continue;
+            const text = fs.readFileSync(full, 'utf8');
+            const file = path.relative(ROOT, full).split(path.sep).join('/');
+            for (const re of SRC_READ_PATTERNS) {
+                for (const m of text.matchAll(re)) out.push({ flag: m[1]!, file });
+            }
+        }
+    };
+    walk(path.join(ROOT, 'src'));
+    return out;
+}
 
 interface FlagRead { flag: string; where: string }
 
@@ -128,7 +172,33 @@ describe('dead-flag freeze guard (rulings §62.2, §102)', () => {
             expect(readFlags.has(flag), `${flag} is no longer read by any event: drop it from ALLOWLIST (rulings §62.2)`).toBe(true);
             expect(written(flag), `${flag} now has a writer: drop it from ALLOWLIST (rulings §62.2)`).toBe(false);
         }
-        expect(ALLOWLIST.length).toBe(6);
+        expect(ALLOWLIST.length).toBe(0);
+    });
+
+    it('ALLIANCE-HOLDS-PREFIRE emptied the allowlist: no event reads the six retired alliance/winter flags', () => {
+        const retired = ['rbih_hrhb_war_active', 'alliance_low_water_mark_below_0_10', 'croat_bosniak_war_active',
+            'winter_supply_attrition_active_RBiH', 'winter_supply_attrition_active_RS', 'winter_supply_attrition_active_HRHB'];
+        const still = reads.filter((r) => retired.includes(r.flag)).map((r) => `${r.flag}  <-  ${r.where}`);
+        expect(still, 'rulings §102: these reads were retired or retargeted to hvo_arbih_war_active').toEqual([]);
+    });
+
+    it('every src read of a literal event flag has a writer, or is a listed pre-existing dormant read (R4)', () => {
+        const srcReads = scanSrcReads();
+        expect(srcReads.length).toBeGreaterThan(20);
+        const dormant = new Set(SRC_DORMANT_READS.map((d) => `${d.flag}@${d.file}`));
+        const offenders = [...new Set(srcReads
+            .filter((r) => !written(r.flag) && !dormant.has(`${r.flag}@${r.file}`))
+            .map((r) => `${r.flag}  <-  ${r.file}`))].sort();
+        expect(
+            offenders,
+            'ALLIANCE §6 panel R4: src reads an event flag that nothing writes (the reader can never see it set). '
+            + 'Give it a writer, retarget the reader to a live key, or retire the reader. Dead src reads:\n' + offenders.join('\n'),
+        ).toEqual([]);
+        const present = new Set(srcReads.map((r) => `${r.flag}@${r.file}`));
+        for (const d of SRC_DORMANT_READS) {
+            expect(present.has(`${d.flag}@${d.file}`), `${d.flag} is no longer read in ${d.file}: drop it from SRC_DORMANT_READS`).toBe(true);
+            expect(written(d.flag), `${d.flag} now has a writer: drop it from SRC_DORMANT_READS`).toBe(false);
+        }
     });
 
     it('every SRC_WRITERS entry still exists in its src file', () => {

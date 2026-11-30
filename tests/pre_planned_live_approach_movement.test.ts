@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     _ALL_PRE_PLANNED,
+    isHeldByLiveDatedPrestage,
     prestageDeferredPrePlannedElites,
 } from '../src/sim/combat/pre_planned_operations.js';
 import { processOsidColumnMovement } from '../src/sim/combat/osid_column_movement.js';
@@ -681,5 +682,86 @@ describe('live planning operation approach movement across prestaging', () => {
         prestageDeferredPrePlannedElites(first, ADJACENCY as never, REVERSE_MAP);
         expect(first.military.brigade_movement_orders).toEqual(second.military.brigade_movement_orders);
         expect(first.political.political_controllers).toEqual(controllersBefore);
+    });
+});
+
+describe('PRESTAGE-OWNED-GUARD (rulings §111.2, §105.4): no dated prestage for an operation that is already moot', () => {
+    // Lukavac 93's authored objectives (both axes). Owning all of them makes the operation moot:
+    // the injection records it satisfied-by-start, so the prestage must not marshal for it either.
+    const LUKAVAC_OBJECTIVES = LUKAVAC_DEF.axes.flatMap((axis) => axis.objectives);
+    const ownAll = (state: GameState) => {
+        for (const osid of LUKAVAC_OBJECTIVES) state.political.political_controllers![osid] = 'RS';
+    };
+
+    it('control: with an objective still enemy-held and no live op, the prestage marshals to staging', () => {
+        const state = makeState({ location: UNRELATED, active: false });
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+
+    it('a moot op (every objective owned, no live op) marshals nothing', () => {
+        const state = makeState({ location: UNRELATED, active: false });
+        ownAll(state);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]).toBeUndefined();
+        expect(state.military.brigade_movement_state?.[BRIGADE]).toBeUndefined();
+    });
+
+    it('a moot op does not hold a brigade at staging: its discretionary departure stands', () => {
+        const state = makeState({ location: STAGING, active: false, orderDestination: UNRELATED, orderOwner: 'bot_discretionary' });
+        ownAll(state);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([UNRELATED]);
+    });
+
+    it('a live op keeps its prestage even when its objectives are owned', () => {
+        const state = makeState({ location: UNRELATED });
+        ownAll(state);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+
+    it('the guard re-reads control every turn: an objective retaken by the enemy restores the prestage', () => {
+        const state = makeState({ location: UNRELATED, active: false });
+        ownAll(state);
+        state.political.political_controllers![OBJECTIVE] = 'RBiH';
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+});
+
+describe('isHeldByLiveDatedPrestage (rulings §105.4, §111.2): the prestage hold that DLNR reads', () => {
+    const LUKAVAC_OBJECTIVES = LUKAVAC_DEF.axes.flatMap((axis) => axis.objectives);
+
+    it('a roster brigade standing on its staging cell, prestage date reached, no live op: held', () => {
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, active: false }), BRIGADE)).toBe(true);
+    });
+
+    it('a live op still in planning keeps the hold', () => {
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING }), BRIGADE)).toBe(true);
+    });
+
+    it('not held: before the prestage date, off the staging cell, a live op past planning, a moot op, another brigade', () => {
+        const early = makeState({ location: STAGING, active: false });
+        early.meta.turn = PRESTAGE_TURN - 1;
+        expect(isHeldByLiveDatedPrestage(early, BRIGADE)).toBe(false);
+        expect(isHeldByLiveDatedPrestage(makeState({ location: MID, active: false }), BRIGADE)).toBe(false);
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, phase: 'execution' }), BRIGADE)).toBe(false);
+        const moot = makeState({ location: STAGING, active: false });
+        for (const osid of LUKAVAC_OBJECTIVES) moot.political.political_controllers![osid] = 'RS';
+        expect(isHeldByLiveDatedPrestage(moot, BRIGADE)).toBe(false);
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, active: false }), 'rs_not_on_any_roster')).toBe(false);
+    });
+
+    it('a brigade another operation commits is not held by this prestage', () => {
+        expect(isHeldByLiveDatedPrestage(makeState({ location: STAGING, conflictingOperation: true }), BRIGADE)).toBe(false);
+    });
+
+    it('agrees with the prestage itself: a held brigade is left where it stands, with no order', () => {
+        const state = makeState({ location: STAGING, active: false });
+        expect(isHeldByLiveDatedPrestage(state, BRIGADE)).toBe(true);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.formations![BRIGADE]!.location_osid).toBe(STAGING);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]).toBeUndefined();
     });
 });
