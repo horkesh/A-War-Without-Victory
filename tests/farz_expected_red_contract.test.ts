@@ -40,19 +40,26 @@ const theSds = (over: Record<string, unknown> = {}) => gate.splitFarzExpectedRed
 });
 
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('is empty: the stack deleted the unfired G3 entry (§89, §105), and ALLIANCE\'s pair ah4 the unfired DIGIN G4 pair (§89, §117)', () => {
-        expect(gate.EXPECTED_RED).toEqual([]);
+    it('holds only PRESTAGE-OWNED-GUARD\'s G3 historical cross-over entry (§117 C); the earlier G3 and DIGIN G4 entries were deleted (§89)', () => {
+        expect(gate.EXPECTED_RED.map((x: { gate: string; mode: string; cell: string }) => `${x.gate}:${x.mode}:${x.cell}`))
+            .toEqual(['G3:historical:op:maglaj:gornja_bocinja']);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
-        expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
-        // With the list empty, the SDS shape stays red on G3: nothing is released by default.
-        const bare = gate.splitFarzExpectedRed({
-            mode: 'historical',
-            livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)],
-            trippedLegs: [],
-            legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) },
-        });
+        expect(gate.expectedRedFor('G3', 'emergent')).toEqual([]);
+        const [entry] = gate.expectedRedFor('G3', 'historical');
+        expect(entry.turn).toBe(177);
+        expect(entry.crossover).toEqual({ from_w: [104, 156], at_w: 188, pr_hash: '9e6818c21090aee5', main_hash: '9e6818c21090aee5', replay: 'hash-equal' });
+        // The SDS shape (Gornja Bočinja the only liveness red) is red-expected in historical mode only.
+        const liveness = { livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)], trippedLegs: [], legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) } };
+        const hist = gate.splitFarzExpectedRed({ mode: 'historical', ...liveness });
+        expect(hist.g3.expected).toBe(true);
+        expect(hist.unused).toEqual([]);
+        const bare = gate.splitFarzExpectedRed({ mode: 'emergent', ...liveness });
         expect(bare.g3.expected).toBe(false);
         expect(bare.unused).toEqual([]);
+        // A different red cell set is not released by the entry, and the entry is reported unused.
+        const other = gate.splitFarzExpectedRed({ mode: 'historical', ...liveness, livenessRows: [pass(VOZUCA), fail(DONJA), fail(GORNJA)] });
+        expect(other.g3.expected).toBe(false);
+        expect(other.unused).toHaveLength(1);
         // §89: no tripwire entries remain; §97 retired the early leg, so no TRIP_EARLY entry can exist.
         expect(gate.expectedRedFor('TRIP_HELD_188', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('TRIP_EARLY', 'emergent')).toEqual([]);
