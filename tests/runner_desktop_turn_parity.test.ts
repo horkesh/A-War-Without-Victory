@@ -54,6 +54,15 @@ describe('RUNNER-PARITY: the scenario runner equals the desktop game turn by tur
         expect((scenario.turns ?? []).some((t) => t.actions.some((a) => a.type === 'baseline_ops'))).toBe(false);
     });
 
+    it('the runner makes no post-turn staff pass of its own (the pipeline step is the only one)', async () => {
+        // §139 (C): a post-turn autoResolveOpportunityProposalReviews + applyBotOpportunityDecisions
+        // approved an opportunity the pipeline had left pending (emer t178), which the game never does.
+        // A 3-turn byte check cannot reach that week, so the runner's source is pinned instead.
+        const source = await readFile(join(ROOT, 'src/scenario/scenario_runner.ts'), 'utf8');
+        expect(source).not.toMatch(/\bapplyBotOpportunityDecisions\b/);
+        expect(source).not.toMatch(/\bautoResolveOpportunityProposalReviews\b/);
+    });
+
     it.each(['historical', 'emergent'] as const)('%s: runner and desktop saves are identical for the first 3 turns', async (mode) => {
         const dir = await mkdtemp(join(tmpdir(), 'awwv-runner-parity-'));
         try {

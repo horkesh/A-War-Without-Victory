@@ -15,11 +15,17 @@ Authority: orchestrator rulings §135 and §136. The trace is in AWWV-coordinati
   - Before, the loop re-derived a local flag from scenario fields, which is false for `recruitment_mode: player_choice` although setup had already run `createOobFormations`.
   - So it ran AGAIN after week 1: recruitment was re-initialised, bot recruitment re-ran (4 extra HVO brigades) and brigades were re-spread.
 
+- **C, the runner's second staff pass removed (rulings §139).** After each turn the runner called `autoResolveOpportunityProposalReviews` and `applyBotOpportunityDecisions(state, turn, null)`. The game never does: the pipeline's `apply-bot-opportunity-decisions` step is its only staff pass.
+  - On the first pair (rp1), in emer at t178, the extra pass approved Operation Jajce Recovery, which the pipeline had left pending. Hist never triggered it.
+  - The helpers keep their unit tests.
+- **D, declared report-only (§139).** After the last turn the runner still recomputes `war_front_edges_osid` and seals final sector truth into `final_save.json`, for the validators. It never feeds a turn. The full-save bar compares the runner's in-loop t188 save with the desktop's.
+
 **Tests.**
 - New: `tests/runner_desktop_turn_parity.test.ts`.
   - The runner from t0 against `advanceTurn` from the startup snapshot, for 3 turns, historical and emergent: the canonical saves are byte-identical every turn.
   - Recruitment is initialised once (setup's `createOobFormations` is the only one).
   - The definitive scenario carries no `baseline_ops`.
+  - The runner's source names neither opportunity helper. A 3-turn byte check cannot reach t178, so (C) is pinned at the source.
   - It was red before the change (3 of 3) and is green after.
 - Updated: `tests/desktop_midrun_execution_contract.test.ts` and `tests/desktop_calibration_compare.test.ts`, which pinned the old flag.
 - The startup snapshot is unchanged (`desktop:startup-snapshot:check`).

@@ -90,10 +90,6 @@ import {
     reconcileFinalSectorTruth,
     sealFinalSectorTruthFromCurrentSectors,
 } from '../sim/combat/final_sector_truth_reconciliation.js';
-import {
-    applyBotOpportunityDecisions,
-    autoResolveOpportunityProposalReviews,
-} from '../sim/combat/operation_opportunities.js';
 import { loadInitialFormations } from './initial_formations_loader.js';
 import { resolvePendingDaytonCloseOut } from '../sim/negotiation/dayton_negotiation.js';
 import { applyPoliticalLeaderDataInit } from '../sim/political/political_leader_data_loader.js';
@@ -3008,15 +3004,9 @@ export async function runScenario(options: RunScenarioOptions): Promise<RunScena
                 state = runResult.nextState;
                 consumedSuccessfulPublicWarTurn = true;
                 turnReport = runResult.report;
-                autoResolveOpportunityProposalReviews(
-                    state,
-                    state.meta.turn,
-                    state.meta.player_faction ?? null
-                );
-                // Scenario runs are non-interactive. Any opportunity still
-                // pending after the war pipeline is headless-controlled and
-                // should follow the same deterministic staff path as bot ops.
-                applyBotOpportunityDecisions(state, state.meta.turn, null);
+                // RUNNER-PARITY (rulings §139): no post-turn opportunity pass. The pipeline's
+                // apply-bot-opportunity-decisions step is the game's only staff pass; a second one
+                // here approved what that step had left pending (emer t178), which the game never does.
                 if (!oobCreated && state.meta.phase === 'war') {
                     await createOobFormations(
                         state,
