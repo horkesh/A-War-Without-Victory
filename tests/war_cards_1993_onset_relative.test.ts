@@ -20,16 +20,17 @@ import { effectiveTickerTurn, getTickerEventsForTurn, PHASE0_TICKER_EVENTS } fro
 const ONSET = 'croat_bosniak_war_begins_1993';
 const HANDS_OFF_ONSET = 43;
 
-/** Card → its hands-off first eligible turn on main's pins (measured, s43 pog3 hist = emer). */
+/** Card → its window's first turn hands-off (`turn_min`). Fire turns re-measured on main
+ *  f14537449's pins (row B), hist = emer, lane C s50; unchanged from s45's pog3 table except Bugojno. */
 const KEYED_CARDS: ReadonlyArray<readonly [string, number]> = [
     ['csq_hvo_central_bosnia_offensive_1993', 54], // fired 54
     ['sovici_doljani_attack_1993', 54], // fired 54
     ['trusina_killings_1993', 54], // fired 54
     ['vitez_kiseljak_pockets_1993', 55], // fired 55
-    ['battle_of_travnik_1993', 60], // map-gated, never fires hands-off
+    ['battle_of_travnik_1993', 60], // map-gated, never fires hands-off (puticevo_2 never flips)
     ['hvo_detention_camps_1993', 63], // fired 63
     ['maglaj_enclave_blockade_1993', 65], // fired 65
-    ['battle_of_bugojno_1993', 66], // map-gated, never fires hands-off
+    ['battle_of_bugojno_1993', 66], // map-gated: medini RBiH from t71, fired 72
     ['stupni_do_massacre_1993', 81], // fired 81
     ['hrhb_camp_exposure_response_1993', 76], // window opens 76, fired 77
 ];
@@ -160,6 +161,30 @@ describe('csq Ahmići card: only where the Ahmići card\'s own map and flag cond
     });
     it('does not fire without the tension flag the Ahmići card requires', () => {
         expect(triggerMatches(csq, csqState({ tension: false }), 54)).toBe(false);
+    });
+});
+
+describe('Bugojno: a capture a week or two late still shows (§141 delta sitting, max_weeks 29 → 31)', () => {
+    const bugojno = card('battle_of_bugojno_1993');
+    function bugojnoState(turn: number, holder: string): GameState {
+        const state = stateAt(turn, HANDS_OFF_ONSET);
+        state.political.political_controllers = { 'op:bugojno:medini': holder as never };
+        return state;
+    }
+
+    it('fires hands-off at t72, its first eligible turn on main (medini RBiH from t71)', () => {
+        expect(triggerMatches(bugojno, bugojnoState(72, 'RBiH'), 72)).toBe(true);
+        expect(triggerMatches(bugojno, bugojnoState(72, 'HRHB'), 72)).toBe(false);
+    });
+
+    it('fires when medini is first read RBiH one or two weeks after the t72 edge (t73, t74)', () => {
+        expect(triggerMatches(bugojno, bugojnoState(73, 'RBiH'), 73)).toBe(true);
+        expect(triggerMatches(bugojno, bugojnoState(74, 'RBiH'), 74)).toBe(true);
+    });
+
+    it('closes after onset + 31 weeks (t75 hands-off)', () => {
+        expect(windowFor(bugojno, HANDS_OFF_ONSET)).toEqual([66, 74]);
+        expect(triggerMatches(bugojno, bugojnoState(75, 'RBiH'), 75)).toBe(false);
     });
 });
 
