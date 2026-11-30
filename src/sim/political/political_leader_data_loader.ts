@@ -61,10 +61,6 @@ import type { GameState, FactionId } from '../../state/game_state.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import type {
     PoliticalLeaderProfile,
-    PoliticalLeaderState,
-    PoliticalPosture,
-    WarCrimesPolicy,
-    AlliancePosture,
 } from '../../state/political_leader_types.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -158,53 +154,12 @@ export function isValidLeaderProfile(profile: unknown): profile is PoliticalLead
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Mutable-state initializer: fresh PoliticalLeaderState from a profile
-// ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * Build the initial mutable PoliticalLeaderState for a given profile.
- * Posture is derived once from hawkishness; subsequent updates are owned
- * by future political-bot logic (out of scope for B2).
- *
- * Faction-symmetric: depends only on the profile values, not the faction id.
- */
-function buildInitialLeaderState(profile: PoliticalLeaderProfile): PoliticalLeaderState {
-    let posture: PoliticalPosture;
-    if (profile.hawkishness >= 4) posture = 'hawkish';
-    else if (profile.hawkishness <= 2) posture = 'conciliatory';
-    else posture = 'moderate';
-
-    const warCrimesPolicy: WarCrimesPolicy =
-        profile.impunity_tolerance >= 4 ? 'tolerate' :
-        profile.impunity_tolerance <= 2 ? 'prevent' :
-        'deny';
-
-    const alliancePosture: AlliancePosture =
-        profile.flexibility >= 4 ? 'pragmatic' :
-        profile.flexibility <= 2 ? 'hostile' :
-        'committed';
-
-    return {
-        leader_id: profile.leader_id,
-        faction: profile.faction,
-        current_posture: posture,
-        war_crimes_policy: warCrimesPolicy,
-        alliance_posture: alliancePosture,
-        political_capital: 5,
-        political_capital_max: 10,
-        current_priorities: [],
-        player_trust: 50,
-        recent_decisions: [],
-    };
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
 // Public API: applyPoliticalLeaderData
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
  * Populate `state.military.political_leader_data` (PoliticalLeaderProfile[])
- * and `state.military.political_leaders` (Record<FactionId, ...State>) from
+ * from
  * a parsed leader-data JSON. Idempotent — when slots already exist (e.g. a
  * prior init pass or a save load), the existing values are preserved
  * (matches A4 stubbornness idempotence pattern).
@@ -217,7 +172,6 @@ export function applyPoliticalLeaderData(
 ): void {
     const mil = state.military as GameState['military'] & {
         political_leader_data?: PoliticalLeaderProfile[];
-        political_leaders?: Record<string, PoliticalLeaderState>;
     };
 
     // Filter to valid profiles whose faction is canonical, sorted by leader_id
@@ -234,15 +188,9 @@ export function applyPoliticalLeaderData(
         mil.political_leader_data = validProfiles.slice();
     }
 
-    // Populate political_leaders mutable state — idempotent per faction.
-    if (!mil.political_leaders) mil.political_leaders = {};
-    const factions = [...CANONICAL_FACTIONS].sort();
-    for (const faction of factions) {
-        if (mil.political_leaders[faction]) continue; // preserve existing
-        const profile = validProfiles.find(p => p.faction === faction);
-        if (!profile) continue;
-        mil.political_leaders[faction] = buildInitialLeaderState(profile);
-    }
+    // B5-9a (rulings §5, §134.2a, §142.4; 2026-11-30): the mutable `political_leaders`
+    // state is retired. Nothing in src read it. An old save that carries it keeps it
+    // until the RETIRED-FIELD SWEEP strips it.
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

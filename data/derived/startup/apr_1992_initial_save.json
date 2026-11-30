@@ -34227,44 +34227,6 @@
         "patron_deference": 3.4
       }
     ],
-    "political_leaders": {
-      "HRHB": {
-        "alliance_posture": "committed",
-        "current_posture": "moderate",
-        "current_priorities": [],
-        "faction": "HRHB",
-        "leader_id": "hrhb_boban",
-        "player_trust": 50,
-        "political_capital": 5,
-        "political_capital_max": 10,
-        "recent_decisions": [],
-        "war_crimes_policy": "deny"
-      },
-      "RBiH": {
-        "alliance_posture": "committed",
-        "current_posture": "moderate",
-        "current_priorities": [],
-        "faction": "RBiH",
-        "leader_id": "rbih_izetbegovic",
-        "player_trust": 50,
-        "political_capital": 5,
-        "political_capital_max": 10,
-        "recent_decisions": [],
-        "war_crimes_policy": "deny"
-      },
-      "RS": {
-        "alliance_posture": "hostile",
-        "current_posture": "hawkish",
-        "current_priorities": [],
-        "faction": "RS",
-        "leader_id": "rs_karadzic",
-        "player_trust": 50,
-        "political_capital": 5,
-        "political_capital_max": 10,
-        "recent_decisions": [],
-        "war_crimes_policy": "tolerate"
-      }
-    },
     "recruitment_modifiers": [],
     "recruitment_state": {
       "equipment_points_trickle": {
