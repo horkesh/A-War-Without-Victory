@@ -21,4 +21,8 @@ Authority: orchestrator rulings §6 (RETIRE `updateEnclaveIntegrity` / `politica
 
 The detector's own unit tests (`enclave_integrity.test.ts`, the integrity-floor case, the BFS cursor check) are removed with it. The Sarajevo constant inventory is regenerated.
 
-**Measured:** pending. The hash moves only through the no-longer-written `political.enclaves`. Expected proof: final saves differ only at `political.enclaves`; cells and checkpoints are equal.
+**Measured (§142.4, the shared behaviour-neutral pair with D1-5 and B5-9a; one pair proves all three).** Full saves at w39, w104, w156 and the in-loop t188, in both modes, were leaf-diffed against a control run on the same main. They differ ONLY at `political.enclaves`, `military.political_leaders` and `military.sector_intel.*.*.posture_observed`. No leaf outside those paths differs at any week in either mode.
+- **On f14537449 (row B):** 2-22 differing leaves per save, against SEAL-RETIRE's in-loop saves (equal to main's by construction).
+- **On ce520ec09 + #937 + SEAL-RETIRE (branch 09d980c2e; the re-pair the orchestrator ruled, SEAL first):** 2-15 differing leaves per save. Pins hist `dd3baf2d1050f91c`, emer `c5580fd26016999b`. `final_save.json` equals the in-loop t188 save byte for byte.
+- Checkpoints equal the control's: 688/688/686/655 hist, 688/688/686/657 emer. Consistency 0, strict health 0 in both modes.
+- The startup snapshot rebuilt byte-equal on both bases. The hist baseline manifest is re-pinned.

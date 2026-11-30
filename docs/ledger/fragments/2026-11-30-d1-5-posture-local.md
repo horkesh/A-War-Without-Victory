@@ -11,4 +11,4 @@ Authority: orchestrator rulings §134.2c and §142.2 (pre-freeze, under §142.4'
 - an operation aimed at the OG's ground reads `offensive_prep`;
 - `entrenched` and `unknown` are unchanged.
 
-**Measured:** pending, in the shared pair. It passes if final saves differ only at `political.enclaves`, `political_leaders` and `sector_intel[*][*].posture_observed` (§142.4).
+**Measured:** passed in the shared pair (§142.4); the numbers are in `2026-11-30-retire-enclave-integrity.md`.

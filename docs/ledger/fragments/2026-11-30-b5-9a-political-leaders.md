@@ -12,4 +12,4 @@ Authority: orchestrator rulings §5 (retire into the sweep), §134.2a and §142.
 
 **Tests (written first; `tests/b2_political_leader_data.test.ts` T3, T7b, T13; 3 red before, all 14 green after).** The snapshot contract tests pass (5 files, 44 tests).
 
-**Measured:** pending, in the shared pair (§142.4).
+**Measured:** passed in the shared pair (§142.4); the numbers are in `2026-11-30-retire-enclave-integrity.md`.
