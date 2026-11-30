@@ -466,7 +466,7 @@ const g4X = splitEarlyFallExpectedRed(earlyGate.rows, { mode: farzMode });
 const opLabel = (ids) => (ids.length ? ids.join('+') : 'none');
 // Who owns an entry: a named engine row (§83 shape) or main's own engine by the §117 cross-over.
 const ownerOf = (e) => (e.crossover
-  ? `main's engine by cross-over (W${e.crossover.from_w.join('/')} -> w${e.crossover.at_w} ${e.crossover.main_hash}; ${e.operation}; ${e.mechanism})`
+  ? `main's engine by cross-over (W${e.crossover.from_w.join('/')} -> w${e.crossover.at_w}, ${e.crossover.replay === 'hash-equal' ? `hash-equal ${e.crossover.main_hash}` : `rows-equal: ${e.crossover.replay_note}`}; ${e.operation}; ${e.mechanism})`
   : `engine row ${e.row}`);
 const xr = (es) => `${[...new Set(es.map(ownerOf))].join('+')} (${[...new Set(es.map((e) => e.ruling))].join('+')}, recorded ${[...new Set(es.map((e) => e.recorded))].join('+')})`;
 

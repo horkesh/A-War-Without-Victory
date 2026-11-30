@@ -265,11 +265,16 @@ const CROSSOVER_CHECKPOINT_WEEKS = Object.freeze([39, 104, 156]);
 const HASH16 = /^[0-9a-f]{16}$/;
 /**
  * A §117 cross-over record: { gate, mode, cell, turn, operation, crossover: { from_w, at_w, pr_hash,
- * main_hash }, mechanism, recorded, ruling }. `from_w` lists the checkpoint week(s) (39, 104, 156)
- * the cross-over ran from; `pr_hash` and `main_hash` are the week-`at_w` hashes of the PR's run and of
- * main's code continued from the PR's save. They must be EQUAL: that equality is what "replays on
- * main's code" means. A record whose hashes differ is the hold-and-trace case (§117 C3) and is
- * rejected. Returns the problem as a string, or null.
+ * main_hash, replay, replay_note? }, mechanism, recorded, ruling }. `from_w` lists the checkpoint
+ * week(s) (39, 104, 156) the cross-over ran from; `pr_hash` and `main_hash` are the week-`at_w` hashes
+ * of the PR's run and of main's code continued from the PR's save. §50 4b asks only whether main's
+ * code trips the same leg, so the record states HOW it replays (ruling §119):
+ *   - replay 'hash-equal': the two hashes are equal;
+ *   - replay 'rows-equal': the hashes may differ, and `replay_note` names the weekly-report diff that
+ *     shows the gate's red rows (cell, turn, operation) are identical and every other difference is
+ *     the PR's own non-combat record. A combat, battle or control difference is not rows-equal; that
+ *     is the hold-and-trace case (§117 C3) and gets no entry.
+ * Returns the problem as a string, or null.
  */
 function crossOverProblem(x) {
   const c = x.crossover;
@@ -279,7 +284,15 @@ function crossOverProblem(x) {
   }
   if (!Number.isInteger(c.at_w) || c.at_w <= Math.max(...c.from_w)) return 'crossover.at_w must be a week after every from_w';
   if (!HASH16.test(String(c.pr_hash)) || !HASH16.test(String(c.main_hash))) return 'crossover hashes must be 16 hex digits';
-  if (c.pr_hash !== c.main_hash) return 'crossover hashes differ: the red does not replay on main code (hold and trace, §117 C3)';
+  if (c.replay === 'hash-equal') {
+    if (c.pr_hash !== c.main_hash) return 'replay hash-equal but the crossover hashes differ: the red does not replay on main code (hold and trace, §117 C3)';
+  } else if (c.replay === 'rows-equal') {
+    if (typeof c.replay_note !== 'string' || c.replay_note.trim() === '') {
+      return 'replay rows-equal needs a replay_note naming the weekly-report diff (§119)';
+    }
+  } else {
+    return "crossover.replay must be 'hash-equal' or 'rows-equal' (§119)";
+  }
   for (const k of ['operation', 'mechanism', 'recorded', 'ruling']) {
     if (typeof x[k] !== 'string' || x[k] === '') return `missing ${k}`;
   }
