@@ -282,6 +282,20 @@ Absent, empty, stale, newly-stranded, reconnected, tagged-enclave, active or
 queued-owned receipts keep existing behavior. Runtime/full-campaign/save/native
 validation remains pending.
 
+**Manpower exhaustion penalty reads the reserve as available (RESERVE-AS-SPENT, rulings §45,
+2026-11-27):** the faction strain ratio behind the exhaustion cohesion penalty (RS 0.92, RBiH
+0.80, HRHB 0.85; critical 0.97) is max(0, committed − strategic reserve) / (committed +
+available) over the faction's militia pools. Overflow collected into the strategic reserve is
+added to both `committed` and the reserve, and it stays in `committed` for the mobilization and
+population caps. Those men are not spent in the field until the reserve hands them to a brigade,
+so the ratio subtracts the faction's reserve balance from `committed`. Men returned by brigade
+dissolution were booked to `committed` at spawn and stay there, so `committed` less the reserve is
+the men in brigades plus the men lost. Only the numerator changes; the denominator is unchanged.
+The orphan-pool drain adds to the reserve without adding to `committed`, so the result is clamped
+at 0. It applies to every faction alike. The same ratio gates the strategic reserve's
+idle-replacement route (`isUnderManpowerExhaustionPenalty`), so that gate moves with it. The
+thresholds, the reserve and the caps are unchanged.
+
 **Own-origin salient retention (2026-10-28):** automatic capture-triggered salient withdrawal
 retains any component holding the displaced faction's OWN configured, currently held supply
 origin. Being separate from a larger component is not by itself sufficient grounds for automatic
