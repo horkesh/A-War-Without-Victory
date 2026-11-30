@@ -16,10 +16,8 @@ import type { CasualtyLedger } from '../../state/casualty_ledger.js';
 import type { CombatOutcome } from './combat_math.js';
 import type { AttackResolutionOsidReport, AttackResolutionOsidSnapEvent } from './attack_resolution_types.js';
 import type { Osid } from './osid_adjacency.js';
-import type { OsidEthnicComposition } from './ethnic_defense.js';
 
 import { getMoraleResistFloor } from './combat_math.js';
-import { getCoEthnicShare } from './ethnic_defense.js';
 import { isEnclaveCapital } from './enclave_resilience.js';
 import { applyPersonnelLoss } from './attack_retreat_displacement.js';
 import { recordBattleCasualties } from '../../state/casualty_ledger.js';
@@ -75,7 +73,6 @@ export function evaluateAndApplyMoraleAbsorption(params: {
     targetOsid: Osid;
     outcome: CombatOutcome;
     flip: boolean;
-    ethnicComposition: OsidEthnicComposition | null | undefined;
     personnelAttacker: number;
     finalAttackerCas: number;
     finalDefenderCas: number;
@@ -89,7 +86,6 @@ export function evaluateAndApplyMoraleAbsorption(params: {
         attackerFormations,
         targetOsid,
         outcome,
-        ethnicComposition,
         personnelAttacker,
         finalAttackerCas,
         finalDefenderCas,
@@ -107,29 +103,20 @@ export function evaluateAndApplyMoraleAbsorption(params: {
     if (defenderFormation) {
         const defMorale = defenderFormation.morale ?? 60;
         const resistFloor = getMoraleResistFloor(defenderFaction);
-        const coEthnicShare = getCoEthnicShare(targetOsid, defenderFaction, ethnicComposition);
         // Enclave capital last stand: defenders at the capital absorb ALL outcomes
         // except decisive_victory. BB2 p.479: "hung on at Gradina — the key to ARBiH defenses."
         const capitalLastStand = isEnclaveCapital(targetOsid);
-        // ARBiH homeland defense: fighters refuse to retreat even under heavy losses.
-        // n536: In co-ethnic homeland (≥50%), absorb victory + costly_victory at any morale.
-        // ARBiH didn't retreat from their villages — they stood and died, and VRS paid in
-        // blood for every meter. Both sides bleed (MORALE_ABSORPTION_CAS_MULT applies).
-        // n1240 (EI §9.6 + SM §7.4): decisive_victory ALWAYS flips — no exception.
-        // homelandAbsorbDecisive (n536–n539) removed: absorbing decisive_victory at any
-        // power ratio violates Engine Invariants §9.6. A 23× ratio attack on a displaced
-        // Brčko brigade defending Ilijas was being absorbed, preventing OSID transfer.
-        const homelandLastStand = defenderFaction === 'RBiH' && coEthnicShare >= 0.50;
-        // All factions: any defender absorbs costly_victory at morale ≥ floor.
-        // n536: RS/HRHB also absorb 'victory' at high morale — professional forces
-        // don't retreat from a single costly engagement.
+        // Every other defender: absorbs costly_victory or victory at morale ≥ its faction's
+        // resist floor. n1240 (EI §9.6 + SM §7.4): decisive_victory ALWAYS flips.
+        // P2-F3 (rulings §5, §134.3): the RBiH-named homeland last stand (n536: an RBiH
+        // defender on a ≥50% Bosniak cell absorbed victory and costly_victory at ANY morale)
+        // is deleted. A rule may not name a faction. Co-ethnic ground still counts through
+        // the faction-blind ethnic defence bonus and morale drift.
         const professionalResilience = defMorale >= resistFloor
             && (outcome === 'costly_victory' || outcome === 'victory');
         const absorb = capitalLastStand
             ? (outcome !== 'decisive_victory')
-            : homelandLastStand
-                ? (outcome === 'costly_victory' || outcome === 'victory')
-                : professionalResilience;
+            : professionalResilience;
         if (absorb && flip) {
             flip = false;
             moraleAbsorbed = true;
@@ -142,9 +129,7 @@ export function evaluateAndApplyMoraleAbsorption(params: {
                 affected_formation: defenderFormation.id,
                 description: capitalLastStand
                     ? 'Enclave capital last stand — defenders fight to the last.'
-                    : homelandLastStand
-                        ? 'ARBiH homeland last stand — absorbed defeat without retreating.'
-                        : 'Defender morale held — absorbed attack without retreating.',
+                    : 'Defender morale held — absorbed attack without retreating.',
                 effects: { flip_prevented: true, morale_drain: -5 },
             };
             battleSnapEvents.push(ev);
