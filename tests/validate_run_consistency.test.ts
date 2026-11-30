@@ -16,7 +16,10 @@ type AdjacentIssues = {
     missed_defender: Array<{ osid: string; enemy_osid: string; enemy_brigades: string[]; donor_candidates: DonorCandidate[] }>;
     unavoidable_exposure: Array<{ osid: string; enemy_osid: string; enemy_brigades: string[]; donor_candidates: DonorCandidate[] }>;
     unowned_front: Array<{ osid: string; enemy_osid: string; enemy_brigades: string[] }>;
+    relief_pending: Array<{ osid: string; enemy_osid: string; relieving_brigade_ids: string[]; order_ages: number[] }>;
 };
+
+type ReliefNotCredited = Array<{ brigade_id: string; reason: string }>;
 
 type EmptyContestedIssues = {
     missed_reinforcement: Array<{ sector: string; length_edges: number; donor_candidates: DonorCandidate[] }>;
@@ -31,10 +34,11 @@ type SectorFloorIssues = {
 };
 
 type UndefendedSubsegmentIssues = {
-    missed_reinforcement: Array<{ sector: string; sub_segment_id: string; length_edges: number; donor_candidates: DonorCandidate[] }>;
+    missed_reinforcement: Array<{ sector: string; sub_segment_id: string; length_edges: number; donor_candidates: DonorCandidate[]; relief_not_credited?: ReliefNotCredited }>;
     unavoidable_gap: Array<{ sector: string; sub_segment_id: string; length_edges: number; donor_candidates: DonorCandidate[] }>;
     stale_gap: Array<{ sector: string; sub_segment_id: string; length_edges: number }>;
     fresh_gap: Array<{ sector: string; sub_segment_id: string; length_edges: number }>;
+    relief_pending: Array<{ sector: string; sub_segment_id: string; length_edges: number; relieving_brigade_ids: string[]; order_ages: number[] }>;
 };
 
 const {
@@ -57,13 +61,13 @@ const {
         evidence_available: boolean;
         issues: Array<{ id: string; corps: string; faction: string }>;
     };
-    collectAdjacentUncontestedTerritoryIssues: (state: any) => AdjacentIssues;
+    collectAdjacentUncontestedTerritoryIssues: (state: any, evidence?: any) => AdjacentIssues;
     collectEmptyContestedSectorIssues: (state: any, evidence?: any) => EmptyContestedIssues;
     loadVacateEvidence: (runDir: string, turn: number) => any;
     collectSectorFloorShortfallIssues: (state: any) => SectorFloorIssues;
     collectSectorGeometryIssues: (state: any) => Array<{ sector: string; pieces: number; osids: string[] }>;
     collectWarFrontSectorCoverageIssues: (state: any) => { missing: string[]; extra: string[] };
-    collectUndefendedFrontSubsegmentIssues: (state: any) => UndefendedSubsegmentIssues;
+    collectUndefendedFrontSubsegmentIssues: (state: any, evidence?: any) => UndefendedSubsegmentIssues;
     collectPhysicalSectorOwnershipIssues: (state: any) => Array<{ id: string; sector: string; role: string; location: string | null }>;
     collectSectorRoleBucketSyncIssues: (state: any) => Array<{ id: string; sector: string; bucket: string; expected_role: string; assignment_role: string | null; physical_role: string | null; location: string | null }>;
     VALIDATOR_ENCLAVE_DEFINITIONS: Array<{
@@ -1153,6 +1157,7 @@ describe('validate_run_consistency assignment completeness', () => {
             ],
         });
         expect(collectUndefendedFrontSubsegmentIssues(state)).toEqual({
+            relief_pending: [],
             missed_reinforcement: [],
             stale_gap: [],
             fresh_gap: [],
@@ -1553,6 +1558,7 @@ describe('validate_run_consistency assignment completeness', () => {
         };
 
         expect(collectUndefendedFrontSubsegmentIssues(state)).toEqual({
+            relief_pending: [],
             missed_reinforcement: [],
             unavoidable_gap: [],
             stale_gap: [
@@ -1636,6 +1642,7 @@ describe('validate_run_consistency assignment completeness', () => {
             unavoidable_empty: [],
         });
         expect(collectUndefendedFrontSubsegmentIssues(state)).toEqual({
+            relief_pending: [],
             missed_reinforcement: [],
             unavoidable_gap: [],
             stale_gap: [],
@@ -1706,6 +1713,7 @@ describe('validate_run_consistency assignment completeness', () => {
             unavoidable_empty: [],
         });
         expect(collectAdjacentUncontestedTerritoryIssues(state)).toEqual({
+            relief_pending: [],
             missed_defender: [],
             unavoidable_exposure: [],
             unowned_front: [],
@@ -1742,6 +1750,7 @@ describe('validate_run_consistency assignment completeness', () => {
         };
 
         expect(collectAdjacentUncontestedTerritoryIssues(state)).toEqual({
+            relief_pending: [],
             missed_defender: [],
             unavoidable_exposure: [],
             unowned_front: [
@@ -1831,6 +1840,7 @@ describe('validate_run_consistency assignment completeness', () => {
         };
 
         expect(collectAdjacentUncontestedTerritoryIssues(state)).toEqual({
+            relief_pending: [],
             missed_defender: [],
             unowned_front: [],
             unavoidable_exposure: [
@@ -1886,5 +1896,117 @@ describe('validate_run_consistency assignment completeness', () => {
         expect(result.failures).toBeGreaterThanOrEqual(1);
         expect(result.lines.some((line) => line.includes('War-Front Faction-Side Coverage'))).toBe(true);
         expect(result.lines.some((line) => line.includes('war-front faction-side missing from sector layer: HRHB::op:test:hrhb_front__op:test:rs_front'))).toBe(true);
+    });
+
+    // §129 SECTOR-REKEY-RELIEF-PENDING (orchestrator 2026-11-30; lane B s52 probe of rsv1 hist t188):
+    // a reconstituted brigade re-keys an isolated pocket into another corps's new, empty sector, and
+    // that corps orders relief the same turn (Engine Invariant 14.9: no holder can arrive in the turn
+    // a sector appears). SE7E-h already exempts the Empty Contested check; Undefended Front
+    // Subsegments and Adjacent Uncontested now apply the same test, narrowed: the relieving brigade
+    // belongs to the sector's own corps, its order or transit is live in the save, and it was issued
+    // no more than 2 turns before the save's turn (read from brigade_temporal_log.jsonl).
+    describe('§129 relief pending (same corps, live, fresh)', () => {
+        const TURN = 40;
+        const row = (brigade_id: string, turn: number, mv_destinations: string[] | null) => ({ brigade_id, turn, mv_destinations });
+        const evidenceWith = (rows: any[]) => ({ previous_turn: TURN - 1, previous_turn_rows: [], destroyed_brigades: [], recent_turn_rows: rows });
+
+        function rekeyedState() {
+            const state: any = makeEmptyRecipientWithDonorState();
+            // An enemy brigade faces the empty recipient front, so Adjacent Uncontested fires too.
+            state.military.formations.rbih_x = makeBrigade('rbih_x', { faction: 'RBiH', corps_id: 'arbih_5th_corps', location_osid: 'op:test:enemy_b' });
+            return state;
+        }
+        const orderedFrom = (brigade: string) => {
+            const state = rekeyedState();
+            state.military.brigade_movement_orders = { [brigade]: { destination_sids: ['op:test:recipient_front'], owner: 'bot_discretionary', stance: 'column' } };
+            return state;
+        };
+
+        it('the unrelieved shape still FAILs both checks (no order)', () => {
+            const state = rekeyedState();
+            const ev = evidenceWith([]);
+            expect(collectUndefendedFrontSubsegmentIssues(state, ev).missed_reinforcement).toHaveLength(1);
+            expect(collectUndefendedFrontSubsegmentIssues(state, ev).relief_pending).toEqual([]);
+            expect(collectAdjacentUncontestedTerritoryIssues(state, ev).missed_defender.map((i) => i.osid)).toEqual(['op:test:recipient_front']);
+            expect(collectAdjacentUncontestedTerritoryIssues(state, ev).relief_pending).toEqual([]);
+            expect(validateState(state, 'synthetic', ev).failures).toBeGreaterThanOrEqual(2);
+        });
+
+        it('rsv1 t188 shape: a same-corps relief ordered THIS turn is reported as pending, not failed', () => {
+            const state = orderedFrom('donor_a');
+            const ev = evidenceWith([row('donor_a', TURN - 1, null), row('donor_a', TURN, ['op:test:recipient_front'])]);
+            const sub = collectUndefendedFrontSubsegmentIssues(state, ev);
+            expect(sub.missed_reinforcement).toEqual([]);
+            expect(sub.relief_pending).toEqual([expect.objectContaining({
+                sector: 'sector:vrs_drina:1', sub_segment_id: 'subseg:sector:vrs_drina:1:0',
+                relieving_brigade_ids: ['donor_a'], order_ages: [0],
+            })]);
+            const adj = collectAdjacentUncontestedTerritoryIssues(state, ev);
+            expect(adj.missed_defender).toEqual([]);
+            expect(adj.relief_pending).toEqual([expect.objectContaining({
+                osid: 'op:test:recipient_front', enemy_osid: 'op:test:enemy_b', relieving_brigade_ids: ['donor_a'], order_ages: [0],
+            })]);
+            const result = validateState(state, 'synthetic', ev);
+            expect(result.lines.some((l) => l.includes('remains gap=true') && l.includes('legal donor(s) available'))).toBe(false);
+            expect(result.lines.some((l) => l.includes('has no local defender'))).toBe(false);
+            expect(result.lines.filter((l) => l.includes('relief pending') && l.includes('§129'))).toHaveLength(2);
+        });
+
+        it('an in-transit march issued 2 turns ago is still fresh; 3 turns ago is stale and FAILs', () => {
+            const transit = (state: any) => {
+                state.military.brigade_movement_state = { donor_a: { status: 'in_transit', destination_sids: ['op:test:recipient_front'], path: ['op:test:donor_front', 'op:test:recipient_front'], turns_remaining: 1 } };
+                return state;
+            };
+            const fresh = evidenceWith([row('donor_a', 37, null), row('donor_a', 38, ['op:test:recipient_front']), row('donor_a', 39, ['op:test:recipient_front']), row('donor_a', 40, ['op:test:recipient_front'])]);
+            expect(collectUndefendedFrontSubsegmentIssues(transit(rekeyedState()), fresh).relief_pending[0]).toEqual(expect.objectContaining({ order_ages: [2] }));
+            expect(collectAdjacentUncontestedTerritoryIssues(transit(rekeyedState()), fresh).missed_defender).toEqual([]);
+
+            const stale = evidenceWith([37, 38, 39, 40].map((t) => row('donor_a', t, ['op:test:recipient_front'])));
+            const sub = collectUndefendedFrontSubsegmentIssues(transit(rekeyedState()), stale);
+            expect(sub.relief_pending).toEqual([]);
+            expect(sub.missed_reinforcement).toEqual([expect.objectContaining({ relief_not_credited: [{ brigade_id: 'donor_a', reason: 'stale (ordered 3+ turns before t40)' }] })]);
+            expect(collectAdjacentUncontestedTerritoryIssues(transit(rekeyedState()), stale).missed_defender).toHaveLength(1);
+            const result = validateState(transit(rekeyedState()), 'synthetic', stale);
+            expect(result.failures).toBeGreaterThanOrEqual(2);
+            expect(result.lines.some((l) => l.includes('not credited') && l.includes('stale'))).toBe(true);
+        });
+
+        it("another corps's order never exempts the sector", () => {
+            const state = orderedFrom('other_corps');
+            state.military.formations.other_corps = makeBrigade('other_corps', { corps_id: 'vrs_herzegovina', location_osid: 'op:test:donor_front' });
+            const ev = evidenceWith([row('other_corps', TURN, ['op:test:recipient_front'])]);
+            expect(collectUndefendedFrontSubsegmentIssues(state, ev).relief_pending).toEqual([]);
+            expect(collectUndefendedFrontSubsegmentIssues(state, ev).missed_reinforcement).toHaveLength(1);
+            expect(collectAdjacentUncontestedTerritoryIssues(state, ev).relief_pending).toEqual([]);
+            expect(collectAdjacentUncontestedTerritoryIssues(state, ev).missed_defender).toHaveLength(1);
+        });
+
+        it('without run evidence (a bare save) the order age is unknown and nothing is exempted', () => {
+            const state = orderedFrom('donor_a');
+            expect(collectUndefendedFrontSubsegmentIssues(state).relief_pending).toEqual([]);
+            expect(collectUndefendedFrontSubsegmentIssues(state).missed_reinforcement).toEqual([
+                expect.objectContaining({ relief_not_credited: [{ brigade_id: 'donor_a', reason: 'order age unknown (no brigade_temporal_log.jsonl rows)' }] }),
+            ]);
+            expect(collectAdjacentUncontestedTerritoryIssues(state).missed_defender).toHaveLength(1);
+            // An order whose save-turn row is missing from the log is not credited either.
+            const noRow = evidenceWith([row('donor_a', TURN - 1, ['op:test:recipient_front'])]);
+            expect(collectUndefendedFrontSubsegmentIssues(state, noRow).relief_pending).toEqual([]);
+        });
+
+        it('loadVacateEvidence also returns the last 4 turns of temporal rows for the order-age test', () => {
+            const os = require('node:os');
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'awwv-relief-age-'));
+            try {
+                const rows = [35, 36, 37, 38, 39, 40].map((t) => row('donor_a', t, null));
+                fs.writeFileSync(path.join(dir, 'brigade_temporal_log.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+                const ev = loadVacateEvidence(dir, 40);
+                expect(ev.recent_turn_rows.map((r: any) => r.turn)).toEqual([37, 38, 39, 40]);
+                expect(ev.previous_turn_rows.map((r: any) => r.turn)).toEqual([39]);
+            } finally {
+                fs.rmSync(dir, { recursive: true, force: true });
+            }
+        });
     });
 });
