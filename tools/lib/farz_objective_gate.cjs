@@ -607,13 +607,26 @@ function earlyFallShapeRows({ cells, events, battleById }) {
  * SHAPE, the stopping line: a late combat capture by a 2nd or 3rd Corps formation, outside the nine
  * eastern municipalities (those are the §6 gate), of a cell the October 1995 reference does not
  * have RBiH.
+ *
+ * STOPPING-LINE-HOME-CORPS (§148): the capture's corps is its OPERATION's corps (the `<corps>:<name>:tN`
+ * prefix of each owning operation id), so a General Staff brigade leading a 2nd Corps operation counts
+ * (main's emer Donji Rahić, t178, Operacija Rijeka 2). Only a capture no operation owns falls back to
+ * the attacker's home corps.
  */
 function stoppingLineRows({ events, battleById, ref, corpsOf, easternMuns, fromTurn = LATE_SCAN_START }) {
-  return events.filter((e) => (e.turn ?? -1) >= fromTurn && e.to === 'RBiH' && e.mechanism === 'combat'
-    && JOINT_CORPS.includes(corpsOf(e.attacker_brigade)) && !easternMuns.includes(munOf(e.settlement_id))
-    && ref.oct1995[e.settlement_id] !== 'RBiH')
-    .map((e) => ({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade, corps: corpsOf(e.attacker_brigade),
-      operation_ids: classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids ?? [] }));
+  const rows = [];
+  for (const e of events) {
+    if (!((e.turn ?? -1) >= fromTurn && e.to === 'RBiH' && e.mechanism === 'combat'
+      && !easternMuns.includes(munOf(e.settlement_id)) && ref.oct1995[e.settlement_id] !== 'RBiH')) continue;
+    const operationIds = classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids ?? [];
+    const corpsList = operationIds.length > 0
+      ? operationIds.map((id) => String(id).split(':')[0])
+      : [corpsOf(e.attacker_brigade)];
+    const corps = corpsList.find((c) => JOINT_CORPS.includes(c));
+    if (!corps) continue;
+    rows.push({ osid: e.settlement_id, turn: e.turn, attacker: e.attacker_brigade, corps, operation_ids: operationIds });
+  }
+  return rows;
 }
 
 /** SHAPE: the run's anchor contract (`run_summary.json`), failed anchors named. Missing = unknown. */

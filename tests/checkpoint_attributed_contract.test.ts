@@ -11,7 +11,9 @@ const require = createRequire(import.meta.url);
 const ca = require('../tools/lib/checkpoint_attributed.cjs');
 const ia = require('../tools/lib/idle_attributed.cjs');
 
-const DV = ['op:donji_vakuf:donji_vakuf_2', 'op:donji_vakuf:jemanlici', 'op:donji_vakuf:korenici', 'op:donji_vakuf:oborci_2'];
+// P2-F3 (§134.3, §89): donji_vakuf_2 and oborci_2 match the reference once the homeland last stand
+// is deleted, so their entries are deleted; Jemanlići and Korenići stay listed.
+const DV = ['op:donji_vakuf:jemanlici', 'op:donji_vakuf:korenici'];
 const BADIC = 'op:bosanska_krupa:veliki_badic';
 const ENTRY = Object.freeze({
     cell: 'op:donji_vakuf:oborci_2', mode: 'historical', checkpoints: ['jan1993'], controller: 'RBiH',
@@ -21,7 +23,7 @@ const ENTRY = Object.freeze({
 const mainLookup = (cell: string) => ({ sim: 'RBiH', painted: 'RS', cell });
 
 describe('CHECKPOINT_ATTRIBUTED (§133, Fable 18 B7): listed cells main gave up to a fix', () => {
-    it('carries exactly the five §133 cells, at jan1993 / apr1994 / apr1995, RBiH, both modes, frozen', () => {
+    it('carries exactly the three §133 cells P2-F3 leaves firing, at jan1993 / apr1994 / apr1995, RBiH, both modes, frozen', () => {
         expect(Object.isFrozen(ca.CHECKPOINT_ATTRIBUTED)).toBe(true);
         const keys = ca.CHECKPOINT_ATTRIBUTED.map((x: { cell: string; mode: string }) => `${x.mode}:${x.cell}`);
         const want = ['historical', 'emergent'].flatMap((m) => [...DV, BADIC].map((c) => `${m}:${c}`));
@@ -61,11 +63,11 @@ describe('CHECKPOINT_ATTRIBUTED (§133, Fable 18 B7): listed cells main gave up 
         expect(other.otherController).toHaveLength(1);
     });
 
-    it('main reads jan1993 raw 688, attributed 5, net 693; a net of 687 still fails against 688', () => {
+    it('P2-F3 (pf1) reads jan1993 raw 688, attributed 3, net 691; a net of 687 still fails against 688', () => {
         for (const mode of ['historical', 'emergent']) {
             const s = ca.splitCheckpointAttributed(mainLookup, { mode, checkpoint: 'jan1993' });
-            expect(s.attributed).toBe(5);
-            expect(ca.evaluateCheckpointNet({ raw: 688, attributed: s.attributed, floor: 688 })).toEqual({ net: 693, ok: true });
+            expect(s.attributed).toBe(3);
+            expect(ca.evaluateCheckpointNet({ raw: 688, attributed: s.attributed, floor: 688 })).toEqual({ net: 691, ok: true });
         }
         expect(ca.evaluateCheckpointNet({ raw: 682, attributed: 5, floor: 688 })).toEqual({ net: 687, ok: false });
         expect(ca.evaluateCheckpointNet({ raw: 687, attributed: 0, floor: 688 })).toEqual({ net: 687, ok: false });
@@ -92,17 +94,17 @@ describe('CHECKPOINT_ATTRIBUTED (§133, Fable 18 B7): listed cells main gave up 
         expect(() => ca.assertCheckpointAttributable([ENTRY, ENTRY])).toThrow(/one entry/);
     });
 
-    it('IDLE_ATTRIBUTED gains Operation Donji Vakuf (vrs_1st_krajina) weeks 37, 39, 40, 41, both modes (§120, §133)', () => {
+    it('IDLE_ATTRIBUTED keeps Operation Donji Vakuf (vrs_1st_krajina) week 39 only, both modes (§120, §133; P2-F3 narrows it under §89)', () => {
         const dv = ia.IDLE_ATTRIBUTED.filter((x: { op: string }) => x.op === 'Operation Donji Vakuf');
         expect(dv.map((x: { mode: string }) => x.mode)).toEqual(['historical', 'emergent']);
-        for (const x of dv) expect(x).toMatchObject({ weeks: [37, 39, 40, 41], corps: 'vrs_1st_krajina' });
-        // Main's sp2 path: raw 43, Krupa 3 + Donji Vakuf 4 attributed, net 36.
+        for (const x of dv) expect(x).toMatchObject({ weeks: [39], corps: 'vrs_1st_krajina' });
+        // Weeks 37, 40 and 41 no longer subtract: Krupa 3 + Donji Vakuf 1 attributed.
         const rows = [6, 7, 8].map((week) => ({ week, op: 'Bosanska Krupa Takeover', corps: 'vrs_2nd_krajina' }))
             .concat([37, 39, 40, 41].map((week) => ({ week, op: 'Operation Donji Vakuf', corps: 'vrs_1st_krajina' })));
         for (const mode of ['historical', 'emergent']) {
             const s = ia.splitIdleAttributed(rows, { mode });
-            expect(s.attributed).toBe(7);
-            expect(ia.evaluateIdleNet({ raw: 43, attributed: s.attributed, max: 40 })).toEqual({ net: 36, ok: true });
+            expect(s.attributed).toBe(4);
+            expect(ia.evaluateIdleNet({ raw: 43, attributed: s.attributed, max: 40 })).toEqual({ net: 39, ok: true });
         }
     });
 

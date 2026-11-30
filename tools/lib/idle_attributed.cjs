@@ -63,8 +63,10 @@ const krupa = (mode) => Object.freeze({
 // so under B5 its idle weeks are read with them: one cause, counted once. §124.3's "main's own" was
 // true of a PR's excess over main, and it is how they left the net unlisted when DIGIN landed.
 const DV_MECHANISM = 'Operation Donji Vakuf burns out in execution once the stalled Usjek\'s per-faction multi-axis count no longer buys its 1992 cells (Fable 17 item 1); one cause with its CHECKPOINT_ATTRIBUTED cells (B5)';
+// P2-F3 (§134.3, §89): the operation now takes Oborci at w32, and only week 39 still idles in either
+// mode, so the entry narrows to [39].
 const donjiVakuf = (mode) => Object.freeze({
-  op: 'Operation Donji Vakuf', mode, weeks: Object.freeze([37, 39, 40, 41]), corps: 'vrs_1st_krajina',
+  op: 'Operation Donji Vakuf', mode, weeks: Object.freeze([39]), corps: 'vrs_1st_krajina',
   ruling: '§120, §133', pr: 'LEDGER (Fable 18 B7)', mechanism: DV_MECHANISM, recorded: '2026-11-30',
 });
 const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([
