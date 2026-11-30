@@ -478,7 +478,7 @@ console.log(`  G1 eastern municipalities (§6, any ARBiH corps, from t${LATE_SCA
 const g1 = splitG1ExpectedRed(eastRows, { mode: farzMode, corpsOf });
 if (eastRows.length === 0) console.log(`    no late ARBiH capture in ${EASTERN_SURPLUS_MUNS.length} municipalities ** PASS **`);
 for (const r of g1.matched) {
-  console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — engine row ${r.entry.row} (${r.entry.ruling}, recorded ${r.entry.recorded}); NOT green, expires when that row lands`);
+  console.log(`    RED-EXPECTED t${r.turn} ${r.osid} by ${r.attacker} (${corpsOf(r.attacker) ?? '?'}) — ${r.entry.row} (${r.entry.ruling}, recorded ${r.entry.recorded}); NOT green, expires when that row lands or at the freeze count`);
 }
 if (g1.unexpected.length > 0) {
   farzGateBroken++;

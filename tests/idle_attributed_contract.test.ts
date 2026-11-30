@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 // Ruling §126 (2026-11-30; Fable 17 appendix A B4/B5, §125.1): the engine-health gate's idle ceiling
 // subtracts only IDLE_ATTRIBUTED op-weeks that match exactly on the run's path, prints raw,
-// attributed and net, and reports ATTRIBUTED, never green. The list lands EMPTY; the PR a ruling
-// attributes weeks to adds its own entry. An entry with no matching week is unused (§89 deletes it).
+// attributed and net, and reports ATTRIBUTED, never green. The list landed EMPTY; the PR a ruling
+// attributes weeks to adds its own entry (MULTI-AXIS A: Krupa Takeover, §126.1). An entry with no matching week is unused (§89 deletes it).
 const require = createRequire(import.meta.url);
 const ia = require('../tools/lib/idle_attributed.cjs');
 
@@ -16,9 +16,24 @@ const KRUPA = Object.freeze({
 const idle = (week: number, op = 'Bosanska Krupa Takeover', corps = 'vrs_2nd_krajina') => ({ week, op, corps });
 
 describe('IDLE_ATTRIBUTED (§126): exact-path attribution of idle op-weeks', () => {
-    it('lands EMPTY and frozen', () => {
-        expect(ia.IDLE_ATTRIBUTED).toEqual([]);
+    it('carries exactly MULTI-AXIS A\'s Krupa Takeover rows (§126.1), hist and emer, frozen', () => {
         expect(Object.isFrozen(ia.IDLE_ATTRIBUTED)).toBe(true);
+        expect(ia.IDLE_ATTRIBUTED.map((x: { mode: string }) => x.mode)).toEqual(['historical', 'emergent']);
+        for (const x of ia.IDLE_ATTRIBUTED) {
+            expect(Object.isFrozen(x)).toBe(true);
+            expect(x).toMatchObject({
+                op: 'Bosanska Krupa Takeover', weeks: [6, 7, 8], corps: 'vrs_2nd_krajina',
+                ruling: '§126.1', pr: 'MULTI-AXIS-SCOPE A', recorded: '2026-11-30',
+            });
+        }
+        // The mxa3 path (both modes): raw 43, these three weeks attributed, net 40 at the ceiling.
+        for (const mode of ['historical', 'emergent']) {
+            const s = ia.splitIdleAttributed([idle(6), idle(7), idle(8)], { mode });
+            expect(s.attributed).toBe(3);
+            expect(ia.evaluateIdleNet({ raw: 43, attributed: s.attributed, max: 40 })).toEqual({ net: 40, ok: true });
+        }
+        // Another corps running an op of the same name is never attributed.
+        expect(ia.splitIdleAttributed([idle(6, 'Bosanska Krupa Takeover', 'vrs_1st_krajina')], { mode: 'historical' }).attributed).toBe(0);
     });
 
     it('an exact match subtracts: op, mode and week all match', () => {

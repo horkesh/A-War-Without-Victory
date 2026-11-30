@@ -34,6 +34,11 @@ function fixture(attackerOps: Op[], defenderOps: Op[] = []): GameState {
                 corps_b: { active_operations: [] },
                 corps_d: { active_operations: defenderOps },
             },
+            // MULTI-AXIS-SCOPE (§119.2): the count reads each corps' sector territory.
+            corps_front_sectors: {
+                'sector:corps_a:0': { sector_id: 'sector:corps_a:0', corps_id: 'corps_a', territory_osids: ['op:z'] },
+                'sector:corps_d:0': { sector_id: 'sector:corps_d:0', corps_id: 'corps_d', territory_osids: ['op:x', 'op:y'] },
+            },
         },
     } as unknown as GameState;
 }
@@ -47,7 +52,7 @@ describe('FRESH-COUNT: the multi-axis count is derived before every war step', (
         expect(TRANSIENT_MILITARY_STATE_FIELDS).toContain('active_offensives_against_corps');
     });
 
-    it('counts enemy offensives in execution against the defender faction, and nothing else', () => {
+    it('counts enemy offensives in execution against the defending corps, and nothing else', () => {
         const state = fixture([
             { id: 'o1', phase: 'execution', type: 'sector_attack', objectives: ['op:x'] },
             { id: 'o2', phase: 'execution', type: 'general_offensive', axes: [{ objectives: ['op:z', 'op:y'] }] },
@@ -56,8 +61,10 @@ describe('FRESH-COUNT: the multi-axis count is derived before every war step', (
             { id: 'o5', phase: 'execution', type: 'sector_attack', objectives: ['op:z'] },
         ], [{ id: 'd1', phase: 'execution', type: 'sector_attack', objectives: ['op:z'] }]);
         const before = JSON.stringify(state);
-        // RS corps_d faces o1 and o2. Both RBiH corps face d1 (the count is per faction).
-        expect(countActiveOffensivesAgainstCorps(state)).toEqual({ corps_a: 1, corps_b: 1, corps_d: 2 });
+        // Per corps (§119.2): RS corps_d faces o1 (op:x). o2's current objective is op:z, its own
+        // side's cell, so it presses nobody. d1 presses RBiH corps_a, whose sector holds op:z, and
+        // not corps_b (the per-faction count gave corps_b 1 and corps_d 2).
+        expect(countActiveOffensivesAgainstCorps(state)).toEqual({ corps_a: 1, corps_d: 1 });
         expect(JSON.stringify(state)).toBe(before);
     });
 
