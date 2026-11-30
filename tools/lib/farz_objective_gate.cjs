@@ -334,7 +334,7 @@ function assertExpectable(list) {
   return list;
 }
 
-const DIGIN_G4_CROSSOVER = Object.freeze({ from_w: Object.freeze([104, 39]), at_w: 110, pr_hash: 'deb1e040ee2e508b', main_hash: 'deb1e040ee2e508b' });
+const DIGIN_G4_CROSSOVER = Object.freeze({ from_w: Object.freeze([104, 39]), at_w: 110, pr_hash: 'deb1e040ee2e508b', main_hash: 'deb1e040ee2e508b', replay: 'hash-equal' });
 const DIGIN_G4_ENTRY = (mode) => Object.freeze({
   gate: 'G4', mode, cell: 'op:maglaj:donja_bocinja_2', turn: 109,
   operation: 'arbih_3rd_corps:Operacija Svjetlost:t108',
