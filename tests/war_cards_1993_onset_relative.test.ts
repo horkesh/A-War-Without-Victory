@@ -16,6 +16,7 @@ import { evaluateCondition, triggerMatches } from '../src/sim/events/event_types
 import type { GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
 import { effectiveTickerTurn, getTickerEventsForTurn, PHASE0_TICKER_EVENTS } from '../src/ui/warroom/content/ticker_events.js';
+import { withoutComments } from './helpers/sourceComments.js';
 
 const ONSET = 'croat_bosniak_war_begins_1993';
 const HANDS_OFF_ONSET = 43;
@@ -240,7 +241,7 @@ describe('ticker: the Ahmići row is dated by its receipt (display only)', () =>
 
     it('never writes state from the ticker', () => {
         for (const file of ['src/ui/warroom/content/ticker_events.ts', 'src/ui/warroom/components/NewsTicker.ts']) {
-            const source = readFileSync(file, 'utf8');
+            const source = withoutComments(readFileSync(file, 'utf8'));
             expect(source, file).not.toMatch(/\b(?:gameState|state|military)\.[\w.?[\]'"]+\s*(?:=(?!=)|\+=|-=|\?\?=)/);
         }
     });
