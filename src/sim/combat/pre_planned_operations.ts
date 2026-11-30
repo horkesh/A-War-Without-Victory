@@ -2079,6 +2079,11 @@ function omitObjectivesClaimedByActiveOperations(def: PrePlannedOp, cmd: CorpsCo
     return { ...def, axes };
 }
 
+/**
+ * Whether the faction already controls every authored objective of `def`, so the operation is moot.
+ * PRESTAGE-OWNED-GUARD (rulings §111.2): the one owner of this test, read by the direct and queued
+ * injections and by the dated prestage.
+ */
 function allPrePlannedObjectivesOwnedByFaction(state: GameState, def: PrePlannedOp): boolean {
     const objectives = def.axes.flatMap((axis) => axis.objectives);
     return objectives.length > 0 && objectives.every((osid) =>
@@ -2587,6 +2592,11 @@ function prestageReservedPrePlannedElites(
     const liveOperation = command?.active_operations?.find((operation) => operation.name === def.name);
     if (liveOperation && liveOperation.phase !== 'planning') return;
     if (prePlannedOperationAlreadyResolved(state, def)) return;
+    // PRESTAGE-OWNED-GUARD (rulings §111.2): a dated prestage marshals nothing for an operation
+    // whose objectives are all owned while no operation of that name is live. It is the injection's
+    // own test, re-read every turn. Zvezda 94 (t79-93) and Brčko Counterpressure (t82-91) held named
+    // brigades at staging for operations that were already moot.
+    if (!liveOperation && allPrePlannedObjectivesOwnedByFaction(state, def)) return;
     const formations = state.military.formations ?? {};
     const movementState = state.military.brigade_movement_state ?? {};
     const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
@@ -3032,9 +3042,7 @@ function isQueuedOperationAdmissibleNow(
             .sort((a, b) => strictCompare(a.id, b.id))[0];
         if (review && review.accepted !== true) return false;
     }
-    const allObjectives = effectiveDef.axes.flatMap(a => a.objectives);
-    if (allObjectives.length > 0 && allObjectives.every(osid =>
-        getPoliticalControllerOSID(state, osid, undefined) === effectiveDef.faction)) {
+    if (allPrePlannedObjectivesOwnedByFaction(state, effectiveDef)) {
         return false;
     }
     if (hasBlockingOpInjectionWarnings(validateOpAtInjection(effectiveDef, state, undefined, cmd))) return false;
@@ -3197,10 +3205,7 @@ export function injectQueuedOperation(
     // Skip if all objectives already achieved (faction-controlled) — op is moot.
     // Without this, the queue entry blocks sector offensives forever.
     const allObjectives = effectiveDef.axes.flatMap(a => a.objectives);
-    const allAchieved = allObjectives.length > 0 && allObjectives.every(osid => {
-        const controller = getPoliticalControllerOSID(state, osid, undefined);
-        return controller === effectiveDef.faction;
-    });
+    const allAchieved = allPrePlannedObjectivesOwnedByFaction(state, effectiveDef);
     if (allAchieved) {
         collectOpInjectionWarnings(state, [{
             op_name: effectiveDef.name,

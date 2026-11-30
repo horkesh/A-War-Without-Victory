@@ -683,3 +683,48 @@ describe('live planning operation approach movement across prestaging', () => {
         expect(first.political.political_controllers).toEqual(controllersBefore);
     });
 });
+
+describe('PRESTAGE-OWNED-GUARD (rulings §111.2, §105.4): no dated prestage for an operation that is already moot', () => {
+    // Lukavac 93's authored objectives (both axes). Owning all of them makes the operation moot:
+    // the injection records it satisfied-by-start, so the prestage must not marshal for it either.
+    const LUKAVAC_OBJECTIVES = LUKAVAC_DEF.axes.flatMap((axis) => axis.objectives);
+    const ownAll = (state: GameState) => {
+        for (const osid of LUKAVAC_OBJECTIVES) state.political.political_controllers![osid] = 'RS';
+    };
+
+    it('control: with an objective still enemy-held and no live op, the prestage marshals to staging', () => {
+        const state = makeState({ location: UNRELATED, active: false });
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+
+    it('a moot op (every objective owned, no live op) marshals nothing', () => {
+        const state = makeState({ location: UNRELATED, active: false });
+        ownAll(state);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]).toBeUndefined();
+        expect(state.military.brigade_movement_state?.[BRIGADE]).toBeUndefined();
+    });
+
+    it('a moot op does not hold a brigade at staging: its discretionary departure stands', () => {
+        const state = makeState({ location: STAGING, active: false, orderDestination: UNRELATED, orderOwner: 'bot_discretionary' });
+        ownAll(state);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([UNRELATED]);
+    });
+
+    it('a live op keeps its prestage even when its objectives are owned', () => {
+        const state = makeState({ location: UNRELATED });
+        ownAll(state);
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+
+    it('the guard re-reads control every turn: an objective retaken by the enemy restores the prestage', () => {
+        const state = makeState({ location: UNRELATED, active: false });
+        ownAll(state);
+        state.political.political_controllers![OBJECTIVE] = 'RBiH';
+        prestageDeferredPrePlannedElites(state, ADJACENCY as never, REVERSE_MAP);
+        expect(state.military.brigade_movement_orders?.[BRIGADE]?.destination_sids).toEqual([STAGING]);
+    });
+});
