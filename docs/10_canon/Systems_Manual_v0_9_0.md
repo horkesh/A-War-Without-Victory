@@ -569,6 +569,18 @@ When War phase runs, attack orders are resolved as **discrete attacks** per targ
 
 **Frontline attrition entrenchment reduction:** Passive frontline attrition (sniping, disease, desertion) and bombardment exposure attrition are both reduced by entrenchment. Modifier: `max(0.40, 1.0 - sqrt(entrenchment_turns) * 0.10)` — sqrt diminishing returns matching the combat entrenchment model. At 6 turns: 24.5% reduction. At 20 turns: 44.7% reduction. At 52 turns: 60% reduction (floor 0.40). **Sector-based lookup (n366):** frontline attrition uses `corps_front_sectors` `assigned_brigade_ids` to determine which brigades are on the front (replaces legacy `brigade_front_assignment` + `local_fronts`). Reserves not in any sector territory are exempt. Density modifier: `sector.assigned_brigade_ids.length / sector.length_edges`. Module: `src/sim/combat/frontline_attrition.ts`.
 
+**Multi-axis simultaneity penalty counts per defending corps (MULTI-AXIS-SCOPE, ruling §119.2, 2026-11-30; seats corps-army-commander and historian):**
+- A defender's power falls by 10% for each enemy offensive beyond the first pressing its own corps at the same time, to a floor of 0.7 at four or more. The corps cannot move its reserves between simultaneous attacks.
+- An enemy operation counts once against a defending corps when it meets three conditions:
+  - it is in execution;
+  - it is not a probe, reorganization or strategic defence;
+  - one of its current objectives lies in that corps' sector territory (`corps_front_sectors` `territory_osids`). A current objective is each unfinished axis's `objectives[current_objective_index]`, or the flat list's when the operation has no axes.
+- An objective outside every sector counts for no corps. An operation pressing on two corps counts once for each.
+- The defender reads its own `corps_id`. A brigade with no corps takes no penalty.
+- The rule is the same for every faction. It replaced a count per attacking faction, under which an operation anywhere weakened every defender of the enemy faction.
+- Stalled axes still count. Excluding them is a separate row.
+- The count is a transient projection derived before every war step (FRESH-COUNT) and is never saved. Module: `src/sim/combat/active_offensives_count.ts`.
+
 **Siege bombardment attrition (n292): retired 2026-11-17.** Bombardment losses of besieged formations are not modelled; shelling of the besieged fell mainly on civilians, and defender losses come from combat resolution. The retired module (`siege_attrition.ts`) never reached Sarajevo or Bihać (neither is ever a critical-supply pocket), sized its fire from faction-wide average firepower rather than the guns around a pocket, and bled any small isolated pocket every turn; measured alone it put about 10.8k casualties on Goražde and 4.4k on Srebrenica (several times the worst ground battle) and none on Sarajevo. See SB1 in the final-behaviour record.
 
 **State (per brigade):** location_osid, entrenchment_turns, defense_streak, disrupted_turns, movement_state, **garrison** (boolean; see below). **Invariant:** No single resolution flips more than one OSID.
