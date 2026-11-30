@@ -47,7 +47,8 @@
  *   - legacy current_objective_index past the end -> objective_failures_exhausted  SO:2095 2820 (3-in-a-row skip SO:2766)
  *   - legacy failure_count >= 8          -> total_failure_cap           SO:2105 2822
  *   - zero lifetime attacks, >= 5 execution turns -> lifetime_no_attack SO:2118-2121
- *   - attacked earlier, prior-week silent_execution_turn_streak >= 5 -> silent_execution  SO:2128 (streak SO:1160)
+ *   - attacked earlier, prior-week silent_execution_turn_streak >= 3 (MAX_SILENT_TURNS_AFTER_ENGAGEMENT,
+ *     row B §130: a fought operation; a never-fought one cannot reach this label) -> silent_execution  SO:2128 (streak SO:1160)
  *       The streak is written after order emission (recordExecutionOrderSilence, war_phases.ts:2863)
  *       and read by the exit in the NEXT turn's advanceSectorOffensives (war_phases.ts:2023). The
  *       weekly row is built after the whole turn, so the previous week's row holds exactly the
@@ -87,6 +88,7 @@ export const END_RULE_MIRRORED_CONSTANTS = {
     MAX_TOTAL_FAILURES_SINGLE_AXIS: 4,
     MAX_MOVEMENT_ONLY_EXECUTION_TURNS: 4,
     MAX_EXECUTION_TURNS_ZERO_ATTACKS: 5,
+    MAX_SILENT_TURNS_AFTER_ENGAGEMENT: 3,
     MAX_OPERATION_ZERO_PROGRESS_FAILURES: 5,
     MAX_CONSECUTIVE_CATASTROPHIC_ON_CURRENT: 2,
 } as const;
@@ -274,7 +276,8 @@ function deriveExecutionExit(op: CorpsOperation, recorded: string, ctx: Operatio
         // than the execution clock, so with zero attempts the silent exit can never be the rule.
         if (attempts === 0) {
             if (elapsed === undefined || elapsed >= C.MAX_EXECUTION_TURNS_ZERO_ATTACKS) candidates.push('lifetime_no_attack');
-        } else if ((prior?.silent_execution_turn_streak ?? 0) >= C.MAX_EXECUTION_TURNS_ZERO_ATTACKS) {
+        } else if ((prior?.silent_execution_turn_streak ?? 0) >= C.MAX_SILENT_TURNS_AFTER_ENGAGEMENT) {
+            // Row B (§130, §136.4): an operation with a logged attack leaves at 3 silent turns.
             candidates.push('silent_execution');
         }
     }
