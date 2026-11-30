@@ -14,7 +14,7 @@
  */
 
 import type { FactionId, FormationState, GameState } from '../../state/game_state.js';
-import { MAX_BRIGADE_PERSONNEL } from '../../state/formation_constants.js';
+import { FATIGUE_MAX, MAX_BRIGADE_PERSONNEL } from '../../state/formation_constants.js';
 import type { CorpsStanceTrace } from './bot_corps_stance.js';
 import { COHESION_HEALTHY_THRESHOLD, PERSONNEL_HEALTHY_THRESHOLD } from './bot_constants.js';
 import { countHealthyBrigades, getCorpsSubordinates, getFactionCorps } from './bot_corps_helpers.js';
@@ -74,6 +74,16 @@ export function emitCorpsPlanTrace(
             healthy_by_cap: countHealthyByCap(subs),
             healthy_by_designed: countHealthyByDesignedStrength(subs),
             healthy_corps_count: countHealthyBrigades(subs),
+            // HVO-1993-INITIATIVE (ruling §128): the army HQ overrides naming this corps this pass
+            // (written at step 0, still present here, cleared after), and the subordinates' mean
+            // fatigue as the commander's fresh-plan gate reads it (mean / FATIGUE_MAX, in percent).
+            hq_overrides: (state.military.army_hq_overrides ?? [])
+                .filter(o => o.corps_id === corps.id)
+                .map(o => `${o.type}:${o.operation_name}:t${o.issued_turn}`)
+                .sort(),
+            avg_fatigue_pct: subs.length === 0
+                ? null
+                : Math.round((subs.reduce((s, b) => s + Math.max(0, b.ops?.fatigue ?? 0), 0) / subs.length / FATIGUE_MAX) * 100),
         });
     }
 }
