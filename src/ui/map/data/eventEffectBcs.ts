@@ -347,10 +347,6 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         en: "The 5th Corps advances from the Bihać pocket toward Bosanski Petrovac, Ključ, Bosanska Krupa, and Sanski Most.",
         bcs: "5. korpus napreduje iz bihaćkog džepa prema Bosanskom Petrovcu, Ključu, Bosanskoj Krupi i Sanskom Mostu.",
     },
-    "csq_winter_held_audit#0": {
-        en: "The cold broke no side's front this season.",
-        bcs: "Hladnoća ove sezone nije slomila front nijedne strane.",
-    },
     "csq_corridor_blocked_audit#0": {
         en: "The Posavina corridor is still cut; the corridor operation did not reach its objective.",
         bcs: "Posavinski koridor je i dalje presječen; operacija za koridor nije ostvarila cilj.",

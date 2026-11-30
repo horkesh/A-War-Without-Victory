@@ -666,7 +666,6 @@ describe('R4 Phase 4 - dynamic claims name their truth owner', () => {
             ['early_peace_accepted', 'path_not_taken'],
             ['force_quality_inversion', 'divergence_context'],
             ['paramilitary_streak_refused', 'divergence_context'],
-            ['winter_held', 'path_not_taken'],
             ['corridor_blocked', 'path_not_taken'],
             ['doctrine_reform_completed', 'path_not_taken'],
             ['arms_embargo_full_compliance', 'path_not_taken'],
@@ -700,7 +699,6 @@ describe('R4 Phase 4 - dynamic claims name their truth owner', () => {
                 state: makeState({ event_flags: { paramilitary_authorization_refused: true, clean_record: true }, player_faction: 'RS' as FactionId }),
                 turn: 80,
             },
-            { ghostId: 'winter_held', state: makeState({ event_flags: { winter_held_through_turn: true } }), turn: 80 },
             { ghostId: 'corridor_blocked', state: makeState({ event_flags: { corridor_blocked_through_turn: true } }), turn: 30 },
             {
                 ghostId: 'doctrine_reform_completed',
@@ -756,6 +754,12 @@ describe('R4 Phase 4 - dynamic claims name their truth owner', () => {
                 turn: 80,
             },
         ];
+
+        // winter_held is retired (csq_winter_held_audit retired, rulings §102): never emitted.
+        expect(
+            buildGhostEntries(makeState({ event_flags: { winter_held_through_turn: true } }), 80)
+                .find((ghost) => ghost.ghost_id === 'winter_held'),
+        ).toBeUndefined();
 
         const setPath = (target: Record<string, any>, ownerPath: string, value: unknown): void => {
             const segments = ownerPath.split('.').slice(1);

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "fingerprint": "59d9b15d2262985f",
+  "fingerprint": "9fa4494f94e5cc71",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
@@ -8,8 +8,8 @@
     "final_turn": 40,
     "control_counts": {
       "HRHB": 86,
-      "RBiH": 260,
-      "RS": 366
+      "RBiH": 259,
+      "RS": 367
     },
     "control_flips": [
       {
@@ -579,6 +579,12 @@
       {
         "settlement_id": "op:travnik:gornje_krcevine",
         "municipality_id": "travnik",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:trnovo:delijas",
+        "municipality_id": "trnovo",
         "from": "RBiH",
         "to": "RS"
       },

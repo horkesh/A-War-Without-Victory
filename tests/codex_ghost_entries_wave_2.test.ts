@@ -3,7 +3,7 @@
  *
  * Tests for 8 new ghost entries added on top of the Mission E Wave 1 set:
  *   - paramilitary_streak_refused (clean_record + paramilitary_authorization_refused, turn>=80)
- *   - winter_held (winter_held_through_turn + NOT winter_supply_attrition_active_<player>, turn>=80)
+ *   - (winter_held RETIRED: see W2)
  *   - corridor_blocked (corridor_blocked_through_turn + NOT corridor_secured + NOT operation_corridor_1992 fired, turn>=30)
  *   - doctrine_reform_completed (reform_initiated + modernization_active + NOT drift, per-faction)
  *   - arms_embargo_full_compliance (arms_embargo_compliant_through_turn + NOT pipeline flags, turn>=100)
@@ -13,7 +13,7 @@
  *
  * 12 tests:
  *   W1:  paramilitary_streak_refused gating (turn floor + both flags required)
- *   W2:  winter_held gating (turn floor + observer flag + per-faction absence)
+ *   W2:  winter_held retired (never emitted)
  *   W3:  corridor_blocked gating (turn floor + observer flag + NOT secured + event not fired)
  *   W4:  doctrine_reform_completed (per-faction substitution; all three predicates required)
  *   W5:  arms_embargo_full_compliance (turn floor + observer flag + NOT both pipeline flags)
@@ -128,55 +128,19 @@ describe('LANE-NIGHTSHIFT-CODEX-CONTENT-EXPANSION — W1: paramilitary_streak_re
 
 // ─── W2: winter_held ──────────────────────────────────────────────────────
 
-describe('LANE-NIGHTSHIFT-CODEX-CONTENT-EXPANSION — W2: winter_held gating', () => {
-    it('does not fire without winter_held_through_turn observer flag', () => {
-        const s = makeState({});
-        expect(findGhost(buildGhostEntries(s, 150), 'winter_held')).toBeUndefined();
-    });
-
-    it('does not fire when player faction winter_supply_attrition_active flag is set', () => {
-        const s = makeState({
-            event_flags: {
-                winter_held_through_turn: true,
-                winter_supply_attrition_active_RBiH: true,
-            },
-            player_faction: 'RBiH' as FactionId,
-        });
-        expect(findGhost(buildGhostEntries(s, 150), 'winter_held')).toBeUndefined();
-    });
-
-    it('does not fire when turn < 80 even with observer flag set', () => {
-        const s = makeState({ event_flags: { winter_held_through_turn: true } });
-        expect(findGhost(buildGhostEntries(s, 79), 'winter_held')).toBeUndefined();
-    });
-
-    it('fires when observer flag set AND faction-specific attrition unset AND turn >= 80', () => {
-        const s = makeState({ event_flags: { winter_held_through_turn: true } });
-        const got = findGhost(buildGhostEntries(s, 80), 'winter_held');
-        expect(got).toBeDefined();
-        expect(got?.path).toBe('data/codex/ghost_entries/winter_held.md');
-    });
-
-    it('reads per-faction attrition flag for RS player', () => {
-        // RS player; RBiH attrition set should not block firing.
-        const s = makeState({
-            event_flags: {
-                winter_held_through_turn: true,
-                winter_supply_attrition_active_RBiH: true, // wrong faction; should not block RS
-            },
-            player_faction: 'RS' as FactionId,
-        });
-        expect(findGhost(buildGhostEntries(s, 100), 'winter_held')).toBeDefined();
-
-        // Now set the RS-specific attrition flag — must block.
-        const s2 = makeState({
-            event_flags: {
-                winter_held_through_turn: true,
-                winter_supply_attrition_active_RS: true,
-            },
-            player_faction: 'RS' as FactionId,
-        });
-        expect(findGhost(buildGhostEntries(s2, 100), 'winter_held')).toBeUndefined();
+describe('LANE-NIGHTSHIFT-CODEX-CONTENT-EXPANSION — W2: winter_held RETIRED', () => {
+    // Ghost 8 retired: its only writer, csq_winter_held_audit, was retired
+    // (ALLIANCE-HOLDS-PREFIRE §6 panel, rulings §102). Even with the old flag
+    // set, no winter_held ghost may ever be emitted.
+    it('never emits winter_held, even with winter_held_through_turn set', () => {
+        for (const faction of ['RBiH', 'RS', 'HRHB'] as FactionId[]) {
+            const s = makeState({
+                event_flags: { winter_held_through_turn: true },
+                player_faction: faction,
+            });
+            expect(findGhost(buildGhostEntries(s, 80), 'winter_held')).toBeUndefined();
+            expect(findGhost(buildGhostEntries(s, 150), 'winter_held')).toBeUndefined();
+        }
     });
 });
 
@@ -460,7 +424,6 @@ describe('LANE-NIGHTSHIFT-CODEX-CONTENT-EXPANSION — W9: Wave 2 predicates rema
         // All Wave 2 ids must be present.
         const wave2 = [
             'paramilitary_streak_refused',
-            'winter_held',
             'corridor_blocked',
             'doctrine_reform_completed',
             'arms_embargo_full_compliance',
@@ -471,6 +434,8 @@ describe('LANE-NIGHTSHIFT-CODEX-CONTENT-EXPANSION — W9: Wave 2 predicates rema
         for (const id of wave2) {
             expect(idsRS).toContain(id);
         }
+        // winter_held is retired: never emitted even with its old flag set.
+        expect(idsRS).not.toContain('winter_held');
     });
 });
 
@@ -496,7 +461,6 @@ describe('LANE-NIGHTSHIFT-CODEX-CONTENT-EXPANSION — W10: Wave 2 ghosts emit ri
         const ghosts = buildGhostEntries(s, 200);
         const wave2Ids = new Set([
             'paramilitary_streak_refused',
-            'winter_held',
             'corridor_blocked',
             'doctrine_reform_completed',
             'arms_embargo_full_compliance',

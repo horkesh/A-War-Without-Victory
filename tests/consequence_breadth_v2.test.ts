@@ -117,13 +117,16 @@ describe('LANE-NIGHTSHIFT-CONSEQUENCE-BREADTH — event predicates', () => {
         expect(state.military.fired_event_ids).toContain('csq_joint_command_collapse');
     });
 
-    it('csq_alliance_revival_after_hostility fires when alliance recovers above 0.30 after low-water mark', () => {
+    // csq_alliance_revival_after_hostility: retired (flag alliance_low_water_mark_below_0_10 had no
+    // writer; ALLIANCE-HOLDS-PREFIRE §6 panel, rulings §102). It must stay out of the catalog.
+    it('csq_alliance_revival_after_hostility is retired and never fires', () => {
+        expect(ALL_EVENTS.find(e => e.id === 'csq_alliance_revival_after_hostility')).toBeUndefined();
         const state = baseState(90, {
             flags: { alliance_low_water_mark_below_0_10: 1 },
             alliance: 0.40,
         });
         evaluateEvents(state, rng, 90, ALL_EVENTS);
-        expect(state.military.fired_event_ids).toContain('csq_alliance_revival_after_hostility');
+        expect(state.military.fired_event_ids).not.toContain('csq_alliance_revival_after_hostility');
     });
 
     // csq_grain_corridor_reopened (route open + 8 turns no hostility): retired 2026-11-17

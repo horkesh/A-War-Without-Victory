@@ -15,6 +15,7 @@
     "tests/codex_essays_wave_4.test.ts",
     "tests/codex_ghost_entries_wave_3.test.ts",
     "tests/d2_run_orchestration.test.ts",
+    "tests/displacement_policy_expulsion.test.ts",
     "tests/engine_honesty_legacy_contracts.test.ts",
     "tests/event_decisions.test.ts",
     "tests/events_evaluate_b3.test.ts",
