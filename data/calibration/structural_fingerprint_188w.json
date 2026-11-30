@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "fingerprint": "3b2222dafc131abd",
+  "fingerprint": "26d410251c7fd879",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
@@ -8,8 +8,8 @@
     "final_turn": 40,
     "control_counts": {
       "HRHB": 87,
-      "RBiH": 266,
-      "RS": 359
+      "RBiH": 263,
+      "RS": 362
     },
     "control_flips": [
       {
@@ -205,10 +205,22 @@
         "to": "RS"
       },
       {
+        "settlement_id": "op:donji_vakuf:donji_vakuf_2",
+        "municipality_id": "donji_vakuf",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
         "settlement_id": "op:donji_vakuf:jemanlici",
         "municipality_id": "donji_vakuf",
         "from": "RS",
         "to": "RBiH"
+      },
+      {
+        "settlement_id": "op:donji_vakuf:oborci_2",
+        "municipality_id": "donji_vakuf",
+        "from": "RBiH",
+        "to": "RS"
       },
       {
         "settlement_id": "op:donji_vakuf:torlakovac_2",
@@ -335,12 +347,6 @@
         "municipality_id": "jajce",
         "from": "RBiH",
         "to": "RS"
-      },
-      {
-        "settlement_id": "op:kakanj:biljesevo",
-        "municipality_id": "kakanj",
-        "from": "RS",
-        "to": "RBiH"
       },
       {
         "settlement_id": "op:kalinovik:golubici_2",
