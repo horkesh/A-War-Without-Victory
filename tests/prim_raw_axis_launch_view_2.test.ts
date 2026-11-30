@@ -228,12 +228,12 @@ describe('B5: the preparation probe targets the launch view first objective', ()
         assert.equal(getProbeTargetOsid(state, op, CORPS, FACTION), OBJ_B);
     });
 
-    it('a dropped lead axis gives no target; a flat op keeps objectives[0]', () => {
+    it('a dropped lead axis gives no target; a flat op skips its friendly lead (PROBE-TARGET-OWNED, §46 (b))', () => {
         const op = axisOp([axis('ax', ['b1'], [OWN_X])]);
         const state = buildState({ b1: APP_B }, [op]);
         assert.equal(getProbeTargetOsid(state, op, CORPS, FACTION), undefined);
         const flat = { phase: 'planning', objectives: [OWN_X, OBJ_B], participating_brigades: ['b1'] } as unknown as CorpsOperation;
-        assert.equal(getProbeTargetOsid(state, flat, CORPS, FACTION), OWN_X);
+        assert.equal(getProbeTargetOsid(state, flat, CORPS, FACTION), OBJ_B);
     });
 });
 
