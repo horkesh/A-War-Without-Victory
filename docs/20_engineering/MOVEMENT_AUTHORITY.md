@@ -157,10 +157,16 @@ Observer-only topic `reconciliation_write` records actual command-owner pre/post
   movement order, not in transit. The top-ranked staying brigade never leaves, so the cell is never
   emptied.
 - **Off-front stand-down (posture pass, `brigade_posture.ts` `applyPostureCosts`).** `dig_in` is a front
-  posture. A brigade off the front (reserve, rear or unassigned) and in no planning or execution operation
-  returns to `defend`. Off the front no posture order reaches it, so a brigade reclassified while dug in
-  used to keep `dig_in` for good, and every later multi-hop column order to it died at the dig_in lockout.
-  The lockout itself is unchanged. A live-operation participant keeps its posture.
+  posture. A brigade off the front (reserve, rear or unassigned) returns to `defend` unless it is a
+  participant of an operation that is still planning. Off the front no posture order reaches it, so a
+  brigade reclassified while dug in used to keep `dig_in` for good, and every later multi-hop column order
+  to it died at the dig_in lockout. The lockout itself is unchanged.
+  - **The planning hold:** a participant of an operation in planning keeps its posture (an emergent
+    operation must leave it where it is).
+  - **DIGIN-EXECUTION-RELEASE (rulings §103, §111):** once the operation is in execution, the stale
+    `dig_in` stands down, so the operation's own column can move the brigade. At Usjek (t32-t41) the
+    column was issued and deleted at the lockout nine turns running, and the operation idled at its
+    objective. A dug-in brigade on the line keeps `dig_in` in every case.
 - **Not adopted.** An earlier draft of the ruling added a corps "breach answer" (a T6 move of a spare
   brigade next to a fresh combat loss). Measured inert in same-attack replays, it was removed before merge
   (orchestrator ruling, 2026-11-17), so 1.0 gets no new reserve-movement rule.
