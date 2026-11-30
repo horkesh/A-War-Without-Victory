@@ -374,15 +374,40 @@ const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
 
+/**
+ * §126.2 (the §6 G1 sitting, §125.3): a G1 STANDING entry may carry `window: [lo, hi]` (inclusive
+ * turns) instead of matching its exact `turn`, so a knife-edge cell that fires a week earlier or later
+ * on another path needs no new sitting. An entry may also carry `corps`; when the caller passes
+ * `corpsOf`, the attacker's corps must equal it. Cell and mode always match exactly.
+ */
+function g1WindowProblem(x) {
+  if (x.window === undefined) return null;
+  const w = x.window;
+  if (!Array.isArray(w) || w.length !== 2 || !w.every(Number.isInteger) || w[0] > w[1]) return 'window must be [lo, hi] integer turns with lo <= hi';
+  if (Number.isInteger(x.turn) && (x.turn < w[0] || x.turn > w[1])) return `turn t${x.turn} lies outside window [${w[0]}, ${w[1]}]`;
+  return null;
+}
+function g1Matches(x, r, corpsOf) {
+  if (x.cell !== r.osid) return false;
+  const inTime = Array.isArray(x.window) ? r.turn >= x.window[0] && r.turn <= x.window[1] : x.turn === r.turn;
+  if (!inTime) return false;
+  if (x.corps && typeof corpsOf === 'function' && corpsOf(r.attacker) !== x.corps) return false;
+  return true;
+}
+
 /** G1 rows ({osid, turn, attacker}) split into matched / unexpected, plus this mode's unused G1 entries. */
-function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
+function splitG1ExpectedRed(rows, { mode, expected = EXPECTED_RED, corpsOf }) {
   assertExpectable(expected);
   const entries = expectedRedFor('G1', mode, expected);
+  for (const x of entries) {
+    const why = g1WindowProblem(x);
+    if (why) throw new Error(`EXPECTED_RED entry G1 ${x.cell}: ${why}`);
+  }
   const used = new Set();
   const matched = [];
   const unexpected = [];
   for (const r of rows) {
-    const i = entries.findIndex((x, k) => !used.has(k) && x.cell === r.osid && x.turn === r.turn);
+    const i = entries.findIndex((x, k) => !used.has(k) && g1Matches(x, r, corpsOf));
     if (i >= 0) { used.add(i); matched.push({ ...r, entry: entries[i] }); } else unexpected.push(r);
   }
   const unused = entries.filter((x, k) => !used.has(k));
