@@ -85,12 +85,10 @@ it('actual adapters and a fresh-process canonical reload agree at the full bound
   const actualInputs:TurnInput[]=[];const actualResults:Awaited<ReturnType<typeof actualRunTurn>>[]=[];
   const turnSpy=vi.spyOn(pipeline,'runTurn').mockImplementation(async(...args)=>{actualInputs.push(args[1]);const result=await actualRunTurn(...args);actualResults.push(structuredClone(result));return result;});
   const observations:Array<{state:GameState,report:unknown}>=[];
-  // Match adapter inputs explicitly: the definitive fixture enables legacy harness
-  // baseline_ops actions absent from desktop. Their behavior is a separate contract.
+  // Same adapter inputs by construction: RUNNER-PARITY (rulings §136) dropped the legacy
+  // harness baseline_ops (use_harness_bots) from the definitive scenario; the desktop never had them.
   const scenario=JSON.parse(await readFile(join(root,'data/scenarios/apr1992_definitive_188w.json'),'utf8'));
-  expect(scenario.use_harness_bots).toBe(true);
-  expect(normalizeScenario(scenario).turns?.find(t=>t.week_index===12)?.actions.some(a=>a.type==='baseline_ops')).toBe(true);
-  scenario.use_harness_bots=false;
+  expect(scenario.use_harness_bots).toBeUndefined();
   expect(normalizeScenario(scenario).turns?.some(t=>t.actions.some(a=>a.type==='baseline_ops'))).toBe(false);
   const scenarioPath=join(dir,'same-input-scenario.json');await writeFile(scenarioPath,JSON.stringify(scenario));
   const result=await runScenario({scenarioPath,baseDir:root,resumeFromSavePath:save,resumeFromWeekIndex:12,weeksOverride:13,use_smart_bots:true,outDirOverride:join(dir,'scenario-one-step'),consoleDiagnostics:false,diagnosticTurnBoundaryObserver:({state,report})=>observations.push({state,report})});
