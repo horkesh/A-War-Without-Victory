@@ -14,7 +14,10 @@ Authority: orchestrator rulings §121-§123, §128, §133, §145-§149, §153. F
 - A: consistency, strict health and Washington (t91; main t93) pass in both modes; non-repeat battles 388 / 373 (floor 354 / 353); no corps silent. First divergence w32 (ratio-only, the Vitez head), first plan change w42 (hist, the HVO's Oseka).
 - B: hist 688 / 686 / 680 / 651, emer 688 / 689 / 686 / 650 (floors 688 / 683 / 679 / 636); idle net 34 / 31.
 - C: G3, G4 and the tripwire pass in both modes.
-- G1: emer t161 `op:lopare:jablanica_2` (the 2nd Corps' Osvit 2, led by the General Staff's 120th) replays hash-equal on main's code from W104 and W156; admitted to `G1_RECORDED` under §149 with this PR as the owner of record (cap 1 of 3). It prints AHISTORICAL-RECORDED and binds the freeze (D3), not the merge.
+- G1: emer t161 `op:lopare:jablanica_2` (the 2nd Corps' Osvit 2, led by the General Staff's 120th) replays hash-equal on main's code from W104 and W156; admitted to `G1_RECORDED` with this PR as the owner of record (cap 1 of 3). It prints AHISTORICAL-RECORDED and binds the freeze (D3), not the merge.
+  - **§155.2 per-row sitting** (the five §149 seats, unanimous 5/5 in round 2). §149 replaced §140 condition 2 only, so §140's launch-turn and stall tests bind every admission. Osvit 2 launched at t140, so it is admitted as a named per-row exception: one operation held through the COHA ceasefire, as main's 2nd Corps also does, capturing as the war resumed.
+  - Its stall is 18 weeks with ceasefire weeks counted, under 24.
+  - The validator now requires `launch_turn` and `stall_weeks`, throws at 24 or more stalled weeks, and throws on a pre-t160 launch without a `per_row_ruling`.
 - §135.2: desktop hands-off t188 equals the runner's t188 save at 0 paths in both modes.
 - The baselines manifest is re-pinned to hist `47507cbfa0e44982` (main `99b68f5a5387ffed`); the structural fingerprint is unchanged (`26d410251c7fd879`).
 

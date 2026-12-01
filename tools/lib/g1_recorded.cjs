@@ -21,6 +21,15 @@
  * The hashes, turn, operation and brigades are RECORDED, NOT MATCHED: matching is on cell and mode,
  * plus the operation's corps.
  *
+ * §155.2 per-row sitting (lane C s52, 2026-12-01; the same five seats): §149 replaced §140 condition 2
+ * only, so §140's LAUNCH-TURN and STALL tests bind every admission (the kept-refusals list restates,
+ * it does not repeal). Checked here:
+ * - `launch_turn` is the operation's own launch turn (its planning start), not the capture turn. A
+ *   launch before t160 throws unless the entry names `per_row_ruling`: only a sitting admits such a
+ *   row, as a named exception that sets no precedent.
+ * - `stall_weeks` is the longest run of consecutive execution weeks with no attack on the objective,
+ *   read from the operation's AAR weekly_log in turn order; CEASEFIRE WEEKS COUNT. 24 or more throws.
+ *
  * Lifecycle: exact-main deletion when main's own pair stops firing an entry; re-recorded when a merge
  * changes the source PR's w104 save; any PR editing the 2nd Corps chain's code re-opens the entries;
  * entries sunset at the calibration pass. Entries arrive with the PR that needs them (the first:
@@ -28,7 +37,7 @@
  *
  * Entry shape: { cell, mode, corps, source_pr, fork, crossover: { from_w: [104, 156], at_w,
  *   saves_sha256: { w104, w156 }, replay_hash, equality: 'hash', pr_inert_after: 104 },
- *   main_control_same_kind, owner_of_record, recorded, ruling }.
+ *   main_control_same_kind, owner_of_record, launch_turn, stall_weeks, per_row_ruling?, recorded, ruling }.
  */
 
 const { LATE_SCAN_START } = require('./farz_objective_gate.cjs');
@@ -37,6 +46,9 @@ const G1_RECORDED_MODES = Object.freeze(['historical', 'emergent']);
 const G1_RECORDED_CORPS = 'arbih_2nd_corps';
 const G1_RECORDED_SCOPE_MUNICIPALITIES = Object.freeze(['kalesija', 'lopare', 'sekovici']);
 const G1_RECORDED_CAP_PER_PR_MODE = 3;
+// §140 condition 4 as §155.2 reads it for §149 admissions.
+const G1_RECORDED_LAUNCH_FLOOR = 160;
+const G1_RECORDED_STALL_REFUSED_AT = 24;
 const HASH16 = /^[0-9a-f]{16}$/;
 const HASH64 = /^[0-9a-f]{64}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -85,6 +97,14 @@ function assertG1Recordable(list) {
     if (!x.main_control_same_kind && x.owner_of_record !== x.source_pr) {
       throw new Error(`${label}: main's control pair fires no same-kind row, so owner_of_record must be the source PR ${x.source_pr}`);
     }
+    if (!Number.isInteger(x.launch_turn) || x.launch_turn < 0) throw new Error(`${label}: launch_turn must be the operation's launch turn (§155.2)`);
+    if (!Number.isInteger(x.stall_weeks) || x.stall_weeks < 0) throw new Error(`${label}: stall_weeks must be a non-negative integer (§155.2)`);
+    if (x.stall_weeks >= G1_RECORDED_STALL_REFUSED_AT) {
+      throw new Error(`${label}: a stall of ${x.stall_weeks} weeks (ceasefire weeks count) is ${G1_RECORDED_STALL_REFUSED_AT} or more; it returns to the panel (§140, §155.2)`);
+    }
+    if (x.launch_turn < G1_RECORDED_LAUNCH_FLOOR && (typeof x.per_row_ruling !== 'string' || x.per_row_ruling === '')) {
+      throw new Error(`${label}: launched at t${x.launch_turn}, before t${G1_RECORDED_LAUNCH_FLOOR}; only a per-row sitting admits it (per_row_ruling, §155.2)`);
+    }
     if (typeof x.recorded !== 'string' || !ISO_DATE.test(x.recorded)) throw new Error(`${label}: recorded must be an ISO date`);
     if (typeof x.ruling !== 'string' || x.ruling === '') throw new Error(`${label}: missing ruling`);
     const key = `${x.cell}|${x.mode}`;
@@ -108,6 +128,12 @@ function assertG1Recordable(list) {
 // hv5's W104 and W156 emergent saves continued on main f177d8685's code and on hv5's code all reach
 // w188 on hv5's emergent pin. Main's emergent control (cp1) fires no G1 or stopping-line row, so the
 // PR is the named owner of record: unlicensed, and it counts against the cap (1 of 3).
+// §155.2 per-row sitting (5/5 in round 2): Osvit 2 launched at t140, before t160, so it is admitted as a
+// NAMED PER-ROW EXCEPTION that sets no precedent: one operation held in execution through the COHA
+// ceasefire (as main's own 2nd Corps holds Temelj 2 / Smjer 2, t141-161), capturing in the week the war
+// resumed. Its stall is 18 weeks (t143-t160, no attack, ceasefire weeks counted), under 24. Recorded,
+// not licensed: Lopare is RS at Dayton. Any retake, repeat or probe at the cell, or a second pre-t160 or
+// ceasefire-spanning row, returns to the panel.
 const G1_RECORDED = Object.freeze(assertG1Recordable([
   Object.freeze({
     cell: 'op:lopare:jablanica_2', mode: 'emergent', corps: 'arbih_2nd_corps', source_pr: '#943',
@@ -121,7 +147,8 @@ const G1_RECORDED = Object.freeze(assertG1Recordable([
       replay_hash: '676ce10b9af27a1a', equality: 'hash', pr_inert_after: 104,
     }),
     main_control_same_kind: false, owner_of_record: '#943',
-    recorded: '2026-12-01', ruling: '§148.2, §149 (admission read by lane C s52)',
+    launch_turn: 140, stall_weeks: 18, per_row_ruling: '§155.2 per-row sitting (5/5, round 2)',
+    recorded: '2026-12-01', ruling: '§148.2, §149, §155.2',
   }),
 ]));
 
@@ -158,5 +185,6 @@ function splitG1Recorded(rows, { mode, corpsOf, entries = G1_RECORDED }) {
 
 module.exports = {
   G1_RECORDED, G1_RECORDED_MODES, G1_RECORDED_CORPS, G1_RECORDED_SCOPE_MUNICIPALITIES, G1_RECORDED_CAP_PER_PR_MODE,
+  G1_RECORDED_LAUNCH_FLOOR, G1_RECORDED_STALL_REFUSED_AT,
   assertG1Recordable, splitG1Recorded, operationCorpsOf,
 };

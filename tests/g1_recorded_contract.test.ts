@@ -21,6 +21,7 @@ const ENTRY = Object.freeze({
         replay_hash: '0123456789abcdef', equality: 'hash', pr_inert_after: 104,
     }),
     main_control_same_kind: true, owner_of_record: null,
+    launch_turn: 166, stall_weeks: 2,
     recorded: '2026-11-30', ruling: '§148.2',
 });
 type Entry = Record<string, unknown>;
@@ -54,6 +55,10 @@ describe('G1_RECORDED (§148.2, §149): main\'s engine from a PR-forked state', 
         });
         expect(hv5.main_control_same_kind).toBe(false);
         expect(hv5.owner_of_record).toBe('#943');
+        // §155.2: launched t140 (a named per-row exception), stall 18 weeks t143-t160 with the COHA weeks counted.
+        expect(hv5.launch_turn).toBe(140);
+        expect(hv5.stall_weeks).toBe(18);
+        expect(hv5.per_row_ruling).toMatch(/§155\.2/);
         // The capture's operation is the 2nd Corps' Osvit 2, led by the General Staff's 120th: read by who fights.
         const s = rec.splitG1Recorded([row('op:lopare:jablanica_2', 161, 'arbih_120th_liberation_black_swans', { op_corps: 'arbih_2nd_corps' })], { mode: 'emergent', corpsOf });
         expect(s.recorded).toHaveLength(1);
@@ -90,6 +95,21 @@ describe('G1_RECORDED (§148.2, §149): main\'s engine from a PR-forked state', 
         // Another PR, or the other mode, has its own count.
         expect(() => rec.assertG1Recordable([...four.slice(0, 3), { ...four[3], source_pr: '#936' }])).not.toThrow();
         expect(() => rec.assertG1Recordable([...four.slice(0, 3), { ...four[3], mode: 'historical' }])).not.toThrow();
+    });
+
+    it('§155.2: §140\'s launch-turn and stall tests bind; a pre-t160 launch needs a per-row ruling, a stall of 24+ weeks throws', () => {
+        expect(rec.G1_RECORDED_LAUNCH_FLOOR).toBe(160);
+        expect(rec.G1_RECORDED_STALL_REFUSED_AT).toBe(24);
+        const { launch_turn: _l, ...noLaunch } = ENTRY;
+        expect(() => rec.assertG1Recordable([noLaunch])).toThrow(/launch_turn/);
+        const { stall_weeks: _s, ...noStall } = ENTRY;
+        expect(() => rec.assertG1Recordable([noStall])).toThrow(/stall_weeks/);
+        expect(() => rec.assertG1Recordable([{ ...ENTRY, stall_weeks: 24 }])).toThrow(/24 or more/);
+        expect(rec.assertG1Recordable([{ ...ENTRY, stall_weeks: 23 }])).toHaveLength(1);
+        expect(() => rec.assertG1Recordable([{ ...ENTRY, launch_turn: 159 }])).toThrow(/only a per-row sitting/);
+        expect(() => rec.assertG1Recordable([{ ...ENTRY, launch_turn: 140, per_row_ruling: '' }])).toThrow(/per_row_ruling/);
+        expect(rec.assertG1Recordable([{ ...ENTRY, launch_turn: 140, per_row_ruling: '§155.2' }])).toHaveLength(1);
+        expect(rec.assertG1Recordable([{ ...ENTRY, launch_turn: 160 }])).toHaveLength(1);
     });
 
     it('without a same-kind main control fire, the PR must be the owner of record (machine-checked)', () => {
