@@ -33,12 +33,10 @@ The following table lists every `name:` literal from early_war_phases.ts, war_ph
 | Peace / Early War | `militia-emergence` | No | early_war_phases.ts:74 |
 | Peace / Early War | `compute-siege-state` | No | early_war_phases.ts:80 |
 | Peace / Early War | `pool-population` | No | early_war_phases.ts:108 |
-| Peace / Early War | `minority-militia-decay` | No | early_war_phases.ts:120 |
 | Peace / Early War | `early-brigade-reinforcement` | No | early_war_phases.ts:131 |
 | Peace / Early War | `formation-spawn` | No | early_war_phases.ts:138 |
 | Peace / Early War | `activate-corps` | No | early_war_phases.ts:168 |
 | Peace / Early War | `promote-formations` | No | early_war_phases.ts:186 |
-| Peace / Early War | `early-war-bot-posture` | No | early_war_phases.ts:198 |
 | Peace / Early War | `early-alliance-update` | No | early_war_phases.ts:216 |
 | Peace / Early War | `early-ceasefire-check` | No | early_war_phases.ts:229 |
 | Peace / Early War | `early-washington-check` | No | early_war_phases.ts:236 |
@@ -49,7 +47,6 @@ The following table lists every `name:` literal from early_war_phases.ts, war_ph
 | Peace / Early War | `control-strain` | No | early_war_phases.ts:308 |
 | Peace / Early War | `authority-update` | No | early_war_phases.ts:316 |
 | Peace / Early War | `jna-transition` | No | early_war_phases.ts:322 |
-| Peace / Early War | `minority-erosion` | No | early_war_phases.ts:328 |
 | War - Start of Turn | `initialize` | No | war_phases.ts:223 |
 | War - Start of Turn | `capture-aar-snapshot` | No | war_phases.ts:229 |
 | War - Start of Turn | `snapshot-political-controllers` | No | war_phases.ts:238 |
@@ -178,7 +175,6 @@ The following table lists every `name:` literal from early_war_phases.ts, war_ph
 | War - Aftermath | `phase-f-displacement` | No | war_phases.ts:2400 |
 | War - Aftermath | `update-capability-profiles` | No | war_phases.ts:2428 |
 | War - Aftermath | `update-embargo-profiles` | No | war_phases.ts:2436 |
-| War - Aftermath | `update-enclave-integrity` | No | war_phases.ts:2446 |
 | War - Aftermath | `update-sarajevo-exception` | No | war_phases.ts:2469 |
 | War - Aftermath | `update-patron-ivp` | Indirect | war_phases.ts:2482 |
 | War - Aftermath | `update-legitimacy` | No | war_phases.ts:2524 |

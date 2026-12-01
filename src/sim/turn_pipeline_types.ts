@@ -57,8 +57,6 @@ import type { ControlStrainReport } from './early_war/control_strain.js';
 import type { DisplacementHooksReport } from './early_war/displacement_hooks.js';
 import type { JNATransitionReport } from './early_war/jna_transition.js';
 import type { MilitiaEmergenceReport } from './early_war/militia_emergence.js';
-import type { MinorityErosionReport } from './early_war/minority_erosion.js';
-import type { MinorityDecayReport } from './early_war/minority_militia_decay.js';
 import type { PoolPopulationReport } from './early_war/pool_population.js';
 import type { WashingtonCheckReport } from './early_war/washington_agreement.js';
 import type { DissolutionReport } from './combat/brigade_dissolution.js';
@@ -206,7 +204,6 @@ export interface TurnReport {
     phase3d_collapse_resolution?: Phase3DCollapseResolutionResult;
     militia_emergence?: MilitiaEmergenceReport;
     pool_population?: PoolPopulationReport;
-    minority_militia_decay?: MinorityDecayReport;
     early_brigade_reinforcement?: ReinforceBrigadesReport;
     formation_spawn?: SpawnFormationsReport;
     control_flip?: ControlFlipReport;
@@ -225,7 +222,6 @@ export interface TurnReport {
     operation_storm_check?: OperationStormCheckReport;
     bilateral_flip_count?: number;
     territorial_incident_count?: { bilateral_incidents: number; mixed_mun_rs_recapture_incidents: number };
-    minority_erosion_report?: MinorityErosionReport;
     war_termination?: {
         outcome: string | null;
         winner: string | null;
@@ -285,7 +281,6 @@ export interface TurnReport {
         };
         capacity_report: ReturnType<typeof buildDisplacementCapacityReport>;
     };
-    enclave_integrity?: { enclaves: number; humanitarian_pressure_total: number };
     sarajevo_exception?: { siege_status: string; siege_intensity: number; humanitarian_pressure: number };
     events_fired?: { id: string; text: string }[];
     patron_ivp?: { sarajevo_visibility: number; enclave_pressure: number; negotiation_momentum: number };

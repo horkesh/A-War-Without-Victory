@@ -1,0 +1,139 @@
+'use strict';
+/**
+ * G1_RECORDED (§6 ruling §148.2, unanimous 5/5 in round 2, lane C s50, 2026-11-30; §149). Ruling text:
+ * AWWV-coordination evidence/lanec_s50_20261130/lanec50_g1_ownership_s6_ruling.md. It replaces §140
+ * condition 2 only; everything else in §140 stands. Shaped like CHECKPOINT_ATTRIBUTED
+ * (tools/lib/checkpoint_attributed.cjs).
+ *
+ * A PR does not own a G1 row that replays hash-equal on main's code from its w104 and w156 saves, and
+ * neither does main: the row is main's engine from a PR-forked state. It is listed here with the PR
+ * named as its source, prints AHISTORICAL-RECORDED (PR-FORKED), is never green and never licensed, and
+ * binds the FREEZE (D3), not the PR's merge. Fable's flag is part of the record: in emergent mode no
+ * arm without the HVO code fires G1, and three of four HVO arms do. The PR is never called neutral on G1.
+ *
+ * Admission (checked here; a miss returns the row to a per-row panel sitting): both from_w [104, 156]
+ * hash-equal on main's code at one shared at_w (rows-equal refused; the PR inert after w104); Lopare,
+ * Šekovići and Kalesija only; the 2nd Corps only, the operation read by who fights in it (a General
+ * Staff brigade on loan in a 2nd Corps operation counts as that operation); without a same-kind fire on
+ * main's control pair the PR is the named owner of record; at most 3 cells per mode per PR. The shape
+ * refusals (probe loop, retry after objective_failures_exhausted, repeated or re-queued operation,
+ * retake, more than one battle at the cell before the capture) are the panel's reading, not this file's.
+ * The hashes, turn, operation and brigades are RECORDED, NOT MATCHED: matching is on cell and mode,
+ * plus the operation's corps.
+ *
+ * Lifecycle: exact-main deletion when main's own pair stops firing an entry; re-recorded when a merge
+ * changes the source PR's w104 save; any PR editing the 2nd Corps chain's code re-opens the entries;
+ * entries sunset at the calibration pass. The list is EMPTY on main: entries arrive with the PR that
+ * needs them.
+ *
+ * Entry shape: { cell, mode, corps, source_pr, fork, crossover: { from_w: [104, 156], at_w,
+ *   saves_sha256: { w104, w156 }, replay_hash, equality: 'hash', pr_inert_after: 104 },
+ *   main_control_same_kind, owner_of_record, recorded, ruling }.
+ */
+
+const { LATE_SCAN_START } = require('./farz_objective_gate.cjs');
+
+const G1_RECORDED_MODES = Object.freeze(['historical', 'emergent']);
+const G1_RECORDED_CORPS = 'arbih_2nd_corps';
+const G1_RECORDED_SCOPE_MUNICIPALITIES = Object.freeze(['kalesija', 'lopare', 'sekovici']);
+const G1_RECORDED_CAP_PER_PR_MODE = 3;
+const HASH16 = /^[0-9a-f]{16}$/;
+const HASH64 = /^[0-9a-f]{64}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PR_REF = /^#\d+$/;
+const munOf = (osid) => String(osid).split(':')[1];
+
+function crossoverProblem(c) {
+  if (!c || typeof c !== 'object') return 'no crossover record';
+  if (!Array.isArray(c.from_w) || c.from_w.length !== 2 || c.from_w[0] !== 104 || c.from_w[1] !== 156) {
+    return 'crossover.from_w must be exactly [104, 156]';
+  }
+  if (!Number.isInteger(c.at_w) || c.at_w <= 156) return 'crossover.at_w must be one shared week after w156';
+  const s = c.saves_sha256;
+  if (!s || typeof s !== 'object' || !HASH64.test(String(s.w104)) || !HASH64.test(String(s.w156))) {
+    return 'crossover.saves_sha256 must carry w104 and w156 as 64 hex digits';
+  }
+  if (!HASH16.test(String(c.replay_hash))) return 'crossover.replay_hash must be 16 hex digits';
+  if (c.equality === 'rows') return "crossover.equality: rows-equal refused (§148.2); only 'hash'";
+  if (c.equality !== 'hash') return "crossover.equality must be 'hash'";
+  if (c.pr_inert_after !== 104) return 'crossover.pr_inert_after must be 104';
+  return null;
+}
+
+/** Throws on a malformed entry, a duplicate cell+mode or a PR over its cap; returns the list. */
+function assertG1Recordable(list) {
+  if (!Array.isArray(list)) throw new Error('G1_RECORDED must be an array');
+  const seen = new Set();
+  const perPrMode = new Map();
+  for (const x of list) {
+    const label = `G1_RECORDED entry ${x && x.cell} ${x && x.mode}`;
+    if (!x || typeof x !== 'object') throw new Error(`${label}: not an object`);
+    if (typeof x.cell !== 'string' || x.cell === '') throw new Error(`${label}: missing cell`);
+    if (!G1_RECORDED_MODES.includes(x.mode)) throw new Error(`${label}: mode must be historical or emergent`);
+    if (!G1_RECORDED_SCOPE_MUNICIPALITIES.includes(munOf(x.cell))) {
+      throw new Error(`${label}: municipality ${munOf(x.cell)} is outside the §148.2 scope (${G1_RECORDED_SCOPE_MUNICIPALITIES.join(', ')}); it returns to the panel`);
+    }
+    if (x.corps !== G1_RECORDED_CORPS) throw new Error(`${label}: corps must be ${G1_RECORDED_CORPS}; another corps returns to the panel`);
+    if (typeof x.source_pr !== 'string' || !PR_REF.test(x.source_pr)) throw new Error(`${label}: source_pr must look like #NNN`);
+    if (typeof x.fork !== 'string' || x.fork === '') throw new Error(`${label}: missing fork (the PR's traced fork)`);
+    const why = crossoverProblem(x.crossover);
+    if (why) throw new Error(`${label}: ${why}`);
+    if (typeof x.main_control_same_kind !== 'boolean') throw new Error(`${label}: main_control_same_kind must be a boolean`);
+    if (x.owner_of_record !== null && x.owner_of_record !== x.source_pr) {
+      throw new Error(`${label}: owner_of_record must be null or the source PR ${x.source_pr}`);
+    }
+    if (!x.main_control_same_kind && x.owner_of_record !== x.source_pr) {
+      throw new Error(`${label}: main's control pair fires no same-kind row, so owner_of_record must be the source PR ${x.source_pr}`);
+    }
+    if (typeof x.recorded !== 'string' || !ISO_DATE.test(x.recorded)) throw new Error(`${label}: recorded must be an ISO date`);
+    if (typeof x.ruling !== 'string' || x.ruling === '') throw new Error(`${label}: missing ruling`);
+    const key = `${x.cell}|${x.mode}`;
+    if (seen.has(key)) throw new Error(`${label}: one entry per cell and mode`);
+    seen.add(key);
+    const prKey = `${x.source_pr}|${x.mode}`;
+    const n = (perPrMode.get(prKey) || 0) + 1;
+    perPrMode.set(prKey, n);
+    if (n > G1_RECORDED_CAP_PER_PR_MODE) {
+      throw new Error(`${label}: at most ${G1_RECORDED_CAP_PER_PR_MODE} recorded cells per mode per PR (${x.source_pr}); a fourth returns the PR to the panel`);
+    }
+  }
+  return list;
+}
+
+const G1_RECORDED = Object.freeze(assertG1Recordable([]));
+
+/** The single corps behind a capture's operation ids (`<corps>:<name>:t<turn>`), or null. */
+function operationCorpsOf(operationIds) {
+  if (!Array.isArray(operationIds)) return null;
+  const corps = [...new Set(operationIds.filter((id) => typeof id === 'string' && id.includes(':')).map((id) => id.split(':')[0]))];
+  return corps.length === 1 ? corps[0] : null;
+}
+
+/**
+ * Splits G1 rows ({ osid, turn, attacker, op_corps? }) against this mode's entries. A row matches on
+ * cell and mode, and the operation's corps (row.op_corps when present, else the attacker's corps via
+ * corpsOf) must be the entry's corps. Each entry takes one capture. A pre-t160 row is not a G1 row.
+ * Returns { recorded, unexpected, unused }; a recorded row is never green.
+ */
+function splitG1Recorded(rows, { mode, corpsOf, entries = G1_RECORDED }) {
+  assertG1Recordable(entries);
+  const mine = entries.filter((x) => x.mode === mode);
+  const used = new Set();
+  const recorded = [];
+  const unexpected = [];
+  for (const r of rows) {
+    if (!Number.isInteger(r.turn) || r.turn < LATE_SCAN_START) {
+      throw new Error(`G1_RECORDED: unexpected pre-t${LATE_SCAN_START} row t${r.turn} ${r.osid}`);
+    }
+    const corps = r.op_corps != null ? r.op_corps : (typeof corpsOf === 'function' ? corpsOf(r.attacker) : null);
+    const i = mine.findIndex((x, k) => !used.has(k) && x.cell === r.osid && x.corps === corps);
+    if (i >= 0) { used.add(i); recorded.push({ ...r, entry: mine[i] }); } else unexpected.push(r);
+  }
+  const unused = mine.filter((x, k) => !used.has(k));
+  return { recorded, unexpected, unused };
+}
+
+module.exports = {
+  G1_RECORDED, G1_RECORDED_MODES, G1_RECORDED_CORPS, G1_RECORDED_SCOPE_MUNICIPALITIES, G1_RECORDED_CAP_PER_PR_MODE,
+  assertG1Recordable, splitG1Recorded, operationCorpsOf,
+};

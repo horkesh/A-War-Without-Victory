@@ -50,14 +50,4 @@ describe('state supply and enclave BFS queue cursor contracts', () => {
         expect(region).not.toMatch(/\bnew\s+Date\s*\(/);
         expect(region).not.toMatch(/\bperformance\.now\s*\(/);
     });
-
-    it('enclave component BFS uses a head cursor, not Array.shift()', () => {
-        const raw = readFileSync(resolve('src/state/enclave_integrity.ts'), 'utf8');
-        const region = regionBetween(raw, 'function findComponents(', 'export interface EnclaveIntegrityReport');
-
-        expect(region).not.toContain('.shift()');
-        expect(region).not.toMatch(/\bDate\.now\s*\(/);
-        expect(region).not.toMatch(/\bnew\s+Date\s*\(/);
-        expect(region).not.toMatch(/\bperformance\.now\s*\(/);
-    });
 });

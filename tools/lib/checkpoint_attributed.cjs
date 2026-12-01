@@ -61,7 +61,10 @@ const entry = (cell, mode, ruling, mechanism) => Object.freeze({
   cell, mode, checkpoints: LISTED_CHECKPOINTS, controller: 'RBiH',
   ruling, pr: 'LEDGER (Fable 18 B7)', mechanism, recorded: '2026-11-30',
 });
-const DV_CELLS = Object.freeze(['op:donji_vakuf:donji_vakuf_2', 'op:donji_vakuf:jemanlici', 'op:donji_vakuf:korenici', 'op:donji_vakuf:oborci_2']);
+// P2-F3 (§134.3, §89): with the RBiH-named homeland last stand deleted, Operation Donji Vakuf takes
+// Oborci at w32 (costly_victory, 1.44, no longer absorbed) and donji_vakuf_2 follows, so both match the
+// reference in both modes and their entries are deleted. Jemanlići and Korenići still fire.
+const DV_CELLS = Object.freeze(['op:donji_vakuf:jemanlici', 'op:donji_vakuf:korenici']);
 const CHECKPOINT_ATTRIBUTED = Object.freeze(assertCheckpointAttributable(
   CHECKPOINT_ATTRIBUTED_MODES.flatMap((mode) => [
     ...DV_CELLS.map((cell) => entry(cell, mode, '§117 (Fable 17 item 1), §120, §133', DV_MECHANISM)),
