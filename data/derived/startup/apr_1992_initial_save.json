@@ -1104,8 +1104,6 @@
     "firepower_deficit_penalty_enabled": true,
     "game_over": false,
     "headless_scenario_auto_control": true,
-    "peace_scheduled_referendum_turn": null,
-    "peace_scheduled_war_start_turn": null,
     "phase": "war",
     "rbih_hrhb_war_earliest_turn": 40,
     "recruitment_mode": "player_choice",
@@ -1158,7 +1156,6 @@
       "max": 100,
       "spent_this_turn": 0
     },
-    "convoy_decision_history": [],
     "corps_command": {
       "arbih_1st_corps": {
         "active_ogs": [],
@@ -27981,8 +27978,6 @@
     },
     "front_posture": {},
     "front_posture_regions": {},
-    "front_pressure": {},
-    "front_segments": {},
     "militia_pools": {
       "banja_luka:HRHB": {
         "available": 1148,
@@ -34145,7 +34140,6 @@
     },
     "offensive_ops_suppressions": [],
     "officer_decision_history": [],
-    "pending_convoy_decisions": [],
     "pending_event_decisions": [],
     "pending_event_notifications": [],
     "pending_officer_events": [],
@@ -43705,6 +43699,6 @@
     "war_supply_condition": {},
     "war_supply_pressure": {}
   },
-  "schema_version": 44,
+  "schema_version": 45,
   "turn_summaries": []
 }

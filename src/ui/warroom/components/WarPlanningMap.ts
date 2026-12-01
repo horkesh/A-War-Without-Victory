@@ -1389,7 +1389,7 @@ export class WarPlanningMap {
     private updateInvestLayerAvailability(): void {
         const investRow = this.container.querySelector('#wpm-layer-invest-row') as HTMLElement;
         if (!investRow) return;
-        const phase = this.gameState?.meta?.phase ?? 'peace';
+        const phase: string = this.gameState?.meta?.phase ?? 'war'; // S2 (schema 45): no state is in the peace phase
         const isPhase0 = phase === 'peace';
         investRow.style.display = isPhase0 ? 'block' : 'none';
         const cb = this.container.querySelector('#wpm-layer-invest') as HTMLInputElement | null;

@@ -126,7 +126,7 @@ describe('Operation Lukavac 93 historical compatibility', () => {
         resolveEventDecision(state, 'operation_lukavac_93', responseId);
 
         expect(state.military.negotiation?.patron_relationships?.RS?.support_level).toBe(expectedPatronSupport);
-        expect(state.military.general_supply_reserve).toBeUndefined();
+        expect((state.military as Record<string, any>).general_supply_reserve).toBeUndefined();
         expect(state.military.pending_event_decisions).toEqual([]);
         expect(state.military.event_decision_log).toContainEqual(expect.objectContaining({
             event_id: 'operation_lukavac_93',
@@ -673,7 +673,7 @@ describe('Event Decisions', () => {
         expect(() => resolveEventDecision(state, 'old_save_supply_event', 'defy')).not.toThrow();
 
         expect(moraleOf(state, 'RS')).toBe(initialMorale - 5);
-        expect(state.military.general_supply_reserve).toBeUndefined();
+        expect((state.military as Record<string, any>).general_supply_reserve).toBeUndefined();
         expect(state.military.pending_event_decisions).toEqual([]);
         expect(state.military.event_decision_log).toContainEqual(expect.objectContaining({
             event_id: 'old_save_supply_event',

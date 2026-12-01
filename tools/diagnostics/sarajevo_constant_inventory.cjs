@@ -28,7 +28,6 @@ function migrationScope(name, label) {
     'DEFAULT_SARAJEVO_ATTACKER_CASUALTY_MULT',
     'DEFAULT_SARAJEVO_RBIH_EXHAUSTION_PER_TURN',
     'DEFAULT_SARAJEVO_RS_EXHAUSTION_PER_TURN',
-    'DEFAULT_SARAJEVO_INTEGRITY_FLOOR',
   ]);
   return target.has(name) || label.includes('Sarajevo siege exhaustion')
     ? 'target scalar override'

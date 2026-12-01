@@ -278,10 +278,8 @@ export async function createInitialGameState(
   factions: [],
   military: {
     formations: {},
-    front_segments: {},
     front_posture: {},
     front_posture_regions: {},
-    front_pressure: {},
     militia_pools: {},
     sector_intel: {},
     corps_front_sectors: {}
@@ -1867,8 +1865,6 @@ export async function buildScenarioStartupState(
         state.meta.referendum_held = true;
         state.meta.referendum_turn = 0;
         state.meta.war_start_turn = 0;
-        state.meta.peace_scheduled_referendum_turn = null;
-        state.meta.peace_scheduled_war_start_turn = null;
         state.meta.rbih_hrhb_war_earliest_turn = scenario.rbih_hrhb_war_earliest_week
             ?? DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN;
         if (scenario.enable_rbih_hrhb_dynamics === false) {

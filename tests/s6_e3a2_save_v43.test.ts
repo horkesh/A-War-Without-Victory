@@ -97,9 +97,9 @@ describe('§6 E3a2 v43: the static lists equal the catalog', () => {
 
 describe('§6 E3a2 v43: migrating the v42 fixture', () => {
     it('reaches the current schema', () => {
-        // v44 (the patron-defiance panel) runs after v43.
-        expect(CURRENT_SCHEMA_VERSION).toBe(44);
-        expect(migrated().schema_version).toBe(44);
+        // v44 (the patron-defiance panel) and v45 (THE RETIRED-FIELD SWEEP) run after v43.
+        expect(CURRENT_SCHEMA_VERSION).toBe(45);
+        expect(migrated().schema_version).toBe(45);
     });
 
     it('rs_assembly: the IS shift and the interim −10 go, plan_answer is added, refs follow; the A row keeps its +5', () => {
@@ -163,8 +163,8 @@ describe('§6 E3a2 v43: migrating the v42 fixture', () => {
         const once = serializeState(migrated());
         const again = JSON.parse(once) as GameState;
         again.schema_version = 42;
-        // v43 and the patron-defiance panel's v44 re-run; each is idempotent.
-        expect(applyMigrations(again)).toBe(2);
+        // v43, the patron-defiance panel's v44 and the sweep's v45 re-run; each is idempotent.
+        expect(applyMigrations(again)).toBe(3);
         expect(serializeState(again)).toBe(once);
     });
 

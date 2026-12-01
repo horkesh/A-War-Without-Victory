@@ -19,7 +19,6 @@ describe('scenario sarajevo_overrides schema', () => {
                 attacker_casualty_mult: 2.25,
                 rbih_exhaustion_per_turn: 3.5,
                 rs_exhaustion_per_turn: 2.5,
-                integrity_floor: 0.2,
             } satisfies SarajevoSiegeOverrides,
         });
 
@@ -29,7 +28,6 @@ describe('scenario sarajevo_overrides schema', () => {
             attacker_casualty_mult: 2.25,
             rbih_exhaustion_per_turn: 3.5,
             rs_exhaustion_per_turn: 2.5,
-            integrity_floor: 0.2,
         });
     });
 

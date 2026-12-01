@@ -82,7 +82,9 @@ export function accumulateFrontPressure(
     adjacencyMap: AdjacencyMap,
     effectivePosture?: Record<string, EffectivePostureState>
 ): FrontPressureStepReport {
-    if (!state.military.front_pressure || typeof state.military.front_pressure !== 'object') state.military.front_pressure = {};
+    // SD2 (rulings §151): with no legacy segment map (every campaign turn) nothing is written, not even
+    // an empty container; the pressure map exists only beside an active legacy segment.
+    const segments = state.military.front_segments;
 
     const turn = state.meta.turn;
     const edgesSorted = [...derivedFrontEdges]
@@ -106,7 +108,7 @@ export function accumulateFrontPressure(
 
     for (const edge of edgesSorted) {
         const edge_id = edge.edge_id;
-        const seg = state.military.front_segments[edge_id];
+        const seg = segments?.[edge_id];
         const isActive = seg && seg.active === true;
         if (!isActive) continue;
         edges_considered += 1;
@@ -169,9 +171,10 @@ export function accumulateFrontPressure(
         const delta = clampDelta(delta_generated, -10, 10);
         pressure_deltas[edge_id] = delta;
 
-        const existing = state.military.front_pressure[edge_id];
-        if (!existing) {
-            state.military.front_pressure[edge_id] = {
+        if (!state.military.front_pressure || typeof state.military.front_pressure !== 'object') state.military.front_pressure = {};
+        const fp = state.military.front_pressure;
+        if (!fp[edge_id]) {
+            fp[edge_id] = {
                 edge_id,
                 value: 0,
                 max_abs: 0,
@@ -179,7 +182,7 @@ export function accumulateFrontPressure(
             };
         }
 
-        const rec = state.military.front_pressure[edge_id];
+        const rec = fp[edge_id];
         const prevValue = Number.isInteger(rec.value) ? rec.value : 0;
         const nextValue = prevValue + delta;
         rec.value = nextValue;

@@ -19,7 +19,6 @@ describe('Sarajevo constant inventory diagnostic', () => {
         expect(firstArtifact).toContain('src/sim/combat/sarajevo_siege_params.ts');
         expect(firstArtifact).toContain('DEFAULT_SARAJEVO_DEFENSE_BONUS');
         expect(firstArtifact).toContain('DEFAULT_SARAJEVO_ATTACKER_CASUALTY_MULT');
-        expect(firstArtifact).toContain('DEFAULT_SARAJEVO_INTEGRITY_FLOOR');
         expect(firstArtifact).toContain('RBiH Sarajevo siege exhaustion');
         expect(firstArtifact).toContain('RS Sarajevo siege exhaustion');
     });

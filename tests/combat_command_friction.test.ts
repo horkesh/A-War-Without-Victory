@@ -61,7 +61,7 @@ describe('command friction', () => {
 
     it('returns 1 when meta.phase is peace', () => {
         const state = minimalPhaseIIState({ S1: 'RBiH', S2: 'RS' });
-        state.meta.phase = 'peace';
+        state.meta.phase = 'peace' as never;
         const edges: EdgeRecord[] = [{ a: 'S1', b: 'S2' }];
         expect(getCommandFrictionMultiplier(state, 'RBiH', edges)).toBe(1);
     });

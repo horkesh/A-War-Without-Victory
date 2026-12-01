@@ -1404,3 +1404,50 @@ registerMigration({
         }
     },
 });
+
+/** v45 (THE RETIRED-FIELD SWEEP): military fields no 1.0 system writes or reads. */
+export const V45_RETIRED_MILITARY_FIELDS = [
+    'airdrop_allocation',
+    'convoy_decision_history',
+    'front_pressure',
+    'front_segments',
+    'general_supply_reserve',
+    'heavy_munitions_reserve',
+    'pending_convoy_decisions',
+    'political_leaders',
+    'siege_turn_counters',
+    'smuggling_allocation',
+    'smuggling_routes',
+] as const;
+/** v45: retired meta fields. */
+export const V45_RETIRED_META_FIELDS = [
+    'peace_scheduled_referendum_turn',
+    'peace_scheduled_war_start_turn',
+    'supply_reserves_enabled',
+] as const;
+/** v45: retired political fields. */
+export const V45_RETIRED_POLITICAL_FIELDS = ['enclaves'] as const;
+
+registerMigration({
+    version: 45,
+    description: 'THE RETIRED-FIELD SWEEP (rulings §134.2a, §151). Deletes the retired optional fields from an old '
+        + 'save: military siege_turn_counters, general_supply_reserve, heavy_munitions_reserve, airdrop_allocation, '
+        + 'smuggling_allocation, smuggling_routes (the supply-reserve economy, Fable consult 6), '
+        + 'pending_convoy_decisions and convoy_decision_history (F1i convoys), political_leaders (B5-9a), '
+        + 'front_segments and front_pressure (SD2: empty on every campaign turn, so no reader ever saw a record); '
+        + 'meta supply_reserves_enabled and peace_scheduled_*; political enclaves (F1i-1/2). Refuses a save still in '
+        + 'the retired peace phase (S2): every game starts in April 1992 at war, and no 1.0 pipeline runs a peace turn. '
+        + 'Idempotent. Sensitive: no.',
+    migrate: (state) => {
+        const meta = asRecord(state.meta);
+        if (meta && meta.phase === 'peace') {
+            throw new Error('Save migration v45: this save is in the retired peace phase (Phase 0); '
+                + 'it cannot be loaded. Every 1.0 game starts in April 1992 at war.');
+        }
+        if (meta) for (const key of V45_RETIRED_META_FIELDS) delete meta[key];
+        const mil = asRecord(state.military);
+        if (mil) for (const key of V45_RETIRED_MILITARY_FIELDS) delete mil[key];
+        const pol = asRecord(state.political);
+        if (pol) for (const key of V45_RETIRED_POLITICAL_FIELDS) delete pol[key];
+    },
+});

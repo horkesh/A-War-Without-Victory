@@ -304,7 +304,7 @@ describe('patron_supply_cut: save migration v44 (runs after §6 E3a2 v43)', () =
 
     it('gives pending defiance answers their cut, rewrites the old carriers, drops pre-panel receipts', () => {
         const migrated = deserializeState(v43Save());
-        expect(migrated.schema_version).toBe(44);
+        expect(migrated.schema_version).toBe(45); // v44, then v45 (THE RETIRED-FIELD SWEEP)
         const byId = (id: string) => migrated.military.pending_event_decisions!.find((d) => d.event_id === id)!;
         const ceasefire = byId('zagreb_orders_hrhb_ceasefire');
         expect(ceasefire.response_options[0]!.effects).toEqual([]);
@@ -328,7 +328,7 @@ describe('patron_supply_cut: save migration v44 (runs after §6 E3a2 v43)', () =
         const once = serializeState(migrated);
         const again = JSON.parse(once) as GameState;
         again.schema_version = 43;
-        expect(applyMigrations(again)).toBe(1);
+        expect(applyMigrations(again)).toBe(2); // v44 and v45
         expect(serializeState(again)).toBe(once);
     });
 

@@ -345,7 +345,7 @@ export function extractWarData(
     osidAreas?: { totalArea: number; areas: Record<string, number> }
 ): WarDataSnapshot {
     const turn = gameState.meta.turn;
-    const phase = gameState.meta.phase ?? 'peace';
+    const phase: string = gameState.meta.phase ?? 'war'; // S2 (schema 45): no state is in the peace phase; its view is dead code (follow-up)
 
     // --- Own forces ---
     const ownForces = extractOwnForces(gameState, playerFaction);

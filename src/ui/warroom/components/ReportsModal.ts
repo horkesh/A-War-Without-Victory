@@ -464,7 +464,7 @@ export class ReportsModal {
      * war phases (Peace/War phase) show operational intelligence briefs.
      */
     render(): HTMLElement {
-        const phase = this.gameState.meta.phase ?? 'peace';
+        const phase: string = this.gameState.meta.phase ?? 'war'; // S2 (schema 45): no state is in the peace phase; its view is dead code (follow-up)
         if (phase === 'peace') return this.renderPhase0();
         return this.renderWarPhase();
     }

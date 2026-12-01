@@ -20,7 +20,7 @@ function minimalPeaceState(): GameState {
   meta: {
             turn: 10,
             seed: 'fe-gate-i',
-            phase: 'peace',
+            phase: 'peace' as never,
             referendum_held: true,
             referendum_turn: 6,
             war_start_turn: 10

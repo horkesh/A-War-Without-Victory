@@ -50,7 +50,7 @@ function minimalPhase0State(): GameState {
   meta: {
             turn: 5,
             seed: 'phase0-fixture',
-            phase: 'peace',
+            phase: 'peace' as never,
             referendum_held: false,
             referendum_turn: null,
             war_start_turn: null

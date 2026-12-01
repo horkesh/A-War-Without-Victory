@@ -199,7 +199,7 @@ export class NewspaperModal {
         const previousTurn = Math.max(0, turn - 1);
 
         // Phase gate: war phases use delta-based TurnEvents instead of Phase 0 events
-        const phase = this.gameState.meta.phase ?? 'peace';
+        const phase: string = this.gameState.meta.phase ?? 'war'; // S2 (schema 45): no state is in the peace phase; its view is dead code (follow-up)
         if (phase !== 'peace' && !this.options.startBrief) {
             return this.generateWarContent();
         }
@@ -345,7 +345,7 @@ export class NewspaperModal {
         newspaper.appendChild(columns);
 
         // World briefs sidebar — war phases only
-        const phase = this.gameState.meta.phase ?? 'peace';
+        const phase: string = this.gameState.meta.phase ?? 'war'; // S2 (schema 45): no state is in the peace phase; its view is dead code (follow-up)
         if (phase !== 'peace') {
             const briefs = this.getWorldBriefs(this.gameState.meta.turn);
             if (briefs.length > 0) {

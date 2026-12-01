@@ -423,7 +423,7 @@ describe('§6 E4: save migration v42', () => {
         const again = JSON.parse(once) as GameState;
         again.schema_version = 41;
         // v42, (§6 E3a2) v43 and the patron-defiance panel's v44 re-run; each is idempotent.
-        expect(applyMigrations(again)).toBe(3);
+        expect(applyMigrations(again)).toBe(4); // v42, v43, v44 and v45 (THE RETIRED-FIELD SWEEP)
         expect(serializeState(again)).toBe(once);
     });
 

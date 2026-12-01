@@ -92,7 +92,7 @@ describe('advanceSectorOffensives', () => {
         // the defender is untouched and the old reserve value is not spent.
         expect(state.military.formations['rbih-brig-1'].dig_in_progress).toBeUndefined();
         expect(state.military.formations['rbih-brig-1'].cohesion).toBe(70);
-        expect(state.military.heavy_munitions_reserve?.RS).toBe(5);
+        expect((state.military as Record<string, any>).heavy_munitions_reserve?.RS).toBe(5);
     });
 
     it('all-out tempo applies extra execution cohesion cost each turn', () => {

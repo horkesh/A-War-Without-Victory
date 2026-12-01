@@ -58,7 +58,6 @@ The following table lists every `name:` literal from early_war_phases.ts, war_ph
 | War - Start of Turn | `evaluate-events` | Indirect | war_phases.ts:292 |
 | War - Start of Turn | `enforce-oct1995-ceasefire` | Indirect | war_phases.ts (2026-11-14, council fix 3): October 1995 ceasefire stand-down and stance hold; inert unless accepted |
 | War - Operational Setup | `compute-dimension-bases` | No | war_phases.ts:305; the mid-turn point of the three base recomputes (Systems Manual §7.10.3) |
-| War - Operational Setup | `sync-front-segments` | No | war_phases.ts:315 |
 | War - Operational Setup | `normalize-front-posture` | No | war_phases.ts:327 |
 | War - Operational Setup | `expand-region-posture` | No | war_phases.ts:333 |
 | War - Operational Setup | `update-formation-fatigue` | No | war_phases.ts:343 |

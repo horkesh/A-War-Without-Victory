@@ -29,8 +29,8 @@ test('syncFrontSegments is deterministic and persists inactive segments', () => 
     // Turn 1: create + activate
     const derived1 = computeFrontEdges(state, edges);
     syncFrontSegments(state, derived1);
-    expect(state.military.front_segments['s1__s2']).toBeTruthy();
-    expect(state.military.front_segments['s1__s2']).toEqual({
+    expect(state.military.front_segments!['s1__s2']).toBeTruthy();
+    expect(state.military.front_segments!['s1__s2']).toEqual({
         edge_id: 's1__s2',
         active: true,
         created_turn: 1,
@@ -46,13 +46,13 @@ test('syncFrontSegments is deterministic and persists inactive segments', () => 
     state.meta.turn = 2;
     const derived2 = computeFrontEdges(state, edges);
     syncFrontSegments(state, derived2);
-    expect(state.military.front_segments['s1__s2'].since_turn).toBe(1);
-    expect(state.military.front_segments['s1__s2'].last_active_turn).toBe(2);
-    expect(state.military.front_segments['s1__s2'].active).toBe(true);
-    expect(state.military.front_segments['s1__s2'].active_streak).toBe(2);
-    expect(state.military.front_segments['s1__s2'].max_active_streak).toBe(2);
-    expect(state.military.front_segments['s1__s2'].friction).toBe(2);
-    expect(state.military.front_segments['s1__s2'].max_friction).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].since_turn).toBe(1);
+    expect(state.military.front_segments!['s1__s2'].last_active_turn).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].active).toBe(true);
+    expect(state.military.front_segments!['s1__s2'].active_streak).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].max_active_streak).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].friction).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].max_friction).toBe(2);
 
     // Turn 3: change control so edge is not part of derived fronts (neutral side -> dropped)
     state.meta.turn = 3;
@@ -60,22 +60,22 @@ test('syncFrontSegments is deterministic and persists inactive segments', () => 
     const derived3 = computeFrontEdges(state, edges);
     expect(derived3.length).toBe(0);
     syncFrontSegments(state, derived3);
-    expect(state.military.front_segments['s1__s2'].active).toBe(false);
-    expect(state.military.front_segments['s1__s2'].last_active_turn).toBe(2);
-    expect(state.military.front_segments['s1__s2'].active_streak).toBe(0);
-    expect(state.military.front_segments['s1__s2'].max_active_streak).toBe(2);
-    expect(state.military.front_segments['s1__s2'].friction).toBe(1);
-    expect(state.military.front_segments['s1__s2'].max_friction).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].active).toBe(false);
+    expect(state.military.front_segments!['s1__s2'].last_active_turn).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].active_streak).toBe(0);
+    expect(state.military.front_segments!['s1__s2'].max_active_streak).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].friction).toBe(1);
+    expect(state.military.front_segments!['s1__s2'].max_friction).toBe(2);
 
     // Turn 4: reactivate => active_streak resets, max retained
     state.meta.turn = 4;
     state.factions[1].areasOfResponsibility = ['s2']; // s2 becomes controlled again
     const derived4 = computeFrontEdges(state, edges);
     syncFrontSegments(state, derived4);
-    expect(state.military.front_segments['s1__s2'].active).toBe(true);
-    expect(state.military.front_segments['s1__s2'].active_streak).toBe(1);
-    expect(state.military.front_segments['s1__s2'].max_active_streak).toBe(2);
-    expect(state.military.front_segments['s1__s2'].friction).toBe(2);
-    expect(state.military.front_segments['s1__s2'].max_friction).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].active).toBe(true);
+    expect(state.military.front_segments!['s1__s2'].active_streak).toBe(1);
+    expect(state.military.front_segments!['s1__s2'].max_active_streak).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].friction).toBe(2);
+    expect(state.military.front_segments!['s1__s2'].max_friction).toBe(2);
 });
 

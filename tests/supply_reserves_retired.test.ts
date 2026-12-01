@@ -59,32 +59,30 @@ function makeOldReserveSave(): GameState {
 }
 
 describe('supply-reserve economy retired (Fable consult 6)', () => {
-    it('an old save carrying every reserve field still loads, with the fields intact', () => {
+    it('an old save carrying every reserve field still loads, and migration v45 deletes them (schema 45)', () => {
         const old = makeOldReserveSave();
         const loaded = deserializeState(serializeState(old));
 
-        expect(loaded.meta.supply_reserves_enabled).toBe(true);
-        expect(loaded.military.general_supply_reserve).toEqual({ HRHB: 70, RBiH: 45, RS: 90 });
-        expect(loaded.military.heavy_munitions_reserve).toEqual({ HRHB: 50, RBiH: 15, RS: 100 });
-        expect(loaded.military.smuggling_routes).toEqual(old.military.smuggling_routes);
-        expect(loaded.military.airdrop_allocation).toEqual({ gorazde: 1.5, srebrenica: 0.5 });
-        expect(loaded.military.smuggling_allocation).toEqual({ gorazde: { type: 'ammo', amount: 0.2 } });
+        expect('supply_reserves_enabled' in loaded.meta).toBe(false);
+        for (const key of ['general_supply_reserve', 'heavy_munitions_reserve', 'smuggling_routes', 'airdrop_allocation', 'smuggling_allocation']) {
+            expect(key in loaded.military).toBe(false);
+        }
     });
 
     it('a save without any reserve field loads too (the fields are optional)', () => {
         const old = makeOldReserveSave();
         delete (old.meta as { supply_reserves_enabled?: boolean }).supply_reserves_enabled;
-        delete old.military.general_supply_reserve;
-        delete old.military.heavy_munitions_reserve;
-        delete old.military.smuggling_routes;
-        delete old.military.airdrop_allocation;
-        delete old.military.smuggling_allocation;
+        delete (old.military as Record<string, any>).general_supply_reserve;
+        delete (old.military as Record<string, any>).heavy_munitions_reserve;
+        delete (old.military as Record<string, any>).smuggling_routes;
+        delete (old.military as Record<string, any>).airdrop_allocation;
+        delete (old.military as Record<string, any>).smuggling_allocation;
 
         const loaded = deserializeState(serializeState(old));
 
-        expect(loaded.meta.supply_reserves_enabled).toBeUndefined();
-        expect(loaded.military.general_supply_reserve).toBeUndefined();
-        expect(loaded.military.smuggling_routes).toBeUndefined();
+        expect((loaded.meta as Record<string, any>).supply_reserves_enabled).toBeUndefined();
+        expect((loaded.military as Record<string, any>).general_supply_reserve).toBeUndefined();
+        expect((loaded.military as Record<string, any>).smuggling_routes).toBeUndefined();
     });
 
     it('the retired steps are absent from the war-phase step list', () => {

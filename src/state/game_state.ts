@@ -42,8 +42,10 @@ import type { CommanderState } from '../sim/combat/commander/commander_state.js'
 // v40 retired the September 1991 peace start (#773), §6 E2 took 41, §6 E4 took 42 (#797:
 // patron_pressure -> patron_support in pending decisions), §6 E3a2 took 43 (#815: plan_answer on
 // pending peace-plan decisions; their standing and refusal patron effects stripped) and the
-// patron-defiance panel took 44 (#812: patron_supply_cut in pending decisions; legacy receipts dropped).
-export const CURRENT_SCHEMA_VERSION = 44 as const;
+// patron-defiance panel took 44 (#812: patron_supply_cut in pending decisions; legacy receipts dropped)
+// and THE RETIRED-FIELD SWEEP took 45 (rulings §134.2a, §151: retired optional fields deleted from old
+// saves, SD2's front_segments / front_pressure no longer written, a peace-phase save refused).
+export const CURRENT_SCHEMA_VERSION = 45 as const;
 
 // --- ID types (canonical) ---
 export type FactionId = string;
@@ -1308,10 +1310,10 @@ export interface SettlementHoldoutState {
 }
 
 /**
- * Canonical phase names (game phase, not turn sub-phase).
- * Phase 0 = Pre-War; Peace phase = Early War (Phase_Specifications_v0_3_0, Phase_0/Phase_I specs). // legacy-phase-term-ok
+ * Canonical phase names (game phase, not turn sub-phase). Every game starts in April 1992 at war;
+ * the in-sim peace phase is retired (S2, rulings §134.2a; save migration v45 refuses a peace-phase save).
  */
-export type PhaseName = 'peace' | 'war';
+export type PhaseName = 'war';
 
 export interface FormationAssignment {
     kind: 'region' | 'edge' | 'sector';
@@ -1635,39 +1637,6 @@ export interface InternationalVisibilityPressure {
     last_major_shift: number | null; // turn index
 }
 
-/** Retired smuggling-route record (moved from the deleted smuggling_routes.ts, 2026-11-17).
- * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
- * @persistence compatibility-only */
-export interface SmugglingRouteState {
-    id: string;
-    /** Capacity [0-100]. */
-    capacity: number;
-    /** Whether the route was disrupted that turn. */
-    disrupted: boolean;
-    /** Cumulative turns the route had been active. */
-    active_turns: number;
-}
-
-/** Retired F1i 2026-11-16: humanitarian convoys are not modelled in 1.0; kept optional so old saves load; nothing writes it. */
-export interface PendingConvoyDecision {
-    id: string;
-    target_enclave: string;
-    route_faction: FactionId;
-    supply_amount: number;
-    decision?: 'allow' | 'block' | 'divert';
-}
-
-/** Retired F1i 2026-11-16: humanitarian convoys are not modelled in 1.0; kept optional so old saves load; nothing writes it. */
-export interface ConvoyDecisionRecord {
-    id: string;
-    turn: number;
-    target_enclave: string;
-    route_faction: FactionId;
-    target_faction: FactionId;
-    supply_amount: number;
-    decision: 'allow' | 'block' | 'divert';
-    decided_by: 'player' | 'bot';
-}
 
 /** Paramilitary deployment request awaiting player authorization. */
 export interface ParamilitaryRequest {
@@ -2481,10 +2450,6 @@ export interface StateMeta {
     referendum_turn?: number | null;
     /** Phase 0: Turn when war starts (referendum_turn + 4). Peace phase entered only at this turn. */
     war_start_turn?: number | null;
-    /** Phase 0: Optional scheduled referendum turn for deterministic historical starts when referendum is not held at turn 0. */
-    peace_scheduled_referendum_turn?: number | null;
-    /** Phase 0: Optional scheduled war-start turn override used with scheduled referendum starts. */
-    peace_scheduled_war_start_turn?: number | null;
     /** Phase 0: First turn when referendum became eligible (both RS and HRHB declared). */
     referendum_eligible_turn?: number | null;
     /** Phase 0: Deadline turn for referendum; if reached without referendum → non-war terminal. */
@@ -2539,10 +2504,6 @@ export interface StateMeta {
      * factual initial-control corrections.
      */
     avoided_osids_by_faction?: Record<string, string[]>;
-    /** Former supply-reserve economy switch.
-     * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
-     * @persistence compatibility-only */
-    supply_reserves_enabled?: boolean;
     /**
      * When true, gates offensive-operation launch eligibility on the RBiH arms
      * embargo phase (`EMBARGO_PHASE_CAPS`), independent of the retired supply-reserve economy
@@ -2762,21 +2723,6 @@ export interface LegitimacyState {
     last_control_change_turn: number | null;
 }
 
-export interface EnclaveState {
-    id: string;
-    faction_id: FactionId;
-    settlement_ids: SettlementId[];
-    integrity: number; // 0..1
-    components: {
-        supply: number;
-        authority: number;
-        population: number;
-        connectivity: number;
-    };
-    humanitarian_pressure: number; // 0..1
-    siege_duration: number; // turns
-    collapsed: boolean;
-}
 
 export type SarajevoSiegeStatus = 'OPEN' | 'PARTIAL' | 'BESIEGED';
 
@@ -3238,10 +3184,15 @@ export interface MilitaryState {
 formations: Record<FormationId, FormationState>;
 /** Stable lifecycle directive receipts (directive id -> firing turn). Optional for legacy saves. @persistence optional-persisted */
 formation_lifecycle_events_fired?: Record<string, number>;
-front_segments: Record<string, FrontSegmentState>;
+/** Legacy SID-edge front segments. SD2 (rulings §151): dormant. A campaign never holds it (legacy
+ * `computeFrontEdges` finds no edge on any turn; save migration v45 deletes it). Kept optional only for the
+ * dormant legacy readers and their unit tests (LEGACY-FRONT-EDGE-READERS retires them). @persistence retired */
+front_segments?: Record<string, FrontSegmentState>;
 front_posture: Record<FactionId, FrontPostureState>;
 front_posture_regions: Record<FactionId, FrontRegionPostureState>;
-front_pressure: Record<string, FrontPressureState>;
+/** Legacy edge pressure, written only for an active legacy segment. SD2 (rulings §151): dormant, as
+ * `front_segments`. @persistence retired */
+front_pressure?: Record<string, FrontPressureState>;
 /** Municipality-level militia pools. Key: MunicipalityId (legacy) or "mun_id:faction" (composite). Plan: militia_and_brigade_formation_system. */
 militia_pools: Record<string, MilitiaPoolState>;
 /** Faction-level strategic manpower reserve. Excess pool.available from rear municipalities flows here;
@@ -3277,22 +3228,10 @@ army_clash_state?: import('./army_clash_types.js').ArmyClashState;
 war_militia_strength?: Record<MunicipalityId, Record<FactionId, number>>;
 /** JNA withdrawal and asset transfer; Peace-phase §4.6. Does not start war. */
 war_jna?: JNATransitionState;
-/** Consecutive critical-supply turns per faction:OSID. Key: `${factionId}:${osid}`.
- * Retired 2026-11-17 (§6 panel, Fable consult 6): siege counters / bombardment attrition / siege morale drain are not modelled in 1.0; kept optional so old saves load; nothing writes it.
- * @persistence compatibility-only */
-siege_turn_counters?: Record<string, number>;
-/** General supply reserves per faction [0..100].
- * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
- * @persistence compatibility-only */
-general_supply_reserve?: Record<FactionId, number>;
 /** Scenario-authored must-hold OSIDs per corps. Set once at scenario load; read by commander briefing. Key: corps_id. */
 must_hold_osids_by_corps?: Record<string, string[]>;
 /** Per-corps comms quality override loaded from scenario. Key: corps_id. */
 comms_override_by_corps?: Record<string, { before_turn: number; mode: 'radio' | 'full' }>;
-/** Heavy munitions reserves per faction [0..100].
- * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
- * @persistence compatibility-only */
-heavy_munitions_reserve?: Record<FactionId, number>;
 /** Canonical front-edge snapshot for GUI rendering and deterministic diagnostics. */
 front_edges?: FrontEdgeState[];
 /** OSID front-edge snapshot (War phase operational view) for HoI/OSID consumers. */
@@ -3390,26 +3329,10 @@ war_timeline?: import('./war_timeline.js').WarTimeline;
 named_officer_data?: import('./officer_types.js').NamedOfficer[];
 /** Named officer mutable state keyed by officer ID. */
 named_officers?: Record<string, import('./officer_types.js').NamedOfficerState>;
-/** Humanitarian airdrop split by enclave id.
- * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
- * @persistence compatibility-only */
-airdrop_allocation?: Record<string, number>;
-/** Retired F1i 2026-11-16: humanitarian convoys are not modelled in 1.0; kept optional so old saves load; nothing writes it. */
-pending_convoy_decisions?: PendingConvoyDecision[];
-/** Retired F1i 2026-11-16: humanitarian convoys are not modelled in 1.0; kept optional so old saves load; nothing writes it. */
-convoy_decision_history?: ConvoyDecisionRecord[];
-/** Smuggling split by enclave id.
- * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
- * @persistence compatibility-only */
-smuggling_allocation?: Record<string, { type: 'ammo' | 'food'; amount: number }>;
 /** One-turn municipality-targeted local support orders for asymmetric Phase E player agency. */
 municipality_support_orders?: Partial<Record<FactionId, MunicipalitySupportOrder>>;
 /** One-time Sarajevo tunnel unlock. */
 sarajevo_tunnel_operational?: boolean;
-/** Smuggling route capacity and disruption state per route id.
- * Retired 2026-11-17 (Fable consult 6): the supply-reserve economy is not modelled in 1.0; kept optional so old saves load; no new game creates it.
- * @persistence compatibility-only */
-smuggling_routes?: SmugglingRouteState[];
 /** Sector ids with OPSEC active. */
 opsec_sectors?: string[];
 /** Tracks which operation names have been used (name → turn used). Sequential consumption, no repeats. */
@@ -3817,8 +3740,6 @@ settlements?: Record<SettlementId, SettlementState>;
 international_visibility_pressure?: InternationalVisibilityPressure;
 /** Active IVP threshold consequences. */
 ivp_consequences_active?: string[];
-/** System 5: Enclave integrity tracking. */
-enclaves?: EnclaveState[];
 /** System 6: Sarajevo exception state. */
 sarajevo_state?: SarajevoState;
 /** Turn (inclusive) until which municipality cannot flip control; keyed by MunicipalityId. */

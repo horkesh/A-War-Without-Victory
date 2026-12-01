@@ -102,7 +102,7 @@ test('accumulateFrontPressure applies 50% penalty when one side locally unsuppli
     expect(stats.edges_with_any_unsupplied_side).toBe(1);
     expect(stats.pressure_deltas).toEqual({ b__c: 3 });
     expect(stats.local_supply).toEqual({ b__c: { side_a_supplied: true, side_b_supplied: false } });
-    expect(state.military.front_pressure['b__c'].value).toBe(3);
+    expect(state.military.front_pressure!['b__c'].value).toBe(3);
 });
 
 test('accumulateFrontPressure yields no change when both sides locally supplied', () => {
@@ -208,6 +208,6 @@ test('accumulateFrontPressure yields no change when both sides locally supplied'
     expect(stats.edges_with_any_unsupplied_side).toBe(0);
     expect(stats.pressure_deltas).toEqual({ b__c: 0 });
     expect(stats.local_supply).toEqual({ b__c: { side_a_supplied: true, side_b_supplied: true } });
-    expect(state.military.front_pressure['b__c'].value).toBe(0);
+    expect(state.military.front_pressure!['b__c'].value).toBe(0);
 });
 

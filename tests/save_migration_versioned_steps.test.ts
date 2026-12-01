@@ -74,8 +74,8 @@ describe('versioned save migration steps', () => {
     it('bumps GameState schema to the latest registered migration', () => {
         expect(CURRENT_SCHEMA_VERSION).toBe(getLatestSchemaVersion());
         // v40 retired the September 1991 peace start (#773), §6 E2 took 41, §6 E4 took 42, §6 E3a2 took 43,
-        // the patron-defiance panel took 44.
-        expect(getLatestSchemaVersion()).toBe(44);
+        // the patron-defiance panel took 44, THE RETIRED-FIELD SWEEP took 45.
+        expect(getLatestSchemaVersion()).toBe(45);
     });
 
     it('materializes legacy defaults through versioned registry steps', () => {
@@ -91,7 +91,8 @@ describe('versioned save migration steps', () => {
         expect(state.factions[0].negotiation.capital).toBe(0);
         expect(state.military.theatres).toEqual({});
         expect(state.military.assignable_front_segments).toEqual([]);
-        expect(state.military.front_segments.fs1.active_streak).toBe(0);
+        // v5 defaulted the legacy segment's streak; v45 (SD2, THE RETIRED-FIELD SWEEP) deletes the map.
+        expect(state.military.front_segments).toBeUndefined();
         expect(state.military.formations.brigade_1.kind).toBe('brigade');
         expect(state.military.formations.brigade_1.force_label).toBe('ARBiH');
         expect(state.military.militia_pools['mun1:ARBiH'].faction).toBe('RBiH');
@@ -119,8 +120,8 @@ describe('versioned save migration steps', () => {
         expect(state.military.recruitment_modifiers).toEqual([]);
         expect(state.military.equipment_quality_modifiers).toEqual([]);
         expect(state.military.cost_ledger_annotations).toEqual([]);
-        expect(state.military.pending_convoy_decisions).toEqual([]);
-        expect(state.military.convoy_decision_history).toEqual([]);
+        expect('pending_convoy_decisions' in state.military).toBe(false); // v27 creates, v45 deletes
+        expect('convoy_decision_history' in state.military).toBe(false);
         expect(state.military.pending_reserve_requests).toEqual([]);
         expect(state.military.reserve_request_history).toEqual([]);
         expect(state.military.triggered_operations_accepted).toEqual({});
@@ -594,8 +595,8 @@ describe('versioned save migration steps', () => {
         applyMigrations(state);
 
         expect(state.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect(state.military.pending_convoy_decisions).toEqual([]);
-        expect(state.military.convoy_decision_history).toEqual([]);
+        expect('pending_convoy_decisions' in state.military).toBe(false); // v27 creates, v45 deletes
+        expect('convoy_decision_history' in state.military).toBe(false);
     });
 
     it('preserves existing v27 convoy decision order and contents for v26 saves', () => {
@@ -619,14 +620,9 @@ describe('versioned save migration steps', () => {
         applyMigrations(state);
 
         expect(state.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect(state.military.pending_convoy_decisions).toEqual([
-            { id: 'convoy:8:ENCL_a:RS', target_enclave: 'ENCL_a', route_faction: 'RS', supply_amount: 0.5, decision: 'allow' },
-            { id: 'convoy:9:ENCL_b:HRHB', target_enclave: 'ENCL_b', route_faction: 'HRHB', supply_amount: 0.4 },
-        ]);
-        expect(state.military.convoy_decision_history).toEqual([
-            { id: 'convoy:7:ENCL_c:RS', turn: 7, target_enclave: 'ENCL_c', route_faction: 'RS', target_faction: 'RBiH', supply_amount: 0.3, decision: 'block', decided_by: 'bot' },
-            { id: 'convoy:8:ENCL_d:HRHB', turn: 8, target_enclave: 'ENCL_d', route_faction: 'HRHB', target_faction: 'RBiH', supply_amount: 0.6, decision: 'divert', decided_by: 'player' },
-        ]);
+        // v45 (THE RETIRED-FIELD SWEEP) deletes the convoy queues v27 materialized.
+        expect('pending_convoy_decisions' in state.military).toBe(false);
+        expect('convoy_decision_history' in state.military).toBe(false);
     });
 
     it('materializes v28 reserve request queues for v27 saves', () => {

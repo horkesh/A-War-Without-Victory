@@ -13,8 +13,6 @@ const baseState: GameState = {
         referendum_held: false,
         referendum_turn: null,
         war_start_turn: null,
-        peace_scheduled_referendum_turn: null,
-        peace_scheduled_war_start_turn: null,
         referendum_eligible_turn: null,
         referendum_deadline_turn: null,
         game_over: false,
@@ -42,10 +40,8 @@ const baseState: GameState = {
     ],
     military: {
         formations: {},
-        front_segments: {},
         front_posture: {},
         front_posture_regions: {},
-        front_pressure: {},
         corps_front_sectors: {},
         sector_intel: {},
         militia_pools: {},
@@ -69,8 +65,6 @@ const baseState: GameState = {
         recruitment_modifiers: [],
         equipment_quality_modifiers: [],
         cost_ledger_annotations: [],
-        pending_convoy_decisions: [],
-        convoy_decision_history: [],
         pending_reserve_requests: [],
         reserve_request_history: [],
         triggered_operations_accepted: {},
@@ -298,22 +292,8 @@ describe('state serialization contracts', () => {
         original.military.front_edges = [
             { edge_id: 'edge_1', a: 'op:tuzla:centar', b: 'op:bijeljina:center', side_a: 'RBiH', side_b: 'RS' },
         ];
-        original.military.front_pressure = {
-            edge_1: { edge_id: 'edge_1', value: 0.9, max_abs: 1, last_updated_turn: 12 },
-        } as any;
-        original.military.front_segments = {
-            edge_1: {
-                edge_id: 'edge_1',
-                friction: 1,
-                max_friction: 1,
-                active: true,
-                active_streak: 0,
-                max_active_streak: 0,
-                created_turn: 0,
-                since_turn: 0,
-                last_active_turn: 12,
-            },
-        } as any;
+        // SD2 (schema 45, rulings §151): no campaign state holds the legacy front_segments / front_pressure
+        // maps, and save migration v45 drops them on every write, so this desktop-shaped state carries neither.
         original.military.casualty_ledger = {};
         original.military.militia_garrison = {};
         original.military.brigade_movement_state = {};
@@ -393,7 +373,7 @@ describe('state serialization contracts', () => {
 
         expect(hydrated.military.last_briefing).toEqual(original.military.last_briefing);
         expect(hydrated.meta.proposal_decision_history).toEqual(original.meta.proposal_decision_history);
-        expect(hydrated.military.front_segments).toEqual(original.military.front_segments);
+        expect(hydrated.military.front_segments).toBeUndefined(); // SD2: v45 drops a legacy segment map on every write
         expect(hydratedSitrep).toEqual(expectedSitrep);
         expect(serializeState(hydrated)).toBe(payload);
     });

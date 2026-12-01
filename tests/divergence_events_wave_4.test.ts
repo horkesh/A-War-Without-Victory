@@ -153,7 +153,7 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-4: 6 surviving Ring-1 divergenc
         applyEventEffects(fires, effectsOf(def));
         expect(fires.military.equipment_quality_modifiers?.some(m => m.faction === 'RS' && m.multiplier === 1.04)).toBe(true);
         // The former RS supply +15 was retired 2026-11-17 (supply is connection, not stock): the reserve is untouched.
-        expect((fires.military.general_supply_reserve as any).RS).toBe(70);
+        expect(((fires.military as Record<string, any>).general_supply_reserve as any).RS).toBe(70);
     });
 
     // ── 5. csq_international_tribunal_observation ──────────────────────────

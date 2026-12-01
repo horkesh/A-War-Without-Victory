@@ -44,7 +44,7 @@ function minimalPhaseIIState(controllers: Record<string, string> = { S1: 'RBiH',
 
 test('evaluateDisplacementTriggers: peace returns empty deltas', () => {
     const state = minimalPhaseIIState() as GameState;
-    state.meta!.phase = 'peace';
+    state.meta!.phase = 'peace' as never;
     const edges: EdgeRecord[] = [{ a: 'S1', b: 'S2' }];
     const { deltas, report } = evaluateDisplacementTriggers(state, edges);
     expect(Object.keys(deltas)).toEqual([]);

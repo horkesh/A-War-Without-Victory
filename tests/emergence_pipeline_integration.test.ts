@@ -57,7 +57,7 @@ test('Pipeline: current emergence steps run in the canonical order', async () =>
 
 test('Pipeline: peace phase is rejected by war pipeline', async () => {
     const state = minimalPhaseIIState();
-    state.meta.phase = 'peace';
+    state.meta.phase = 'peace' as never;
     const edges = [{ a: 'S1', b: 'S2' }];
     await assert.rejects(
         () => runTurn(state, { seed: 'test', settlementEdges: edges }),
