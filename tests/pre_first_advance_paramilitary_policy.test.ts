@@ -228,7 +228,7 @@ describe('pre-first-Advance RBiH paramilitary policy', () => {
   // ('wrong turn' left this table with §6 design T, D3: a birth identity card that outlives t0 while its
   // card is unfired stays answerable, so meta.turn 1 is no longer a rejection; s6_opening_timing_lane.test.ts.)
   it.each([
-    ['wrong phase', (state: GameState) => { state.meta.phase = 'peace' as never; }],
+    // ('wrong phase' left this table with THE SWEEP, schema 45: a peace-phase state can no longer be serialized or loaded.)
     ['wrong player', (state: GameState) => { state.meta.player_faction = 'RS'; }],
     ['headless auto-control', (state: GameState) => { state.meta.headless_scenario_auto_control = true; }],
     ['already enabled', (state: GameState) => { state.military.enabled_event_ids.push(POLICY_EVENT_ID); }],
@@ -283,7 +283,7 @@ describe('pre-first-Advance RBiH paramilitary policy', () => {
 
   it.each([
     ['later opening turn', (state: GameState) => { state.meta.turn = 1; }],
-    ['wrong phase', (state: GameState) => { state.meta.phase = 'peace' as never; }],
+    // ('wrong phase' left this table with THE SWEEP, schema 45: a peace-phase state can no longer be serialized or loaded.)
     ['wrong player', (state: GameState) => { state.meta.player_faction = 'RS'; }],
     ['undefined headless marker', (state: GameState) => { delete state.meta.headless_scenario_auto_control; }],
     ['headless marker', (state: GameState) => { state.meta.headless_scenario_auto_control = true; }],

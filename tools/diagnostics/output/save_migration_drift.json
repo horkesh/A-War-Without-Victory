@@ -1,7 +1,7 @@
 {
   "generated_by": "tools/diagnostics/save_migration_drift_audit.cjs",
-  "latest_schema_version": 44,
-  "registered_migration_count": 44,
+  "latest_schema_version": 45,
+  "registered_migration_count": 45,
   "strict_required_field_count": 79,
   "anonymous_default_count": 0,
   "fields": [],
@@ -181,6 +181,10 @@
     {
       "version": 44,
       "description": "Patron-defiance panel (2026-11-17): defying a patron carries one live material cost, the "
+    },
+    {
+      "version": 45,
+      "description": "THE RETIRED-FIELD SWEEP (rulings §134.2a, §151). Deletes the retired optional fields from an old "
     }
   ],
   "required_fields": [

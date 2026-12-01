@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EdgeRecord } from '../src/map/settlements.js';
-import { runTurn } from '../src/sim/turn_pipeline.js';
+import { runNamedPhase, runTurn, type TurnContext } from '../src/sim/turn_pipeline.js';
+import { missingSettlementEdges } from '../src/sim/turn_pipeline_types.js';
 import type { GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
 
@@ -37,11 +38,16 @@ function minimalWarState(seed = 'pipeline-skip-diagnostics'): GameState {
 
 describe('phase pipeline skip diagnostics', () => {
     it('records a missing prerequisite skip in the turn report', async () => {
-        const { report } = await runTurn(minimalWarState(), { seed: 'missing-edges' });
+        // The last war step with a skipIf (sync-front-segments) retired with SD2 (schema 45, rulings §151);
+        // the plumbing is proved on a synthetic step.
+        let ran = false;
+        const context = { state: minimalWarState(), input: { seed: 'missing-edges' }, report: { phases: [] } } as unknown as TurnContext;
+        await runNamedPhase(context, { name: 'synthetic-needs-edges', skipIf: [missingSettlementEdges], run: () => { ran = true; } }, 'war');
 
-        expect((report as any).phase_skip_diagnostics).toContainEqual({
+        expect(ran).toBe(false);
+        expect((context.report as any).phase_skip_diagnostics).toContainEqual({
             phase: 'war',
-            step: 'sync-front-segments',
+            step: 'synthetic-needs-edges',
             skip_reason: 'missing_settlement_edges',
         });
     });

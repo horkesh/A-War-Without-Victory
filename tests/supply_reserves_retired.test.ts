@@ -59,16 +59,14 @@ function makeOldReserveSave(): GameState {
 }
 
 describe('supply-reserve economy retired (Fable consult 6)', () => {
-    it('an old save carrying every reserve field still loads, with the fields intact', () => {
+    it('an old save carrying every reserve field still loads, and migration v45 deletes them (schema 45)', () => {
         const old = makeOldReserveSave();
         const loaded = deserializeState(serializeState(old));
 
-        expect((loaded.meta as Record<string, any>).supply_reserves_enabled).toBe(true);
-        expect((loaded.military as Record<string, any>).general_supply_reserve).toEqual({ HRHB: 70, RBiH: 45, RS: 90 });
-        expect((loaded.military as Record<string, any>).heavy_munitions_reserve).toEqual({ HRHB: 50, RBiH: 15, RS: 100 });
-        expect((loaded.military as Record<string, any>).smuggling_routes).toEqual((old.military as Record<string, any>).smuggling_routes);
-        expect((loaded.military as Record<string, any>).airdrop_allocation).toEqual({ gorazde: 1.5, srebrenica: 0.5 });
-        expect((loaded.military as Record<string, any>).smuggling_allocation).toEqual({ gorazde: { type: 'ammo', amount: 0.2 } });
+        expect('supply_reserves_enabled' in loaded.meta).toBe(false);
+        for (const key of ['general_supply_reserve', 'heavy_munitions_reserve', 'smuggling_routes', 'airdrop_allocation', 'smuggling_allocation']) {
+            expect(key in loaded.military).toBe(false);
+        }
     });
 
     it('a save without any reserve field loads too (the fields are optional)', () => {

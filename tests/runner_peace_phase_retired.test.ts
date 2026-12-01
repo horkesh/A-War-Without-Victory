@@ -32,9 +32,12 @@ describe('S2: the scenario runner has no peace phase', () => {
         const dir = await mkdtemp(join(tmpdir(), 'awwv-peace-retired-'));
         try {
             const { state } = await loadStateFromPath(getStartupSnapshotPath(ROOT, 'apr_1992'), ROOT);
+            // Schema 45 (THE SWEEP): migration v45 refuses a peace-phase state, so the canonical serializer
+            // cannot write one; a hand-edited file is the only way to hold such a save.
+            expect(() => serializeState({ ...state, meta: { ...state.meta, phase: 'peace' as never } })).toThrow(/peace phase/);
             state.meta.phase = 'peace' as never;
             const savePath = join(dir, 'peace_save.json');
-            await writeFile(savePath, serializeState(state), 'utf8');
+            await writeFile(savePath, JSON.stringify(state), 'utf8');
             await expect(runScenario({
                 scenarioPath: join(ROOT, HIST),
                 baseDir: ROOT,
@@ -43,7 +46,7 @@ describe('S2: the scenario runner has no peace phase', () => {
                 consoleDiagnostics: false,
                 resumeFromSavePath: savePath,
                 resumeFromWeekIndex: 0,
-            })).rejects.toThrow(/Unknown phase: peace/);
+            })).rejects.toThrow(/meta.phase must be one of: war|peace phase/);
         } finally {
             await rm(dir, { recursive: true, force: true });
         }

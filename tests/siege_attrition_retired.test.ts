@@ -46,7 +46,10 @@ describe('siege counters / bombardment attrition / siege morale drain retired', 
         expect(loaded.schema_version).toBe(CURRENT_SCHEMA_VERSION);
         expect((loaded.military as Record<string, any>).siege_turn_counters).toEqual(COUNTERS);
 
+        // The canonical serializer re-runs every migration, so v45 (THE RETIRED-FIELD SWEEP) drops the
+        // retired counters from what is written.
         const serialized = serializeState(loaded);
+        expect(serialized).not.toContain('"siege_turn_counters"');
         expect(serializeState(deserializeState(serialized))).toBe(serialized);
     });
 
@@ -59,6 +62,7 @@ describe('siege counters / bombardment attrition / siege morale drain retired', 
 
         const loaded = deserializeState(JSON.stringify(raw));
         expect(loaded.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect((loaded.military as Record<string, any>).siege_turn_counters).toEqual(COUNTERS);
+        // Schema 45 (THE RETIRED-FIELD SWEEP): migration v45 deletes the retired counters.
+        expect('siege_turn_counters' in loaded.military).toBe(false);
     });
 });

@@ -344,7 +344,10 @@ describe('war-phase step ordering', () => {
         //        after every control writer; records an enclave fall's civilian outcome (A9 P0-A).
         // -1 from retiring update-enclave-integrity (2026-11-30, F1i-1/2, rulings §6, §134.2a):
         //        its only reader was its own previous political.enclaves record (behaviour-neutral, §142.4).
-        expect(stepNames.length).toBe(191);
+        // -1 from retiring sync-front-segments (2026-12-01, SD2, rulings §151, schema 45): legacy
+        //        computeFrontEdges found no edge on any campaign turn, so it only wrote an empty map.
+        expect(stepNames.length).toBe(190);
+        expect(stepNames).not.toContain('sync-front-segments');
         expect(stepNames).not.toContain('generate-player-stance-recommendations');
         expect(stepNames).not.toContain('compute-supply-reserves');
         expect(stepNames).not.toContain('update-smuggling-routes');

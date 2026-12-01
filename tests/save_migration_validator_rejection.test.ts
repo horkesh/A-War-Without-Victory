@@ -988,22 +988,19 @@ describe('save migration validator hardening', () => {
         const migrated = deserializeState(JSON.stringify(state));
 
         expect(migrated.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect((migrated.military as Record<string, any>).pending_convoy_decisions).toEqual([]);
-        expect((migrated.military as Record<string, any>).convoy_decision_history).toEqual([]);
+        // v27 materialized the queues; v45 (THE RETIRED-FIELD SWEEP) deletes them again.
+        expect('pending_convoy_decisions' in migrated.military).toBe(false);
+        expect('convoy_decision_history' in migrated.military).toBe(false);
     });
 
-    it('rejects current-version saves missing convoy decision queues', () => {
-        const missingPending = currentVersionState();
-        delete (missingPending.military as Record<string, any>).pending_convoy_decisions;
-        const missingHistory = currentVersionState();
-        delete (missingHistory.military as Record<string, any>).convoy_decision_history;
+    it('accepts current-version saves without the convoy decision queues (retired at v45)', () => {
+        const state = currentVersionState();
+        delete (state.military as Record<string, any>).pending_convoy_decisions;
+        delete (state.military as Record<string, any>).convoy_decision_history;
 
-        expect(() => deserializeState(JSON.stringify(missingPending))).toThrow(
-            /Save schema validation failed after migration[\s\S]*v27[\s\S]*military\.pending_convoy_decisions/
-        );
-        expect(() => deserializeState(JSON.stringify(missingHistory))).toThrow(
-            /Save schema validation failed after migration[\s\S]*v27[\s\S]*military\.convoy_decision_history/
-        );
+        const loaded = deserializeState(JSON.stringify(state));
+        expect('pending_convoy_decisions' in loaded.military).toBe(false);
+        expect('convoy_decision_history' in loaded.military).toBe(false);
     });
 
     it('rejects current-version saves with malformed convoy decision queues', () => {
