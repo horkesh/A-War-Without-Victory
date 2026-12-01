@@ -31,7 +31,7 @@ const KEYED_CARDS: ReadonlyArray<readonly [string, number]> = [
     ['battle_of_travnik_1993', 60], // map-gated, never fires hands-off (puticevo_2 never flips)
     ['hvo_detention_camps_1993', 63], // fired 63
     ['maglaj_enclave_blockade_1993', 65], // fired 65
-    ['battle_of_bugojno_1993', 66], // map-gated: medini RBiH from t71, fired 72
+    ['battle_of_bugojno_1993', 66], // map-gated: on main 1500e5d75 medini is RBiH from t73, fired 74 (the window's last turn; slack 0, §152)
     ['stupni_do_massacre_1993', 81], // fired 81
     ['hrhb_camp_exposure_response_1993', 76], // window opens 76, fired 77
 ];
@@ -173,7 +173,7 @@ describe('Bugojno: a capture a week or two late still shows (§141 delta sitting
         return state;
     }
 
-    it('fires hands-off at t72, its first eligible turn on main (medini RBiH from t71)', () => {
+    it('fires at t72 with medini RBiH (the s50 main f14537449, medini RBiH from t71), not with medini HRHB', () => {
         expect(triggerMatches(bugojno, bugojnoState(72, 'RBiH'), 72)).toBe(true);
         expect(triggerMatches(bugojno, bugojnoState(72, 'HRHB'), 72)).toBe(false);
     });
@@ -181,6 +181,12 @@ describe('Bugojno: a capture a week or two late still shows (§141 delta sitting
     it('fires when medini is first read RBiH one or two weeks after the t72 edge (t73, t74)', () => {
         expect(triggerMatches(bugojno, bugojnoState(73, 'RBiH'), 73)).toBe(true);
         expect(triggerMatches(bugojno, bugojnoState(74, 'RBiH'), 74)).toBe(true);
+    });
+
+    it('fires at t74 hands-off on main 1500e5d75 (medini RBiH from t73): the window\'s last turn, slack 0 (§152; the old t72 window deleted it)', () => {
+        expect(triggerMatches(bugojno, bugojnoState(74, 'RBiH'), 74)).toBe(true);
+        expect(triggerMatches(bugojno, bugojnoState(74, 'HRHB'), 74)).toBe(false);
+        expect(windowFor(bugojno, HANDS_OFF_ONSET)[1]).toBe(74);
     });
 
     it('closes after onset + 31 weeks (t75 hands-off)', () => {
