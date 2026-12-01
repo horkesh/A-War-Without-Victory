@@ -168,7 +168,6 @@ function normalizeSarajevoOverrides(raw: unknown): Scenario['sarajevo_overrides'
         'attacker_casualty_mult',
         'rbih_exhaustion_per_turn',
         'rs_exhaustion_per_turn',
-        'integrity_floor',
         // B7 lifeline tuning (#271): without these, a scenario's lifeline
         // overrides were silently dropped here so the lifeline could not be
         // configured. Only consulted when ENABLE_SARAJEVO_LIFELINE is ON.

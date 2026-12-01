@@ -34,7 +34,6 @@ export interface SarajevoSiegeOverrides {
     attacker_casualty_mult?: number;
     rbih_exhaustion_per_turn?: number;
     rs_exhaustion_per_turn?: number;
-    integrity_floor?: number;
     /**
      * B7 lifeline tuning (default-OFF; only read when ENABLE_SARAJEVO_LIFELINE).
      * Defaults preserve current behavior when the flag is OFF (throughput unread).

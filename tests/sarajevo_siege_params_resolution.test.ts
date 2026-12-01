@@ -37,7 +37,6 @@ describe('getSarajevoSiegeParams', () => {
             ['attacker_casualty_mult', 2.25],
             ['rbih_exhaustion_per_turn', 3.5],
             ['rs_exhaustion_per_turn', 2.5],
-            ['integrity_floor', 0.2],
         ] as const;
 
         for (const [field, value] of fields) {
@@ -49,13 +48,12 @@ describe('getSarajevoSiegeParams', () => {
         }
     });
 
-    it('applies all five overrides deterministically (lifeline fields keep defaults)', () => {
+    it('applies all four overrides deterministically (lifeline fields keep defaults)', () => {
         const overrides = {
             defense_bonus: 0.5,
             attacker_casualty_mult: 2.25,
             rbih_exhaustion_per_turn: 3.5,
             rs_exhaustion_per_turn: 2.5,
-            integrity_floor: 0.2,
         };
 
         // The five legacy overrides resolve verbatim; the B7 lifeline fields
