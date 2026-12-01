@@ -109,7 +109,7 @@ export class NewsTicker {
      */
     private generateWarEvents(gameState: GameState): string[] {
         const phase = gameState.meta.phase;
-        if (!phase || phase === 'peace') return [];
+        if (!phase) return [];
 
         const playerFaction = getPlayerFacingFaction(gameState.meta.player_faction);
         if (!playerFaction) return [];

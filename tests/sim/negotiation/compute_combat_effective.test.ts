@@ -41,7 +41,7 @@ function makeState(phase: 'war' | 'peace' = 'war', formations: Record<string, Fo
         meta: {
             turn: 10,
             seed: 'combat-effective-test',
-            phase,
+            phase: phase as never,
             referendum_held: true,
             referendum_turn: 6,
             war_start_turn: 10,

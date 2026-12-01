@@ -71,7 +71,7 @@ test('buildDisplacementCapacityReport: deterministic and no control flips', () =
 
 test('hooks return 1 when phase !== war', () => {
     const state = minimalPhaseIIState();
-    state.meta!.phase = 'peace';
+    state.meta!.phase = 'peace' as never;
     expect(getMunicipalityDisplacementFactor(state, 'MUN_A')).toBe(1);
     expect(getSettlementDisplacementFactor(state, 'S1')).toBe(1);
 });

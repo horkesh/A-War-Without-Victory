@@ -22,7 +22,7 @@ function minimalState(phase: 'peace' | 'war', controllers?: Record<string, strin
         meta: {
             turn: 20,
             seed: 'fe-test',
-            phase,
+            phase: phase as never,
             referendum_held: true,
             referendum_turn: 6,
             war_start_turn: 10,
@@ -50,7 +50,7 @@ function minimalState(phase: 'peace' | 'war', controllers?: Record<string, strin
 describe('front emergence and stabilization', () => {
     it('returns empty when meta.phase is peace', () => {
         const state = minimalState('war');
-        state.meta.phase = 'peace';
+        state.meta.phase = 'peace' as never;
         const edges: EdgeRecord[] = [{ a: 'S1', b: 'S2' }];
         expect(detectFronts(state, edges)).toEqual([]);
     });

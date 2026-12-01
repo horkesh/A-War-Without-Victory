@@ -32,7 +32,7 @@ describe('S2: the scenario runner has no peace phase', () => {
         const dir = await mkdtemp(join(tmpdir(), 'awwv-peace-retired-'));
         try {
             const { state } = await loadStateFromPath(getStartupSnapshotPath(ROOT, 'apr_1992'), ROOT);
-            state.meta.phase = 'peace';
+            state.meta.phase = 'peace' as never;
             const savePath = join(dir, 'peace_save.json');
             await writeFile(savePath, serializeState(state), 'utf8');
             await expect(runScenario({

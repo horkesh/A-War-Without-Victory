@@ -52,8 +52,8 @@ function legacyConvoySavePayload(): string {
     ));
     expect(raw.schema_version).toBe(26);
     expect(raw.meta.player_faction).toBe('RBiH');
-    raw.military.pending_convoy_decisions = [PENDING_CONVOY];
-    raw.military.convoy_decision_history = [FILED_CONVOY];
+    (raw.military as Record<string, any>).pending_convoy_decisions = [PENDING_CONVOY];
+    (raw.military as Record<string, any>).convoy_decision_history = [FILED_CONVOY];
     return JSON.stringify(raw);
 }
 
@@ -62,11 +62,11 @@ describe('F1i convoy save compatibility', () => {
         const loaded = deserializeState(legacyConvoySavePayload());
 
         expect(loaded.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        // The legacy rows are kept as-is (nothing rewrites or resolves them).
-        expect(loaded.military.pending_convoy_decisions).toEqual([PENDING_CONVOY]);
-        expect(loaded.military.convoy_decision_history).toEqual([FILED_CONVOY]);
-        // And the loaded save round-trips through the canonical serializer.
-        expect(deserializeState(serializeState(loaded)).military.pending_convoy_decisions).toEqual([PENDING_CONVOY]);
+        // Save migration v45 (THE RETIRED-FIELD SWEEP) deletes the legacy rows: nothing ever resolved them.
+        expect('pending_convoy_decisions' in loaded.military).toBe(false);
+        expect('convoy_decision_history' in loaded.military).toBe(false);
+        // And the loaded save round-trips through the canonical serializer without them.
+        expect(serializeState(loaded)).not.toContain('convoy_decision');
     });
 
     it('shows no convoy item in the player-visible projection, inbox, blockers, manifest or records', () => {

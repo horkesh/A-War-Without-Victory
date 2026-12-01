@@ -289,8 +289,9 @@ function computePressureSummary(state: GameState, activeEdgeIds: string[]): { hi
     const out: Array<{ edge_id: string; value: number; abs: number }> = [];
 
     for (const edge_id of activeEdgeIds) {
-        const value = Number.isInteger(pressure[edge_id]?.value) ? pressure[edge_id].value : 0;
-        out.push({ edge_id, value, abs: Math.abs(value) });
+        const value = pressure?.[edge_id]?.value;
+        const intValue = Number.isInteger(value) ? (value as number) : 0;
+        out.push({ edge_id, value: intValue, abs: Math.abs(intValue) });
     }
 
     out.sort((a, b) => {

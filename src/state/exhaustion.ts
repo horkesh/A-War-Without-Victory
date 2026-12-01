@@ -106,7 +106,7 @@ export function accumulateExhaustion(
 
     for (const edge of edgesSorted) {
         const edge_id = edge.edge_id;
-        const seg = state.military.front_segments[edge_id];
+        const seg = state.military.front_segments?.[edge_id];
         const isActive = seg && typeof seg === 'object' && seg.active === true;
         if (!isActive) continue;
 

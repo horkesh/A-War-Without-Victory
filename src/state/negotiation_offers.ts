@@ -106,7 +106,7 @@ function computeEnforceabilityMetrics(state: GameState, activeEdgeIds: string[])
     let activeCount = 0;
 
     for (const edgeId of activeEdgeIds) {
-        const seg = state.military.front_segments[edgeId];
+        const seg = state.military.front_segments?.[edgeId];
         if (seg && typeof seg === 'object' && seg.active === true) {
             activeCount += 1;
             const friction = Number.isInteger(seg.friction) ? seg.friction : 0;
@@ -370,7 +370,7 @@ export function generateNegotiationOffers(
     // Compute active edges
     const activeEdgeIds: string[] = [];
     for (const edge of derivedFrontEdges) {
-        const seg = state.military.front_segments[edge.edge_id];
+        const seg = state.military.front_segments?.[edge.edge_id];
         if (seg && typeof seg === 'object' && seg.active === true) {
             activeEdgeIds.push(edge.edge_id);
         }
@@ -450,7 +450,7 @@ export function checkOfferAcceptance(
     // Get active edges
     const activeEdgeIds: string[] = [];
     for (const edge of derivedFrontEdges) {
-        const seg = state.military.front_segments[edge.edge_id];
+        const seg = state.military.front_segments?.[edge.edge_id];
         if (seg && typeof seg === 'object' && seg.active === true) {
             activeEdgeIds.push(edge.edge_id);
         }

@@ -26,7 +26,7 @@ export function normalizeFrontPosture(state: GameState): void {
         return;
     }
 
-    const segmentKeys = new Set(Object.keys(state.military.front_segments ?? {}));
+    const segments = state.military.front_segments;
     const factionIdsSorted = Object.keys(state.military.front_posture).sort();
 
     for (const factionId of factionIdsSorted) {
@@ -38,6 +38,16 @@ export function normalizeFrontPosture(state: GameState): void {
             continue;
         }
 
+        // SD2 (rulings §151.2): a campaign holds no legacy segment map, so EVERY edge-posture assignment
+        // is stripped each turn. This is the rule that keeps the edge-posture chain (commitment,
+        // effective posture) inert; relaxing it would switch on an unmeasured effect. Pinned by
+        // tests/schema45_retired_field_sweep.test.ts.
+        if (!segments) {
+            fp.assignments = {};
+            continue;
+        }
+        const segmentKeys = new Set(Object.keys(segments));
+
         const edgeIdsSorted = Object.keys(assignments).sort();
         const next: Record<string, FrontPostureAssignment> = {};
 
@@ -48,7 +58,7 @@ export function normalizeFrontPosture(state: GameState): void {
             // Remove stale edge assignments not present in front_segments.
             if (!segmentKeys.has(edge_id)) continue;
 
-            const seg = state.military.front_segments[edge_id];
+            const seg = segments[edge_id];
             const isActive = seg && seg.active === true;
 
             const posture: PostureLevel = isPostureLevel(a.posture) ? a.posture : 'hold';

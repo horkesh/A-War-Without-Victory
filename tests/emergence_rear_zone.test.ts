@@ -36,7 +36,7 @@ function minimalPhaseIIState(): GameState {
 
 test('Rear zone: no rear zones when peace', () => {
     const state = minimalPhaseIIState();
-    state.meta.phase = 'peace';
+    state.meta.phase = 'peace' as never;
     state.political.political_controllers = { 'S1': 'RBiH', 'S2': 'RS', 'S3': 'RBiH' };
     const edges = [{ a: 'S1', b: 'S2' }];
     const rearZone = deriveRearPoliticalControlZones(state, edges);

@@ -166,7 +166,7 @@ describe('supply pressure', () => {
 
     it('does nothing when meta.phase is peace', () => {
         const state = minimalPhaseIIState({ S1: 'RBiH', S2: 'RS' });
-        state.meta.phase = 'peace';
+        state.meta.phase = 'peace' as never;
         const edges: EdgeRecord[] = [{ a: 'S1', b: 'S2' }];
         updateSupplyPressure(state, edges);
         expect(state.political.war_supply_pressure === undefined || Object.keys(state.political.war_supply_pressure).length === 0).toBe(true);

@@ -982,21 +982,21 @@ describe('save migration validator hardening', () => {
     it('materializes v27 convoy decision queues for v26 saves', () => {
         const state = currentVersionState();
         state.schema_version = 26;
-        delete state.military.pending_convoy_decisions;
-        delete state.military.convoy_decision_history;
+        delete (state.military as Record<string, any>).pending_convoy_decisions;
+        delete (state.military as Record<string, any>).convoy_decision_history;
 
         const migrated = deserializeState(JSON.stringify(state));
 
         expect(migrated.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect(migrated.military.pending_convoy_decisions).toEqual([]);
-        expect(migrated.military.convoy_decision_history).toEqual([]);
+        expect((migrated.military as Record<string, any>).pending_convoy_decisions).toEqual([]);
+        expect((migrated.military as Record<string, any>).convoy_decision_history).toEqual([]);
     });
 
     it('rejects current-version saves missing convoy decision queues', () => {
         const missingPending = currentVersionState();
-        delete missingPending.military.pending_convoy_decisions;
+        delete (missingPending.military as Record<string, any>).pending_convoy_decisions;
         const missingHistory = currentVersionState();
-        delete missingHistory.military.convoy_decision_history;
+        delete (missingHistory.military as Record<string, any>).convoy_decision_history;
 
         expect(() => deserializeState(JSON.stringify(missingPending))).toThrow(
             /Save schema validation failed after migration[\s\S]*v27[\s\S]*military\.pending_convoy_decisions/
@@ -1008,11 +1008,11 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with malformed convoy decision queues', () => {
         const state = currentVersionState();
-        state.military.pending_convoy_decisions = [
+        (state.military as Record<string, any>).pending_convoy_decisions = [
             { id: '', target_enclave: 42, route_faction: 'JNA', supply_amount: -1, decision: 'approve' },
             42,
         ];
-        state.military.convoy_decision_history = [
+        (state.military as Record<string, any>).convoy_decision_history = [
             { id: '', turn: 1.5, target_enclave: '', route_faction: 'JNA', target_faction: 'UN', supply_amount: Number.POSITIVE_INFINITY, decision: 'approve', decided_by: 'staff' },
             42,
         ];
@@ -1586,9 +1586,9 @@ describe('save migration validator hardening', () => {
 
     it('accepts current-version saves with absent or well-formed airdrop allocations', () => {
         const absent = currentVersionState();
-        delete absent.military.airdrop_allocation;
+        delete (absent.military as Record<string, any>).airdrop_allocation;
         const withAllocation = currentVersionState();
-        withAllocation.military.airdrop_allocation = {
+        (withAllocation.military as Record<string, any>).airdrop_allocation = {
             gorazde: 0.75,
             srebrenica: 0.25,
         };
@@ -1596,8 +1596,8 @@ describe('save migration validator hardening', () => {
         const migratedAbsent = deserializeState(JSON.stringify(absent));
         const migratedWithAllocation = deserializeState(JSON.stringify(withAllocation));
 
-        expect(migratedAbsent.military.airdrop_allocation).toBeUndefined();
-        expect(migratedWithAllocation.military.airdrop_allocation).toEqual({
+        expect((migratedAbsent.military as Record<string, any>).airdrop_allocation).toBeUndefined();
+        expect((migratedWithAllocation.military as Record<string, any>).airdrop_allocation).toEqual({
             gorazde: 0.75,
             srebrenica: 0.25,
         });
@@ -1605,7 +1605,7 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with malformed airdrop allocations', () => {
         const state = currentVersionState();
-        state.military.airdrop_allocation = {
+        (state.military as Record<string, any>).airdrop_allocation = {
             ok: 0,
             negative: -1,
             infinite: Number.POSITIVE_INFINITY,
@@ -1619,7 +1619,7 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with non-record airdrop allocations', () => {
         const state = currentVersionState();
-        state.military.airdrop_allocation = [];
+        (state.military as Record<string, any>).airdrop_allocation = [];
 
         expect(() => deserializeState(JSON.stringify(state))).toThrow(
             /Save schema validation failed after migration[\s\S]*military\.airdrop_allocation must be an object when present/
@@ -1628,9 +1628,9 @@ describe('save migration validator hardening', () => {
 
     it('accepts current-version saves with absent or well-formed smuggling allocations', () => {
         const absent = currentVersionState();
-        delete absent.military.smuggling_allocation;
+        delete (absent.military as Record<string, any>).smuggling_allocation;
         const withAllocation = currentVersionState();
-        withAllocation.military.smuggling_allocation = {
+        (withAllocation.military as Record<string, any>).smuggling_allocation = {
             gorazde: { type: 'ammo', amount: 0.4 },
             sarajevo: { type: 'food', amount: 0 },
         };
@@ -1638,8 +1638,8 @@ describe('save migration validator hardening', () => {
         const migratedAbsent = deserializeState(JSON.stringify(absent));
         const migratedWithAllocation = deserializeState(JSON.stringify(withAllocation));
 
-        expect(migratedAbsent.military.smuggling_allocation).toBeUndefined();
-        expect(migratedWithAllocation.military.smuggling_allocation).toEqual({
+        expect((migratedAbsent.military as Record<string, any>).smuggling_allocation).toBeUndefined();
+        expect((migratedWithAllocation.military as Record<string, any>).smuggling_allocation).toEqual({
             gorazde: { type: 'ammo', amount: 0.4 },
             sarajevo: { type: 'food', amount: 0 },
         });
@@ -1647,7 +1647,7 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with malformed smuggling allocation entries', () => {
         const state = currentVersionState();
-        state.military.smuggling_allocation = {
+        (state.military as Record<string, any>).smuggling_allocation = {
             ok: { type: 'food', amount: 0 },
             badType: { type: 'medicine', amount: 1 },
             negative: { type: 'ammo', amount: -1 },
@@ -1664,7 +1664,7 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with non-record smuggling allocations', () => {
         const state = currentVersionState();
-        state.military.smuggling_allocation = [] as any;
+        (state.military as Record<string, any>).smuggling_allocation = [] as any;
 
         expect(() => deserializeState(JSON.stringify(state))).toThrow(
             /Save schema validation failed after migration[\s\S]*military\.smuggling_allocation must be an object when present/
@@ -1988,10 +1988,10 @@ describe('save migration validator hardening', () => {
 
     it('accepts current-version saves with absent or well-formed supply siege state', () => {
         const absent = currentVersionState();
-        delete absent.military.siege_turn_counters;
+        delete (absent.military as Record<string, any>).siege_turn_counters;
         delete absent.military.sarajevo_tunnel_operational;
         const withSiegeState = currentVersionState();
-        withSiegeState.military.siege_turn_counters = {
+        (withSiegeState.military as Record<string, any>).siege_turn_counters = {
             'RBiH:op:sarajevo:sarajevo_1': 3,
             'HRHB:op:mostar:mostar_zapad_2': 0,
         };
@@ -2000,15 +2000,15 @@ describe('save migration validator hardening', () => {
         const migratedAbsent = deserializeState(JSON.stringify(absent));
         const migratedWithSiegeState = deserializeState(JSON.stringify(withSiegeState));
 
-        expect(migratedAbsent.military.siege_turn_counters).toBeUndefined();
+        expect((migratedAbsent.military as Record<string, any>).siege_turn_counters).toBeUndefined();
         expect(migratedAbsent.military.sarajevo_tunnel_operational).toBeUndefined();
-        expect(migratedWithSiegeState.military.siege_turn_counters).toEqual(withSiegeState.military.siege_turn_counters);
+        expect((migratedWithSiegeState.military as Record<string, any>).siege_turn_counters).toEqual((withSiegeState.military as Record<string, any>).siege_turn_counters);
         expect(migratedWithSiegeState.military.sarajevo_tunnel_operational).toBe(true);
     });
 
     it('rejects current-version saves with malformed supply siege state', () => {
         const state = currentVersionState();
-        state.military.siege_turn_counters = {
+        (state.military as Record<string, any>).siege_turn_counters = {
             'RBiH:op:sarajevo:sarajevo_1': -1,
             'RS:op:gorazde:gorazde_1': 1.5,
             'HRHB:op:mostar:mostar_zapad_2': 'two',
@@ -2022,7 +2022,7 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with non-object siege turn counters', () => {
         const state = currentVersionState();
-        state.military.siege_turn_counters = [] as any;
+        (state.military as Record<string, any>).siege_turn_counters = [] as any;
 
         expect(() => deserializeState(JSON.stringify(state))).toThrow(
             /Save schema validation failed after migration[\s\S]*military\.siege_turn_counters must be an object when present/
@@ -2083,7 +2083,7 @@ describe('save migration validator hardening', () => {
     it('accepts current-version saves with absent or well-formed recruitment economy state', () => {
         const absent = currentVersionState();
         delete absent.military.recruitment_state;
-        delete absent.military.smuggling_routes;
+        delete (absent.military as Record<string, any>).smuggling_routes;
 
         const withEconomyState = currentVersionState();
         withEconomyState.military.recruitment_state = {
@@ -2100,7 +2100,7 @@ describe('save migration validator hardening', () => {
             max_recruits_per_faction_per_turn: 1,
             recruited_brigade_ids: ['arbih_1st_brigade', 'rs_1st_krajina_light_infantry'],
         };
-        withEconomyState.military.smuggling_routes = [
+        (withEconomyState.military as Record<string, any>).smuggling_routes = [
             { id: 'rbih_adriatic_coast', capacity: 20.5, disrupted: false, active_turns: 4 },
             { id: 'rs_belgrade_pipeline', capacity: 0, disrupted: true, active_turns: 0 },
         ];
@@ -2108,7 +2108,7 @@ describe('save migration validator hardening', () => {
         expect(deserializeState(JSON.stringify(absent)).military.recruitment_state).toBeUndefined();
         const migrated = deserializeState(JSON.stringify(withEconomyState));
         expect(migrated.military.recruitment_state).toEqual(withEconomyState.military.recruitment_state);
-        expect(migrated.military.smuggling_routes).toEqual(withEconomyState.military.smuggling_routes);
+        expect((migrated.military as Record<string, any>).smuggling_routes).toEqual((withEconomyState.military as Record<string, any>).smuggling_routes);
     });
 
     it('rejects current-version saves with malformed recruitment economy state', () => {
@@ -2128,7 +2128,7 @@ describe('save migration validator hardening', () => {
             max_recruits_per_faction_per_turn: -1,
             recruited_brigade_ids: ['ok', 42],
         } as any;
-        state.military.smuggling_routes = [
+        (state.military as Record<string, any>).smuggling_routes = [
             { id: '', capacity: -1, disrupted: 'no', active_turns: 1.5 },
             7,
         ] as any;
@@ -2141,7 +2141,7 @@ describe('save migration validator hardening', () => {
     it('rejects current-version saves with non-object recruitment state and non-array smuggling routes', () => {
         const state = currentVersionState();
         state.military.recruitment_state = [] as any;
-        state.military.smuggling_routes = {} as any;
+        (state.military as Record<string, any>).smuggling_routes = {} as any;
 
         expect(() => deserializeState(JSON.stringify(state))).toThrow(
             /Save schema validation failed after migration[\s\S]*military\.smuggling_routes must be an array when present[\s\S]*military\.recruitment_state must be an object when present/
@@ -2150,14 +2150,14 @@ describe('save migration validator hardening', () => {
 
     it('accepts current-version saves with absent or well-formed supply production economy state', () => {
         const absent = currentVersionState();
-        delete absent.military.general_supply_reserve;
-        delete absent.military.heavy_munitions_reserve;
+        delete (absent.military as Record<string, any>).general_supply_reserve;
+        delete (absent.military as Record<string, any>).heavy_munitions_reserve;
         delete absent.military.strategic_reserves;
         delete absent.military.production_facilities;
 
         const withSupplyProduction = currentVersionState();
-        withSupplyProduction.military.general_supply_reserve = { RBiH: 150, RS: 80, HRHB: 40 };
-        withSupplyProduction.military.heavy_munitions_reserve = { RBiH: 120, RS: 60, HRHB: 25 };
+        (withSupplyProduction.military as Record<string, any>).general_supply_reserve = { RBiH: 150, RS: 80, HRHB: 40 };
+        (withSupplyProduction.military as Record<string, any>).heavy_munitions_reserve = { RBiH: 120, RS: 60, HRHB: 25 };
         withSupplyProduction.military.strategic_reserves = { RBiH: 1000, RS: 500, HRHB: 0 };
         withSupplyProduction.military.production_facilities = {
             prod_breza_ammo: {
@@ -2175,18 +2175,18 @@ describe('save migration validator hardening', () => {
             },
         };
 
-        expect(deserializeState(JSON.stringify(absent)).military.general_supply_reserve).toBeUndefined();
+        expect((deserializeState(JSON.stringify(absent)).military as Record<string, any>).general_supply_reserve).toBeUndefined();
         const migrated = deserializeState(JSON.stringify(withSupplyProduction));
-        expect(migrated.military.general_supply_reserve).toEqual(withSupplyProduction.military.general_supply_reserve);
-        expect(migrated.military.heavy_munitions_reserve).toEqual(withSupplyProduction.military.heavy_munitions_reserve);
+        expect((migrated.military as Record<string, any>).general_supply_reserve).toEqual((withSupplyProduction.military as Record<string, any>).general_supply_reserve);
+        expect((migrated.military as Record<string, any>).heavy_munitions_reserve).toEqual((withSupplyProduction.military as Record<string, any>).heavy_munitions_reserve);
         expect(migrated.military.strategic_reserves).toEqual(withSupplyProduction.military.strategic_reserves);
         expect(migrated.military.production_facilities).toEqual(withSupplyProduction.military.production_facilities);
     });
 
     it('rejects current-version saves with malformed supply production economy state', () => {
         const state = currentVersionState();
-        state.military.general_supply_reserve = { RBiH: -1, bad: 4, RS: Number.POSITIVE_INFINITY } as any;
-        state.military.heavy_munitions_reserve = [] as any;
+        (state.military as Record<string, any>).general_supply_reserve = { RBiH: -1, bad: 4, RS: Number.POSITIVE_INFINITY } as any;
+        (state.military as Record<string, any>).heavy_munitions_reserve = [] as any;
         state.military.strategic_reserves = { HRHB: -1, bad: 'many' } as any;
         state.military.production_facilities = {
             prod_breza_ammo: {
@@ -2211,7 +2211,7 @@ describe('save migration validator hardening', () => {
 
     it('rejects current-version saves with non-object supply production economy maps', () => {
         const state = currentVersionState();
-        state.military.general_supply_reserve = null as any;
+        (state.military as Record<string, any>).general_supply_reserve = null as any;
         state.military.production_facilities = [] as any;
 
         expect(() => deserializeState(JSON.stringify(state))).toThrow(

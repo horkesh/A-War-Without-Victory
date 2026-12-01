@@ -97,7 +97,7 @@ test('applySettlementDisplacementDeltas: N turns same deltas => byte-identical s
 
 test('applySettlementDisplacementDeltas: peace no-op', () => {
     const state = minimalPhaseIIState();
-    state.meta!.phase = 'peace';
+    state.meta!.phase = 'peace' as never;
     state.displacement.settlement_displacement = { S1: 0.1 };
     const before = state.displacement.settlement_displacement['S1'];
     applySettlementDisplacementDeltas(state, { S1: 0.05 });

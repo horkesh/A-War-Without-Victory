@@ -19,7 +19,7 @@ function minimalState(phase: 'peace' | 'war', controllers?: Record<string, strin
         meta: {
             turn: 20,
             seed: 'phase-d-val',
-            phase,
+            phase: phase as never,
             referendum_held: true,
             referendum_turn: 6,
             war_start_turn: 10,

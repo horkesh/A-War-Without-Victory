@@ -91,7 +91,7 @@ export function applyFormationCommitment(
     const activeEdgesByFactionSidePair = new Map<string, string[]>();
     for (const edge of derivedFrontEdges) {
         if (!edge.side_a || !edge.side_b) continue;
-        const seg = state.military.front_segments[edge.edge_id];
+        const seg = state.military.front_segments?.[edge.edge_id];
         if (!seg || seg.active !== true) continue;
 
         // Add to side_a's active edges

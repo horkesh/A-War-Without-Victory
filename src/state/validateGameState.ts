@@ -12,7 +12,7 @@ import { COMMAND_AUTHORITY_ALLOWED_INCOME_SOURCES } from '../shared/commandAutho
 
 
 /** Known phase names (must match PhaseName in game_state.ts). */
-const KNOWN_PHASES: readonly PhaseName[] = ['peace', 'war'];
+const KNOWN_PHASES: readonly PhaseName[] = ['war'];
 const CANONICAL_PLAYER_FACTIONS = ['RBiH', 'RS', 'HRHB'] as const;
 const PROPOSAL_DECISION_DOMAINS = ['military', 'political', 'events', 'ops'] as const;
 const PROPOSAL_OPPORTUNITY_DECISIONS = ['approve', 'delay', 'redirect', 'under_resource', 'decline'] as const;
@@ -3970,8 +3970,8 @@ const VERSION_REQUIRED_FIELDS: readonly VersionRequiredField[] = [
     { version: 3, path: 'meta.referendum_held', check: (v) => typeof v === 'boolean' },
     { version: 3, path: 'meta.referendum_turn', check: (v) => v === null || Number.isInteger(v) },
     { version: 3, path: 'meta.war_start_turn', check: (v) => v === null || Number.isInteger(v) },
-    { version: 3, path: 'meta.peace_scheduled_referendum_turn', check: (v) => v === null || Number.isInteger(v) },
-    { version: 3, path: 'meta.peace_scheduled_war_start_turn', check: (v) => v === null || Number.isInteger(v) },
+    { version: 3, path: 'meta.peace_scheduled_referendum_turn', check: (v) => v === null || Number.isInteger(v), retiredAtVersion: 45 },
+    { version: 3, path: 'meta.peace_scheduled_war_start_turn', check: (v) => v === null || Number.isInteger(v), retiredAtVersion: 45 },
     { version: 3, path: 'meta.peace_war_start_control_path', check: (v) => v === null || typeof v === 'string', retiredAtVersion: 40 },
     { version: 3, path: 'meta.referendum_eligible_turn', check: (v) => v === null || Number.isInteger(v) },
     { version: 3, path: 'meta.referendum_deadline_turn', check: (v) => v === null || Number.isInteger(v) },
@@ -3980,13 +3980,13 @@ const VERSION_REQUIRED_FIELDS: readonly VersionRequiredField[] = [
     { version: 4, path: 'political.ceasefire', check: isRecord },
     { version: 4, path: 'political.negotiation_ledger', check: Array.isArray },
     { version: 4, path: 'political.supply_rights', check: isRecord },
-    { version: 5, path: 'military.front_segments', check: isRecord },
+    { version: 5, path: 'military.front_segments', check: isRecord, retiredAtVersion: 45 },
     { version: 5, path: 'military.theatres', check: isRecord },
     { version: 5, path: 'military.army_theatre_assignment', check: isRecord },
     { version: 5, path: 'military.formations', check: isRecord },
     { version: 5, path: 'military.front_posture', check: isRecord },
     { version: 5, path: 'military.front_posture_regions', check: isRecord },
-    { version: 5, path: 'military.front_pressure', check: isRecord },
+    { version: 5, path: 'military.front_pressure', check: isRecord, retiredAtVersion: 45 },
     { version: 5, path: 'military.assignable_front_segments', check: Array.isArray },
     { version: 5, path: 'military.brigade_front_assignment', check: isRecord },
     { version: 5, path: 'military.militia_pools', check: isRecord },
@@ -4028,8 +4028,8 @@ const VERSION_REQUIRED_FIELDS: readonly VersionRequiredField[] = [
     { version: 25, path: 'military.recruitment_modifiers', check: Array.isArray },
     { version: 25, path: 'military.equipment_quality_modifiers', check: Array.isArray },
     { version: 26, path: 'military.cost_ledger_annotations', check: Array.isArray },
-    { version: 27, path: 'military.pending_convoy_decisions', check: Array.isArray },
-    { version: 27, path: 'military.convoy_decision_history', check: Array.isArray },
+    { version: 27, path: 'military.pending_convoy_decisions', check: Array.isArray, retiredAtVersion: 45 },
+    { version: 27, path: 'military.convoy_decision_history', check: Array.isArray, retiredAtVersion: 45 },
     { version: 28, path: 'military.pending_reserve_requests', check: Array.isArray },
     { version: 28, path: 'military.reserve_request_history', check: Array.isArray },
     { version: 29, path: 'military.triggered_operations_accepted', check: isNonNegativeIntegerRecord },

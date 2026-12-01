@@ -40,11 +40,11 @@ describe('siege counters / bombardment attrition / siege morale drain retired', 
             resolve(process.cwd(), 'data', 'derived', 'startup', 'apr_1992_initial_save.json'),
             'utf8',
         ));
-        raw.military.siege_turn_counters = { ...COUNTERS };
+        (raw.military as Record<string, any>).siege_turn_counters = { ...COUNTERS };
 
         const loaded = deserializeState(JSON.stringify(raw));
         expect(loaded.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect(loaded.military.siege_turn_counters).toEqual(COUNTERS);
+        expect((loaded.military as Record<string, any>).siege_turn_counters).toEqual(COUNTERS);
 
         const serialized = serializeState(loaded);
         expect(serializeState(deserializeState(serialized))).toBe(serialized);
@@ -55,10 +55,10 @@ describe('siege counters / bombardment attrition / siege morale drain retired', 
             resolve(process.cwd(), 'tests', 'fixtures', 'save_migration', 'v38_directive_chain_retired.json'),
             'utf8',
         ));
-        raw.military.siege_turn_counters = { ...COUNTERS };
+        (raw.military as Record<string, any>).siege_turn_counters = { ...COUNTERS };
 
         const loaded = deserializeState(JSON.stringify(raw));
         expect(loaded.schema_version).toBe(CURRENT_SCHEMA_VERSION);
-        expect(loaded.military.siege_turn_counters).toEqual(COUNTERS);
+        expect((loaded.military as Record<string, any>).siege_turn_counters).toEqual(COUNTERS);
     });
 });

@@ -226,7 +226,7 @@ describe('H phase intelligence warfare', () => {
 
         const op = state.military.corps_command?.rs_corps?.active_operations[0];
         expect(op?.phase).toBe('recovery'); // the feint ran its course
-        expect(state.military.general_supply_reserve?.RS).toBe(expected);
+        expect((state.military as Record<string, any>).general_supply_reserve?.RS).toBe(expected);
     });
 
     it('opsec halves positive cohesion drift for formations in the marked sector', () => {

@@ -75,7 +75,7 @@ function minimalPhaseIIState(): GameState {
 
 test('runTurn rejects peace phase (state pipeline owns peace)', async () => {
     const state = minimalPhaseIState();
-    state.meta.phase = 'peace';
+    state.meta.phase = 'peace' as never;
     const edges: EdgeRecord[] = [{ a: 's1', b: 's2' }];
     await expect(runTurn(state, { seed: 'pf-pipe-i', settlementEdges: edges })).rejects.toThrow(/unsupported lifecycle phase "peace"/);
 });

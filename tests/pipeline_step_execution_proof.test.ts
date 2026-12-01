@@ -103,7 +103,7 @@ describe('update-stranded-brigade-lifecycle execution proof', () => {
 
     it('executes without error on non-war phase (early return)', async () => {
         const state = makeMinimalState();
-        state.meta.phase = 'peace';
+        state.meta.phase = 'peace' as never;
         const context = makeContext(state);
         await step.run(context);
         expect(context.report.stranded_brigade_lifecycle).toBeUndefined();
@@ -217,7 +217,7 @@ describe('evaluate-rupture-consequences execution proof', () => {
 
     it('executes without error on non-war phase (early return)', async () => {
         const state = makeMinimalState();
-        state.meta.phase = 'peace';
+        state.meta.phase = 'peace' as never;
         const context = makeContext(state);
         await step.run(context);
     });

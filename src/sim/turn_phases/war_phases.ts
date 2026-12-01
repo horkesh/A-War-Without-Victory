@@ -57,7 +57,6 @@ import { normalizeFrontPosture } from '../../state/front_posture.js';
 import { applyFormationCommitment } from '../../state/front_posture_commitment.js';
 import { expandRegionPostureToEdges } from '../../state/front_posture_regions.js';
 import { accumulateFrontPressure } from '../../state/front_pressure.js';
-import { syncFrontSegments } from '../../state/front_segments.js';
 import { GameState, type FactionId, type FormationId, type FormationState, type SettlementId, type LegacyBrigadeAoRState, type EffectivePostureExposureState, type AuthoredOpDef, type OperationAxis, type CorpsOperation, type CorpsCommandState } from '../../state/game_state.js';
 import { proposalDecisionIdentity } from '../../state/proposal_decision_history.js';
 import { updateHeavyEquipmentState } from '../../state/heavy_equipment.js';
@@ -1283,19 +1282,8 @@ export const warPhases: NamedPhase[] = [
             recomputeDimensionBases(context.state);
         }
     },
-    {
-        name: 'sync-front-segments',
-        skipIf: [missingSettlementEdges],
-        run: (context) => {
-            const edges = context.input.settlementEdges;
-            if (!edges) return;
-            const derivedFrontEdges = computeFrontEdges(context.state, edges);
-            syncFrontSegments(context.state, derivedFrontEdges);
-            // In war phase, prefer OSID front edges (from previous turn's refreshFrontEdgeSnapshot)
-            // for segment derivation. Canonical SID edges produce front_ids that can't be matched
-            // against OSID-keyed political_controllers and brigade location_osid.
-        }
-    },
+    // 'sync-front-segments' retired (SD2, rulings §151, schema 45): legacy `computeFrontEdges` found no
+    // edge on any campaign turn, so the step only ever wrote an empty `front_segments` map.
     {
         name: 'normalize-front-posture',
         run: (context) => {

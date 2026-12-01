@@ -123,7 +123,7 @@ describe('exhaustion accumulation', () => {
 
     it('does nothing when meta.phase is peace', () => {
         const state = minimalPhaseIIState();
-        state.meta.phase = 'peace';
+        state.meta.phase = 'peace' as never;
         state.political.war_exhaustion = { RBiH: 0, RS: 0, HRHB: 0 };
         updateExhaustion(state, []);
         expect(state.political.war_exhaustion?.RBiH).toBe(0);

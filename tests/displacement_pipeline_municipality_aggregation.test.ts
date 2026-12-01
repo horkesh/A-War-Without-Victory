@@ -76,7 +76,7 @@ test('aggregateSettlementDisplacementToMunicipalities: deterministic ordering', 
 
 test('aggregateSettlementDisplacementToMunicipalities: peace no-op', () => {
     const state = minimalPhaseIIState();
-    state.meta!.phase = 'peace';
+    state.meta!.phase = 'peace' as never;
     state.displacement.settlement_displacement = { s1: 0.5 };
     const byMun = new Map<MunicipalityId, SettlementId[]>();
     byMun.set('MUN_A', ['s1']);
