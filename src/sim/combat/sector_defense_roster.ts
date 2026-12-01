@@ -16,7 +16,7 @@ function findEmptySectorAdjacentDefenders(
     sector: NonNullable<GameState['military']['corps_front_sectors']>[string] | null | undefined,
     targetOsid: string,
     controller: FactionId,
-    adjacency: Map<string, string[]>,
+    adjacency: ReadonlyMap<string, readonly string[]>,
 ): FormationState[] {
     if (!sector) return [];
     const territory = new Set<string>(sector.territory_osids ?? []);
@@ -62,7 +62,7 @@ export function collectSectorDefenseBrigades(
     sector: NonNullable<GameState['military']['corps_front_sectors']>[string] | null | undefined,
     targetOsid: string,
     controller: FactionId,
-    adjacency: Map<string, string[]>,
+    adjacency: ReadonlyMap<string, readonly string[]>,
     defenderFormations: FormationState[],
     options: { includeSeams?: boolean } = {},
 ): FormationState[] {
@@ -119,7 +119,7 @@ export function collectAverageDefenseRoster(
     sector: NonNullable<GameState['military']['corps_front_sectors']>[string] | null | undefined,
     targetOsid: string,
     controller: FactionId,
-    adjacency: Map<string, string[]>,
+    adjacency: ReadonlyMap<string, readonly string[]>,
     defenderFormations: FormationState[],
     fullRoster: FormationState[],
 ): FormationState[] | null {

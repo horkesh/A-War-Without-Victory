@@ -1761,7 +1761,7 @@ function estimateBilateralObjectiveDefence(
         }
         terrain = buildTerrainMultByOsid(candidateReverseMap as never, briefing.terrain_data);
     }
-    const adjacency = (briefing.spatial?.adjacency ?? new Map()) as unknown as Map<string, string[]>;
+    const adjacency: ReadonlyMap<string, readonly string[]> = briefing.spatial?.adjacency ?? new Map<string, readonly string[]>();
     const out = new Map<string, number>();
     for (const osid of ordered) {
         const est = estimateSectorDefensePower(
