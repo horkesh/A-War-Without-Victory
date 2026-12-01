@@ -2090,6 +2090,52 @@ describe('validate_run_consistency assignment completeness', () => {
                 expect(collectUndefendedFrontSubsegmentIssues(farState(2), ev).relief_pending).toEqual([]);
             });
 
+            // c3 follow-up (seats sector-expert + scenario-harness-engineer): the fresh-flip exemption
+            // (EI 14.9, relief due next turn) is denied only by an own donor the engine could use. A
+            // brigade under a movement order, or whose movement state is not `deployed`, is never an
+            // engine relief donor (decide.ts `eligible`), so it does not deny it. pl2 emer w167: Mistral's
+            // captures opened the Drvar front after the commander's pass, and the own reserve (5th
+            // Glamoc) was in transit elsewhere.
+            function freshFlipWithOwnReserve(moving: 'transit' | 'order' | 'none', flip = true) {
+                const state: any = makeEmptyRecipientWithDonorState();
+                state.military.formations.own_reserve = makeBrigade('own_reserve', {
+                    location_osid: 'op:test:donor_front', home_osid: 'op:test:donor_front',
+                    assignment: { kind: 'sector', sector_id: 'sector:vrs_drina:1', role: 'reserve' },
+                });
+                state.military.corps_front_sectors['sector:vrs_drina:1'].reserve_brigade_ids = ['own_reserve'];
+                if (moving === 'transit') {
+                    state.military.brigade_movement_state = { own_reserve: { status: 'in_transit', stance: 'column', destination_sids: ['op:test:elsewhere'], turns_remaining: 2 } };
+                } else if (moving === 'order') {
+                    state.military.brigade_movement_orders = { own_reserve: { destination_sids: ['op:test:elsewhere'], stance: 'column' } };
+                }
+                if (flip) state.political.control_events = [{ turn: TURN, settlement_id: 'op:test:recipient_front', from: 'RBiH', to: 'RS' }];
+                return state;
+            }
+
+            it('a fresh flip whose only own donor is in transit elsewhere is a fresh gap', () => {
+                const sub = collectUndefendedFrontSubsegmentIssues(freshFlipWithOwnReserve('transit'), evidenceWith([]));
+                expect(sub.missed_reinforcement).toEqual([]);
+                expect(sub.fresh_gap).toEqual([expect.objectContaining({ sub_segment_id: 'subseg:sector:vrs_drina:1:0' })]);
+            });
+
+            it('an own donor with only a movement order counts as moving', () => {
+                const sub = collectUndefendedFrontSubsegmentIssues(freshFlipWithOwnReserve('order'), evidenceWith([]));
+                expect(sub.missed_reinforcement).toEqual([]);
+                expect(sub.fresh_gap).toHaveLength(1);
+            });
+
+            it('a fresh flip with a free (deployed) own donor still FAILs', () => {
+                const sub = collectUndefendedFrontSubsegmentIssues(freshFlipWithOwnReserve('none'), evidenceWith([]));
+                expect(sub.fresh_gap).toEqual([]);
+                expect(sub.missed_reinforcement).toHaveLength(1);
+            });
+
+            it('a moving own donor without a fresh flip still FAILs', () => {
+                const sub = collectUndefendedFrontSubsegmentIssues(freshFlipWithOwnReserve('transit', false), evidenceWith([]));
+                expect(sub.fresh_gap).toEqual([]);
+                expect(sub.missed_reinforcement).toHaveLength(1);
+            });
+
             it('the max ETA equals the engine relief reach bound', async () => {
                 const { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } = await import('../src/sim/combat/brigade_assignment.js');
                 expect(require('../tools/validate_run_consistency.cjs').RELIEF_MARCH_MAX_ETA_TURNS).toBe(TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS);

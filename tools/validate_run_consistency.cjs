@@ -1353,7 +1353,17 @@ function collectUndefendedFrontSubsegmentIssues(state, evidence) {
                 // on ground whose control changed THIS turn, with only sibling donors, is that
                 // relief not yet due — the saved turn cannot show it as missed (SE7: the Sana '95
                 // front redrawn at t187-188 is relieved at t189).
-                const ownDonor = donorCandidates.some((c) => c.donor_sector_id === sector.sector_id);
+                // RELIEF-IN-TRANSIT (c3 follow-up, ruling §162): an own donor that is moving (a
+                // movement order, or a movement state that is not `deployed`) is never an engine
+                // relief donor (decide.ts `eligible`), so it does not deny the fresh-flip exemption.
+                // The donor list is unchanged.
+                const isMovingInSave = (brigadeId) => {
+                    if (state.military?.brigade_movement_orders?.[brigadeId]) return true;
+                    const movement = state.military?.brigade_movement_state?.[brigadeId];
+                    return movement != null && movement.status !== 'deployed';
+                };
+                const ownDonor = donorCandidates.some((c) => c.donor_sector_id === sector.sector_id
+                    && !isMovingInSave(c.brigade_id));
                 const touchesFreshFlip = [...(subSegment.friendly_osids || []), ...(subSegment.enemy_osids || [])]
                     .some((osid) => flippedThisTurn.has(osid));
                 if (donorCandidates.length > 0 && !ownDonor && touchesFreshFlip) {
