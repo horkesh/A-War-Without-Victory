@@ -348,10 +348,7 @@ function canReleaseReliefDonor(placement: ReliefDonorPlacement): boolean {
  *   indexes assigned and reserve brigades only. Before SE7E such a sector was ignored
  *   here because it was not "truly empty", and it could stay frontless indefinitely
  *   (ARBiH 1st Corps Visoko–Kiseljak, t98–t188 on main).
- * - It never borrows another sector's brigade while it still has its own pool, except
- *   (RELIEF-IN-TRANSIT c1a, ruling §162) when every listed own reserve and rear brigade is
- *   moving elsewhere: that pool can never be committed this pass, so the sector is served by
- *   the general rule above, as a sector with no own pool.
+ * - It never borrows another sector's brigade while it still has its own pool.
  * - It is skipped when one of its own reserve/rear brigades already stands on its front
  *   (the front is held; only the buckets lag).
  *
@@ -476,22 +473,8 @@ export function computeEmptySectorReliefReassignments(
             })
             .filter((candidate) => candidate.distance >= 0);
 
-        // RELIEF-IN-TRANSIT (c1a, ruling §162): when EVERY listed own reserve and rear brigade is
-        // moving (a movement order, or a movement state that is not `deployed`: the predicates
-        // `eligible` excludes them by), the own pool can never be committed this pass, so the sector
-        // is served by the general rule, exactly as a sector with no own pool. An own pool that is
-        // dug in, disrupted, on loan or reserved by another sector this pass is not moving, so the
-        // sector still waits (the SE7E residual stands).
-        const isMoving = (brigadeId: FormationId): boolean => {
-            if (state.military.brigade_movement_orders?.[brigadeId]) return true;
-            const movementState = state.military.brigade_movement_state?.[brigadeId];
-            return movementState != null && movementState.status !== 'deployed';
-        };
-        const ownPoolAllMoving = hasOwnPool
-            && [...ownReserve, ...ownRear].every((brigadeId) => isMoving(brigadeId));
-
         let candidates = eligible;
-        if (hasOwnPool && !ownPoolAllMoving) {
+        if (hasOwnPool) {
             // SE7E (see the function comment): the reserve sector march owns an eligible own
             // reserve; otherwise only the sector's own rear is committed.
             // A dug-in own reserve does not defer: the reserve march would not release it, so it
