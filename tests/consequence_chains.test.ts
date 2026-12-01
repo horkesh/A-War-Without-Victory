@@ -1052,6 +1052,17 @@ describe('hrhb_political_goal historical ordering fix', () => {
 // international standing -15. The objective shift moved, unchanged, to the separate
 // non-atrocity consequence csq_hvo_april_1993_offensive_orders (t53, "Mostar's Orders").
 
+/**
+ * Lane C s45 (8-seat sitting, 8/8 GO): the massacre card shares the Ahmići card's window from
+ * the war's onset and its map and flag gates (HRHB holds op:vitez:vitez_2; hvo_arbih_tensions_rising).
+ * This arms those for a war recorded at `onset`.
+ */
+function armAhmiciCard(state: GameState, onset: number): void {
+    state.military.event_last_fired_turn = { ...(state.military.event_last_fired_turn ?? {}), croat_bosniak_war_begins_1993: onset };
+    state.military.event_flags = { ...(state.military.event_flags ?? {}), hvo_arbih_tensions_rising: true };
+    (state.political.political_controllers as Record<string, string>)['op:vitez:vitez_2'] = 'HRHB';
+}
+
 describe('Issue #9 — csq_hvo_central_bosnia_offensive_1993', () => {
     it('does NOT fire before w54', () => {
         const state = makeChain1State(53, { flags: { hrhb_political_goal: 'croat_republic' } });
@@ -1082,11 +1093,12 @@ describe('Issue #9 — csq_hvo_central_bosnia_offensive_1993', () => {
         expect(state.military.fired_event_ids).not.toContain('csq_hvo_central_bosnia_offensive_1993');
     });
 
-    it('fires w54-w56 under croat_republic and carries only costs (P2)', () => {
+    it('fires at w54 under croat_republic and carries only costs (P2)', () => {
         const state = makeChain1State(54, {
             flags: { hrhb_political_goal: 'croat_republic' },
             firedEvents: ['croat_bosniak_war_begins_1993'],
         });
+        armAhmiciCard(state, 43);
         state.political.war_alliance_rbih_hrhb = -0.5;
         evaluateEvents(state, rng, 54, CSQ_EVENTS);
         expect(state.military.fired_event_ids).toContain('csq_hvo_central_bosnia_offensive_1993');
@@ -1178,6 +1190,7 @@ describe('Issue #9 (cont.) — rupture stays combat-enabled', () => {
             flags: { hrhb_political_goal: 'croat_republic' },
             firedEvents: ['croat_bosniak_war_begins_1993'],
         });
+        armAhmiciCard(state, 43);
         state.political.war_alliance_rbih_hrhb = 0.1;
         evaluateEvents(state, rng, 54, CSQ_EVENTS);
         const report = updateAllianceValue(state);
@@ -1195,7 +1208,8 @@ describe('Issue #9 (cont.) — rupture stays combat-enabled', () => {
 });
 
 // ─── Ahmići windows and H6 (§6 panel, 2026-11-16) ─────────────────────────────
-// The massacre card fires only at t54 (Ahmići week), never after H6 evacuate/federate_early;
+// The massacre card fires from t54 (Ahmići week) inside the Ahmići card's onset window (lane C
+// s45: [max(54, onset+1), onset+16]), never after H6 evacuate/federate_early;
 // Mostar's orders reach a war recorded the same week (same_turn_requires_events). Neither
 // trigger reads the other (the cross-reference was rejected).
 describe('Ahmići windows and the H6 exclusions', () => {
@@ -1211,6 +1225,8 @@ describe('Ahmići windows and the H6 exclusions', () => {
         const preFired = warTurn < 53;
         const state = makeChain1State(53, { flags, firedEvents: preFired ? [WAR] : [] });
         state.military.event_fire_counts = preFired ? { [WAR]: 1 } : {};
+        armAhmiciCard(state, warTurn);
+        if (!preFired) state.military.event_last_fired_turn = {};
         // The war event is pressure-gated; seed readiness so it fires on its recorded turn.
         state.military.event_readiness = { [WAR]: 10 };
         // A war recorded at 53 fires in the primary pass (alliance below 0.1); a later war is not yet due.
@@ -1238,8 +1254,12 @@ describe('Ahmići windows and the H6 exclusions', () => {
         expect(play(53)).toEqual({ orders: 53, ahmici: 54 });
     });
 
-    it('a war recorded at t54 or later gets neither card (no dated massacre from another war)', () => {
-        for (const w of [54, 55]) expect(play(w), String(w)).toEqual({});
+    it('a war recorded at t54 or later gets the massacre card the week after its onset, not the dated orders', () => {
+        // Lane C s45: the card's text is date-free (the date is in the record register), so it
+        // follows the onset like the Ahmići card. Mostar's t53 orders keep their dated window
+        // (registered as the same class, not built here).
+        expect(play(54)).toEqual({ ahmici: 55 });
+        expect(play(55)).toEqual({ ahmici: 56 });
     });
 
     it('H6 evacuate or federate_early withholds both cards', () => {
@@ -1269,7 +1289,7 @@ describe('Ahmići windows and the H6 exclusions', () => {
         expect(fires('federate_early')).toBe(false);
     });
 
-    it('a late war (recorded after t54) still books the Ahmići war crimes; only the t54 consequence is withheld', () => {
+    it('a late war (recorded after t54) books the Ahmići war crimes and its consequence card in the same week', () => {
         // Red-team condition (§6 panel): narrowing the consequence window must not let a later war
         // escape the record. ahmici_massacre_1993 keeps its war_crimes_delta 3; since AH-1 its window
         // runs from the war's onset, [max(54, onset+1), onset+16] (this war was recorded at t60).
@@ -1286,7 +1306,7 @@ describe('Ahmići windows and the H6 exclusions', () => {
         evaluateEvents(s, rng, 68, [card, consequence]);
         const fired = s.military.fired_event_ids ?? [];
         expect(fired).toContain('ahmici_massacre_1993');
-        expect(fired).not.toContain(AHMICI);
+        expect(fired).toContain(AHMICI);
         expect((s.military.negotiation as any).capital.HRHB.war_crimes_events).toBe(3);
     });
 });

@@ -20,14 +20,31 @@ export interface TickerEvent {
     requiresAnyEventId?: readonly string[];
     /** Live campaign rupture/cost receipt required before this static historical row may be shown. */
     requiresRuptureId?: string;
+    /**
+     * Game turn at which `requiresEventId` fires in the historical (hands-off) war. When set,
+     * the row moves later by however many weeks the receipt fired after that turn, so a row
+     * for an event that fires late in a played war is dated by its own receipt instead of
+     * sinking under newer rows. Hands-off the receipt fires on this turn and the row is unmoved.
+     */
+    receiptAnchorTurn?: number;
 }
 
 export interface TickerReceiptContext {
     firedEventIds?: readonly string[];
     ruptureIds?: readonly string[];
+    /** Game turn each event last fired (read from `event_last_fired_turn`; never written here). */
+    firedEventTurns?: Readonly<Record<string, number>>;
 }
 
 const MAX_VISIBLE_EVENTS = 8;
+
+/** The ticker turn a row is shown from: its authored turn, moved by a late receipt (see `receiptAnchorTurn`). */
+export function effectiveTickerTurn(event: TickerEvent, context?: TickerReceiptContext): number {
+    if (event.receiptAnchorTurn == null || !event.requiresEventId) return event.turn;
+    const firedTurn = context?.firedEventTurns?.[event.requiresEventId];
+    if (typeof firedTurn !== 'number') return event.turn;
+    return event.turn + Math.max(0, firedTurn - event.receiptAnchorTurn);
+}
 
 function hasReceipt(event: TickerEvent, context?: TickerReceiptContext): boolean {
     if (event.requiresEventId && !context?.firedEventIds?.includes(event.requiresEventId)) return false;
@@ -38,11 +55,13 @@ function hasReceipt(event: TickerEvent, context?: TickerReceiptContext): boolean
 
 export function getTickerEventsForTurn(absoluteTurn: number, context?: TickerReceiptContext): TickerEvent[] {
     const eligible = PHASE0_TICKER_EVENTS.filter((event) =>
-        event.turn <= absoluteTurn && hasReceipt(event, context)
+        effectiveTickerTurn(event, context) <= absoluteTurn && hasReceipt(event, context)
     );
 
     eligible.sort((a, b) => {
-        if (b.turn !== a.turn) return b.turn - a.turn;
+        const turnA = effectiveTickerTurn(a, context);
+        const turnB = effectiveTickerTurn(b, context);
+        if (turnB !== turnA) return turnB - turnA;
         return a.text < b.text ? -1 : a.text > b.text ? 1 : 0;
     });
 
@@ -202,7 +221,7 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     // April 1993 (Turns 76-79)
     { turn: 76, text: 'NATO BEGINS ENFORCING NO-FLY ZONE — OPERATION DENY FLIGHT', category: 'bih_international' },
     { turn: 77, text: 'SREBRENICA DECLARED SAFE AREA BY UN - UNSCR 819', category: 'bih_international', requiresEventId: 'srebrenica_demilitarization_1993' },
-    { turn: 78, text: 'AHMICI MASSACRE — HVO KILLS BOSNIAK CIVILIANS IN CENTRAL BOSNIA', category: 'humanitarian', requiresEventId: 'ahmici_massacre_1993' },
+    { turn: 78, text: 'AHMICI MASSACRE — HVO KILLS BOSNIAK CIVILIANS IN CENTRAL BOSNIA', category: 'humanitarian', requiresEventId: 'ahmici_massacre_1993', receiptAnchorTurn: 54 },
     { turn: 79, text: 'BOSNIAN SERB ASSEMBLY REJECTS VANCE-OWEN PLAN', category: 'political', requiresEventId: 'vance_owen_plan_1993' },
 
     // May 1993 (Turns 80-83)

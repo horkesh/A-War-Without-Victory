@@ -379,7 +379,47 @@ const G1_LOPARE_STANDING = Object.freeze({
   operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
   recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
 });
-const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
+// WAR-CARDS BUGOJNO (2026-12-01; rulings §117 C, §152, §153): ONE dated cross-over record per gate,
+// emergent only, covering two cells. On main 1500e5d75 the 1993 Bugojno card fires at t74 (onset+31)
+// and its morale/equipment writes move combat from w75. In the emergent 1995 the 2nd Corps' Operation
+// Uragan 95 (t179) takes Vozuća at t180 and ends `objectives_taken` at t181, so it never attacks the
+// two Bočinja cells (G3), and the w188 leg holds only Vozuća and Spreča (TRIP_HELD_188). Main's code
+// continued from the PR pair cp1's emergent W156 save reaches w188 on cp1's own hash
+// (8243ffd7911f822f) with the same reds (lane C s51 runs xo156_main, xo156_cards). One cause, one
+// operation, one cross-over: §153 grants the second cell of each gate (§117 C5). They bind the freeze
+// (D4), not the merge; emergent Farz 1995 is on the calibration list. EXPIRY: §89's exact-main rule
+// deletes a CELL when a later PR's merge pair no longer fires it; a further cell on either gate needs a
+// new ruling.
+const WAR_CARDS_URAGAN_CROSSOVER = Object.freeze({
+  from_w: Object.freeze([156]), at_w: 188, pr_hash: '8243ffd7911f822f', main_hash: '8243ffd7911f822f', replay: 'hash-equal',
+});
+const WAR_CARDS_URAGAN_RECORDS = Object.freeze([
+  Object.freeze({
+    gate: 'G3', mode: 'emergent', turn: 177,
+    cells: Object.freeze(['op:maglaj:donja_bocinja_2', 'op:maglaj:gornja_bocinja']),
+    operation: 'arbih_2nd_corps:Operation Uragan 95:t179',
+    mechanism: 'Uragan 95 takes Vozuća at t180 and ends objectives_taken at t181, before either Bočinja cell is attacked; the fork is the 1993 Bugojno card\'s combat writes (from w75) reaching the 1995 ARBiH-VRS balance',
+  }),
+  Object.freeze({
+    gate: 'TRIP_HELD_188', mode: 'emergent', turn: 188,
+    cells: Object.freeze(['op:zavidovici:vozuca_2', 'op:lukavac:brijesnica_donja_2']),
+    operation: 'arbih_2nd_corps:Operation Uragan 95:t179',
+    mechanism: 'only Vozuća (Uragan 95, t180) and Spreča (Slap 3, t182) are RBiH at w188; the Bočinja cells stay RS because Uragan 95 ends at Vozuća',
+  }),
+]);
+/** One multi-cell record -> the per-cell entries the matchers read; the second and later cells carry the C5 ruling. */
+function expandCellRecord(record, { recorded, ruling, secondEntryRuling, crossover }) {
+  return record.cells.map((cell, i) => Object.freeze({
+    gate: record.gate, mode: record.mode, cell, turn: record.turn, operation: record.operation,
+    crossover, mechanism: record.mechanism, recorded, ruling,
+    ...(i > 0 ? { second_entry_ruling: secondEntryRuling } : {}),
+  }));
+}
+const WAR_CARDS_URAGAN_ENTRIES = WAR_CARDS_URAGAN_RECORDS.flatMap((r) => expandCellRecord(r, {
+  recorded: '2026-12-01', ruling: '§117 C, §152, §153', secondEntryRuling: '§153 (one cause, one operation, one W156 cross-over)',
+  crossover: WAR_CARDS_URAGAN_CROSSOVER,
+}));
+const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING, ...WAR_CARDS_URAGAN_ENTRIES]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
@@ -695,6 +735,7 @@ module.exports = {
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, earlyFallGate, earlyFallShapeRows,
   standingFromTemporalLog, stoppingLineRows,
   EXPECTED_RED, expectedRedFor, G1_EXPECTED_RED, splitG1ExpectedRed, trippedLegIds, splitFarzExpectedRed,
+  WAR_CARDS_URAGAN_RECORDS, expandCellRecord,
   splitEarlyFallExpectedRed, assertExpectable, TRIP_EXPECTABLE_LEGS, EXPECTABLE_GATES, CROSSOVER_ONLY_GATES,
   anchorContract, receiptTripwire, distinctCells: distinct,
 };

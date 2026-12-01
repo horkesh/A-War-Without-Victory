@@ -138,7 +138,9 @@ describe('Event timeline historical integrity', () => {
         const bugojno = allEvents.find((event: any) => event.id === 'battle_of_bugojno_1993');
 
         expect(bugojno).toBeDefined();
-        expect(bugojno.trigger.condition).toEqual({
+        // Lane C s45: the map gate sits beside the onset-relative window clause.
+        expect(bugojno.trigger.condition.type).toBe('and');
+        expect(bugojno.trigger.condition.conditions).toContainEqual({
             type: 'territory_control',
             osid: 'op:bugojno:medini',
             faction: 'RBiH',
@@ -152,7 +154,9 @@ describe('Event timeline historical integrity', () => {
         // 23 October 1993 falls in the turn-81 week (BB2 printed p.438).
         expect(stupniDo.trigger.turn_min).toBe(81);
         expect(stupniDo.trigger.requires_events).toContain('croat_bosniak_war_begins_1993');
-        expect(stupniDo.trigger.condition).toEqual({
+        // Lane C s45: the map gate sits beside the onset-relative window clause.
+        expect(stupniDo.trigger.condition.type).toBe('and');
+        expect(stupniDo.trigger.condition.conditions).toContainEqual({
             type: 'territory_control',
             osid: 'op:vares:vares_2',
             faction: 'HRHB',
