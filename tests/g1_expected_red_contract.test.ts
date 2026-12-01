@@ -96,6 +96,57 @@ describe('G1 expected-red (§77)', () => {
         expect(() => gate.splitG1ExpectedRed([], { mode: 'historical', expected: [{ ...standing[0], turn: 175 }] })).toThrow(/outside window/);
     });
 
+    describe('§133.3: the re-keyed (widened) Lopare entry: cell, corps and the PR\'s own cross-over', () => {
+        const LOPARE = 'op:lopare:jablanica_2';
+        const HASH = 'c471c1dc48ec19eb';
+        const wide = {
+            gate: 'G1', mode: 'historical', cell: LOPARE, turn: 172, window: [160, 188], corps: 'arbih_2nd_corps',
+            operation: 'arbih_2nd_corps:Operacija Kalem 2:t170', mechanism: 'knife-edge on main (fixture)',
+            crossover: { from_w: [104, 156], at_w: 176, pr_hash: HASH, main_hash: HASH, replay: 'hash-equal' },
+            expires: 'freeze_candidate', recorded: '2026-11-30', ruling: '§133.3 (fixture)', row: 'G1-LOPARE-STANDING',
+        };
+        const at = (turn: number, attacker = 'arbih_116th_mountain', expected: unknown[] = [wide], mode = 'historical') =>
+            gate.splitG1ExpectedRed([row(LOPARE, turn, attacker)], { mode, corpsOf, expected });
+        const throwsWith = (patch: Record<string, unknown>, re: RegExp) =>
+            expect(() => gate.splitG1ExpectedRed([], { mode: 'historical', expected: [{ ...wide, ...patch }] })).toThrow(re);
+
+        it('matches a 2nd Corps capture at any turn from t160 to t188, whatever the operation is called', () => {
+            for (const t of [160, 169, 172, 188]) expect(at(t).matched).toHaveLength(1);
+            expect(at(172).matched[0].entry.operation).toBe('arbih_2nd_corps:Operacija Kalem 2:t170'); // recorded, not matched
+        });
+
+        it('another corps, the emergent run, another cell or a second capture in one run stays an unexpected red', () => {
+            expect(at(172, 'b3').unexpected).toHaveLength(1);
+            expect(at(172, 'arbih_116th_mountain', [wide], 'emergent').unexpected).toHaveLength(1);
+            expect(gate.splitG1ExpectedRed([row('op:kalesija:gojcin_2', 172)], { mode: 'historical', corpsOf, expected: [wide] }).unexpected).toHaveLength(1);
+            const twice = gate.splitG1ExpectedRed([row(LOPARE, 170), row(LOPARE, 176, 'b2')], { mode: 'historical', corpsOf, expected: [wide] });
+            expect(twice.matched).toHaveLength(1);
+            expect(twice.unexpected).toHaveLength(1);
+        });
+
+        it('a widened entry without a valid w156 cross-over, a corps, its bounds or the expiry marker throws', () => {
+            throwsWith({ crossover: undefined }, /cross-over record/);
+            throwsWith({ crossover: { ...wide.crossover, from_w: [104] } }, /w156/);
+            throwsWith({ crossover: { ...wide.crossover, main_hash: '0123456789abcdef' } }, /does not replay/);
+            throwsWith({ crossover: { ...wide.crossover, replay: 'rows-equal' } }, /replay_note/);
+            throwsWith({ window: [159, 188] }, /inside \[160, 188\]/);
+            throwsWith({ window: [160, 189] }, /inside \[160, 188\]/);
+            throwsWith({ corps: undefined }, /corps/);
+            throwsWith({ expires: undefined }, /freeze_candidate/);
+            expect(() => gate.assertExpectable([{ ...wide, crossover: undefined }])).toThrow(/cross-over record/);
+        });
+
+        it('a rows-equal record with its replay_note (the w104 result named there) is accepted', () => {
+            const rows = { ...wide, crossover: { ...wide.crossover, pr_hash: '0123456789abcdef', replay: 'rows-equal',
+                replay_note: 'w156: same capture row (cell, turn, attacker, defender, 4 brigades); w104: replays' } };
+            expect(at(172, 'arbih_116th_mountain', [rows]).matched).toHaveLength(1);
+        });
+
+        it('a narrow (five-week) window needs no cross-over, so main\'s §125.3 entry stays valid until a pair fires it', () => {
+            expect(() => gate.assertExpectable([{ ...wide, window: [166, 170], turn: 169, crossover: undefined, expires: undefined }])).not.toThrow();
+        });
+    });
+
     it('an entry that does not fire is reported unused (stale records stay visible)', () => {
         const s = split([], 'historical');
         expect(s.unused.map((x: { cell: string }) => x.cell)).toEqual([KASTIJELJ]);

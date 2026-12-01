@@ -15,6 +15,28 @@ const PROBE_WEIGHT_THRESHOLD = 50;
 const MIN_IDLE_TURNS_FOR_OVERRIDE = 6;
 /** Max target OSIDs per override — keeps operations focused. */
 const MAX_OVERRIDE_TARGET_OSIDS = 5;
+/** Name prefix of a full army HQ override (weight ≥ ARMY_HQ_OVERRIDE_WEIGHT_THRESHOLD). */
+export const HQ_OVERRIDE_NAME_PREFIX = 'HQ: ';
+
+/**
+ * HVO-1993-INITIATIVE D1 (rulings §122-§123): true when a full army HQ `offensive` override
+ * issued THIS turn names the corps. Faction-blind. Overrides are generated at step 0 of the
+ * corps AI and cleared at its end, so the stance step reads this turn's set.
+ *
+ * Its only reader is a faction's at-war defensive rule (today only E3, HRHB), which yields to
+ * it. The override forces no stance and seeds no objective: operations still come only from
+ * the commander's own opportunity search.
+ */
+export function corpsHasLiveHqOffensiveOverride(state: GameState, corpsId: string, turn: number): boolean {
+    const overrides = state.military.army_hq_overrides;
+    if (!overrides) return false;
+    return overrides.some(o =>
+        o.corps_id === corpsId
+        && o.type === 'offensive'
+        && o.issued_turn === turn
+        && o.operation_name.startsWith(HQ_OVERRIDE_NAME_PREFIX),
+    );
+}
 
 /**
  * Free War Phase 1b — emergent SIGNAL-RESPONSIVE idle gate (the behavioral payoff
@@ -140,7 +162,7 @@ export function generateArmyHQOverrides(
             if (p.weight >= ARMY_HQ_OVERRIDE_WEIGHT_THRESHOLD) {
                 overrides.push({
                     corps_id: corpsId,
-                    operation_name: `HQ: ${p.name}`,
+                    operation_name: `${HQ_OVERRIDE_NAME_PREFIX}${p.name}`,
                     min_brigades: 3,
                     target_osids: targetOsids.slice(0, MAX_OVERRIDE_TARGET_OSIDS),
                     reason: `Army HQ directive: ${p.name} (weight ${p.weight})`,
