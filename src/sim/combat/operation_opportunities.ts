@@ -101,7 +101,11 @@ import { FEDERATION_WESTERN_BOSNIA_OPPORTUNITIES } from './operation_opportunity
 import { DAYTON_CONTINUATION_OPPORTUNITIES } from './operation_opportunity_catalog_dayton_continuation.js';
 import { enterOperationRecovery } from './tactical_group_lifecycle.js';
 import { effectiveOperationMinimum } from './operation_minimum_policy.js';
-import { isAxisStagingOrApproachCell, isSoleDefenderOfFrontCell } from './sole_defender_gate.js';
+import {
+    isAxisStagingOrApproachCell,
+    isSoleDefenderOfFrontCell,
+    isStrongestStayingCorpsFormation,
+} from './sole_defender_gate.js';
 import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { resolveBySilence } from '../player_override.js';
 
@@ -288,6 +292,13 @@ export interface OperationOpportunityDef {
      */
     readonly targets_friendly_overrides?: readonly string[];
     /**
+     * ANCHOR-GARRISON (Fable consult 21; rulings §161): the operation's own pocket-survival cells,
+     * the same set its launch predicate requires held. The roster draw leaves each of them its
+     * strongest line brigade (soft: deferred, re-admitted only to reach the floor). Filled from the
+     * predicate's own constant; `undefined` (every other definition) draws exactly as before.
+     */
+    readonly pocket_survival_osids?: readonly string[];
+    /**
      * Explicit handover from a live operation on the same corps (owner, 2026-11-07, Dayton
      * continuation): roster brigades committed to `operation_name` on `corps_id` are
      * admitted and stripped from it, as probe participants are; the predecessor enters
@@ -452,6 +463,8 @@ export type OperationParticipantEvaluationReason =
     | 'in_transit'
     /** SOLE-DEFENDER-STRIP: the last own brigade on an enemy-adjacent own cell off the axis line. */
     | 'sole_defender_of_front_cell'
+    /** ANCHOR-GARRISON: the strongest brigade of its corps on one of the operation's own survival cells. */
+    | 'anchor_garrison_of_survival_cell'
     /** SOLE-DEFENDER-STRIP soft gate: re-admitted because the axis or operation floor needs it. */
     | 'eligible_sole_defender_floor';
 
@@ -1374,6 +1387,7 @@ export function preflightOpportunityAdmission(
 
     const soleDefender: SoleDefenderDrawContext = {
         stagingOsid: def.staging_osid ?? null,
+        pocketSurvival: new Set(def.pocket_survival_osids ?? []),
         drawn: new Set<FormationId>(),
         exempt: authoredHandoffBrigades(state, axesIn),
         deferredOut: [],
@@ -1521,6 +1535,7 @@ function spawnCorpsOperationFromOpportunity(
     // axis and operation floors before anything is built (same procedure as the preflight).
     const soleDefender: SoleDefenderDrawContext = {
         stagingOsid,
+        pocketSurvival: new Set(def.pocket_survival_osids ?? []),
         drawn: new Set<FormationId>(),
         exempt: authoredHandoffBrigades(state, axesIn),
         deferredOut: [],
@@ -1963,8 +1978,21 @@ function selectEligibleOpportunityParticipants(
         const offLineSoleDefender = soleDefender !== undefined
             && isSoleDefenderOfFrontCell(state, brigadeId, soleDefender.drawn, adjacency)
             && !isAxisStagingOrApproachCell(state, formation.location_osid!, axisStaging, axis.objectives, adjacency);
-        if (soleDefender && offLineSoleDefender && !soleDefender.exempt.has(brigadeId)) {
-            record('rejected', 'sole_defender_of_front_cell');
+        // ANCHOR-GARRISON (Fable consult 21; rulings §161): the operation's own pocket-survival cells
+        // (the set its launch predicate requires held) each keep their strongest line brigade of the
+        // brigade's corps. Same soft gate as above: deferred, a later roster entry substitutes, and
+        // re-admitted (cell recorded, §82) only when a floor needs it. The staging and approach cells
+        // are exempt as above. An empty set short-circuits, so other definitions draw as before.
+        const anchorGarrison = soleDefender !== undefined
+            && soleDefender.pocketSurvival.size > 0
+            && formation.location_osid !== undefined
+            && formation.location_osid !== null
+            && soleDefender.pocketSurvival.has(formation.location_osid)
+            && !offLineSoleDefender
+            && isStrongestStayingCorpsFormation(state, brigadeId, soleDefender.drawn)
+            && !isAxisStagingOrApproachCell(state, formation.location_osid, axisStaging, axis.objectives, adjacency);
+        if (soleDefender && (offLineSoleDefender || anchorGarrison) && !soleDefender.exempt.has(brigadeId)) {
+            record('rejected', anchorGarrison ? 'anchor_garrison_of_survival_cell' : 'sole_defender_of_front_cell');
             soleDefender.deferredOut.push({
                 brigadeId,
                 cell: formation.location_osid!,
@@ -1981,7 +2009,7 @@ function selectEligibleOpportunityParticipants(
         selected.push(brigadeId);
         soleDefender?.drawn.add(brigadeId);
         // §82: the exempt handoff brigade leaves its cell bare all the same; remember the cell.
-        if (soleDefender && offLineSoleDefender) soleDefender.letGo.set(brigadeId, formation.location_osid!);
+        if (soleDefender && (offLineSoleDefender || anchorGarrison)) soleDefender.letGo.set(brigadeId, formation.location_osid!);
         record('admitted', supersededCommitment
             ? 'eligible_supersession'
             : liveCommitment?.op.type === 'probe'
@@ -2008,6 +2036,8 @@ function commitmentTargetCount(
 interface SoleDefenderDrawContext {
     /** Opportunity-level staging, used when the axis has no staging override. */
     readonly stagingOsid: string | null;
+    /** ANCHOR-GARRISON: the operation's own pocket-survival cells (empty for most definitions). */
+    readonly pocketSurvival: ReadonlySet<string>;
     /** Brigades already drawn in this selection (counted as leaving their cells). */
     readonly drawn: Set<FormationId>;
     /**

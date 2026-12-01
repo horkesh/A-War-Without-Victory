@@ -60,10 +60,20 @@ export function countStayingDefenders(
     cell: string,
     exclude: ReadonlySet<FormationId>,
 ): number {
+    return stayingLineFormationsOnCell(state, faction, cell, exclude).length;
+}
+
+/** The formations `countStayingDefenders` counts, in sorted id order. */
+export function stayingLineFormationsOnCell(
+    state: GameState,
+    faction: FactionId,
+    cell: string,
+    exclude: ReadonlySet<FormationId>,
+): FormationId[] {
     const formations = state.military.formations ?? {};
     const movementState = state.military.brigade_movement_state ?? {};
     const movementOrders = state.military.brigade_movement_orders ?? {};
-    let count = 0;
+    const staying: FormationId[] = [];
     for (const id of Object.keys(formations).sort(strictCompare)) {
         const formation = formations[id]!;
         if (formation.faction !== faction || formation.status !== 'active') continue;
@@ -73,9 +83,30 @@ export function countStayingDefenders(
         const status = movementState[id]?.status;
         if (status !== undefined && status !== 'deployed') continue;
         if (movementOrders[id as FormationId]) continue;
-        count += 1;
+        staying.push(id as FormationId);
     }
-    return count;
+    return staying;
+}
+
+/**
+ * ANCHOR-GARRISON (Fable consult 21; rulings §161): true when `brigadeId` is the strongest line
+ * formation of its own CORPS still standing on its cell (brigades already drawn in this selection
+ * have left): personnel descending, then id. The draw defers such a brigade when the cell is one of
+ * the operation's own pocket-survival cells. A brigade not itself standing there is never it.
+ */
+export function isStrongestStayingCorpsFormation(
+    state: GameState,
+    brigadeId: FormationId,
+    alreadyDrawn: ReadonlySet<FormationId>,
+): boolean {
+    const formations = state.military.formations ?? {};
+    const formation = formations[brigadeId];
+    if (!formation?.faction || !formation.location_osid) return false;
+    const corps = formation.corps_id ?? null;
+    const ranked = stayingLineFormationsOnCell(state, formation.faction, formation.location_osid, alreadyDrawn)
+        .filter((id) => (formations[id]?.corps_id ?? null) === corps)
+        .sort((a, b) => ((formations[b]?.personnel ?? 0) - (formations[a]?.personnel ?? 0)) || strictCompare(a, b));
+    return ranked.includes(brigadeId) && ranked[0] === brigadeId;
 }
 
 /**
