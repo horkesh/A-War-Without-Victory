@@ -23,8 +23,8 @@
  *
  * Lifecycle: exact-main deletion when main's own pair stops firing an entry; re-recorded when a merge
  * changes the source PR's w104 save; any PR editing the 2nd Corps chain's code re-opens the entries;
- * entries sunset at the calibration pass. The list is EMPTY on main: entries arrive with the PR that
- * needs them.
+ * entries sunset at the calibration pass. Entries arrive with the PR that needs them (the first:
+ * HVO-1993 hv5, #943).
  *
  * Entry shape: { cell, mode, corps, source_pr, fork, crossover: { from_w: [104, 156], at_w,
  *   saves_sha256: { w104, w156 }, replay_hash, equality: 'hash', pr_inert_after: 104 },
@@ -100,7 +100,30 @@ function assertG1Recordable(list) {
   return list;
 }
 
-const G1_RECORDED = Object.freeze(assertG1Recordable([]));
+// HVO-1993 hv5 (#943; lane C s52, 2026-12-01; admission read in the PR). Emergent t161: the 2nd Corps'
+// Operacija Osvit 2 (launched t140, ended objectives_taken t162), led into the capture by the General
+// Staff's 120th with four 2nd Corps brigades, takes Jablanica in its second battle at the cell (t142
+// costly victory without capture, t161 capture). No probe at the cell, no retry after
+// objective_failures_exhausted, no other operation on it, no retake (RS's Redut 2 fails t164-166).
+// hv5's W104 and W156 emergent saves continued on main f177d8685's code and on hv5's code all reach
+// w188 on hv5's emergent pin. Main's emergent control (cp1) fires no G1 or stopping-line row, so the
+// PR is the named owner of record: unlicensed, and it counts against the cap (1 of 3).
+const G1_RECORDED = Object.freeze(assertG1Recordable([
+  Object.freeze({
+    cell: 'op:lopare:jablanica_2', mode: 'emergent', corps: 'arbih_2nd_corps', source_pr: '#943',
+    fork: 'hv5 (Vitez supply head; bilateral objectives ranked weakest-first): first divergence w32 (ratio-only), first plan w42; the 2nd Corps chain is untouched',
+    crossover: Object.freeze({
+      from_w: Object.freeze([104, 156]), at_w: 188,
+      saves_sha256: Object.freeze({
+        w104: '4da726e86a70ef142854b9d0de108601cb9ba7ee6ee248ec83034d2b44f57fcc',
+        w156: '42b1666864af57938b804f56d9af6482503708e61ed0577af1e3d1ff568e4758',
+      }),
+      replay_hash: '676ce10b9af27a1a', equality: 'hash', pr_inert_after: 104,
+    }),
+    main_control_same_kind: false, owner_of_record: '#943',
+    recorded: '2026-12-01', ruling: '§148.2, §149 (admission read by lane C s52)',
+  }),
+]));
 
 /** The single corps behind a capture's operation ids (`<corps>:<name>:t<turn>`), or null. */
 function operationCorpsOf(operationIds) {

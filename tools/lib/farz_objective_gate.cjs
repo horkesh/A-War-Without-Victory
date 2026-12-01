@@ -390,23 +390,11 @@ const G1_LOPARE_STANDING = Object.freeze({
 // (D4), not the merge; emergent Farz 1995 is on the calibration list. EXPIRY: §89's exact-main rule
 // deletes a CELL when a later PR's merge pair no longer fires it; a further cell on either gate needs a
 // new ruling.
-const WAR_CARDS_URAGAN_CROSSOVER = Object.freeze({
-  from_w: Object.freeze([156]), at_w: 188, pr_hash: '8243ffd7911f822f', main_hash: '8243ffd7911f822f', replay: 'hash-equal',
-});
-const WAR_CARDS_URAGAN_RECORDS = Object.freeze([
-  Object.freeze({
-    gate: 'G3', mode: 'emergent', turn: 177,
-    cells: Object.freeze(['op:maglaj:donja_bocinja_2', 'op:maglaj:gornja_bocinja']),
-    operation: 'arbih_2nd_corps:Operation Uragan 95:t179',
-    mechanism: 'Uragan 95 takes Vozuća at t180 and ends objectives_taken at t181, before either Bočinja cell is attacked; the fork is the 1993 Bugojno card\'s combat writes (from w75) reaching the 1995 ARBiH-VRS balance',
-  }),
-  Object.freeze({
-    gate: 'TRIP_HELD_188', mode: 'emergent', turn: 188,
-    cells: Object.freeze(['op:zavidovici:vozuca_2', 'op:lukavac:brijesnica_donja_2']),
-    operation: 'arbih_2nd_corps:Operation Uragan 95:t179',
-    mechanism: 'only Vozuća (Uragan 95, t180) and Spreča (Slap 3, t182) are RBiH at w188; the Bočinja cells stay RS because Uragan 95 ends at Vozuća',
-  }),
-]);
+// DELETED (§89, §153.1; HVO-1993 hv5 #943, lane C s52, 2026-12-01): hv5's emergent merge pair attacks all
+// four Farz cells (Vozuća t180, Gornja Bočinja t182, Donja Bočinja t183, Spreča t186) and its tripwire
+// is within bounds, so no cell of either record fires. The records live on as a test fixture
+// (tests/farz_expected_red_contract.test.ts). A later PR that fires them again needs a ruling, which
+// may cite §153 if the row and mechanism are the same.
 /** One multi-cell record -> the per-cell entries the matchers read; the second and later cells carry the C5 ruling. */
 function expandCellRecord(record, { recorded, ruling, secondEntryRuling, crossover }) {
   return record.cells.map((cell, i) => Object.freeze({
@@ -415,11 +403,7 @@ function expandCellRecord(record, { recorded, ruling, secondEntryRuling, crossov
     ...(i > 0 ? { second_entry_ruling: secondEntryRuling } : {}),
   }));
 }
-const WAR_CARDS_URAGAN_ENTRIES = WAR_CARDS_URAGAN_RECORDS.flatMap((r) => expandCellRecord(r, {
-  recorded: '2026-12-01', ruling: '§117 C, §152, §153', secondEntryRuling: '§153 (one cause, one operation, one W156 cross-over)',
-  crossover: WAR_CARDS_URAGAN_CROSSOVER,
-}));
-const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING, ...WAR_CARDS_URAGAN_ENTRIES]));
+const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');
@@ -735,7 +719,7 @@ module.exports = {
   easternCaptureGate, operationOwnershipGate, farzLivenessGate, earlyFarzFalls, earlyFallGate, earlyFallShapeRows,
   standingFromTemporalLog, stoppingLineRows,
   EXPECTED_RED, expectedRedFor, G1_EXPECTED_RED, splitG1ExpectedRed, trippedLegIds, splitFarzExpectedRed,
-  WAR_CARDS_URAGAN_RECORDS, expandCellRecord,
+  expandCellRecord,
   splitEarlyFallExpectedRed, assertExpectable, TRIP_EXPECTABLE_LEGS, EXPECTABLE_GATES, CROSSOVER_ONLY_GATES,
   anchorContract, receiptTripwire, distinctCells: distinct,
 };
