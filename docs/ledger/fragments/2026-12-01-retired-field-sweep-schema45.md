@@ -1,0 +1,17 @@
+## 2026-12-01 — THE RETIRED-FIELD SWEEP: schema 44 -> 45 (hash-moving, behaviour-neutral)
+
+Authority: orchestrator rulings §134.2a (the sweep, last of the engine retirements), §151 (SD2 dead, folded in), §142.4 (the lighter proof). Routing: systems-programmer (save compatibility) and sector-expert (SD2).
+
+**Why.** Retired optional fields stayed in `GameState` "so old saves load". Five were still written into every new save as empty values: `meta.peace_scheduled_*`, `military.pending_convoy_decisions` / `convoy_decision_history`, and SD2's `front_segments` / `front_pressure`. State shape cannot change after 1.0.
+
+**Change.**
+- Save migration v45 deletes the retired fields from an old save: military `siege_turn_counters`, `general_supply_reserve`, `heavy_munitions_reserve`, `airdrop_allocation`, `smuggling_allocation`, `smuggling_routes`, `pending_convoy_decisions`, `convoy_decision_history`, `political_leaders`, `front_segments`, `front_pressure`; meta `supply_reserves_enabled`, `peace_scheduled_referendum_turn`, `peace_scheduled_war_start_turn`; political `enclaves`. It refuses a save in the retired peace phase (S2). It is idempotent. The canonical serializer re-runs every migration, so a written save never carries them.
+- Types: the fields and their interfaces leave `game_state.ts`. `PhaseName` is `'war'`, and `validateGameState` knows only `war`. SD2's two maps stay OPTIONAL on `MilitaryState` only for the dormant legacy readers and their unit tests (register: LEGACY-FRONT-EDGE-READERS).
+- SD2 (§151): the war step `sync-front-segments` is retired (step pin 191 -> 190). `accumulateFrontPressure` writes nothing without a segment map. The direct readers take `?.`. `normalizeFrontPosture` keeps "no segment map: strip every edge-posture assignment" as an explicit, tested rule (§151.2).
+- The scenario runner and the warroom mock no longer create the empty maps or the `peace_scheduled_*` nulls. The UI's `?? 'peace'` defaults become `'war'`, so the phase-0 views are unreachable (deleting them is a hash-neutral follow-up).
+- `sarajevo_overrides.integrity_floor` is retired (no reader since F1i-1/2; no scenario sets it).
+- The startup snapshot is rebuilt: only the schema number and the five empty keys change.
+
+**Tests (written first).** `tests/schema45_retired_field_sweep.test.ts`: the v44 fixture (`tests/fixtures/save_migration/v44_retired_field_sweep.json`) loses every retired field; v45 is idempotent; a peace-phase save is refused; a schema-44 save plays one war turn to exactly the clean save's state; the posture strip. It was 5 red before the change and 7 green after. The tests that pinned the old "kept as-is" behaviour now assert the deletion.
+
+**Measured:** §142.4 pair at the stripped paths, w39/104/156/188, both modes. The numbers go here when the pair is read.
