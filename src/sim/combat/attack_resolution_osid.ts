@@ -1455,7 +1455,6 @@ export function resolveAttackOrdersOsid(
             targetOsid,
             outcome,
             flip,
-            ethnicComposition,
             personnelAttacker,
             finalAttackerCas: appliedAttackerCas,
             finalDefenderCas: appliedDefenderCas,

@@ -5,7 +5,7 @@ The **Scenario Control Painter** is a web-based utility designed to facilitate t
 
 ## Location
 - **Source Code**: `tools/control_painter.html`
-- **Related Scripts**: `tools/control_painter.js`, `tools/generate_control_json.ts`
+- **Related Scripts**: `tools/control_painter.js`. The converter `tools/generate_control_json.ts` was retired on 2026-11-30 (rulings §1, §134): it wrote only to the retired `data/scenarios/jan_93/control.json` and ignored its arguments. 1.0 has one start (April 1992), so the painter export is a research aid, not a game input.
 
 ## Prerequisites
 - A local web server to serve the HTML and data files. (e.g., `npx http-server`, `python -m http.server`, or VS Code Live Server).
@@ -41,17 +41,13 @@ The **Scenario Control Painter** is a web-based utility designed to facilitate t
 ### 4. Saving Work
 1.  Click **Export JSON** in the sidebar.
 2.  This generates a JSON blob containing the control status of all mapped municipalities.
-3.  Save this file as `control_export.json` (or copy the content).
-4.  Use `tools/generate_control_json.ts` to convert this export into the game-ready `control.json` format:
-    ```bash
-    npx tsx tools/generate_control_json.ts <path/to/control_export.json> <output/path/control.json>
-    ```
+3.  Save this file as `control_export.json` (or copy the content). There is no converter to a game-ready `control.json` (retired 2026-11-30).
 
 ## Workflow for New Scenarios
 1.  **Load Baseline**: Start with the `baseline` dataset or import an existing scenario's control file.
 2.  **Paint Changes**: visually adjust control to match historical frontlines (referencing the **Modern Borders** layer for Dayton lines vs 1990 lines).
 3.  **Export**: Save the work.
-4.  **Integrate**: Run the generation script and place the output in `data/scenarios/<scenario_name>/control.json`.
+4.  **Integrate**: not available for 1.0 (one start; the converter is retired).
 5.  **Verify**: Load the scenario in the Tactical Map Viewer.
 
 ## Key Features

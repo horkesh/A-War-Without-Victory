@@ -183,8 +183,9 @@ export function updateInternationalVisibilityPressure(
     const turn = state.meta.turn;
     const prev = { ...ivp };
 
-    const sarajevoModifier = state.military.sarajevo_tunnel_operational ? 0.7 : 1.0;
-    const sarajevoVisibility = sarajevo ? sarajevo.siege_intensity * SARAJEVO_VISIBILITY_RATE * sarajevoModifier : 0;
+    // F1i-5 (rulings §6, §134.2b): the tunnel x0.7 modifier read only
+    // `sarajevo_tunnel_operational`, which nothing writes, so it is retired (hash-neutral).
+    const sarajevoVisibility = sarajevo ? sarajevo.siege_intensity * SARAJEVO_VISIBILITY_RATE : 0;
     ivp.sarajevo_siege_visibility = clamp01(sarajevoVisibility);
     ivp.enclave_humanitarian_pressure = clamp01(enclaveHumanitarianPressure * ENCLAVE_PRESSURE_WEIGHT);
     const atrocityRaw = getCurrentTurnAtrocityVisibility(state);

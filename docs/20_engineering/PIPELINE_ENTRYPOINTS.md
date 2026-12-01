@@ -123,7 +123,7 @@ Canon global turn-order hooks map to step names as follows. Steps are defined in
 | 2 | Arms embargo | `update-embargo-profiles` |
 | 3 | Heavy equipment + maintenance | `update-heavy-equipment` |
 | 4 | Legitimacy | `update-legitimacy` |
-| 5 | Enclave integrity | `update-enclave-integrity` |
+| 5 | Enclave integrity | retired (F1i-1/2, 2026-11-30); the enclave IVP term is `computeEnclaveResilienceFallbackPressure` inside `update-patron-ivp` |
 | 6 | Sarajevo exception | `update-sarajevo-exception` |
 | 7 | Negotiation capital | `update-negotiation-pressure`, `update-negotiation-capital` |
 | 8 | OSID location + home defense | `compute-home-defense-active` (sets home_defense_active, decrements counterattack_window_turns); `osid-column-movement`; `apply-brigade-movement` (brigade_movement_orders.ts); front snapshot from `derive-osid-front-segments` (war phase only). No AoR. ZoC removed n344 — zoc-computation + zoc-constrained-movement steps deleted; replaced by apply-brigade-movement. **Priority:** sector march orders (from bot_brigade_ai_osid) take priority over home_defense_active when present. |
@@ -133,7 +133,7 @@ Canon global turn-order hooks map to step names as follows. Steps are defined in
 | B1 | Events (narrative) | `evaluate-events` (first step in both early-war and war phase) |
 | B4 | Coercion pressure | `control-flip` uses `coercion_pressure_by_municipality` to reduce flip threshold |
 
-Early-war steps: `evaluate-events` (first), `militia-emergence`, `pool-population`, `minority-militia-decay`, `brigade-reinforcement`, `formation-spawn`, `alliance-update`, `ceasefire-check`, `washington-check`, `capability-update`, `control-flip` (B4 coercion; capability-weighted attacker/defender), `displacement-hooks`, `control-strain`, `authority-update`, `jna-transition`, etc. Full order and conditions are in `src/sim/turn_phases/war_phases.ts`.
+Early-war steps: `evaluate-events` (first), `militia-emergence`, `pool-population`, `brigade-reinforcement`, `formation-spawn`, `alliance-update`, `ceasefire-check`, `washington-check`, `capability-update`, `control-flip` (B4 coercion; capability-weighted attacker/defender), `displacement-hooks`, `control-strain`, `authority-update`, `jna-transition`, etc. Full order and conditions are in `src/sim/turn_phases/war_phases.ts`.
 
 **Bottom-up in war phase:** When `state.meta.recruitment_mode === 'bottom_up'`, `runTurn` injects the following early-war steps after the main `phases` loop: militia-emergence, compute-siege-state, pool-population, formation-spawn, activate-corps, promote-formations. This is required so that war-start scenarios still run bottom-up formation growth. See Engine Invariants §14.10 and docs/40_reports/implemented/20260228_PHASE_G_CALIBRATION_BOTTOM_UP_PIPELINE_FIX.md.
 

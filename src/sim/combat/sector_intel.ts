@@ -214,7 +214,7 @@ export function updateSectorIntelFromCombat(
     rec.confidence = 1.0;
     rec.last_updated_turn = turn;
     rec.strength_category = computeStrengthCategory(enemySector, 1.0);
-    rec.posture_observed = computePosture(enemySector, state, 1.0);
+    rec.posture_observed = computePosture(friendlySector, enemySector, state, 1.0);
     rec.offensive_signs = computeOffensiveSigns(friendlySector, enemySector, state, 1.0, profile.recon_range);
     rec.visible_brigade_ids = computeVisibleBrigades(enemySector, 1.0, profile.recon_range).sort(strictCompare);
     rec.osid_confidence = [{
@@ -245,7 +245,7 @@ function buildRecord(
         enemy_corps_id: enemySector.corps_id,
         front_edge_count: edgeCount,
         strength_category: computeStrengthCategory(enemySector, confidence),
-        posture_observed: computePosture(enemySector, state, confidence),
+        posture_observed: computePosture(friendlySector, enemySector, state, confidence),
         offensive_signs: computeOffensiveSigns(friendlySector, enemySector, state, confidence, reconRange),
         confidence,
         turns_in_contact: turnsInContact,
@@ -353,10 +353,24 @@ function computeStrengthCategory(sector: CorpsFrontSector, confidence: number): 
     return 'fortress';
 }
 
-function computePosture(sector: CorpsFrontSector, state: GameState, confidence: number): SectorPostureObserved {
+/**
+ * D1-5 / SE11 (rulings §134.2c, §142.2): "offensive prep" is local to the observing OG,
+ * the same test as SE4's offensive signs (`isOperationOppositeSector`). Until 2026-11-30 any
+ * attack, feint or probe the enemy corps ran anywhere marked every sector of that corps.
+ * No sim code reads `posture_observed` (player-facing label only).
+ */
+export function computePosture(
+    friendlySector: CorpsFrontSector,
+    sector: CorpsFrontSector,
+    state: GameState,
+    confidence: number,
+): SectorPostureObserved {
     if (confidence < CONFIDENCE_FULL_STRENGTH) return 'unknown';
     const corpsCommand = state.military.corps_command?.[sector.corps_id];
-    if (corpsCommand?.active_operations?.some(op => op.type === 'sector_attack' || op.type === 'feint' || op.type === 'probe')) {
+    if (corpsCommand?.active_operations?.some(op =>
+        (op.type === 'sector_attack' || op.type === 'feint' || op.type === 'probe')
+        && isOperationOppositeSector(op, friendlySector, state),
+    )) {
         return 'offensive_prep';
     }
     if (sector.density >= 1.5) return 'entrenched';
