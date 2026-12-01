@@ -810,6 +810,7 @@ test('Travnik victory event waits for an HVO position to be captured', () => {
     const event = loadedEventById('battle_of_travnik_1993');
     const state = minimalState('war', 60);
     state.military.fired_event_ids = ['croat_bosniak_war_begins_1993'];
+    state.military.event_last_fired_turn = { croat_bosniak_war_begins_1993: 43 };
     state.political.political_controllers = {
         'op:travnik:travnik_2': 'RBiH',
         'op:travnik:cukle_2': 'RBiH',
@@ -825,6 +826,7 @@ test('Stupni Do waits for its dated week and requires HVO-held Vareš', () => {
     const event = loadedEventById('stupni_do_massacre_1993');
     const state = minimalState('war', 81);
     state.military.fired_event_ids = ['croat_bosniak_war_begins_1993'];
+    state.military.event_last_fired_turn = { croat_bosniak_war_begins_1993: 43 };
     state.political.political_controllers = { 'op:vares:vares_2': 'HRHB' };
 
     assert.strictEqual(triggerMatches(event, state, 80), false);

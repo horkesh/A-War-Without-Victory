@@ -309,7 +309,7 @@ export function getReactiveDistanceWeight(hops: number): number {
 export function bfsDistanceFriendly(
     from: string,
     to: string,
-    adjacency: Map<string, string[]>,
+    adjacency: ReadonlyMap<string, readonly string[]>,
     politicalControllers: Record<string, string | null | undefined>,
     factionId: string,
     maxHops: number = REACTIVE_DISTANCE_MAX_HOPS

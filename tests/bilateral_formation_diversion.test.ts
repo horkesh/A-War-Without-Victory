@@ -134,9 +134,13 @@ describe('bilateral formation diversion', () => {
         expect(report.diverted_corps_id).toBe('hvo_vitez');
         expect(report.release_progress).toBe(0);
         expect(state.political.rbih_hrhb_state?.bilateral_diverted_corps?.HRHB).toBe('hvo_vitez');
-        expect(state.military.corps_command?.hvo_vitez.stance).toBe('defensive');
+        // HVO-1993-INITIATIVE D2 (§123): the diversion is faction-blind. The diverted corps keeps the
+        // stance the formula wrote this turn and gets the enemy bilateral-front cells as targets.
+        expect(state.military.corps_command?.hvo_vitez.stance).toBe('balanced');
         expect(state.military.corps_command?.hvo_vitez.directive?.assigned_front_ids).toEqual(['s2']);
-        expect(state.military.corps_command?.hvo_vitez.directive?.offensive_targets).toEqual([]);
+        expect(state.military.corps_command?.hvo_vitez.directive?.offensive_targets).toEqual(['op:travnik:e']);
+        expect(state.military.corps_command?.hvo_vitez.directive?.min_attack_outcome).toBe('stalemate');
+        expect(state.military.corps_command?.hvo_vitez.directive?.aggression_modifier).toBe(0.1);
         expect(state.military.corps_command?.hvo_vitez.directive?.hold_osids).toEqual(['op:vitez:h']);
         expect(state.military.corps_command?.hvo_zepce.stance).toBe('balanced');
     });
@@ -167,7 +171,10 @@ describe('bilateral formation diversion', () => {
         const report = reassignCorpsForBilateralWar(state, 'RBiH');
 
         expect(report.diverted_corps_id).toBe('arbih_vitez');
-        expect(state.military.corps_command?.arbih_vitez.stance).toBe('offensive');
+        // D2 (§123): the diversion no longer forces a stance; the formula's stance stands.
+        expect(state.military.corps_command?.arbih_vitez.stance).toBe('balanced');
+        expect(state.military.corps_command?.arbih_vitez.directive?.min_attack_outcome).toBe('stalemate');
+        expect(state.military.corps_command?.arbih_vitez.directive?.aggression_modifier).toBe(0.1);
         expect(state.military.corps_command?.arbih_vitez.directive?.assigned_front_ids).toEqual(['s2']);
         expect(state.military.corps_command?.arbih_vitez.directive?.offensive_targets).toEqual(['op:vitez:e']);
         expect(state.military.corps_command?.arbih_vitez.directive?.hold_osids).toEqual(['op:travnik:h']);
@@ -188,7 +195,8 @@ describe('bilateral formation diversion', () => {
         const report = reassignCorpsForBilateralWar(state, 'RBiH');
 
         expect(report.diverted_corps_id).toBe('arbih_7th');
-        expect(state.military.corps_command?.arbih_7th.stance).toBe('offensive');
+        // D2 (§123): the formula's stance stands (this fixture's corps are 'balanced').
+        expect(state.military.corps_command?.arbih_7th.stance).toBe('balanced');
         expect(state.military.corps_command?.arbih_7th.directive?.offensive_targets).toEqual(['op:zepce:e']);
     });
 
@@ -291,7 +299,8 @@ describe('bilateral formation diversion', () => {
         expect(taggedCorps(state)).toEqual(['arbih_vitez']);
         expect(state.political.rbih_hrhb_state?.bilateral_diverted_corps?.RBiH).toBe('arbih_vitez');
         const held = state.military.corps_command!.arbih_vitez!;
-        expect(held.stance).toBe('offensive');
+        // D2 (§123): the diversion writes no stance, and a lull writes none either.
+        expect(held.stance).toBe('balanced');
         expect(JSON.stringify(held.directive)).toBe(directiveBefore);
         expect(held.directive?.offensive_targets).toEqual(['op:busovaca:e', 'op:vitez:e']);
 

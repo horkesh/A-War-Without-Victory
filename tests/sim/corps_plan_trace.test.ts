@@ -84,6 +84,9 @@ describe('corps_plan receipts', () => {
         expect(typeof rec.stance).toBe('string');
         expect(rec).toHaveProperty('stance_driver');
         expect(rec).toHaveProperty('plan_reason');
+        // HVO-1993-INITIATIVE (§128): the corps' HQ overrides this pass and its mean fatigue.
+        expect(Array.isArray(rec.hq_overrides)).toBe(true);
+        expect(typeof rec.avg_fatigue_pct).toBe('number');
     });
 
     it('exhaustion receipts do not build their payload when off, and write one prefixed line when on', () => {

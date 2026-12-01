@@ -911,7 +911,7 @@ export function estimateSectorDefensePower(
     targetOsid: string,
     attackerFaction: FactionId,
     attackerCount: number,
-    adjacency: Map<string, string[]>,
+    adjacency: ReadonlyMap<string, readonly string[]>,
     terrainMultByOsid: Record<string, number>,
     artSuppression: number,
     supplyByOsid: SupplyStateByOsidReport | null | undefined,

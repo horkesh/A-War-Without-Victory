@@ -56,7 +56,8 @@ import type {
 } from './commander_state.js';
 
 import { BESIEGED_SURPLUS_HOP_LIMIT } from './allocate.js';
-import { CRITICAL_MORALE_THRESHOLD } from '../combat_math.js';
+import { CRITICAL_MORALE_THRESHOLD, buildTerrainMultByOsid } from '../combat_math.js';
+import { estimateSectorDefensePower } from '../operation_preparation.js';
 import { MAX_EXHAUSTION_FOR_OPERATION } from '../bot_constants.js';
 import { getHeadQueuedPrePlannedBrigadeIds } from '../pre_planned_operations.js';
 import { RECENT_RECAPTURE_WINDOW_TURNS } from '../contact_cells.js';
@@ -1678,6 +1679,27 @@ export function selectOpportunityTargets(
         return !(neighbors as readonly string[]).some(n => factionFriendlyOsids.has(n));
     };
 
+    // BILATERAL-OBJECTIVE-RANK (Fable consult 19 appendix A; rulings §148.1). On the Croat-Bosniak
+    // front every enemy cell is a campaign objective, so the campaign and purpose keys cannot choose
+    // and the approach count picked the cell (hv4 t42: Gornja Rovna and the 303rd, while nine cells
+    // had no defender). A bilateral plan therefore orders its candidates by the engine's own defence
+    // estimate at the cell, weakest first; approach count and name only break ties. One rule for
+    // both sides. It PRICES NOTHING: the launch floor, the attack threshold and §75's unpriced fire
+    // term are untouched; it only chooses where the plan looks first.
+    // - The estimate is the battle's defence (`estimateSectorDefensePower`), on the TURN's terrain
+    //   (the briefing's reverse map + terrain scalars; neutral terrain when a fixture has neither).
+    // - A null estimate (no contributing defender) reads 0, so an undefended cell leads. A thin
+    //   roster can make a cell read weak; the battle still prices it in full.
+    // - Computed once per candidate per call, and never when the flag is false, so a non-bilateral
+    //   plan is byte-identical.
+    //   A briefing without a state (or a partial unit-fixture state with no `military`) has no
+    //   estimate, so today's order holds.
+    const bilateralDefence = briefing.bilateral_offensive === true && briefing.state_ref?.military
+        ? estimateBilateralObjectiveDefence(enemyOsids, requiredBrigades, briefing)
+        : null;
+    const defenceDiff = (a: string, b: string): number =>
+        bilateralDefence ? (bilateralDefence.get(a) ?? 0) - (bilateralDefence.get(b) ?? 0) : 0; // ascending
+
     const tacticallyRanked = [...enemyOsids]
         // Bilateral objectives already passed the stricter friendly-approach BFS
         // filter above. Do not let the secondary shared-boundary representation
@@ -1688,6 +1710,8 @@ export function selectOpportunityTargets(
             const campaignTargetSet = getPriorityTargetSet(briefing);
             const campaignDiff = Number(campaignTargetSet.has(b)) - Number(campaignTargetSet.has(a));
             if (campaignDiff !== 0) return campaignDiff;
+            const defDiff = defenceDiff(a, b);
+            if (defDiff !== 0) return defDiff;
             const diff = approachCount(b) - approachCount(a); // descending
             return diff !== 0 ? diff : strictCompare(a, b);
         });
@@ -1708,10 +1732,45 @@ export function selectOpportunityTargets(
             const purposeB = deriveOpportunityTargetPurpose(b, stagingZone, briefing)!;
             const purposeDiff = PURPOSE_PRIORITY[purposeB] - PURPOSE_PRIORITY[purposeA];
             if (purposeDiff !== 0) return purposeDiff;
+            const defDiff = defenceDiff(a, b);
+            if (defDiff !== 0) return defDiff;
             const diff = approachCount(b) - approachCount(a); // descending
             return diff !== 0 ? diff : strictCompare(a, b);
         })
         .slice(0, maxObjectives);
+}
+
+/**
+ * BILATERAL-OBJECTIVE-RANK: the defence a bilateral plan would meet at each candidate cell, from
+ * `estimateSectorDefensePower` on the turn's terrain (no artillery suppression, no ethnic bonus,
+ * the plan's brigade count as the attacker count). A cell with no estimate is absent (reads 0).
+ */
+function estimateBilateralObjectiveDefence(
+    candidates: readonly string[],
+    requiredBrigades: number,
+    briefing: CommanderBriefing,
+): Map<string, number> {
+    const state = briefing.state_ref!;
+    const ordered = [...new Set(candidates)].sort(strictCompare);
+    let terrain: Record<string, number> = {};
+    if (briefing.reverse_map && briefing.terrain_data) {
+        const candidateReverseMap = new Map<string, string[]>();
+        for (const osid of ordered) {
+            const sids = briefing.reverse_map.get(osid as never);
+            if (sids) candidateReverseMap.set(osid, sids);
+        }
+        terrain = buildTerrainMultByOsid(candidateReverseMap as never, briefing.terrain_data);
+    }
+    const adjacency: ReadonlyMap<string, readonly string[]> = briefing.spatial?.adjacency ?? new Map<string, readonly string[]>();
+    const out = new Map<string, number>();
+    for (const osid of ordered) {
+        const est = estimateSectorDefensePower(
+            state, osid, briefing.faction, requiredBrigades, adjacency, terrain, 0,
+            briefing.supply_by_osid, () => 0,
+        );
+        if (est) out.set(osid, est.power);
+    }
+    return out;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

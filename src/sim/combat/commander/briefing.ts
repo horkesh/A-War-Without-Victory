@@ -553,10 +553,11 @@ function collectCampaignIntent(
     // briefing field stays for its readers and is always null now.
     const deviationReason = null;
 
-    // Open Croat-Bosniak war is deliberately asymmetric. The diverted ARBiH
-    // corps receives the opposing bilateral-front OSIDs as campaign objectives;
-    // the diverted HVO corps is hold-only. Consume this transient directive
-    // before the commander replaces it with its emitted per-turn directive.
+    // Open Croat-Bosniak war: each side's diverted corps receives the opposing
+    // bilateral-front OSIDs as campaign objectives (one faction-blind rule since
+    // HVO-1993-INITIATIVE D2, rulings §122-§123). A diversion with no live enemy
+    // cells is hold-only ('contain'). Consume this transient directive before the
+    // commander replaces it with its emitted per-turn directive.
     const corpsCommand = state.military.corps_command?.[corpsId];
     if (corpsCommand?.status_reason === 'rbih_hrhb_bilateral_front_diversion') {
         const bilateralTargets = [...(corpsCommand.directive?.offensive_targets ?? [])]
