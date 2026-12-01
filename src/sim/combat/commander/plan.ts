@@ -1327,7 +1327,7 @@ function tryCreateFromOpportunity(
     return createOpportunityPlan(briefing, bestZone, planningPool, forces.tier_counts.main_effort, turn, false);
 }
 
-function createOpportunityPlan(
+export function createOpportunityPlan(
     briefing: CommanderBriefing,
     stagingZone: ZoneAssessment,
     surplusPool: BrigadeEvaluation[],
@@ -1452,8 +1452,19 @@ function createOpportunityPlan(
         return null;
     }
 
+    // PLANNER-LOCKOUT (Fable consult 20 appendix A; rulings §158.1). The corps' failed-objective
+    // lockout (sector_offensive.ts recordFailedObjectives) is honoured by the builder (emit.ts,
+    // RF-AI2 filter), so a plan on a locked cell concentrated for weeks and then built nothing
+    // (`no_objectives`). The planner applies the builder's own test, on the briefing turn, before
+    // the targets are ranked. Like containment and unlike the catastrophic cooldown above, it has
+    // NO fallback: if every candidate is locked, no plan forms this turn. With no lockout in force
+    // the list is unchanged. The writer, threshold, lockout lengths and builder are untouched.
+    const lockoutFiltered = containFiltered.filter(osid =>
+        (briefing.failed_offensive_objectives?.[osid]?.cooldown_until_turn ?? 0) <= briefing.turn);
+    if (lockoutFiltered.length === 0) return null;
+
     // Wrap as a ZoneAssessment-like object with filtered enemy OSIDs for selectOpportunityTargets.
-    const filteredZone: ZoneAssessment = { ...stagingZone, enemy_adjacent_osids: containFiltered };
+    const filteredZone: ZoneAssessment = { ...stagingZone, enemy_adjacent_osids: lockoutFiltered };
 
     const brigadesAlreadyAtStaging = countBrigadesInZone(assignedBrigades, surplusPool, stagingZone.zone_id);
     const brigadesToMove = Math.max(0, requiredBrigades - brigadesAlreadyAtStaging);

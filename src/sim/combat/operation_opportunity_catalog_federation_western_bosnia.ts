@@ -11,6 +11,7 @@
 
 import type { FormationId, GameState } from '../../state/game_state.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
+import { isFederationHeldDependencyAnchor } from './federation_held_anchor.js';
 import type {
     AxisPredicate,
     OperationOpportunityDef,
@@ -266,7 +267,7 @@ const stagingAccessMistral: AxisPredicate = (state) => {
     }
     for (const osid of MISTRAL_CINCAR_DEPENDENCY_ANCHORS) {
         const ctrl = getPoliticalControllerOSID(state, osid, undefined);
-        if (ctrl !== 'HRHB') {
+        if (!isFederationHeldDependencyAnchor(state, ctrl)) {
             return { green: false, reason: 'Kupres/Cincar dependency anchors are not open for Mistral 2' };
         }
     }
@@ -792,7 +793,7 @@ const stagingAccessMistral1: AxisPredicate = (state) => {
     }
     for (const osid of MISTRAL_1_KUPRES_DEPENDENCY_ANCHORS) {
         const ctrl = getPoliticalControllerOSID(state, osid, undefined);
-        if (ctrl !== 'HRHB') {
+        if (!isFederationHeldDependencyAnchor(state, ctrl)) {
             return { green: false, reason: 'Bučovača (Cincar Phase 1 shoulder) is not HRHB-held for Mistral 1' };
         }
     }

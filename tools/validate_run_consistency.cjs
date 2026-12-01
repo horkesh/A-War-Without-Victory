@@ -1043,29 +1043,68 @@ function findPendingReliefForTargets(state, targetOsids) {
 const RELIEF_PENDING_MAX_AGE_TURNS = 2;
 
 /**
- * How many turns before `turn` the brigade's unbroken run of temporal-log rows headed into
- * `targetOsids` began (0 = ordered this turn). Reads `evidence.recent_turn_rows` (the last
- * RELIEF_PENDING_MAX_AGE_TURNS + 2 turns of brigade_temporal_log.jsonl). Returns null when the
- * save turn's row does not show the march (no evidence), and MAX + 1 when the run reaches back
- * past the window (stale).
+ * RELIEF-IN-TRANSIT (c3, ruling §162): the longest march ETA, in turns, a relief may be credited
+ * for. It mirrors the engine's relief reach bound (`TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS`,
+ * src/sim/combat/brigade_assignment.ts; a test pins the two equal): a donor is chosen only within
+ * that many friendly hops, and a column moves one hop per turn.
  */
-function reliefOrderAge(evidence, brigadeId, targetOsids, turn) {
+const RELIEF_MARCH_MAX_ETA_TURNS = 30;
+
+/** Temporal-log turns kept for the order-age test: latency + the longest ETA + 1. */
+const RELIEF_EVIDENCE_HORIZON_TURNS = RELIEF_PENDING_MAX_AGE_TURNS + RELIEF_MARCH_MAX_ETA_TURNS + 1;
+
+const reliefRowIndexCache = new WeakMap();
+function reliefRowIndex(rows) {
+    let index = reliefRowIndexCache.get(rows);
+    if (!index) {
+        index = new Map();
+        for (const r of rows) index.set(`${r.brigade_id}|${r.turn}`, r);
+        reliefRowIndexCache.set(rows, index);
+    }
+    return index;
+}
+
+/**
+ * The brigade's unbroken run of temporal-log rows headed into `targetOsids`, ending at `turn`:
+ * { age, start_osid }, where age is how many turns before `turn` the run began (0 = ordered this
+ * turn; at most RELIEF_EVIDENCE_HORIZON_TURNS) and start_osid is where the brigade stood on the
+ * run's first turn (null when the row carries no location). Reads `evidence.recent_turn_rows`.
+ * Returns null when the save turn's row does not show the march (no evidence).
+ */
+function reliefOrderRun(evidence, brigadeId, targetOsids, turn) {
     const rows = evidence?.recent_turn_rows;
     if (!Array.isArray(rows) || turn == null) return null;
-    const heading = (t) => rows.some((r) => r.brigade_id === brigadeId && r.turn === t
-        && (r.mv_destinations ?? []).some((osid) => targetOsids.has(osid)));
+    const index = reliefRowIndex(rows);
+    const heading = (t) => (index.get(`${brigadeId}|${t}`)?.mv_destinations ?? []).some((osid) => targetOsids.has(osid));
     if (!heading(turn)) return null;
     let age = 0;
-    while (age <= RELIEF_PENDING_MAX_AGE_TURNS && heading(turn - age - 1)) age += 1;
-    return age;
+    while (age < RELIEF_EVIDENCE_HORIZON_TURNS && heading(turn - age - 1)) age += 1;
+    return { age, start_osid: index.get(`${brigadeId}|${turn - age}`)?.location_osid ?? null };
+}
+
+const reliefAdjacencyCache = new WeakMap();
+function reliefFriendlyContext(state, faction) {
+    let entry = reliefAdjacencyCache.get(state);
+    if (!entry) {
+        entry = { adjacency: loadOperationalAdjacency(state), friendly: new Map() };
+        reliefAdjacencyCache.set(state, entry);
+    }
+    if (!entry.friendly.has(faction)) entry.friendly.set(faction, buildFactionFriendlyOsids(state, faction));
+    return { adjacency: entry.adjacency, friendlyOsids: entry.friendly.get(faction) };
 }
 
 /**
  * §129: SE7E-h's pending-relief test for the Undefended Front Subsegments and Adjacent Uncontested
  * checks, narrowed three ways: the relieving brigade belongs to `sector`'s own corps, its movement
- * order or transit into `targetOsids` is live in this save, and it was ordered no more than
- * RELIEF_PENDING_MAX_AGE_TURNS before the save's turn. Returns { credited: [{ brigade_id, age }],
- * not_credited: [{ brigade_id, reason }] }, each sorted by brigade id.
+ * order or transit into `targetOsids` is live in this save, and its order age is bounded.
+ * RELIEF-IN-TRANSIT (c3, ruling §162): the bound follows the march's own ETA, because the engine
+ * issues no second relief while one is under way (`hasPendingReliefForTargets`). The window is
+ * RELIEF_PENDING_MAX_AGE_TURNS (the T1 -> T2 -> T3 latency) + ETA, where ETA is the friendly hop
+ * distance from where the brigade stood when the march began to the nearest target (one hop per
+ * turn), capped at RELIEF_MARCH_MAX_ETA_TURNS. With no start position or no friendly path the ETA
+ * is 0 (the old 2-turn window), never looser. A transit whose remaining turns would land it after
+ * window + 1 is stalled. Returns { credited: [{ brigade_id, age }], not_credited: [{ brigade_id,
+ * reason }] }, each sorted by brigade id.
  */
 function classifySameCorpsReliefForSector(state, sector, targetOsids, evidence) {
     const formations = state.military?.formations ?? {};
@@ -1073,14 +1112,29 @@ function classifySameCorpsReliefForSector(state, sector, targetOsids, evidence) 
     const credited = [];
     const notCredited = [];
     for (const brigadeId of findPendingReliefForTargets(state, targetOsids)) {
-        if (formations[brigadeId]?.corps_id !== sector.corps_id) continue;
-        const age = reliefOrderAge(evidence, brigadeId, targetOsids, turn);
-        if (age === null) {
+        const formation = formations[brigadeId];
+        if (formation?.corps_id !== sector.corps_id) continue;
+        const run = reliefOrderRun(evidence, brigadeId, targetOsids, turn);
+        if (run === null) {
             notCredited.push({ brigade_id: brigadeId, reason: 'order age unknown (no brigade_temporal_log.jsonl rows)' });
-        } else if (age > RELIEF_PENDING_MAX_AGE_TURNS) {
-            notCredited.push({ brigade_id: brigadeId, reason: `stale (ordered ${age}+ turns before t${turn})` });
+            continue;
+        }
+        let eta = null;
+        if (run.start_osid) {
+            const { adjacency, friendlyOsids } = reliefFriendlyContext(state, formation.faction);
+            eta = friendlyDistanceToAny(run.start_osid, targetOsids, adjacency, friendlyOsids, RELIEF_MARCH_MAX_ETA_TURNS);
+        }
+        const window = RELIEF_PENDING_MAX_AGE_TURNS + (eta ?? 0);
+        const windowText = eta == null ? '' : `window ${window} = latency ${RELIEF_PENDING_MAX_AGE_TURNS} + ETA ${eta}`;
+        const transit = state.military?.brigade_movement_state?.[brigadeId];
+        const remaining = transit?.status === 'in_transit' && Number.isFinite(transit.turns_remaining)
+            ? transit.turns_remaining : null;
+        if (run.age > window) {
+            notCredited.push({ brigade_id: brigadeId, reason: `stale (ordered ${window + 1}+ turns before t${turn}${windowText ? `; ${windowText}` : ''})` });
+        } else if (remaining != null && run.age + remaining > window + 1) {
+            notCredited.push({ brigade_id: brigadeId, reason: `stalled in transit (ordered ${run.age} turns before t${turn}, ${remaining} turn(s) remaining; ${windowText || `window ${window}`})` });
         } else {
-            credited.push({ brigade_id: brigadeId, age });
+            credited.push({ brigade_id: brigadeId, age: run.age });
         }
     }
     return { credited, not_credited: notCredited };
@@ -1093,15 +1147,16 @@ const PHANTOM_KINDS = new Set(['hv_phantom', 'jna_phantom']);
  * Reads the run dir's `brigade_temporal_log.jsonl` rows for turn - 1 (end-of-turn positions)
  * and `destroyed_brigades.json`. Returns undefined when the temporal log is absent, so a bare
  * save without its run dir is judged exactly as before (no exemption).
- * §129 also keeps the rows of the last RELIEF_PENDING_MAX_AGE_TURNS + 2 turns (`recent_turn_rows`),
- * from which `reliefOrderAge` reads how long a relief march has been under way.
+ * §129 also keeps the rows of the last RELIEF_EVIDENCE_HORIZON_TURNS + 1 turns (`recent_turn_rows`;
+ * RELIEF-IN-TRANSIT c3), from which `reliefOrderRun` reads how long a relief march has been under
+ * way and where it began.
  */
 function loadVacateEvidence(runDir, turn) {
     if (turn == null || !Number.isFinite(turn)) return undefined;
     const logPath = path.join(runDir, 'brigade_temporal_log.jsonl');
     if (!fs.existsSync(logPath)) return undefined;
     const previousTurn = turn - 1;
-    const firstRecentTurn = turn - RELIEF_PENDING_MAX_AGE_TURNS - 1;
+    const firstRecentTurn = turn - RELIEF_EVIDENCE_HORIZON_TURNS;
     const previousTurnRows = [];
     const recentTurnRows = [];
     let destroyed = [];
@@ -1298,7 +1353,17 @@ function collectUndefendedFrontSubsegmentIssues(state, evidence) {
                 // on ground whose control changed THIS turn, with only sibling donors, is that
                 // relief not yet due — the saved turn cannot show it as missed (SE7: the Sana '95
                 // front redrawn at t187-188 is relieved at t189).
-                const ownDonor = donorCandidates.some((c) => c.donor_sector_id === sector.sector_id);
+                // RELIEF-IN-TRANSIT (c3 follow-up, ruling §162): an own donor that is moving (a
+                // movement order, or a movement state that is not `deployed`) is never an engine
+                // relief donor (decide.ts `eligible`), so it does not deny the fresh-flip exemption.
+                // The donor list is unchanged.
+                const isMovingInSave = (brigadeId) => {
+                    if (state.military?.brigade_movement_orders?.[brigadeId]) return true;
+                    const movement = state.military?.brigade_movement_state?.[brigadeId];
+                    return movement != null && movement.status !== 'deployed';
+                };
+                const ownDonor = donorCandidates.some((c) => c.donor_sector_id === sector.sector_id
+                    && !isMovingInSave(c.brigade_id));
                 const touchesFreshFlip = [...(subSegment.friendly_osids || []), ...(subSegment.enemy_osids || [])]
                     .some((osid) => flippedThisTurn.has(osid));
                 if (donorCandidates.length > 0 && !ownDonor && touchesFreshFlip) {
@@ -1888,6 +1953,7 @@ module.exports = {
     collectCorpslessBrigadeIssues,
     collectEmptyContestedSectorIssues,
     loadVacateEvidence,
+    RELIEF_MARCH_MAX_ETA_TURNS,
     collectSectorFloorShortfallIssues,
     collectSectorGeometryIssues,
     collectSectorRoleBucketSyncIssues,

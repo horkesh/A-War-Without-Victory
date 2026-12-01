@@ -411,3 +411,26 @@ describe('empty-sector relief reassignment', () => {
             .toBe('op:test:rear');
     });
 });
+
+// RELIEF-IN-TRANSIT (c2-iii, ruling §162): a committed relief whose target cells now belong to
+// another corps's sector is not renewed. The corps has no frontless sector there, so nothing is
+// owed; the correction step then ends the march (pl2 emer w174, 1st Drvar). Pinned, not changed.
+describe('empty-sector relief: target cells re-keyed to another corps (c2-iii)', () => {
+    it('does not renew a committed relief once its target front belongs to another corps', () => {
+        const briefing = makeBriefing();
+        const empty = briefing.sectors.find((s: { sector_id: string }) => s.sector_id === 'sector:test:empty');
+        empty.corps_id = 'other_corps';
+        empty.sector_id = 'sector:other_corps:4';
+        empty.assigned_brigade_ids = ['other_1', 'other_2'];
+        briefing.state_ref.military.corps_command = {
+            test_corps: { directive: { sector_reassignment_orders: [{
+                brigade_id: 'relief_brigade', to_sector_id: 'sector:test:empty', empty_sector_relief: true,
+            }] } },
+        };
+        briefing.state_ref.military.brigade_movement_state = {
+            relief_brigade: { status: 'in_transit', stance: 'column', destination_sids: ['op:test:front'], turns_remaining: 2 },
+        };
+
+        expect(computeEmptySectorReliefReassignments(briefing)).toEqual([]);
+    });
+});

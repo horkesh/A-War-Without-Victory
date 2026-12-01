@@ -11,6 +11,7 @@
 
 import type { GameState, FormationId } from '../../state/game_state.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
+import { isFederationHeldDependencyAnchor } from './federation_held_anchor.js';
 import type {
     AxisPredicate,
     OperationOpportunityDef,
@@ -1510,14 +1511,14 @@ const allianceContextKupresPhase2: AxisPredicate = (state) => {
 };
 
 const stagingAccessKupresPhase2: AxisPredicate = (state) => {
-    // Phase 1 dependency: Bučovača MUST be HRHB-held. This is the hard gate
-    // distinguishing Phase 2 from any standalone Kupres push — Phase 2 only
-    // makes sense once Cincar's captured shoulder is locked in. Inlined here
-    // (Wave 9C) to avoid the engine treating an anchor array as a routing
-    // waypoint list.
+    // Phase 1 dependency: Bučovača MUST be held by the Federation: the HRHB, or RBiH while the
+    // engine's Federation state holds (MISTRAL-STAGING-FEDERATION, rulings §160.2). This is the
+    // hard gate distinguishing Phase 2 from any standalone Kupres push — Phase 2 only makes sense
+    // once Cincar's captured shoulder is locked in. Inlined here (Wave 9C) to avoid the engine
+    // treating an anchor array as a routing waypoint list.
     {
         const bucovacaCtrl = getPoliticalControllerOSID(state, KUPRES_PHASE_2_STAGING_BUCOVACA, undefined);
-        if (bucovacaCtrl !== 'HRHB') {
+        if (!isFederationHeldDependencyAnchor(state, bucovacaCtrl)) {
             return { green: false, reason: 'Bučovača (Cincar Phase 1 capture) is not HRHB-held — Phase 2 precondition fails' };
         }
     }

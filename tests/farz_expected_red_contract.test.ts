@@ -72,8 +72,8 @@ const URAGAN_ENTRIES = Object.freeze(URAGAN_RECORDS.flatMap((r) => gate.expandCe
 const uraganFor = (g: string) => URAGAN_ENTRIES.filter((x: { gate: string }) => x.gate === g);
 
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('holds only the §125.3 G1 standing reading; no Farz-gate entry in either mode (ir3 deleted PRESTAGE-OWNED-GUARD, hv5 #943 the war cards\' Uragan records, §89)', () => {
-        expect(gate.EXPECTED_RED.map((x: { gate: string }) => x.gate)).toEqual(['G1']);
+    it('is empty: no Farz-gate entry in either mode (ir3 deleted PRESTAGE-OWNED-GUARD, hv5 #943 the war cards\' Uragan records, PLANNER-LOCKOUT #944 the §125.3 G1 standing reading, §89)', () => {
+        expect(gate.EXPECTED_RED).toEqual([]);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
         expect(gate.expectedRedFor('G3', 'emergent')).toEqual([]);
         expect(gate.expectedRedFor('TRIP_HELD_188', 'emergent')).toEqual([]);

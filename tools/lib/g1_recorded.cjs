@@ -134,23 +134,11 @@ function assertG1Recordable(list) {
 // resumed. Its stall is 18 weeks (t143-t160, no attack, ceasefire weeks counted), under 24. Recorded,
 // not licensed: Lopare is RS at Dayton. Any retake, repeat or probe at the cell, or a second pre-t160 or
 // ceasefire-spanning row, returns to the panel.
-const G1_RECORDED = Object.freeze(assertG1Recordable([
-  Object.freeze({
-    cell: 'op:lopare:jablanica_2', mode: 'emergent', corps: 'arbih_2nd_corps', source_pr: '#943',
-    fork: 'hv5 (Vitez supply head; bilateral objectives ranked weakest-first): first divergence w32 (ratio-only), first plan w42; the 2nd Corps chain is untouched',
-    crossover: Object.freeze({
-      from_w: Object.freeze([104, 156]), at_w: 188,
-      saves_sha256: Object.freeze({
-        w104: '4da726e86a70ef142854b9d0de108601cb9ba7ee6ee248ec83034d2b44f57fcc',
-        w156: '42b1666864af57938b804f56d9af6482503708e61ed0577af1e3d1ff568e4758',
-      }),
-      replay_hash: '676ce10b9af27a1a', equality: 'hash', pr_inert_after: 104,
-    }),
-    main_control_same_kind: false, owner_of_record: '#943',
-    launch_turn: 140, stall_weeks: 18, per_row_ruling: '§155.2 per-row sitting (5/5, round 2)',
-    recorded: '2026-12-01', ruling: '§148.2, §149, §155.2',
-  }),
-]));
+// DELETED (§89, §165; PLANNER-LOCKOUT #944, lane B s57, 2026-12-01): the merge pair pl2's emergent
+// run fires no G1 row, so the hv5 Osvit 2 record (op:lopare:jablanica_2, emergent, #943) is unused.
+// The record lives on as a test fixture (tests/g1_recorded_contract.test.ts). A later PR that fires
+// the row again needs a ruling, which may cite §155.2 if the row and mechanism are the same.
+const G1_RECORDED = Object.freeze(assertG1Recordable([]));
 
 /** The single corps behind a capture's operation ids (`<corps>:<name>:t<turn>`), or null. */
 function operationCorpsOf(operationIds) {

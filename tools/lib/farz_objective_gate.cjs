@@ -374,11 +374,11 @@ function assertExpectable(list) {
 // where it needs a data-only clearing configuration or the final-behaviour line.
 // §133.3 re-key (unanimous 5/5): a PR whose pair takes this cell outside t166-170 replaces this entry
 // with a widened one ([160, 188], the corps, its own w156 cross-over and its w104 result; isWidenedG1).
-const G1_LOPARE_STANDING = Object.freeze({
-  gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
-  operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: Object.freeze([166, 170]),
-  recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
-});
+// DELETED (§89, §165; PLANNER-LOCKOUT #944, lane B s57, 2026-12-01): the merge pair pl2 fires no G1
+// row in either mode, so the entry { G1, historical, op:lopare:jablanica_2, t169, window [166, 170],
+// arbih_2nd_corps, Operacija Magla 2 } is unused. The record lives on as a test fixture
+// (tests/g1_expected_red_contract.test.ts). A later PR that fires it again needs a ruling, which may
+// cite §125.3 if the row and mechanism are the same.
 // WAR-CARDS BUGOJNO (2026-12-01; rulings §117 C, §152, §153): ONE dated cross-over record per gate,
 // emergent only, covering two cells. On main 1500e5d75 the 1993 Bugojno card fires at t74 (onset+31)
 // and its morale/equipment writes move combat from w75. In the emergent 1995 the 2nd Corps' Operation
@@ -403,7 +403,7 @@ function expandCellRecord(record, { recorded, ruling, secondEntryRuling, crossov
     ...(i > 0 ? { second_entry_ruling: secondEntryRuling } : {}),
   }));
 }
-const EXPECTED_RED = Object.freeze(assertExpectable([G1_LOPARE_STANDING]));
+const EXPECTED_RED = Object.freeze(assertExpectable([]));
 const expectedRedFor = (gate, mode, list = EXPECTED_RED) => list.filter((x) => x.gate === gate && x.mode === mode);
 const G1_EXPECTED_RED = Object.freeze(EXPECTED_RED.filter((x) => x.gate === 'G1'));
 const cellTurnKey = (xs) => xs.map((x) => `${x.cell}@${x.turn}`).sort().join('|');

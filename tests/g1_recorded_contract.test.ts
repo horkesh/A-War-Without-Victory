@@ -36,12 +36,32 @@ const row = (osid: string, turn: number, attacker = 'arbih_221st_mountain', extr
 const split = (rows: unknown[], mode = 'emergent', entries: Entry[] = [ENTRY]) => rec.splitG1Recorded(rows, { mode, corpsOf, entries });
 
 describe('G1_RECORDED (§148.2, §149): main\'s engine from a PR-forked state', () => {
-    it('holds HVO-1993 hv5\'s one emergent Lopare row (#943) and is frozen (entries arrive with the PR that needs them)', () => {
-        expect(rec.G1_RECORDED.map((x: Entry) => `${x.mode}:${x.cell}:${x.corps}:${x.source_pr}`))
-            .toEqual(['emergent:op:lopare:jablanica_2:arbih_2nd_corps:#943']);
+    it('is empty and frozen: PLANNER-LOCKOUT #944\'s merge pair fires no G1 row, so hv5\'s record is deleted (§89, §165)', () => {
+        expect(rec.G1_RECORDED).toEqual([]);
         expect(Object.isFrozen(rec.G1_RECORDED)).toBe(true);
         expect(rec.G1_RECORDED_SCOPE_MUNICIPALITIES).toEqual(['kalesija', 'lopare', 'sekovici']);
-        const [hv5] = rec.G1_RECORDED;
+        // With the live list, the formerly recorded row is an unexpected G1 red again.
+        expect(rec.splitG1Recorded([row('op:lopare:jablanica_2', 161)], { mode: 'emergent', corpsOf }).unexpected).toHaveLength(1);
+    });
+
+    it('the deleted HVO-1993 hv5 emergent Lopare record (#943) as a fixture: valid, and matched by who fights', () => {
+        const HV5_943 = {
+            cell: 'op:lopare:jablanica_2', mode: 'emergent', corps: 'arbih_2nd_corps', source_pr: '#943',
+            fork: 'hv5 (Vitez supply head; bilateral objectives ranked weakest-first): first divergence w32 (ratio-only), first plan w42; the 2nd Corps chain is untouched',
+            crossover: {
+                from_w: [104, 156], at_w: 188,
+                saves_sha256: {
+                    w104: '4da726e86a70ef142854b9d0de108601cb9ba7ee6ee248ec83034d2b44f57fcc',
+                    w156: '42b1666864af57938b804f56d9af6482503708e61ed0577af1e3d1ff568e4758',
+                },
+                replay_hash: '676ce10b9af27a1a', equality: 'hash', pr_inert_after: 104,
+            },
+            main_control_same_kind: false, owner_of_record: '#943',
+            launch_turn: 140, stall_weeks: 18, per_row_ruling: '§155.2 per-row sitting (5/5, round 2)',
+            recorded: '2026-12-01', ruling: '§148.2, §149, §155.2',
+        };
+        expect(rec.assertG1Recordable([HV5_943])).toHaveLength(1);
+        const hv5 = HV5_943;
         // lane C s52: hv5's emergent W104 and W156 saves continued on main f177d8685's code and on hv5's
         // code all reach w188 on hv5's own emergent pin; main's emergent control (cp1) fires no G1 or
         // stopping-line row, so the PR is the owner of record and the row counts against its cap.
@@ -60,10 +80,12 @@ describe('G1_RECORDED (§148.2, §149): main\'s engine from a PR-forked state', 
         expect(hv5.stall_weeks).toBe(18);
         expect(hv5.per_row_ruling).toMatch(/§155\.2/);
         // The capture's operation is the 2nd Corps' Osvit 2, led by the General Staff's 120th: read by who fights.
-        const s = rec.splitG1Recorded([row('op:lopare:jablanica_2', 161, 'arbih_120th_liberation_black_swans', { op_corps: 'arbih_2nd_corps' })], { mode: 'emergent', corpsOf });
+        const s = rec.splitG1Recorded([row('op:lopare:jablanica_2', 161, 'arbih_120th_liberation_black_swans', { op_corps: 'arbih_2nd_corps' })], { mode: 'emergent', corpsOf, entries: [HV5_943] });
         expect(s.recorded).toHaveLength(1);
         expect(s.unexpected).toEqual([]);
-        expect(rec.splitG1Recorded([], { mode: 'historical', corpsOf }).unused).toEqual([]);
+        expect(rec.splitG1Recorded([], { mode: 'historical', corpsOf, entries: [HV5_943] }).unused).toEqual([]);
+        // Unfired in emergent, it is reported unused: the §89 exact-main deletion signal.
+        expect(rec.splitG1Recorded([], { mode: 'emergent', corpsOf, entries: [HV5_943] }).unused).toHaveLength(1);
     });
 
     it('a valid entry passes', () => {

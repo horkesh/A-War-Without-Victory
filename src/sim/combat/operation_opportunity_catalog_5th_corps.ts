@@ -514,6 +514,8 @@ const alwaysGreen: AxisPredicate = () => ({ green: true, reason: 'not applicable
 
 export const SANA_95_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'sana_95',
+    // ANCHOR-GARRISON (rulings §161): the set stagingAccessSana requires held.
+    pocket_survival_osids: POCKET_SURVIVAL_OSIDS,
     name: 'Operation Sana',
     tier: 'T1',
     faction: 'RBiH',
@@ -733,6 +735,8 @@ const forceQualityTigar: AxisPredicate = (state) => {
 
 export const TIGAR_SLOBODA_94_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'tigar_sloboda_94',
+    // ANCHOR-GARRISON (rulings §161): the set pocketSurvivalTigar requires held.
+    pocket_survival_osids: TIGAR_POCKET_SURVIVAL_OSIDS,
     name: 'Operation Tigar-Sloboda',
     tier: 'T1',
     faction: 'RBiH',
@@ -1009,6 +1013,8 @@ const forceQualityApwb: AxisPredicate = (state) => {
 
 export const APWB_PRESSURE_94_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'apwb_pressure_94',
+    // ANCHOR-GARRISON (rulings §161): the set stagingAccessApwb requires held.
+    pocket_survival_osids: APWB_POCKET_SURVIVAL_OSIDS,
     name: 'Operation APWB Pressure',
     tier: 'T1',
     faction: 'RBiH',
@@ -1281,6 +1287,8 @@ const corpsReadinessUna: AxisPredicate = (state) => {
 
 export const UNA_94_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'una_94',
+    // ANCHOR-GARRISON (rulings §161): the set pocketSurvivalT3 requires held.
+    pocket_survival_osids: T3_POCKET_SURVIVAL_OSIDS,
     name: 'Operation Una 94 Defense',
     tier: 'T3',
     faction: 'RBiH',
@@ -1387,6 +1395,8 @@ const corpsReadinessBreza: AxisPredicate = (state) => {
 
 export const BREZA_94_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'breza_94',
+    // ANCHOR-GARRISON (rulings §161): the set pocketSurvivalT3 requires held.
+    pocket_survival_osids: T3_POCKET_SURVIVAL_OSIDS,
     name: 'Operation Breza 94 Defense',
     tier: 'T3',
     faction: 'RBiH',
@@ -1483,6 +1493,8 @@ const corpsReadinessPauk: AxisPredicate = (state) => {
 
 export const PAUK_94_95_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'pauk_94_95',
+    // ANCHOR-GARRISON (rulings §161): the set pocketSurvivalT3 requires held.
+    pocket_survival_osids: T3_POCKET_SURVIVAL_OSIDS,
     name: 'Operation Spider Defense',
     tier: 'T3',
     faction: 'RBiH',
@@ -1726,6 +1738,8 @@ const forceQualityGrmec: AxisPredicate = (state) => {
 
 export const GRMEC_94_OPPORTUNITY: OperationOpportunityDef = {
     opportunity_id: 'grmec_94',
+    // ANCHOR-GARRISON (rulings §161): the set stagingAccessGrmec requires held.
+    pocket_survival_osids: GRMEC_POCKET_SURVIVAL_OSIDS,
     name: 'Operation Grmeč 94',
     tier: 'T1',
     faction: 'RBiH',

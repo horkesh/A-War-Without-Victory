@@ -24,21 +24,32 @@ const EXPIRED_77 = [{
 const split = (rows: Array<ReturnType<typeof row>>, mode: string) => gate.splitG1ExpectedRed(rows, { mode, corpsOf, expected: EXPIRED_77 });
 
 describe('G1 expected-red (§77)', () => {
-    it('the §77 entry has expired (DRINA fix 1, §83); the one G1 entry is §125.3\'s Lopare standing reading (historical only), and it is frozen', () => {
-        expect(gate.G1_EXPECTED_RED.map((x: { mode: string; cell: string; turn: number }) => `${x.mode}:${x.cell}:t${x.turn}`))
-            .toEqual(['historical:op:lopare:jablanica_2:t169']);
+    it('§89/§165: no G1 entry remains (PLANNER-LOCKOUT\'s merge pair pl2 fires no G1 row), and the empty list is frozen', () => {
+        expect(gate.G1_EXPECTED_RED).toEqual([]);
+        expect(gate.expectedRedFor('G1', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('G1', 'emergent')).toEqual([]);
         expect(Object.isFrozen(gate.G1_EXPECTED_RED)).toBe(true);
-        const [lopare] = gate.G1_EXPECTED_RED;
-        expect(lopare).toMatchObject({ corps: 'arbih_2nd_corps', window: [166, 170], ruling: '§125.3 (§6 sitting, unanimous)' });
-        // MULTI-AXIS A's pair mxa3 fires exactly this row: it is red-expected, never green.
-        const hist = gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 169, 'arbih_1st_olovo')], { mode: 'historical' });
+        // With the live list, the formerly standing Lopare row is an unexpected G1 red again.
+        expect(gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 169)], { mode: 'historical' }).unexpected).toHaveLength(1);
+    });
+
+    it('the matcher on the deleted §125.3 Lopare standing reading as a fixture (historical only, t166-170, 2nd Corps)', () => {
+        // DELETED from EXPECTED_RED under §89 (§165, PLANNER-LOCKOUT #944); kept here as the record.
+        const LOPARE_STANDING_125 = [{
+            gate: 'G1', mode: 'historical', cell: 'op:lopare:jablanica_2', turn: 169,
+            operation: 'arbih_2nd_corps:Operacija Magla 2:t166', corps: 'arbih_2nd_corps', window: [166, 170],
+            recorded: '2026-11-30', ruling: '§125.3 (§6 sitting, unanimous)', row: 'G1-LOPARE-STANDING (knife-edge on main; freeze D4)',
+        }];
+        const with125 = (rows: Array<ReturnType<typeof row>>, mode: string) =>
+            gate.splitG1ExpectedRed(rows, { mode, expected: LOPARE_STANDING_125 });
+        // MULTI-AXIS A's pair mxa3 fired exactly this row: it was red-expected, never green.
+        const hist = with125([row('op:lopare:jablanica_2', 169, 'arbih_1st_olovo')], 'historical');
         expect(hist.matched).toHaveLength(1);
         expect(hist.unexpected).toEqual([]);
         // The same capture in emergent mode, at another turn, or at another cell stays an unexpected G1 red.
-        expect(gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 169)], { mode: 'emergent' }).unexpected).toHaveLength(1);
-        expect(gate.splitG1ExpectedRed([row('op:lopare:jablanica_2', 175)], { mode: 'historical' }).unexpected).toHaveLength(1);
-        expect(gate.splitG1ExpectedRed([row('op:kalesija:gojcin_2', 169)], { mode: 'historical' }).unexpected).toHaveLength(1);
+        expect(with125([row('op:lopare:jablanica_2', 169)], 'emergent').unexpected).toHaveLength(1);
+        expect(with125([row('op:lopare:jablanica_2', 175)], 'historical').unexpected).toHaveLength(1);
+        expect(with125([row('op:kalesija:gojcin_2', 169)], 'historical').unexpected).toHaveLength(1);
     });
 
     it('with the list empty, the Kastijelj fall at week 176 is an unexpected G1 red again', () => {
