@@ -85,6 +85,7 @@ import { updateSustainability } from '../../state/sustainability.js';
 import { updateLossOfControlTrends } from '../../state/loss_of_control_trends.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { buildFriendlyComponents } from '../combat/sector_utils.js';
+import { isMovementAuthorizedByCorpsReassignment } from '../combat/brigade_routine_scope.js';
 import { calculateFactionProductionBonus, ensureProductionFacilities } from '../../state/production_facilities.js';
 import { computeSupplyReachability } from '../../state/supply_reachability.js';
 import { computeSupplyReachabilityOsid, type SupplyReachabilityOsidReport } from '../../state/supply_reachability_osid.js';
@@ -4658,7 +4659,12 @@ export function recallDriftedBrigades(state: GameState, adjacency?: Map<string, 
         if (inOp.has(fid)) continue;
         if ((f.disrupted_turns ?? 0) > 0) continue;
         if (sectorOwned.has(fid) || f.assignment?.kind === 'sector') {
-            if (moveOrders[fid]?.destination_sids?.[0] === f.home_osid) {
+            // RELIEF-IN-TRANSIT (c1b, ruling §162): a corps-ordered march (a DLNR home recall's
+            // target is the corps's front cells in the home municipality, which may be home_osid
+            // itself) is not a stale drift-home order. Keep it when the corps directive authorizes
+            // it, the same shared authority the correction step applies.
+            if (moveOrders[fid]?.destination_sids?.[0] === f.home_osid
+                && !isMovementAuthorizedByCorpsReassignment(state, f, f.home_osid, adj)) {
                 delete moveOrders[fid];
             }
             continue;

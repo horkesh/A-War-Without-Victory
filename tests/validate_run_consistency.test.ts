@@ -1993,20 +1993,107 @@ describe('validate_run_consistency assignment completeness', () => {
             expect(collectUndefendedFrontSubsegmentIssues(state, noRow).relief_pending).toEqual([]);
         });
 
-        it('loadVacateEvidence also returns the last 4 turns of temporal rows for the order-age test', () => {
+        it('loadVacateEvidence keeps the temporal rows back to the relief horizon (latency 2 + max ETA 30 + 1 = 33 turns)', () => {
             const os = require('node:os');
             const fs = require('node:fs');
             const path = require('node:path');
             const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'awwv-relief-age-'));
             try {
-                const rows = [35, 36, 37, 38, 39, 40].map((t) => row('donor_a', t, null));
+                const rows = Array.from({ length: 40 }, (_, i) => row('donor_a', i + 1, null));
                 fs.writeFileSync(path.join(dir, 'brigade_temporal_log.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
                 const ev = loadVacateEvidence(dir, 40);
-                expect(ev.recent_turn_rows.map((r: any) => r.turn)).toEqual([37, 38, 39, 40]);
+                expect(ev.recent_turn_rows.map((r: any) => r.turn)).toEqual(Array.from({ length: 34 }, (_, i) => i + 7));
                 expect(ev.previous_turn_rows.map((r: any) => r.turn)).toEqual([39]);
             } finally {
                 fs.rmSync(dir, { recursive: true, force: true });
             }
+        });
+
+        // RELIEF-IN-TRANSIT (c3, ruling §162): the engine issues no second relief while one is under
+        // way (`hasPendingReliefForTargets`), so a same-corps relief is credited while its order age
+        // is within latency 2 + the march's own ETA (friendly hops from where the brigade stood when
+        // the march began to the nearest target cell; columns move one hop per turn). A transit whose
+        // remaining turns overrun that window, or an order past it, is stalled and still FAILs. With
+        // no start position or no friendly path the window is the old 2 turns, never looser.
+        describe('c3: the pending window follows the march ETA', () => {
+            const at = (brigade_id: string, turn: number, location_osid: string, heading: boolean) => ({
+                brigade_id, turn, location_osid, mv_destinations: heading ? ['op:test:recipient_front'] : null,
+            });
+            // A 3-hop approach: far - mid - donor_front - recipient_front.
+            function farState(turnsRemaining: number | null) {
+                const state: any = rekeyedState();
+                state.__contact_graph_edges.push({ a: 'op:test:far', b: 'op:test:mid' }, { a: 'op:test:mid', b: 'op:test:donor_front' });
+                state.political.political_controllers['op:test:far'] = 'RS';
+                state.political.political_controllers['op:test:mid'] = 'RS';
+                state.military.formations.donor_a.location_osid = 'op:test:far';
+                if (turnsRemaining == null) {
+                    state.military.brigade_movement_orders = { donor_a: { destination_sids: ['op:test:recipient_front'], owner: 'bot_discretionary', stance: 'column' } };
+                } else {
+                    state.military.brigade_movement_state = { donor_a: {
+                        status: 'in_transit', stance: 'column', destination_sids: ['op:test:recipient_front'],
+                        path: ['op:test:far', 'op:test:mid', 'op:test:donor_front', 'op:test:recipient_front'], turns_remaining: turnsRemaining,
+                    } };
+                }
+                return state;
+            }
+            const run = (from: number, start: string) => evidenceWith([
+                at('donor_a', from - 1, start, false),
+                ...Array.from({ length: TURN - from + 1 }, (_, i) => at('donor_a', from + i, start, true)),
+            ]);
+
+            it('credits a slow but live 3-hop march ordered 4 turns ago (window 5)', () => {
+                const ev = run(36, 'op:test:far');
+                const sub = collectUndefendedFrontSubsegmentIssues(farState(2), ev);
+                expect(sub.missed_reinforcement).toEqual([]);
+                expect(sub.relief_pending).toEqual([expect.objectContaining({ relieving_brigade_ids: ['donor_a'], order_ages: [4] })]);
+                expect(collectAdjacentUncontestedTerritoryIssues(farState(2), ev).missed_defender).toEqual([]);
+                const result = validateState(farState(2), 'synthetic', ev);
+                expect(result.lines.some((l) => l.includes('remains gap=true') && l.includes('legal donor(s) available'))).toBe(false);
+            });
+
+            it('a 1-hop march ordered 6 turns ago is stalled (window 3) and FAILs', () => {
+                const state = rekeyedState();
+                state.military.brigade_movement_orders = { donor_a: { destination_sids: ['op:test:recipient_front'], owner: 'bot_discretionary', stance: 'column' } };
+                const ev = run(34, 'op:test:donor_front');
+                const sub = collectUndefendedFrontSubsegmentIssues(state, ev);
+                expect(sub.relief_pending).toEqual([]);
+                expect(sub.missed_reinforcement).toEqual([expect.objectContaining({ relief_not_credited: [{
+                    brigade_id: 'donor_a', reason: 'stale (ordered 4+ turns before t40; window 3 = latency 2 + ETA 1)',
+                }] })]);
+            });
+
+            it('a transit whose remaining turns overrun the window is stalled and FAILs', () => {
+                const ev = run(36, 'op:test:far');
+                const sub = collectUndefendedFrontSubsegmentIssues(farState(3), ev);
+                expect(sub.relief_pending).toEqual([]);
+                expect(sub.missed_reinforcement).toEqual([expect.objectContaining({ relief_not_credited: [{
+                    brigade_id: 'donor_a', reason: 'stalled in transit (ordered 4 turns before t40, 3 turn(s) remaining; window 5 = latency 2 + ETA 3)',
+                }] })]);
+            });
+
+            it('without a start position the window stays 2 turns', () => {
+                const ev = evidenceWith([36, 37, 38, 39, 40].map((t) => row('donor_a', t, ['op:test:recipient_front'])));
+                const sub = collectUndefendedFrontSubsegmentIssues(farState(2), ev);
+                expect(sub.relief_pending).toEqual([]);
+                expect(sub.missed_reinforcement[0].relief_not_credited).toEqual([{ brigade_id: 'donor_a', reason: 'stale (ordered 3+ turns before t40)' }]);
+            });
+
+            it('a bare save credits nothing, and another corps is never credited', () => {
+                expect(collectUndefendedFrontSubsegmentIssues(farState(2)).relief_pending).toEqual([]);
+                const state = farState(2);
+                state.military.formations.donor_a.corps_id = 'vrs_herzegovina';
+                expect(collectUndefendedFrontSubsegmentIssues(state, run(36, 'op:test:far')).relief_pending).toEqual([]);
+            });
+
+            it('a march older than the horizon is never credited', () => {
+                const ev = evidenceWith(Array.from({ length: TURN }, (_, i) => at('donor_a', i + 1, 'op:test:far', true)));
+                expect(collectUndefendedFrontSubsegmentIssues(farState(2), ev).relief_pending).toEqual([]);
+            });
+
+            it('the max ETA equals the engine relief reach bound', async () => {
+                const { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } = await import('../src/sim/combat/brigade_assignment.js');
+                expect(require('../tools/validate_run_consistency.cjs').RELIEF_MARCH_MAX_ETA_TURNS).toBe(TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS);
+            });
         });
     });
 });
