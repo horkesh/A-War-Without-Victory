@@ -14,8 +14,9 @@ import { describe, expect, it } from 'vitest';
 import {
     MISTRAL_1_95_OPPORTUNITY,
     MISTRAL_2_95_OPPORTUNITY,
-    isFederationHeldDependencyAnchor,
 } from '../src/sim/combat/operation_opportunity_catalog_federation_western_bosnia.js';
+import { KUPRES_PHASE_2_94_OPPORTUNITY } from '../src/sim/combat/operation_opportunity_catalog_central_bosnia.js';
+import { isFederationHeldDependencyAnchor } from '../src/sim/combat/federation_held_anchor.js';
 import type { FactionId, GameState } from '../src/state/game_state.js';
 
 const BUCOVACA = 'op:kupres:bucovaca';
@@ -44,6 +45,7 @@ function makeState(opts: {
 
 const staging1 = (s: GameState) => MISTRAL_1_95_OPPORTUNITY.evaluators.staging_access!(s, 160, MISTRAL_1_95_OPPORTUNITY);
 const staging2 = (s: GameState) => MISTRAL_2_95_OPPORTUNITY.evaluators.staging_access!(s, 175, MISTRAL_2_95_OPPORTUNITY);
+const stagingK2 = (s: GameState) => KUPRES_PHASE_2_94_OPPORTUNITY.evaluators.staging_access!(s, 140, KUPRES_PHASE_2_94_OPPORTUNITY);
 
 describe('MISTRAL-STAGING-FEDERATION: a Federation-held dependency anchor opens Mistral staging', () => {
     it('the helper: HRHB always; RBiH only while the Federation state holds; RS and unset never', () => {
@@ -83,6 +85,18 @@ describe('MISTRAL-STAGING-FEDERATION: a Federation-held dependency anchor opens 
         expect(staging1(makeState({ bucovaca: 'RS' })).green).toBe(false);
         expect(staging1(makeState({ bucovaca: null })).green).toBe(false);
         expect(staging2(makeState({ bucovaca: 'RS' })).green).toBe(false);
+    });
+
+    it('Cincar Phase 2 (Kupres town) reads the same Federation test on Bučovača (§160.2)', () => {
+        expect(stagingK2(makeState({ bucovaca: 'HRHB' }))).toEqual({
+            green: true, reason: 'Bučovača and rear staging anchors are HRHB-held for Cincar Phase 2',
+        });
+        expect(stagingK2(makeState({ bucovaca: 'RBiH' })).green).toBe(true);
+        expect(stagingK2(makeState({ bucovaca: 'RBiH', washington: false }))).toEqual({
+            green: false, reason: 'Bučovača (Cincar Phase 1 capture) is not HRHB-held — Phase 2 precondition fails',
+        });
+        expect(stagingK2(makeState({ bucovaca: 'RS' })).green).toBe(false);
+        expect(stagingK2(makeState({ bucovaca: 'HRHB', livno: 'RBiH' })).green).toBe(false);
     });
 
     it('the Livno staging anchors still reject an RBiH holder', () => {
