@@ -9,7 +9,7 @@
  * rails, civilian-harm levers, rupture behavior, or combat math.
  */
 
-import type { FormationId, GameState } from '../../state/game_state.js';
+import type { FactionId, FormationId, GameState } from '../../state/game_state.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
 import type {
     AxisPredicate,
@@ -116,6 +116,23 @@ const MISTRAL_READINESS_FLOOR = 0.36;
 const MISTRAL_AXIS_COORDINATION_FLOOR = 0.35;
 const MISTRAL_SUPPLY_PRESSURE_CEILING = 90;
 const FEDERATION_ALLIANCE_FLOOR = 0.50;
+
+/**
+ * MISTRAL-STAGING-FEDERATION (rulings §159(a); companion to PLANNER-LOCKOUT §158.1).
+ * A Mistral Kupres/Cincar DEPENDENCY anchor (not a Livno staging anchor) is open when the HRHB
+ * holds it, or when RBiH holds it while the engine's own Federation state holds: Washington
+ * signed and the alliance at or above the same floor the political-authorization axes use.
+ * It reads state, never a turn. After Washington the staging base was the Federation's
+ * (BB2 pp.506-509: the Kupres plateau in November 1994 was a joint ARBiH/HVO action), so an
+ * ARBiH capture of Bučovača must not close Mistral. The HRHB path is unchanged.
+ */
+export function isFederationHeldDependencyAnchor(state: GameState, ctrl: FactionId | null | undefined): boolean {
+    if (ctrl === 'HRHB') return true;
+    if (ctrl !== 'RBiH') return false;
+    const washingtonSigned = state.political?.rbih_hrhb_state?.washington_signed === true;
+    const alliance = state.political?.war_alliance_rbih_hrhb ?? 0;
+    return washingtonSigned && alliance >= FEDERATION_ALLIANCE_FLOOR;
+}
 
 const MISTRAL_AXES: readonly OpportunityAxisDef[] = [
     {
@@ -266,7 +283,7 @@ const stagingAccessMistral: AxisPredicate = (state) => {
     }
     for (const osid of MISTRAL_CINCAR_DEPENDENCY_ANCHORS) {
         const ctrl = getPoliticalControllerOSID(state, osid, undefined);
-        if (ctrl !== 'HRHB') {
+        if (!isFederationHeldDependencyAnchor(state, ctrl)) {
             return { green: false, reason: 'Kupres/Cincar dependency anchors are not open for Mistral 2' };
         }
     }
@@ -792,7 +809,7 @@ const stagingAccessMistral1: AxisPredicate = (state) => {
     }
     for (const osid of MISTRAL_1_KUPRES_DEPENDENCY_ANCHORS) {
         const ctrl = getPoliticalControllerOSID(state, osid, undefined);
-        if (ctrl !== 'HRHB') {
+        if (!isFederationHeldDependencyAnchor(state, ctrl)) {
             return { green: false, reason: 'Bučovača (Cincar Phase 1 shoulder) is not HRHB-held for Mistral 1' };
         }
     }
