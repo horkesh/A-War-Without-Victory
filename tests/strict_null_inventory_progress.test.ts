@@ -870,7 +870,13 @@ describe('strict null inventory progress', () => {
             // DISPLACED-LINE-NO-RETURN id-free recall (rulings §99 (j), §100): +1 optional sim field
             // `CorpsDirective.sector_reassignment_orders[].home_recall` (absent on old saves and on
             // every non-recall entry). No new type escape. 628 -> 629.
-            optional_fields_game_state: 629,
+            // THE RETIRED-FIELD SWEEP (schema 45, rulings §134.2a, §151): -13 retired optional fields
+            // (meta peace_scheduled_* x2 and supply_reserves_enabled; military siege_turn_counters,
+            // general_supply_reserve, heavy_munitions_reserve, airdrop_allocation, pending_convoy_decisions,
+            // convoy_decision_history, smuggling_allocation, smuggling_routes; political enclaves;
+            // PendingConvoyDecision.decision) and +2 (SD2's front_segments / front_pressure become optional).
+            // No new type escape. 629 -> 618.
+            optional_fields_game_state: 618,
         });
         // Reason-code instrumentation (item 3): +1, `OperationAxis.launch_blocker_detail`.
         // `classifyDomain` routes it to `sim` on the /Corps|Operation/ interface-name rule,
@@ -908,13 +914,13 @@ describe('strict null inventory progress', () => {
         // SOLE-DEFENDER-STRIP (§82): +1 sim (CorpsOperation.drawn_sole_defender_cells). 626 -> 627 / sim 380 -> 381.
         // RECOVERY-ROSTER (§88): +1 sim (CorpsOperation.execution_started_turn). 627 -> 628 / sim 381 -> 382.
         // DLNR id-free recall (§99 (j)): +1 sim (CorpsDirective.sector_reassignment_orders[].home_recall). 628 -> 629 / sim 382 -> 383.
-        expect(current.optional_field_domains.total).toBe(629);
+        expect(current.optional_field_domains.total).toBe(618); // THE SWEEP (schema 45): -13 retired, +2 SD2 optional. 629 -> 618.
         expect(current.optional_field_domains.domain_counts).toMatchObject({
             derived: 10,
             ipc: 0,
             scenario: 0,
-            sim: 383, // SOLE-DEFENDER-STRIP: +1 (CorpsOperation.drawn_sole_defender_cells). 380 -> 381. RECOVERY-ROSTER +1. 381 -> 382. DLNR home_recall +1. 382 -> 383.
-            state: 236, // +1 PendingProposalReview.resolved_by (player-override model PR-B), +2 A9 P0-A, +2 A9 P1
+            sim: 377, // SOLE-DEFENDER-STRIP: +1 (CorpsOperation.drawn_sole_defender_cells). 380 -> 381. RECOVERY-ROSTER +1. 381 -> 382. DLNR home_recall +1. 382 -> 383. THE SWEEP (schema 45): -6 net. 383 -> 377.
+            state: 231, // +1 PendingProposalReview.resolved_by (player-override model PR-B), +2 A9 P0-A, +2 A9 P1; THE SWEEP (schema 45): -5 net
             ui_adapter: 0,
             unknown: 0,
         });

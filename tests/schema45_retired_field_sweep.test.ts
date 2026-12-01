@@ -76,11 +76,8 @@ describe('schema 45: the retired-field sweep', () => {
         expect(migrated.meta.player_faction).toBe('RS');
         expect(migrated.military.front_posture).toEqual(raw.military.front_posture);
         expect(migrated.political.political_controllers).toEqual(raw.political.political_controllers);
-        const text = serializeState(migrated);
-        // Quoted keys: `assignable_front_segments` (a live compatibility snapshot) must not match.
-        for (const k of [...RETIRED_MILITARY, ...RETIRED_META, ...RETIRED_POLITICAL]) {
-            expect(text).not.toContain(`"${k}"`);
-        }
+        // The written save (the canonical serializer re-runs every migration) carries none of them either.
+        expect(retiredKeysPresent(JSON.parse(serializeState(migrated)))).toEqual([]);
     });
 
     it('v45 is idempotent', () => {

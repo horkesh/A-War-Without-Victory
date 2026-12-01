@@ -42,14 +42,11 @@ test('validateGameStateShape accepts state with front_pressure', () => {
     assert.strictEqual(result.ok, true);
 });
 
-test('missing front_pressure treated as empty on round-trip', () => {
+test('front_pressure is dropped on round-trip (SD2: save migration v45 deletes the legacy map)', () => {
     const state = minimalStateWithFrontPressure();
     const payload = serializeState(state);
     const hydrated = deserializeState(payload);
-    assert.ok('front_pressure' in hydrated.military);
-    assert.strictEqual(typeof hydrated.military.front_pressure, 'object');
-    const fp = hydrated.military.front_pressure ?? {};
-    assert.strictEqual(Object.keys(fp).length >= 0, true);
+    assert.ok(!('front_pressure' in hydrated.military));
 });
 
 test('Phase E schema: serialization round-trip is byte-identical after one hydrate', () => {

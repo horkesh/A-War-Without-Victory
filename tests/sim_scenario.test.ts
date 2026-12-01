@@ -142,18 +142,17 @@ test('sim:scenario emits deterministic per-turn summary (no apply)', async () =>
     assert.strictEqual(summary.schema, 2);
     assert.strictEqual(summary.turns.length, 2);
 
-    // Pressure stays deterministic across turns for the same seeded setup.
-    assert.strictEqual(summary.turns[0].highest_abs_pressure_current, 6);
-    assert.strictEqual(summary.turns[1].highest_abs_pressure_current, 6);
-    assert.ok(summary.turns[0].highest_abs_pressure_current > 0);
+    // SD2 (schema 45, rulings §151): the legacy segment step is retired, so this legacy CLI reports no edge pressure.
+    assert.strictEqual(summary.turns[0].highest_abs_pressure_current, 0);
+    assert.strictEqual(summary.turns[1].highest_abs_pressure_current, 0);
 
     // No timestamps in output artifact.
     const json = JSON.stringify(summary);
     assert.ok(!json.includes('generated_at'));
     assert.ok(!json.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/), 'should not include ISO timestamps');
 
-    // top_pressures include both expected edges (ordering can change with pressure model tuning).
+    // SD2 (schema 45): with the legacy segment step retired there is no edge pressure to rank.
     const t1 = summary.turns[0];
-    assert.deepStrictEqual(t1.top_pressures.map((p) => p.edge_id).sort(), ['s1__s2', 's1__s3']);
+    assert.deepStrictEqual(t1.top_pressures, []);
 });
 
