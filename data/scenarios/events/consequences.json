@@ -1407,20 +1407,19 @@
     "id": "csq_hvo_central_bosnia_offensive_1993",
     "audience": "all",
     "title": "Ahmići and the Rupture",
-    "narrative": "On 16 April 1993 HVO forces attack the Bosniak houses of Ahmići at dawn. By evening the village is burning and more than 100 Bosniak civilians have been killed in the Ahmići massacre. The alliance with the ARBiH, already broken in practice, is finished.",
+    "narrative": "HVO forces attack the Bosniak houses of Ahmići. More than 100 Bosniak civilians are killed in the Ahmići massacre and the village is burned. The alliance with the ARBiH, already broken in practice, is finished. In the historical record the attack began at dawn on 16 April 1993.",
     "localizations": {
       "en": {
         "title": "The Ahmići Massacre and the End of the Alliance"
       },
       "bcs": {
         "title": "Masakr u Ahmićima i kraj saveza",
-        "narrative": "Dana 16. aprila 1993. snage HVO-a u zoru napadaju bošnjačke kuće u Ahmićima. Do večeri selo gori, a u masakru u Ahmićima ubijeno je više od 100 bošnjačkih civila. Savez s ARBiH, već raskinut u praksi, okončan je."
+        "narrative": "Snage HVO-a napadaju bošnjačke kuće u Ahmićima. U masakru u Ahmićima ubijeno je više od 100 bošnjačkih civila, a selo je spaljeno. Savez s ARBiH, već raskinut u praksi, okončan je. U historijskom zapisu napad je počeo u zoru 16. aprila 1993."
       }
     },
     "category": "military",
     "trigger": {
       "turn_min": 54,
-      "turn_max": 54,
       "phase": "war",
       "requires_events": [
         "croat_bosniak_war_begins_1993"
@@ -1428,6 +1427,21 @@
       "condition": {
         "type": "and",
         "conditions": [
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "max_weeks": 16
+          },
+          {
+            "type": "territory_control",
+            "osid": "op:vitez:vitez_2",
+            "faction": "HRHB"
+          },
+          {
+            "type": "flag_equals",
+            "flag": "hvo_arbih_tensions_rising",
+            "value": true
+          },
           {
             "type": "flag_equals",
             "flag": "hrhb_political_goal",

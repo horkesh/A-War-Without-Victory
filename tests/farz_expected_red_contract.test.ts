@@ -50,21 +50,22 @@ const PRESTAGE_RECORD = Object.freeze([Object.freeze({
 })]);
 
 describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, equal to what main fires', () => {
-    it('holds no Farz-gate entry: INTEL-RESET\'s ir3 does not fire PRESTAGE-OWNED-GUARD\'s G3 entry, so §89 deleted it; only the §125.3 G1 standing reading remains', () => {
-        expect(gate.EXPECTED_RED.map((x: { gate: string }) => x.gate)).toEqual(['G1']);
+    it('holds the §125.3 G1 standing reading and the war cards\' emergent Uragan record (§153); no historical Farz-gate entry (ir3 deleted PRESTAGE-OWNED-GUARD, §89)', () => {
+        expect(gate.EXPECTED_RED.map((x: { gate: string }) => x.gate)).toEqual(['G1', 'G3', 'G3', 'TRIP_HELD_188', 'TRIP_HELD_188']);
         expect(Object.isFrozen(gate.EXPECTED_RED)).toBe(true);
-        expect(gate.expectedRedFor('G3', 'emergent')).toEqual([]);
+        expect(gate.expectedRedFor('G3', 'emergent').map((x: { cell: string }) => x.cell)).toEqual([DONJA, GORNJA]);
         expect(gate.expectedRedFor('G3', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('G4', 'historical')).toEqual([]);
         expect(gate.expectedRedFor('G4', 'emergent')).toEqual([]);
-        // ir3's shape (all four Farz cells attacked or taken) has no G3 red, and with the list empty
-        // nothing is red-expected or unused: verify prints "guard intact".
+        // ir3's shape (all four Farz cells attacked or taken) has no G3 red. In historical mode nothing is
+        // red-expected or unused; in emergent mode the Uragan record would be reported unused, which is
+        // the §89 signal to delete it.
         const ir3 = { livenessRows: [pass(VOZUCA), pass(DONJA), pass(GORNJA), pass(SPRECA)], trippedLegs: [], legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA, GORNJA) } };
         for (const mode of ['historical', 'emergent']) {
             const s = gate.splitFarzExpectedRed({ mode, ...ir3 });
             expect(s.g3.expected).toBe(false);
             expect(s.trip.expected).toBe(false);
-            expect(s.unused).toEqual([]);
+            expect(s.unused).toHaveLength(mode === 'emergent' ? 4 : 0);
         }
         // The deleted record still matches only the SDS shape (Gornja Bočinja the only red), in historical mode only.
         const liveness = { livenessRows: [pass(VOZUCA), pass(DONJA), fail(GORNJA)], trippedLegs: [], legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA, DONJA) } };
@@ -148,5 +149,56 @@ describe('EXPECTED-RED list (§83, §84, §89, §105): one shape across gates, e
         expect(src).toMatch(/RED-EXPECTED \$\{r\.reason\}[^\n]*NOT green/);
         expect(src).toMatch(/RED-EXPECTED: \$\{t\}[^\n]*NOT within bounds/);
         expect(src).toMatch(/tripwire'\]\.filter\(Boolean\)\.join\(' \+ '\)\} RED-EXPECTED, owned by[^\n]*NOT green/);
+    });
+});
+
+// WAR-CARDS BUGOJNO (rulings §117 C, §152, §153; 2026-12-01). One dated record per gate covers two cells;
+// the per-cell entries the matchers read carry the cross-over, and the second cell carries §153's
+// second-entry ruling (§117 C5). Emergent only. cp1's emergent shape: Vozuća taken t180 (Uragan 95),
+// Spreča taken t182 (Slap 3), both Bočinja cells neither attacked nor taken; w188 holds Vozuća and Spreča.
+describe('war cards (§153): the emergent Uragan 95 record on G3 and TRIP_HELD_188', () => {
+    const cp1Shape = {
+        livenessRows: [pass(VOZUCA), fail(DONJA), fail(GORNJA), pass(SPRECA)],
+        trippedLegs: ['TRIP_HELD_188'],
+        legCells: { TRIP_HELD_188: held(VOZUCA, SPRECA) },
+    };
+
+    it('is one record per gate, expanded per cell, with one W156 hash-equal cross-over and §153 on the second cell', () => {
+        expect(gate.WAR_CARDS_URAGAN_RECORDS.map((r: { gate: string; cells: string[] }) => `${r.gate}:${r.cells.join(',')}`))
+            .toEqual([`G3:${DONJA},${GORNJA}`, `TRIP_HELD_188:${VOZUCA},${SPRECA}`]);
+        for (const g of ['G3', 'TRIP_HELD_188']) {
+            const entries = gate.expectedRedFor(g, 'emergent');
+            expect(entries).toHaveLength(2);
+            for (const x of entries) {
+                expect(x.crossover).toEqual({ from_w: [156], at_w: 188, pr_hash: '8243ffd7911f822f', main_hash: '8243ffd7911f822f', replay: 'hash-equal' });
+                expect(x.operation).toBe('arbih_2nd_corps:Operation Uragan 95:t179');
+                expect(x.recorded).toBe('2026-12-01');
+            }
+            expect(entries[0].second_entry_ruling).toBeUndefined();
+            expect(entries[1].second_entry_ruling).toMatch(/§153/);
+        }
+    });
+
+    it('without §153 the second cell is refused (§117 C5)', () => {
+        const [first, second] = gate.expectedRedFor('G3', 'emergent');
+        const { second_entry_ruling: _drop, ...bare } = second;
+        expect(() => gate.assertExpectable([first, bare])).toThrow(/second open G3 entry in emergent mode/);
+    });
+
+    it('matches cp1\'s emergent shape exactly: G3 and the tripwire are red-expected, nothing unused', () => {
+        const s = gate.splitFarzExpectedRed({ mode: 'emergent', ...cp1Shape });
+        expect(s.g3.expected).toBe(true);
+        expect(s.trip.expected).toBe(true);
+        expect(s.unused).toEqual([]);
+    });
+
+    it('does not apply in historical mode, and a third cell or a different held set stays red (a new ruling)', () => {
+        const hist = gate.splitFarzExpectedRed({ mode: 'historical', ...cp1Shape });
+        expect(hist.g3.expected).toBe(false);
+        expect(hist.trip.expected).toBe(false);
+        const wider = gate.splitFarzExpectedRed({ mode: 'emergent', ...cp1Shape, livenessRows: [fail(VOZUCA), fail(DONJA), fail(GORNJA), pass(SPRECA)] });
+        expect(wider.g3.expected).toBe(false);
+        const otherHeld = gate.splitFarzExpectedRed({ mode: 'emergent', ...cp1Shape, legCells: { TRIP_HELD_188: held(VOZUCA, DONJA) } });
+        expect(otherHeld.trip.expected).toBe(false);
     });
 });

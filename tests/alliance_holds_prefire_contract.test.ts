@@ -133,7 +133,20 @@ describe('ALLIANCE-HOLDS-PREFIRE: the rest of the alliance chain', () => {
     it('the camps card pressure builds on the live key, and its t76-82 window is unchanged (S3, Y4)', () => {
         const camps = byId(CAMPS);
         expect(camps.trigger.turn_min).toBe(76);
-        expect(camps.trigger.turn_max).toBe(82);
+        // AH-1-SIBLINGS (SHDG record, 2026-11-30): the window is keyed on the war's onset instead of
+        // turn_max. At the hands-off onset (t43) it is still exactly t76-82.
+        expect(camps.trigger.turn_max).toBeUndefined();
+        const found: Array<{ min_weeks?: number; max_weeks?: number }> = [];
+        const walk = (node: unknown): void => {
+            if (!node || typeof node !== 'object') return;
+            const n = node as Record<string, unknown>;
+            if (n.type === 'week_since_event' && n.event_id === WAR_EVENT) found.push(n);
+            for (const v of Object.values(n)) walk(v);
+        };
+        walk(camps.trigger.condition);
+        expect(found).toHaveLength(1);
+        const [w] = found;
+        expect([Math.max(76, 43 + (w.min_weeks ?? 0)), 43 + (w.max_weeks ?? Infinity)]).toEqual([76, 82]);
         const mods = (camps.pressure?.modifiers ?? []).map((m) => flagReads(m.condition)).flat();
         expect(mods).toEqual([LIVE_KEY]);
     });
