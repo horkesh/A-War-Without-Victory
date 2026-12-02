@@ -499,10 +499,10 @@ test('baked April 1992 startup sector roster and sectorless brigades are structu
         'rs_1st_guards_motorized',
         'rs_65th_protection_motorized_regiment',
     ]);
-    assert.deepStrictEqual(interiorOrAlliedIds.sort(), [
-        'hrhb_herceg_stjepan_brigade',
-        'hrhb_travnik_brigade',
-    ]);
+    // Calibration pass stage 1 row 1 (§178): hrhb_travnik_brigade's home moved from
+    // op:novi_travnik:rat_2 (outside every hvo_central_bosnia sector) to op:travnik:puticevo_2,
+    // so it now starts in sector:hvo_central_bosnia:10 and is no longer sectorless.
+    assert.deepStrictEqual(interiorOrAlliedIds.sort(), ['hrhb_herceg_stjepan_brigade']);
     assert.deepStrictEqual(unresolvedIds.sort(), []);
     // RESOLVED by the Engine Invariants 14.9 no-teleport construction (054da07e7):
     // arbih_443rd_mountain now stays at op:konjic:brdjani as a reserve of

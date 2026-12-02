@@ -6679,10 +6679,12 @@
         "unstaffed_front": true
       },
       "sector:hvo_central_bosnia:10": {
-        "assigned_brigade_ids": [],
+        "assigned_brigade_ids": [
+          "hrhb_travnik_brigade"
+        ],
         "corps_id": "hvo_central_bosnia",
-        "defensive_power": 0,
-        "density": 0,
+        "defensive_power": 231.00000000000003,
+        "density": 1,
         "edge_ids": [
           "op:bugojno:medini__op:donji_vakuf:komar_2"
         ],
@@ -6727,8 +6729,7 @@
           "op:travnik:puticevo_2",
           "op:vitez:vitez_2"
         ],
-        "threat_ratio": 9999,
-        "unstaffed_front": true
+        "threat_ratio": 4.329004329004328
       },
       "sector:hvo_central_bosnia:11": {
         "assigned_brigade_ids": [],
@@ -7906,12 +7907,14 @@
           "op:duvno:suica_2",
           "op:duvno:tomislavgrad_2",
           "op:gornji_vakuf:vaganjac",
+          "op:gornji_vakuf:zdrimci",
           "op:livno:livno_2",
           "op:livno:misi_2",
           "op:livno:priluka_2",
           "op:livno:prolog_2",
           "op:livno:zabljak_2",
           "op:livno:zastinje",
+          "op:novi_travnik:rat_2",
           "op:prozor:jaklici",
           "op:prozor:ljubunci_2",
           "op:prozor:prozor_2",
@@ -9055,7 +9058,7 @@
           "op:travnik:paklarevo",
           "op:travnik:varosluk"
         ],
-        "threat_ratio": 39.35640944215095
+        "threat_ratio": 55.00952683391553
       },
       "sector:vrs_1st_krajina:24": {
         "assigned_brigade_ids": [
@@ -20594,7 +20597,11 @@
       "hrhb_travnik_brigade": {
         "activation_gated": false,
         "activation_turn": null,
-        "assignment": null,
+        "assignment": {
+          "kind": "sector",
+          "role": "front",
+          "sector_id": "sector:hvo_central_bosnia:10"
+        },
         "cohesion": 55,
         "composition": {
           "aa_systems": 0,
@@ -20626,6 +20633,7 @@
             "STATIC_DEFENSE": false
           }
         },
+        "entrenchment_turns": 0,
         "equipment_class": "light_infantry",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -20637,11 +20645,11 @@
         },
         "faction": "HRHB",
         "force_label": "HVO",
-        "home_osid": "op:novi_travnik:rat_2",
-        "hq_sid": "op:novi_travnik:rankovici_2",
+        "home_osid": "op:travnik:puticevo_2",
+        "hq_sid": "op:travnik:puticevo_2",
         "id": "hrhb_travnik_brigade",
         "kind": "brigade",
-        "location_osid": "op:novi_travnik:rat_2",
+        "location_osid": "op:bugojno:medini",
         "max_personnel": 1500,
         "morale": 60,
         "name": "Travnik Brigade",
@@ -20650,14 +20658,14 @@
           "fatigue": 0,
           "last_supplied_turn": null
         },
-        "origin_mun": "novi_travnik",
+        "origin_mun": "travnik",
         "personnel": 700,
         "readiness": "active",
         "status": "active",
         "tags": [
           "corps:hvo_central_bosnia",
           "equip:light_infantry",
-          "mun:novi_travnik",
+          "mun:travnik",
           "placement:fixed_home_osid"
         ]
       },
@@ -29960,8 +29968,8 @@
         "wounded_pending": 0
       },
       "novi_travnik:HRHB": {
-        "available": 0,
-        "committed": 1400,
+        "available": 169,
+        "committed": 700,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -30690,8 +30698,8 @@
         "wounded_pending": 0
       },
       "travnik:HRHB": {
-        "available": 1304,
-        "committed": 0,
+        "available": 997,
+        "committed": 700,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -39220,7 +39228,7 @@
         "RS": 52.1
       },
       "travnik": {
-        "HRHB": 37.1,
+        "HRHB": 48.3,
         "RBiH": 46.8,
         "RS": 28.7
       },
@@ -42709,8 +42717,8 @@
         "control": "consolidated",
         "control_status": "SECURE",
         "organizational_penetration": {
-          "hdz_penetration": 40,
-          "paramilitary_hrhb": 25,
+          "hdz_penetration": 50,
+          "paramilitary_hrhb": 60,
           "paramilitary_rs": 5,
           "patriotska_liga": 60,
           "police_loyalty": "loyal",
