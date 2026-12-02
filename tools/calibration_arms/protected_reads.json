@@ -1,32 +1,18 @@
 {
-  "_doc": "Protected reads for the calibration pass step record (Fable consult 25 §2.5; ruling §176). Each is a dated historical fact the frozen pair reproduces, re-read on all four runs at every step. A flip on the pair is a licence to revert. S0.4 (lane B with the historian) adds the source and tolerance for each line; landed rows add their target reads here in the row's own commit.",
+  "_doc": "Protected reads for the calibration pass step record (Fable consult 25 §2.5; rulings §176, §178). Each is a dated historical fact the frozen pair reproduces, re-read on all four runs at every step. A flip on the pair is a licence to revert. Sources and tolerances: S0.4 (lane B s60 with the historian, coordination evidence/laneb_s60_20261202/s0_4_sourcing.md §6). A read with min_weeks 0 is a named read: it prints its count in every record and never gates. Landed rows add their target reads here in the row's own commit.",
   "reads": [
-    {
-      "label": "Kupres (kupres_2) HRHB by week 142",
-      "kind": "owner_at",
-      "cell": "op:kupres:kupres_2",
-      "owner": "HRHB",
-      "week": 142,
-      "runs": ["hist"],
-      "source": "Fable 25 §2.5 (frozen hist t138; history about w134); dated source owed by S0.4"
-    },
-    {
-      "label": "Srebrenica falls on schedule (enclave guard)",
-      "kind": "verify_line",
-      "pattern": "^\\s+Srebrenica\\s+.*\\*\\* FALLS ON SCHEDULE \\*\\*",
-      "source": "Fable 25 §2.5; dated source owed by S0.4"
-    },
-    {
-      "label": "Zepa falls on schedule (enclave guard)",
-      "kind": "verify_line",
-      "pattern": "^\\s+Zepa\\s+.*\\*\\* FALLS ON SCHEDULE \\*\\*",
-      "source": "Fable 25 §2.5; dated source owed by S0.4"
-    },
-    {
-      "label": "T4 western set falls (one missed cell per mode tolerated)",
-      "kind": "west_set",
-      "max_missed": 1,
-      "source": "Fable 25 §2.5 (the measured drift floor); eastern_score.cjs T4"
-    }
+    {"label": "Jajce falls to the VRS (Oct 1992)", "kind": "falls_in", "cell": "op:jajce:jajce_3", "to": "RS", "window": [26, 34], "runs": ["hist"], "source": "BB1 KB p.183 (printed p.147): VRS entered Jajce centre 29 Oct 1992 = turn 30; tolerance 4; frozen hist t26"},
+    {"label": "Washington Agreement signed", "kind": "field_in", "field": "political.rbih_hrhb_state.washington_turn", "window": [88, 106], "runs": ["hist"], "source": "BB2 KB p.528 (printed p.509): Federation agreement March 1994; 18 Mar 1994 = turn 102 (cross-check date); frozen hist t91"},
+    {"label": "Kupres (kupres_2) HRHB after Cincar", "kind": "owner_at", "cell": "op:kupres:kupres_2", "owner": "HRHB", "week": 142, "runs": ["hist"], "source": "BB2 KB p.527 (printed p.508): Kupres fell 3 Nov 1994 = turn 135; tolerance 7; frozen hist t138"},
+    {"label": "Glamoc falls (Leto 95)", "kind": "falls_in", "cell": "op:glamoc:glamoc_2", "to": "HRHB", "window": [164, 182], "runs": ["hist"], "source": "BB1 KB p.403 (printed p.366): HVO entered Glamoc 29 Jul 1995 = turn 173; tolerance 9; frozen hist t164"},
+    {"label": "Bosansko Grahovo falls (Leto 95)", "kind": "falls_in", "cell": "op:bosansko_grahovo:bosansko_grahovo_2", "to": "HRHB", "window": [166, 180], "runs": ["hist"], "source": "BB1 KB p.403 (printed p.366): HV entered Grahovo 28 Jul 1995 = turn 173; tolerance 7; frozen hist t167"},
+    {"label": "Srebrenica falls", "kind": "falls_in", "cell": "op:srebrenica:srebrenica_2", "to": "RS", "window": [170, 172], "runs": ["hist"], "source": "ICTY Krstic TJ (IT-98-33-T) paras 37-39: VRS in Srebrenica 11 Jul 1995 = turn 171; tolerance 1; frozen hist t171"},
+    {"label": "Zepa falls", "kind": "falls_in", "cell": "op:rogatica:zepa_2", "to": "RS", "window": [171, 175], "runs": ["hist"], "source": "ICTY Tolimir TJ 12 Dec 2012 (removal 25-27 Jul 1995; para NOT FOUND); BB1 KB p.447 notes; 25 Jul 1995 = turn 173; tolerance 2; frozen hist t173"},
+    {"label": "Sipovo falls (Maestral)", "kind": "falls_in", "cell": "op:sipovo:sipovo_2", "to": "HRHB", "window": [177, 183], "runs": ["hist"], "source": "BB1 KB p.418 (printed p.381): Maestral phase two to Sipovo and Jajce from 12 Sep 1995 = turn 180; tolerance 3; frozen hist t182"},
+    {"label": "Sanski Most falls (Sana 95)", "kind": "falls_in", "cell": "op:sanski_most:sanski_most_2", "to": "RBiH", "window": [182, 186], "runs": ["hist"], "source": "BB1 KB p.428 (printed p.391): 5th Corps seized Sanski Most before the 12 Oct cease-fire; about 10 Oct 1995 = turn 184; tolerance 2; frozen hist t184"},
+    {"label": "Srebrenica falls on schedule (enclave guard)", "kind": "verify_line", "pattern": "^\\s+Srebrenica\\s+.*\\*\\* FALLS ON SCHEDULE \\*\\*", "source": "Fable 25 §2.5; all four runs"},
+    {"label": "Zepa falls on schedule (enclave guard)", "kind": "verify_line", "pattern": "^\\s+Zepa\\s+.*\\*\\* FALLS ON SCHEDULE \\*\\*", "source": "Fable 25 §2.5; all four runs"},
+    {"label": "T4 western set falls (one missed cell per mode tolerated)", "kind": "west_set", "max_missed": 1, "source": "Fable 25 §2.5 (the measured drift floor); eastern_score.cjs T4"},
+    {"label": "Zvornik must-hold cell manned by RS (named read, no gate)", "kind": "manned", "cell": "op:zvornik:zvornik", "faction": "RS", "min_weeks": 0, "source": "S0.6 MUST-HOLD-PIN-DEAD-MARCH (§176.1, §178): Zvornik's manned weeks are a named read in every step record; frozen 14/14/14/8 (hist/emer/k_rate emer/k_bfsd hist)"}
   ]
 }
