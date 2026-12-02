@@ -907,13 +907,13 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         staging_osid: 'op:bosanska_krupa:ivanjska_2',
         available_from: 0,
         min_attack_outcome: 'repulsed',
-        planning_duration: 5,
+        planning_duration: 2,
         minimum_viable_participants: 1,
         axes: [
             {
                 axis_id: 'krupa_town',
                 name: 'Bosanska Krupa',
-                brigades: ['rs_11th_krupa_light_infantry', 'rs_3rd_petrovac_light_infantry'],
+                brigades: ['rs_11th_krupa_light_infantry', 'rs_1st_novigrad_infantry'],
                 objectives: ['op:bosanska_krupa:veliki_badic'],
                 staging_osid: 'op:bosanska_krupa:ivanjska_2',
             },

@@ -1456,7 +1456,7 @@
               {
                 "assigned_brigades": [
                   "rs_11th_krupa_light_infantry",
-                  "rs_3rd_petrovac_light_infantry"
+                  "rs_1st_novigrad_infantry"
                 ],
                 "attack_attempt_count": 0,
                 "axis_id": "krupa_town",
@@ -1475,7 +1475,7 @@
                 "staging_osid": "op:bosanska_krupa:ivanjska_2",
                 "status": "executing",
                 "support_brigades": [
-                  "rs_3rd_petrovac_light_infantry"
+                  "rs_1st_novigrad_infantry"
                 ]
               },
               {
@@ -1515,11 +1515,11 @@
             "participating_brigades": [
               "rs_11th_krupa_light_infantry",
               "rs_1st_drvar_light_infantry",
-              "rs_3rd_petrovac_light_infantry"
+              "rs_1st_novigrad_infantry"
             ],
             "phase": "planning",
             "phase_started_turn": 0,
-            "planning_duration": 5,
+            "planning_duration": 2,
             "staging_osid": "op:bosanska_krupa:ivanjska_2",
             "started_turn": 0,
             "supply_readiness": 1,
