@@ -69,9 +69,13 @@ const donjiVakuf = (mode) => Object.freeze({
   op: 'Operation Donji Vakuf', mode, weeks: Object.freeze([39]), corps: 'vrs_1st_krajina',
   ruling: '§120, §133', pr: 'LEDGER (Fable 18 B7)', mechanism: DV_MECHANISM, recorded: '2026-11-30',
 });
-const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([
+// FREEZE CANDIDATE (§117 D, §170; Fable consult 20 appendix B step 4, lane B s59, 2026-12-02): B is
+// re-derived from eight control arms per mode on 2475e148b, which read these weeks raw, so the live list
+// is EMPTY and the gate reads raw idle against the re-derived ceiling. The entries are kept as fixtures.
+const IDLE_ATTRIBUTED_RETIRED = Object.freeze(assertAttributable([
   krupa('historical'), krupa('emergent'), donjiVakuf('historical'), donjiVakuf('emergent'),
 ]));
+const IDLE_ATTRIBUTED = Object.freeze(assertAttributable([]));
 
 /**
  * Idle op-week rows from weekly_report.jsonl lines: every operation_diagnostics row with a truthy
@@ -122,5 +126,5 @@ function evaluateIdleNet({ raw, attributed, max }) {
 }
 
 module.exports = {
-  IDLE_ATTRIBUTED, IDLE_ATTRIBUTED_MODES, assertAttributable, idleRowsFromWeeklyLines, splitIdleAttributed, evaluateIdleNet,
+  IDLE_ATTRIBUTED, IDLE_ATTRIBUTED_RETIRED, IDLE_ATTRIBUTED_MODES, assertAttributable, idleRowsFromWeeklyLines, splitIdleAttributed, evaluateIdleNet,
 };
