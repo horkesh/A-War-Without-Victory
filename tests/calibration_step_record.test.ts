@@ -26,7 +26,7 @@ describe('step record pins', () => {
         const pr = JSON.parse(readFileSync(new URL('tools/calibration_arms/protected_reads.json', ROOT), 'utf8')).reads;
         expect(pr.length).toBeGreaterThan(0);
         for (const r of pr) {
-            expect(['manned', 'op', 'owner_at', 'falls_in', 'west_set', 'verify_line']).toContain(r.kind);
+            expect(['manned', 'brigade', 'field_in', 'op', 'owner_at', 'falls_in', 'west_set', 'verify_line']).toContain(r.kind);
             expect(r.label).toBeTruthy();
             expect(r.source).toBeTruthy();
         }
@@ -99,6 +99,22 @@ describe('step record reads on synthetic runs', () => {
         expect(sr.evalRead(op, B, {}).evidence).toMatch(/roster has rs_3rd_majevica_infantry/);
         expect(sr.evalRead({ kind: 'falls_in', cell: CELL, to: 'RBiH', window: [10, 20] }, B, {}).pass).toBe(true);
         expect(sr.evalRead({ kind: 'owner_at', cell: CELL, owner: 'RS', week: 20 }, S, {}).pass).toBe(true);
+    });
+
+    it('reads one brigade (on a cell, with a sector) and a final-state turn field', () => {
+        const S = sr.loadRun(mk('step2', { events: [], bdeCell: CELL, opRoster: [] }));
+        S.bdeByTurn.get(5)[0].sector_id = 'sector:vrs_east_bosnian:1';
+        S.bdeByTurn.get(6)[0].sector_id = 'sector:vrs_east_bosnian:1';
+        const bde = { kind: 'brigade', brigade: 'rs_3rd_majevica_infantry', window: [1, 10] };
+        expect(sr.evalRead({ ...bde, min_weeks: 10 }, S, {}).pass).toBe(true);
+        expect(sr.evalRead({ ...bde, sector: true, min_weeks: 2 }, S, {}).evidence).toBe('rs_3rd_majevica_infantry with a sector 2 of 10 weeks (need 2)');
+        expect(sr.evalRead({ ...bde, sector: true, min_weeks: 3 }, S, {}).pass).toBe(false);
+        expect(sr.evalRead({ ...bde, cell: OTHER, min_weeks: 1 }, S, {}).pass).toBe(false);
+        expect(sr.evalRead({ kind: 'brigade', brigade: 'nobody', min_weeks: 1 }, S, {}).pass).toBe(false);
+        S.s.political.rbih_hrhb_state = { washington_turn: 91 };
+        expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [88, 106] }, S, {}).pass).toBe(true);
+        expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [92, 106] }, S, {}).pass).toBe(false);
+        expect(sr.evalRead({ kind: 'field_in', field: 'political.nothing.here', window: [0, 999] }, S, {}).evidence).toMatch(/unset/);
     });
 
     it('counts non-repeat battles as §110 does: probes on a cell one corps probes 5+ times are dropped', () => {
