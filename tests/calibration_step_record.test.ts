@@ -26,7 +26,7 @@ describe('step record pins', () => {
         const pr = JSON.parse(readFileSync(new URL('tools/calibration_arms/protected_reads.json', ROOT), 'utf8')).reads;
         expect(pr.length).toBeGreaterThan(0);
         for (const r of pr) {
-            expect(['manned', 'brigade', 'field_in', 'op', 'owner_at', 'falls_in', 'west_set', 'verify_line']).toContain(r.kind);
+            expect(['manned', 'brigade', 'quiet', 'field_in', 'op', 'owner_at', 'falls_in', 'west_set', 'verify_line']).toContain(r.kind);
             expect(r.label).toBeTruthy();
             expect(r.source).toBeTruthy();
         }
@@ -113,6 +113,9 @@ describe('step record reads on synthetic runs', () => {
         expect(sr.evalRead({ kind: 'brigade', brigade: 'nobody', min_weeks: 1 }, S, {}).pass).toBe(false);
         expect(sr.evalRead({ ...bde, min_personnel: 800, min_weeks: 10 }, S, {}).evidence).toBe('rs_3rd_majevica_infantry at 800+ men 10 of 10 weeks (need 10)');
         expect(sr.evalRead({ ...bde, min_personnel: 801, min_weeks: 1 }, S, {}).pass).toBe(false);
+        S.ev = [{ turn: 5, settlement_id: 'op:lopare:lopare_selo_2', to: 'RBiH' }];
+        expect(sr.evalRead({ kind: 'quiet', muns: ['lopare', 'sekovici'] }, S, {}).evidence).toBe('lopare/sekovici control events t1-188: t5 op:lopare:lopare_selo_2>RBiH');
+        expect(sr.evalRead({ kind: 'quiet', muns: ['kalesija'] }, S, {}).pass).toBe(true);
         S.s.political.rbih_hrhb_state = { washington_turn: 91 };
         expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [88, 106] }, S, {}).pass).toBe(true);
         expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [92, 106] }, S, {}).pass).toBe(false);
