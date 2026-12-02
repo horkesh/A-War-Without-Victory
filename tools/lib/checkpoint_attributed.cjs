@@ -65,12 +65,16 @@ const entry = (cell, mode, ruling, mechanism) => Object.freeze({
 // Oborci at w32 (costly_victory, 1.44, no longer absorbed) and donji_vakuf_2 follows, so both match the
 // reference in both modes and their entries are deleted. Jemanlići and Korenići still fire.
 const DV_CELLS = Object.freeze(['op:donji_vakuf:jemanlici', 'op:donji_vakuf:korenici']);
-const CHECKPOINT_ATTRIBUTED = Object.freeze(assertCheckpointAttributable(
+// FREEZE CANDIDATE (§117 D, §170; Fable consult 20 appendix B step 4, lane B s59, 2026-12-02): B is
+// re-derived from eight control arms per mode on 2475e148b, which read these cells raw, so the live list
+// is EMPTY and the gate reads raw checkpoints against the re-derived floors. The entries are kept as fixtures.
+const CHECKPOINT_ATTRIBUTED_RETIRED = Object.freeze(assertCheckpointAttributable(
   CHECKPOINT_ATTRIBUTED_MODES.flatMap((mode) => [
     ...DV_CELLS.map((cell) => entry(cell, mode, '§117 (Fable 17 item 1), §120, §133', DV_MECHANISM)),
     entry('op:bosanska_krupa:veliki_badic', mode, '§126.1, §133', BADIC_MECHANISM),
   ]),
 ));
+const CHECKPOINT_ATTRIBUTED = Object.freeze(assertCheckpointAttributable([]));
 
 /** Controller map at the end of `week`, by replaying the flip log over turn-0 control (as verify_checkpoints.cjs does). */
 function controllersAt(save, week) {
@@ -111,6 +115,6 @@ function evaluateCheckpointNet({ raw, attributed, floor }) {
 }
 
 module.exports = {
-  CHECKPOINT_ATTRIBUTED, CHECKPOINT_ATTRIBUTED_MODES, CHECKPOINT_KEYS,
+  CHECKPOINT_ATTRIBUTED, CHECKPOINT_ATTRIBUTED_RETIRED, CHECKPOINT_ATTRIBUTED_MODES, CHECKPOINT_KEYS,
   assertCheckpointAttributable, controllersAt, splitCheckpointAttributed, evaluateCheckpointNet,
 };

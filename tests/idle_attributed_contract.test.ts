@@ -16,13 +16,19 @@ const KRUPA = Object.freeze({
 const idle = (week: number, op = 'Bosanska Krupa Takeover', corps = 'vrs_2nd_krajina') => ({ week, op, corps });
 
 describe('IDLE_ATTRIBUTED (§126): exact-path attribution of idle op-weeks', () => {
-    it('carries MULTI-AXIS A\'s Krupa Takeover rows (§126.1) and the ledger\'s Operation Donji Vakuf rows (§133), hist and emer, frozen', () => {
+    it('is EMPTY at the freeze candidate (§117 D, §170: B re-derived from the control arms, read raw)', () => {
         expect(Object.isFrozen(ia.IDLE_ATTRIBUTED)).toBe(true);
-        expect(ia.IDLE_ATTRIBUTED.map((x: { op: string; mode: string }) => `${x.op}:${x.mode}`)).toEqual([
+        expect(ia.IDLE_ATTRIBUTED).toEqual([]);
+        expect(ia.splitIdleAttributed([idle(6), idle(7), idle(8)], { mode: 'historical' }).attributed).toBe(0);
+    });
+
+    it('keeps MULTI-AXIS A\'s Krupa Takeover rows (§126.1) and the ledger\'s Operation Donji Vakuf rows (§133) as retired fixtures, hist and emer, frozen', () => {
+        expect(Object.isFrozen(ia.IDLE_ATTRIBUTED_RETIRED)).toBe(true);
+        expect(ia.IDLE_ATTRIBUTED_RETIRED.map((x: { op: string; mode: string }) => `${x.op}:${x.mode}`)).toEqual([
             'Bosanska Krupa Takeover:historical', 'Bosanska Krupa Takeover:emergent',
             'Operation Donji Vakuf:historical', 'Operation Donji Vakuf:emergent',
         ]);
-        for (const x of ia.IDLE_ATTRIBUTED.filter((e: { op: string }) => e.op === 'Bosanska Krupa Takeover')) {
+        for (const x of ia.IDLE_ATTRIBUTED_RETIRED.filter((e: { op: string }) => e.op === 'Bosanska Krupa Takeover')) {
             expect(Object.isFrozen(x)).toBe(true);
             expect(x).toMatchObject({
                 op: 'Bosanska Krupa Takeover', weeks: [6, 7, 8], corps: 'vrs_2nd_krajina',
@@ -31,12 +37,12 @@ describe('IDLE_ATTRIBUTED (§126): exact-path attribution of idle op-weeks', () 
         }
         // The mxa3 path (both modes): raw 43, these three weeks attributed, net 40 at the ceiling.
         for (const mode of ['historical', 'emergent']) {
-            const s = ia.splitIdleAttributed([idle(6), idle(7), idle(8)], { mode });
+            const s = ia.splitIdleAttributed([idle(6), idle(7), idle(8)], { mode, entries: ia.IDLE_ATTRIBUTED_RETIRED });
             expect(s.attributed).toBe(3);
             expect(ia.evaluateIdleNet({ raw: 43, attributed: s.attributed, max: 40 })).toEqual({ net: 40, ok: true });
         }
         // Another corps running an op of the same name is never attributed.
-        expect(ia.splitIdleAttributed([idle(6, 'Bosanska Krupa Takeover', 'vrs_1st_krajina')], { mode: 'historical' }).attributed).toBe(0);
+        expect(ia.splitIdleAttributed([idle(6, 'Bosanska Krupa Takeover', 'vrs_1st_krajina')], { mode: 'historical', entries: ia.IDLE_ATTRIBUTED_RETIRED }).attributed).toBe(0);
     });
 
     it('an exact match subtracts: op, mode and week all match', () => {

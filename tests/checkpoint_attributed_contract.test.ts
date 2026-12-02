@@ -23,12 +23,18 @@ const ENTRY = Object.freeze({
 const mainLookup = (cell: string) => ({ sim: 'RBiH', painted: 'RS', cell });
 
 describe('CHECKPOINT_ATTRIBUTED (§133, Fable 18 B7): listed cells main gave up to a fix', () => {
-    it('carries exactly the three §133 cells P2-F3 leaves firing, at jan1993 / apr1994 / apr1995, RBiH, both modes, frozen', () => {
+    it('is EMPTY at the freeze candidate (§117 D, §170: B re-derived from the control arms, read raw)', () => {
         expect(Object.isFrozen(ca.CHECKPOINT_ATTRIBUTED)).toBe(true);
-        const keys = ca.CHECKPOINT_ATTRIBUTED.map((x: { cell: string; mode: string }) => `${x.mode}:${x.cell}`);
+        expect(ca.CHECKPOINT_ATTRIBUTED).toEqual([]);
+        expect(ca.splitCheckpointAttributed(mainLookup, { mode: 'historical', checkpoint: 'jan1993' }).attributed).toBe(0);
+    });
+
+    it('keeps the three §133 cells as retired fixtures, at jan1993 / apr1994 / apr1995, RBiH, both modes, frozen', () => {
+        expect(Object.isFrozen(ca.CHECKPOINT_ATTRIBUTED_RETIRED)).toBe(true);
+        const keys = ca.CHECKPOINT_ATTRIBUTED_RETIRED.map((x: { cell: string; mode: string }) => `${x.mode}:${x.cell}`);
         const want = ['historical', 'emergent'].flatMap((m) => [...DV, BADIC].map((c) => `${m}:${c}`));
         expect([...keys].sort()).toEqual([...want].sort());
-        for (const x of ca.CHECKPOINT_ATTRIBUTED) {
+        for (const x of ca.CHECKPOINT_ATTRIBUTED_RETIRED) {
             expect(Object.isFrozen(x)).toBe(true);
             expect(x).toMatchObject({ checkpoints: ['jan1993', 'apr1994', 'apr1995'], controller: 'RBiH', recorded: '2026-11-30' });
             expect(x.ruling).toMatch(/§133/);
@@ -65,7 +71,7 @@ describe('CHECKPOINT_ATTRIBUTED (§133, Fable 18 B7): listed cells main gave up 
 
     it('P2-F3 (pf1) reads jan1993 raw 688, attributed 3, net 691; a net of 687 still fails against 688', () => {
         for (const mode of ['historical', 'emergent']) {
-            const s = ca.splitCheckpointAttributed(mainLookup, { mode, checkpoint: 'jan1993' });
+            const s = ca.splitCheckpointAttributed(mainLookup, { mode, checkpoint: 'jan1993', entries: ca.CHECKPOINT_ATTRIBUTED_RETIRED });
             expect(s.attributed).toBe(3);
             expect(ca.evaluateCheckpointNet({ raw: 688, attributed: s.attributed, floor: 688 })).toEqual({ net: 691, ok: true });
         }
@@ -95,14 +101,14 @@ describe('CHECKPOINT_ATTRIBUTED (§133, Fable 18 B7): listed cells main gave up 
     });
 
     it('IDLE_ATTRIBUTED keeps Operation Donji Vakuf (vrs_1st_krajina) week 39 only, both modes (§120, §133; P2-F3 narrows it under §89)', () => {
-        const dv = ia.IDLE_ATTRIBUTED.filter((x: { op: string }) => x.op === 'Operation Donji Vakuf');
+        const dv = ia.IDLE_ATTRIBUTED_RETIRED.filter((x: { op: string }) => x.op === 'Operation Donji Vakuf');
         expect(dv.map((x: { mode: string }) => x.mode)).toEqual(['historical', 'emergent']);
         for (const x of dv) expect(x).toMatchObject({ weeks: [39], corps: 'vrs_1st_krajina' });
         // Weeks 37, 40 and 41 no longer subtract: Krupa 3 + Donji Vakuf 1 attributed.
         const rows = [6, 7, 8].map((week) => ({ week, op: 'Bosanska Krupa Takeover', corps: 'vrs_2nd_krajina' }))
             .concat([37, 39, 40, 41].map((week) => ({ week, op: 'Operation Donji Vakuf', corps: 'vrs_1st_krajina' })));
         for (const mode of ['historical', 'emergent']) {
-            const s = ia.splitIdleAttributed(rows, { mode });
+            const s = ia.splitIdleAttributed(rows, { mode, entries: ia.IDLE_ATTRIBUTED_RETIRED });
             expect(s.attributed).toBe(4);
             expect(ia.evaluateIdleNet({ raw: 43, attributed: s.attributed, max: 40 })).toEqual({ net: 39, ok: true });
         }

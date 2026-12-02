@@ -31,17 +31,18 @@ const fall = (osid: string, turn: number, ops: string[]) => ({ osid, turn, attac
 describe('§117 B: score nets in the thresholds file', () => {
     const band = thresholds['188w'];
 
-    it('checkpoint floors are the lowest inert control less 3 cells', () => {
-        expect(band.checkpoint_matched_min).toEqual({ jan1993: 688, apr1994: 683, apr1995: 679, oct1995: 636 });
+    // Re-derived once at the freeze candidate 2475e148b (§117 D, §170; lane B s59): eight control arms per mode.
+    it('checkpoint floors are the lowest control arm less 3 cells', () => {
+        expect(band.checkpoint_matched_min).toEqual({ jan1993: 685, apr1994: 677, apr1995: 674, oct1995: 623 });
     });
 
     it('one terminal floor: matched_osids_min is the October floor', () => {
-        expect(band.matched_osids_min).toBe(636);
+        expect(band.matched_osids_min).toBe(623);
         expect(band.matched_osids_min).toBe(band.checkpoint_matched_min.oct1995);
     });
 
-    it('the idle ceiling is the highest inert control plus 3', () => {
-        expect(band.idle_execution_ops_max).toBe(40);
+    it('the idle ceiling is the highest control arm plus 3', () => {
+        expect(band.idle_execution_ops_max).toBe(46);
     });
 
     it('the engine integrity ceilings are unchanged (part A stays hard)', () => {
