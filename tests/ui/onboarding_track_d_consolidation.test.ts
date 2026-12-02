@@ -100,10 +100,8 @@ describe('Track D onboarding consolidation', () => {
     const firstWar = minimalState({ phase: 'war', turn: 10 });
     const laterWar = minimalState({ phase: 'war', turn: 40 });
 
-    expect(shouldMarkPeaceWarTransitionSeenOnLoad(null, firstWar)).toBe(true);
-    expect(shouldMarkPeaceWarTransitionSeenOnLoad(laterWar, firstWar)).toBe(true);
-    expect(shouldMarkPeaceWarTransitionSeenOnLoad(peace, firstWar)).toBe(false);
-    expect(shouldMarkPeaceWarTransitionSeenOnLoad(peace, peace)).toBe(false);
+    expect(shouldMarkPeaceWarTransitionSeenOnLoad(firstWar)).toBe(true);
+    expect(shouldMarkPeaceWarTransitionSeenOnLoad(laterWar)).toBe(true);
 
     expect(shouldShowPeaceWarTransition(firstWar, false)).toBe(true);
     expect(shouldShowPeaceWarTransition(firstWar, true)).toBe(false);

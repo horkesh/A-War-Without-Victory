@@ -8,9 +8,7 @@ export function shouldShowPeaceWarTransition(
 }
 
 export function shouldMarkPeaceWarTransitionSeenOnLoad(
-  previous: Pick<LoadedGameState, 'phase'> | null | undefined,
   next: Pick<LoadedGameState, 'phase'>,
 ): boolean {
-  if (next.phase !== 'war') return false;
-  return previous?.phase !== 'peace';
+  return next.phase === 'war';
 }

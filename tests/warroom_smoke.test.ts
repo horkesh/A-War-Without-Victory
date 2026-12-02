@@ -87,7 +87,7 @@ describe('Warroom smoke — select map', () => {
 
     await manager.loadRegions('/data/ui/hq_clickable_regions.json');
 
-    manager.onClick(10, 10, { meta: { phase: 'peace', turn: 1 } });
+    manager.onClick(10, 10, { meta: { phase: 'war', turn: 1 } });
 
     expect(modalManager.showModal).not.toHaveBeenCalled();
     expect(mapSceneHandler).not.toHaveBeenCalled();

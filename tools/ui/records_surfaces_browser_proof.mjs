@@ -89,19 +89,6 @@ const verdictState = (withVerdict) => ({
   metadata: { turn: 170, date: '1995-08-14' },
 });
 
-const peaceState = {
-  turn: 3, phase: 'peace', player_faction: 'RBiH', formations: [], controlBySettlement: {},
-  peaceFactions: [
-    { id: 'RBiH', capital: 42, declared: false, declaration_pressure: 10 },
-    { id: 'RS', capital: 20, declared: true, declaration_pressure: 100 },
-    { id: 'HRHB', capital: 30, declared: false, declaration_pressure: 55 },
-  ],
-  peaceAllianceValue: 0.3,
-  peaceReferendum: { held: false, deadline_turn: 5 },
-  peaceEvents: [{ type: 'staged_investment', faction: 'RBiH' }, { type: 'alliance_shift', faction: 'HRHB' }],
-  metadata: { turn: 3, date: '1991-12-02' },
-};
-
 const panelState = {
   turn: 60, phase: 'war', player_faction: 'RBiH', formations: [], controlBySettlement: {},
   metadata: { turn: 60, date: '1993-05-24' },
@@ -298,19 +285,6 @@ try {
         await page.waitForTimeout(400);
         const stillOpen = await page.locator('[data-testid="humanitarian-ledger-panel"]').count();
         report.push({ screen: `humanitarian_ledger${tag}`, size: `${size.width}x${size.height}`, opened: opened > 0, escClosed: opened > 0 && stillOpen === 0 });
-        await mergeReal({});
-      }
-
-      if (!only || only === 'peace') {
-        // The pre-war card docks over the map.
-        const { formations: _f, controlBySettlement: _c, ...peaceFields } = peaceState;
-        // The real campaign opens with an event decision; the pre-war phase has none.
-        await mergeReal({ ...peaceFields, pendingEventDecisions: [] });
-        await page.waitForTimeout(800);
-        // The first-run tutorial re-mounts on the merged state; hide it for this shot only.
-        await page.evaluate(() => document.querySelectorAll('[data-testid="onboarding-overlay"]').forEach((el) => { el.style.display = 'none'; }));
-        await page.waitForTimeout(400);
-        await shot(`peace_status${tag}`, size, '[data-testid="peace-status-panel"]');
         await mergeReal({});
       }
 

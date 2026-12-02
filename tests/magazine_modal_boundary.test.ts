@@ -4,11 +4,10 @@ import { MagazineModal } from '../src/ui/warroom/components/MagazineModal.js';
 import type { GameState } from '../src/state/game_state.js';
 
 describe('MagazineModal boundary', () => {
-  it('Phase 0 render returns a DOM element without reading raw political state', () => {
-    // gameState has NO political.municipalities — if old code ran it would crash or return garbage.
-    // The stub must succeed cleanly with only meta.phase and faction identity needed.
+  it('render returns a DOM element without reading raw political state', () => {
+    // gameState has NO political.municipalities — the war snapshot must render cleanly without it.
     const state = {
-      meta: { turn: 0, phase: 'peace', player_faction: 'RBiH' },
+      meta: { turn: 0, phase: 'war', player_faction: 'RBiH' },
       factions: [
         { id: 'RBiH', profile: { authority: 1, legitimacy: 1, control: 1, logistics: 1, exhaustion: 0 } },
       ],
@@ -22,7 +21,7 @@ describe('MagazineModal boundary', () => {
     const el = new MagazineModal(state).render();
     expect(el).toBeDefined();
     expect(el.tagName).toBeDefined(); // is a DOM element
-    expect(el.textContent).toContain('Field reports are not available before the war.');
+    expect(el.textContent).toContain('BOSNIAN DEFENCE REVIEW');
     // Must not expose any political controller or municipality data
     expect(el.textContent).not.toContain('political_controllers');
     expect(el.textContent).not.toContain('municipalities');
