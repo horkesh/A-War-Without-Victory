@@ -111,6 +111,8 @@ describe('step record reads on synthetic runs', () => {
         expect(sr.evalRead({ ...bde, sector: true, min_weeks: 3 }, S, {}).pass).toBe(false);
         expect(sr.evalRead({ ...bde, cell: OTHER, min_weeks: 1 }, S, {}).pass).toBe(false);
         expect(sr.evalRead({ kind: 'brigade', brigade: 'nobody', min_weeks: 1 }, S, {}).pass).toBe(false);
+        expect(sr.evalRead({ ...bde, min_personnel: 800, min_weeks: 10 }, S, {}).evidence).toBe('rs_3rd_majevica_infantry at 800+ men 10 of 10 weeks (need 10)');
+        expect(sr.evalRead({ ...bde, min_personnel: 801, min_weeks: 1 }, S, {}).pass).toBe(false);
         S.s.political.rbih_hrhb_state = { washington_turn: 91 };
         expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [88, 106] }, S, {}).pass).toBe(true);
         expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [92, 106] }, S, {}).pass).toBe(false);
