@@ -21,6 +21,8 @@
 // A registration (written BEFORE the run): { "row", "title", "diff", "w_star", "front", "target": [read...] }.
 // A read is one of (every read names its "kind"):
 //   manned      { cell, faction, min_weeks, window?: [a,b] }      a brigade of faction stands on cell
+//   brigade     { brigade, min_weeks, window?, cell?, sector? }   one brigade active (on cell / with a sector)
+//   field_in    { field, window: [a,b] }                          a final-state turn field (dotted path) in the window
 //   op          { name, start_between?, roster_includes?, roster_excludes?, objectives_captured_min?, launched? }
 //   owner_at    { cell, owner, week, tolerance_weeks? }            cell's owner at week (+ tolerance)
 //   falls_in    { cell, to, window: [a,b] }                        first capture by `to` inside the window
@@ -195,6 +197,23 @@ function evalRead(read, run, ctx) {
         for (let t = a; t <= b; t++) if ((run.bdeByTurn.get(t) || []).some((r) => r.location_osid === read.cell && r.faction === read.faction && (r.status || 'active') === 'active')) n++;
         return { pass: n >= read.min_weeks, evidence: `${read.cell} manned by ${read.faction} ${n} of ${b - a + 1} weeks (need ${read.min_weeks})` };
     }
+    if (k === 'brigade') {
+        // One brigade's weekly rows: active, and optionally on `cell` and/or holding a sector.
+        const [a, b] = read.window || [1, 188];
+        let n = 0;
+        for (let t = a; t <= b; t++) {
+            const r = (run.bdeByTurn.get(t) || []).find((x) => x.brigade_id === read.brigade);
+            if (r && (r.status || 'active') === 'active' && (!read.cell || r.location_osid === read.cell) && (!read.sector || !!r.sector_id)) n++;
+        }
+        const what = [read.cell ? `on ${read.cell}` : '', read.sector ? 'with a sector' : ''].filter(Boolean).join(' ') || 'active';
+        return { pass: n >= read.min_weeks, evidence: `${read.brigade} ${what} ${n} of ${b - a + 1} weeks (need ${read.min_weeks})` };
+    }
+    if (k === 'field_in') {
+        // A numeric turn field of the final state (dotted path), inside an inclusive window.
+        const v = String(read.field).split('.').reduce((o, key) => (o == null ? undefined : o[key]), run.s);
+        const ok = typeof v === 'number' && v >= read.window[0] && v <= read.window[1];
+        return { pass: ok, evidence: `${read.field} = ${v === undefined ? 'unset' : v} (window ${read.window.join('-')})` };
+    }
     if (k === 'op') {
         const re = new RegExp(read.name, 'i');
         const ops = run.aars.filter((o) => re.test(String(o.operation_name))).sort((x, y) => x.started_turn - y.started_turn);
@@ -240,7 +259,7 @@ function evalRead(read, run, ctx) {
     }
     return { pass: false, evidence: `unknown read kind ${k}` };
 }
-const readLabel = (r) => r.label || `${r.kind} ${r.cell || r.name || r.pattern || ''}`.trim();
+const readLabel = (r) => r.label || `${r.kind} ${r.cell || r.brigade || r.field || r.name || r.pattern || ''}`.trim();
 const appliesTo = (r, name) => !r.runs || r.runs.includes(name);
 
 // ---------- the three repo checkers ----------
