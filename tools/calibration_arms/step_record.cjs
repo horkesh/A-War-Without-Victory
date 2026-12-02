@@ -22,7 +22,8 @@
 // A read is one of (every read names its "kind"):
 //   manned      { cell, faction, min_weeks, window?: [a,b] }      a brigade of faction stands on cell
 //   brigade     { brigade, min_weeks, window?, cell?, sector?, min_personnel? }   one brigade active (on cell / with a sector / at strength)
-//   field_in    { field, window: [a,b] }                          a final-state turn field (dotted path) in the window
+//   quiet       { muns: [mun...], window?: [a,b] }                 no control event in those municipalities
+//   field_in    { field, window: [a,b] }                         a final-state turn field (dotted path) in the window
 //   op          { name, start_between?, roster_includes?, roster_excludes?, objectives_captured_min?, launched? }
 //   owner_at    { cell, owner, week, tolerance_weeks? }            cell's owner at week (+ tolerance)
 //   falls_in    { cell, to, window: [a,b] }                        first capture by `to` inside the window
@@ -196,6 +197,12 @@ function evalRead(read, run, ctx) {
         let n = 0;
         for (let t = a; t <= b; t++) if ((run.bdeByTurn.get(t) || []).some((r) => r.location_osid === read.cell && r.faction === read.faction && (r.status || 'active') === 'active')) n++;
         return { pass: n >= read.min_weeks, evidence: `${read.cell} manned by ${read.faction} ${n} of ${b - a + 1} weeks (need ${read.min_weeks})` };
+    }
+    if (k === 'quiet') {
+        // No control event in the named municipalities (the eastern rows' L1-L3 read, §173.6), inside the window.
+        const [a, b] = read.window || [1, 188];
+        const hits = run.ev.filter((e) => e.turn >= a && e.turn <= b && read.muns.includes(mun(e.settlement_id))).map((e) => `t${e.turn} ${e.settlement_id}>${e.to}`);
+        return { pass: hits.length === 0, evidence: `${read.muns.join('/')} control events t${a}-${b}: ${hits.length ? hits.join(', ') : 'none'}` };
     }
     if (k === 'brigade') {
         // One brigade's weekly rows: active, and optionally on `cell` and/or holding a sector.
