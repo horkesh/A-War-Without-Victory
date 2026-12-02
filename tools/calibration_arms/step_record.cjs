@@ -1,0 +1,519 @@
+#!/usr/bin/env node
+// The calibration pass's step record (Fable consult 25 appendix B; ruling §176). One file per step.
+//
+// A step is four runs from w0 on the same tree: the pair (hist, emer) and the two standing arms (k_rate emer,
+// k_bfsd hist; standing_arms.cjs). The baseline is the previous step's four. The record holds appendix B's eight
+// fields; totals are drift, never credit (Fable 25 §2.4). Hash-neutral: this file never touches src/.
+//
+//   node tools/calibration_arms/step_record.cjs run --out <stepDir> --emer-scenario <file> [--root <worktree>]
+//        [--only hist,emer,k_rate_emer,k_bfsd_hist] [--claim-pin [--hook <spec>]]
+//     Runs the four in a THROWAWAY worktree (clean src/ and data/source/ required), one at a time. Each arm is
+//     applied, run and reverted with git checkout. Writes <stepDir>/<run>/ and <stepDir>/runs.json.
+//     --claim-pin applies claim_pin.cjs for the whole step (a screen tool, §176.6); --hook sets its spec. Without
+//     --hook the pin is off and the runs must land on the frozen hashes.
+//   node tools/calibration_arms/step_record.cjs record --reg <registration.json> --step <stepDir>
+//        --base <baseDir | hist=<dir>,emer=<dir>,k_rate_emer=<dir>,k_bfsd_hist=<dir>> --out <record.md>
+//        [--protected <protected_reads.json>] [--root <repo>] [--sidecars <dir>]
+//     --step takes the same two forms as --base. The checkers' outputs (verify, consistency, health) are cached
+//     as <run>.<kind>.txt in the step dir, or in --sidecars when --step is a list.
+//     Writes the record and exits 0 on LAND, 1 on LAND-ROW-OPEN, 2 on REVERT, 3 on a usage or input error.
+//
+// A registration (written BEFORE the run): { "row", "title", "diff", "w_star", "front", "target": [read...] }.
+// A read is one of (every read names its "kind"):
+//   manned      { cell, faction, min_weeks, window?: [a,b] }      a brigade of faction stands on cell
+//   op          { name, start_between?, roster_includes?, roster_excludes?, objectives_captured_min?, launched? }
+//   owner_at    { cell, owner, week, tolerance_weeks? }            cell's owner at week (+ tolerance)
+//   falls_in    { cell, to, window: [a,b] }                        first capture by `to` inside the window
+//   west_set    { max_missed }                                     the baseline's western falls still fall (T4)
+//   verify_line { pattern }                                        a regex that must match the verify output
+// A read may carry "runs": [...] to apply to some runs only (default: all four).
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const RUNS = Object.freeze(['hist', 'emer', 'k_rate_emer', 'k_bfsd_hist']);
+const PAIR = Object.freeze(['hist', 'emer']);
+const RUN_DEF = Object.freeze({
+    hist: { mode: 'hist', arm: null },
+    emer: { mode: 'emer', arm: null },
+    k_rate_emer: { mode: 'emer', arm: 'k_rate' },
+    k_bfsd_hist: { mode: 'hist', arm: 'k_bfsd' },
+});
+const SCENARIO = Object.freeze({
+    hist: 'data/scenarios/apr1992_definitive_188w.json',
+    emer: 'data/scenarios/apr1992_definitive_188w_emergent_local.json',
+});
+// Frozen at aebd6c257 (tag engine-freeze-20261202; §174.2) and the standing arms (§173.5b, #948).
+const FROZEN = Object.freeze({ hist: '542ff63d36c62473', emer: '1560fdeddaba4826', k_rate_emer: '9d0720467f97b433', k_bfsd_hist: '4b1cdcd09977ac74' });
+// B (#947, §172.4): raw checkpoint floors and the non-repeat battle floor (hist / emer).
+const B = Object.freeze({ floors: { jan1993: 685, apr1994: 677, apr1995: 674, oct1995: 623 }, battles: { hist: 378, emer: 371 } });
+const CHECK_WEEKS = Object.freeze([43, 104, 156, 188]);
+const L3 = Object.freeze(['lopare', 'sekovici', 'kalesija']);
+
+// ---------- run-directory reads ----------
+/** A run dir is the runner's --out (one child dir) or the leaf itself. */
+function leaf(d) {
+    if (fs.existsSync(path.join(d, 'run_summary.json'))) return d;
+    const kids = fs.readdirSync(d).filter((x) => fs.statSync(path.join(d, x)).isDirectory()).sort();
+    if (kids.length !== 1) throw new Error(`${d}: expected one run directory, found ${kids.length}`);
+    return path.join(d, kids[0]);
+}
+const readJson = (d, f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
+const jsonl = (d, f) => fs.readFileSync(path.join(d, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const mun = (o) => String(o || '').split(':')[1];
+
+function loadRun(dir) {
+    const d = leaf(dir);
+    const fin = readJson(d, 'final_save.json');
+    const s = fin.state || fin;
+    const ev = (s.political.control_events || []).slice().sort((a, b) => a.turn - b.turn || String(a.settlement_id).localeCompare(String(b.settlement_id)));
+    const init = s.political.initial_political_controllers || {};
+    const wr = jsonl(d, 'weekly_report.jsonl');
+    const battles = [];
+    for (const r of wr) for (const b of r.battles || []) battles.push({ t: Number(String(b.battle_id).split(':')[0]), ...b });
+    const bdeByTurn = new Map();
+    for (const r of jsonl(d, 'brigade_temporal_log.jsonl')) {
+        const t = r.turn ?? (r.week_index ?? 0) + 1;
+        if (!bdeByTurn.has(t)) bdeByTurn.set(t, []);
+        bdeByTurn.get(t).push(r);
+    }
+    return { dir: d, hash: readJson(d, 'run_summary.json').final_state_hash, s, ev, init, battles, bdeByTurn, aars: readJson(d, 'operation_aars.json') };
+}
+
+/** Owner map at turn w (events with turn <= w), and the event that set each changed cell. */
+function ownersAt(run, w) {
+    const own = { ...run.init };
+    const by = {};
+    for (const e of run.ev) {
+        if (e.turn > w) break;
+        own[e.settlement_id] = e.to;
+        by[e.settlement_id] = e;
+    }
+    return { own, by };
+}
+
+// ---------- measures ----------
+/** §110: non-repeat battles = all battles less probes on a cell the same corps probes 5+ times (fable-16 loops.cjs). */
+function battleCounts(run) {
+    const isP = (b) => /^probe_/.test(b.operation_name || '');
+    const key = (b) => `${String(b.operation_id || '').split(':')[0]}|${b.target_osid}`;
+    const cnt = {};
+    for (const b of run.battles) if (isP(b)) cnt[key(b)] = (cnt[key(b)] || 0) + 1;
+    let loop = 0;
+    let probes = 0;
+    for (const b of run.battles)
+        if (isP(b)) {
+            probes++;
+            if (cnt[key(b)] >= 5) loop++;
+        }
+    return { total: run.battles.length, ops: run.battles.length - probes, repeat_probes: loop, other_probes: probes - loop, distinct_cells: new Set(run.battles.map((b) => b.target_osid)).size, non_repeat: run.battles.length - loop };
+}
+
+let ADJ = null;
+function adjacency(root) {
+    if (ADJ) return ADJ;
+    const g = JSON.parse(fs.readFileSync(path.join(root, 'data/derived/operational/operational_contact_graph.json'), 'utf8'));
+    ADJ = new Map();
+    for (const e of g.edges || []) {
+        if (!e || !e.a || !e.b) continue;
+        if (!ADJ.has(e.a)) ADJ.set(e.a, new Set());
+        if (!ADJ.has(e.b)) ADJ.set(e.b, new Set());
+        ADJ.get(e.a).add(e.b);
+        ADJ.get(e.b).add(e.a);
+    }
+    return ADJ;
+}
+
+/** EMPTY-FRONT-CELL (Fable 25 appendix A): front cells (an adjacent cell has another owner) with no active brigade of the owner. */
+function emptyFrontCells(run, w, root) {
+    const adj = adjacency(root);
+    const { own } = ownersAt(run, w);
+    const manned = new Set();
+    for (const r of run.bdeByTurn.get(w) || []) if ((r.status || 'active') === 'active' && r.location_osid) manned.add(`${r.faction}|${r.location_osid}`);
+    const out = { RBiH: 0, RS: 0, HRHB: 0, front: 0 };
+    for (const [c, ns] of [...adj.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+        const o = own[c];
+        if (!o) continue;
+        let front = false;
+        for (const n of ns) if (own[n] && own[n] !== o) front = true;
+        if (!front) continue;
+        out.front++;
+        if (!manned.has(`${o}|${c}`)) out[o] = (out[o] || 0) + 1;
+    }
+    return out;
+}
+
+/** Fable 25 celldelta: cells whose owner differs between base and step at w, with owners and capture weeks. */
+function cellDelta(base, step, w) {
+    const a = ownersAt(base, w);
+    const b = ownersAt(step, w);
+    const ids = [...new Set([...Object.keys(a.own), ...Object.keys(b.own)])].sort();
+    const rows = [];
+    for (const id of ids) {
+        if (a.own[id] === b.own[id]) continue;
+        const ea = a.by[id];
+        const eb = b.by[id];
+        rows.push(`${id} base=${a.own[id]}${ea ? `@t${ea.turn}` : '(start)'} step=${b.own[id]}${eb ? `@t${eb.turn}` : '(start)'}`);
+    }
+    return rows;
+}
+
+/** The first turn where the two runs differ (control events, brigade location/personnel, battles), and its front. */
+function firstDivergence(base, step) {
+    const maxT = Math.max(...base.bdeByTurn.keys(), ...step.bdeByTurn.keys());
+    const evAt = (r, t) => r.ev.filter((e) => e.turn === t).map((e) => `${e.settlement_id}>${e.to}`).sort();
+    const bAt = (r, t) => r.battles.filter((b) => b.t === t).map((b) => `${b.target_osid}|${b.attacker_faction}|${b.outcome}|${b.power_ratio}`).sort();
+    const bdeAt = (r, t) => new Map((r.bdeByTurn.get(t) || []).map((x) => [x.brigade_id, `${x.location_osid}|${x.personnel}|${x.status}`]));
+    for (let t = 1; t <= maxT; t++) {
+        const diffs = [];
+        const ea = evAt(base, t);
+        const eb = evAt(step, t);
+        for (const x of eb) if (!ea.includes(x)) diffs.push(`control ${x}`);
+        for (const x of ea) if (!eb.includes(x)) diffs.push(`control (base only) ${x}`);
+        const ba = bdeAt(base, t);
+        const bb = bdeAt(step, t);
+        for (const id of [...new Set([...ba.keys(), ...bb.keys()])].sort()) if (ba.get(id) !== bb.get(id)) diffs.push(`brigade ${id}: ${ba.get(id) ?? '-'} -> ${bb.get(id) ?? '-'}`);
+        const xa = bAt(base, t);
+        const xb = bAt(step, t);
+        if (xa.join(';') !== xb.join(';')) diffs.push(`battles ${xa.length} -> ${xb.length}`);
+        if (diffs.length) {
+            const muns = new Set();
+            for (const d of diffs) for (const m of d.matchAll(/op:([a-z_0-9]+):/g)) muns.add(m[1]);
+            return { turn: t, front: [...muns].sort(), sample: diffs.slice(0, 6), count: diffs.length };
+        }
+    }
+    return null;
+}
+
+// ---------- the reads ----------
+function evalRead(read, run, ctx) {
+    const k = read.kind;
+    if (k === 'manned') {
+        const [a, b] = read.window || [1, 188];
+        let n = 0;
+        for (let t = a; t <= b; t++) if ((run.bdeByTurn.get(t) || []).some((r) => r.location_osid === read.cell && r.faction === read.faction && (r.status || 'active') === 'active')) n++;
+        return { pass: n >= read.min_weeks, evidence: `${read.cell} manned by ${read.faction} ${n} of ${b - a + 1} weeks (need ${read.min_weeks})` };
+    }
+    if (k === 'op') {
+        const re = new RegExp(read.name, 'i');
+        const ops = run.aars.filter((o) => re.test(String(o.operation_name))).sort((x, y) => x.started_turn - y.started_turn);
+        if (read.launched === false) return { pass: ops.length === 0, evidence: `${ops.length} launch(es) of /${read.name}/` };
+        if (!ops.length) return { pass: false, evidence: `/${read.name}/ never launched` };
+        const o = ops[0];
+        const bde = o.participating_brigades || [];
+        const fails = [];
+        if (read.start_between && (o.started_turn < read.start_between[0] || o.started_turn > read.start_between[1])) fails.push(`start t${o.started_turn} outside ${read.start_between.join('-')}`);
+        for (const x of read.roster_includes || []) if (!bde.includes(x)) fails.push(`roster lacks ${x}`);
+        for (const x of read.roster_excludes || []) if (bde.includes(x)) fails.push(`roster has ${x}`);
+        const cap = (o.objectives_captured || []).length;
+        if (read.objectives_captured_min !== undefined && cap < read.objectives_captured_min) fails.push(`took ${cap} < ${read.objectives_captured_min}`);
+        return { pass: fails.length === 0, evidence: `${o.operation_name} t${o.started_turn}-${o.ended_turn} ${bde.length} bde, ${cap}/${(o.objectives_targeted || []).length}, ${o.end_rule || o.outcome}${fails.length ? `; ${fails.join('; ')}` : ''}` };
+    }
+    if (k === 'owner_at') {
+        const w = read.week + (read.tolerance_weeks || 0);
+        const { own, by } = ownersAt(run, w);
+        const e = by[read.cell];
+        return { pass: own[read.cell] === read.owner, evidence: `${read.cell} ${own[read.cell]}${e ? `@t${e.turn}` : '(start)'} at t${w} (need ${read.owner})` };
+    }
+    if (k === 'falls_in') {
+        const e = run.ev.find((x) => x.settlement_id === read.cell && x.to === read.to);
+        const ok = !!e && e.turn >= read.window[0] && e.turn <= read.window[1];
+        return { pass: ok, evidence: `${read.cell} first to ${read.to} ${e ? `t${e.turn}` : 'never'} (window ${read.window.join('-')})` };
+    }
+    if (k === 'west_set') {
+        // eastern_score.cjs T4, against this run's own baseline.
+        const base = ctx.base;
+        if (!base) return { pass: false, evidence: 'no baseline run' };
+        const oct = ctx.oct;
+        const E9 = ['sekovici', 'vlasenica', 'milici', 'zvornik', 'bratunac', 'lopare', 'ugljevik', 'kalesija', 'osmaci'];
+        const uEnd = ownersAt(base, 188).own;
+        const u0 = base.init;
+        const cEnd = ownersAt(run, 188).own;
+        const west = Object.keys(uEnd).sort().filter((c) => !E9.includes(mun(c)) && u0[c] !== uEnd[c] && ['RBiH', 'HRHB'].includes(uEnd[c]) && uEnd[c] === oct[c]);
+        const missed = west.filter((c) => cEnd[c] !== uEnd[c]);
+        return { pass: missed.length <= (read.max_missed ?? 0), evidence: `western set ${west.length}, missed ${missed.length} ${JSON.stringify(missed)}` };
+    }
+    if (k === 'verify_line') {
+        const ok = new RegExp(read.pattern, 'm').test(ctx.verify || '');
+        return { pass: ok, evidence: `verify ${ok ? 'matches' : 'lacks'} /${read.pattern}/` };
+    }
+    return { pass: false, evidence: `unknown read kind ${k}` };
+}
+const readLabel = (r) => r.label || `${r.kind} ${r.cell || r.name || r.pattern || ''}`.trim();
+const appliesTo = (r, name) => !r.runs || r.runs.includes(name);
+
+// ---------- the three repo checkers ----------
+function sidecar(stepDir, name, kind, root, runLeaf) {
+    const f = path.join(stepDir, `${name}.${kind}.txt`);
+    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8');
+    const tool = { verify: ['tools/verify_checkpoints.cjs', runLeaf], consistency: ['tools/validate_run_consistency.cjs', runLeaf], health: ['tools/engine_health_gate.cjs', runLeaf, '--horizon', '188w', '--strict'] }[kind];
+    const r = spawnSync(process.execPath, tool, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const txt = `${r.stdout || ''}${r.stderr || ''}\nexit ${r.status}\n`;
+    fs.writeFileSync(f, txt, 'utf8');
+    return txt;
+}
+const exitOf = (txt) => Number((txt.match(/\nexit (\d+)\s*$/) || [])[1] ?? NaN);
+
+function parseVerify(txt) {
+    const sc = {};
+    for (const m of txt.matchAll(/^\s+(jan1993|apr1994|apr1995|oct1995)\s+(\d+) \/ \d+/gm)) sc[m[1]] = Number(m[2]);
+    const result = (txt.match(/^RESULT: .*$/m) || ['RESULT: (missing)'])[0];
+    const g = {};
+    for (const id of ['G1', 'G2', 'G3', 'G4']) {
+        const block = txt.split(new RegExp(`^  ${id} `, 'm'))[1];
+        // The row runs to the next line indented by two (the next row) or not at all (the next section).
+        // A red row prints its cells between triple asterisks, or FAIL/RED; a green row ends in ** PASS **.
+        const row = block ? block.split(/\r?\n(?: {2}\S|\S)/)[0] : '';
+        const reds = (row.match(/^\s+\*\*\*.*\*\*\*\s*$/gm) || []).length;
+        g[id] = !block ? 'n/a' : reds ? `RED (${reds})` : /\*\* PASS \*\*/.test(row) ? 'PASS' : /FAIL|RED/.test(row) ? 'RED' : 'n/a';
+    }
+    const enclave = [...txt.matchAll(/^ {2}(\S[^\n]*?)\s{2,}(?:RBiH|RS|HRHB)[^\n]*\*\* ([A-Z ]+) \*\*/gm)].map((m) => `${m[1].trim()} ${m[2]}`);
+    const provenance = /EASTERN CAPTURE PROVENANCE[\s\S]*?\*\* ([A-Z]+) \*\*/.exec(txt);
+    const reds = txt.split('\n').filter((l) => /\bRED\b|FAIL|BREACH/.test(l) && !/\bnot\b.*RED|RED-EXPECTED: 0/.test(l)).map((l) => l.trim().replace(/\s+/g, ' '));
+    return { scores: sc, result, guard_intact: /guard intact/.test(result), g, enclave, provenance: provenance ? provenance[1] : 'n/a', reds };
+}
+function parseHealth(txt) {
+    const idle = /idle_execution_ops\s+net (\d+) <= \d+ \(raw (\d+)/.exec(txt) || /idle_execution_ops\s+(\d+)/.exec(txt);
+    const kw = /kw_ratio\s+([\d.]+)/.exec(txt);
+    const fails = txt.split('\n').filter((l) => /^\s*\[FAIL\]/.test(l)).map((l) => l.trim());
+    return { exit: exitOf(txt), idle: idle ? (idle[2] ? `net ${idle[1]} raw ${idle[2]}` : idle[1]) : 'n/a', kw: kw ? Number(kw[1]) : NaN, fails };
+}
+
+// ---------- record ----------
+function parseBase(spec) {
+    if (!spec.includes('=')) return Object.fromEntries(RUNS.map((n) => [n, path.join(spec, n)]));
+    return Object.fromEntries(spec.split(',').map((x) => x.split('=')));
+}
+
+function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
+    const oct = JSON.parse(fs.readFileSync(path.join(root, 'data/source/calibration/painted_control_oct1995.json'), 'utf8')).by_settlement_id;
+    const runs = {};
+    const bases = {};
+    const side = {};
+    for (const n of RUNS) {
+        runs[n] = loadRun(step[n]);
+        bases[n] = base[n] ? loadRun(base[n]) : null;
+        const v = sidecar(sideDir, n, 'verify', root, runs[n].dir);
+        const c = sidecar(sideDir, n, 'consistency', root, runs[n].dir);
+        const h = sidecar(sideDir, n, 'health', root, runs[n].dir);
+        side[n] = { verify: parseVerify(v), verifyTxt: v, consistency: exitOf(c), health: parseHealth(h) };
+        if (bases[n]) {
+            const bd = path.join(sideDir, '_base');
+            fs.mkdirSync(bd, { recursive: true });
+            side[n].baseVerify = parseVerify(sidecar(bd, n, 'verify', root, bases[n].dir));
+        }
+    }
+    const L = [];
+    const licences = [];
+    const openNotes = [];
+    const wStar = Number(reg.w_star);
+    // 1
+    L.push(`# Step record: row ${reg.row} — ${reg.title || ''}`.trimEnd(), '');
+    L.push('## 1. Registration', `- tip: ${reg.tip || '(not given)'}`, `- diff: ${reg.diff}`, `- w*: ${wStar}`, `- front: ${reg.front}`);
+    for (const r of reg.target || []) L.push(`- target read: ${readLabel(r)} ${JSON.stringify(r)}`);
+    if (!(reg.target || []).length) L.push('- target read: none (identity step)');
+    // 2
+    L.push('', '## 2. Final hashes and the prefix check', '| run | step hash | baseline hash | frozen pin | first divergence | front |', '|---|---|---|---|---|---|');
+    const div = {};
+    for (const n of RUNS) {
+        const b = bases[n];
+        div[n] = b ? firstDivergence(b, runs[n]) : undefined;
+        const d = div[n];
+        L.push(`| ${n} | ${runs[n].hash} | ${b ? b.hash : '-'} | ${FROZEN[n]}${runs[n].hash === FROZEN[n] ? ' (equal)' : ''} | ${d === undefined ? 'no baseline' : d ? `t${d.turn} (${d.count} items)` : 'none'} | ${d ? d.front.join(', ') : '-'} |`);
+        if (d && d.turn < wStar) {
+            L.push(`  - ${n}: diverges at t${d.turn}, BEFORE w* ${wStar}: ${d.sample.join(' ; ')}`);
+            if (PAIR.includes(n)) licences.push(`REVERT: ${n} diverges at t${d.turn}, before w* (Fable 25 §2.6: the first divergence is not the designed effect at w*)`);
+        }
+    }
+    // 3
+    L.push('', '## 3. Target read', '| run | read | result | evidence |', '|---|---|---|---|');
+    const targetFail = {};
+    for (const n of RUNS)
+        for (const r of reg.target || []) {
+            if (!appliesTo(r, n)) continue;
+            const x = evalRead(r, runs[n], { base: bases[n], oct, verify: side[n].verifyTxt });
+            if (!x.pass) targetFail[n] = true;
+            L.push(`| ${n} | ${readLabel(r)} | ${x.pass ? 'PASS' : 'FAIL'} | ${x.evidence} |`);
+        }
+    for (const n of PAIR) if (targetFail[n]) licences.push(`REVERT: the target read fails on ${n} (§2.6)`);
+    for (const n of ['k_rate_emer', 'k_bfsd_hist']) if (targetFail[n]) openNotes.push(`the target read fails on ${n}`);
+    // 4
+    L.push('', '## 4. A and C on the pair; the arm ledger');
+    for (const n of PAIR) {
+        const s = side[n];
+        const bc = battleCounts(runs[n]);
+        const floor = B.battles[RUN_DEF[n].mode];
+        const silent = bases[n] ? [...new Set(bases[n].aars.map((o) => o.corps_id))].filter((c) => c && !runs[n].aars.some((o) => o.corps_id === c)).sort() : [];
+        const a = [
+            ['engine_health_gate --strict', s.health.exit === 0, `exit ${s.health.exit}${s.health.fails.length ? ` ${s.health.fails.join(' | ')}` : ''}`],
+            ['validate_run_consistency', s.consistency === 0, `exit ${s.consistency}`],
+            ['guard (verify RESULT)', s.verify.guard_intact, s.verify.result],
+            ['G1 / G2 / G4', ['G1', 'G2', 'G4'].every((g) => s.verify.g[g] === 'PASS'), ['G1', 'G2', 'G4'].map((g) => `${g} ${s.verify.g[g]}`).join(', ')],
+            ['eastern capture provenance', s.verify.provenance === 'CLEAN', s.verify.provenance],
+            ['enclave guard', s.verify.enclave.every((e) => / (HOLDS|FALLS ON SCHEDULE)$/.test(e)), s.verify.enclave.filter((e) => !/ (HOLDS|FALLS ON SCHEDULE)$/.test(e)).join('; ') || `${s.verify.enclave.length} lines hold or fall on schedule`],
+            [`non-repeat battles >= ${floor}`, bc.non_repeat >= floor, `${bc.non_repeat} (total ${bc.total}, ops ${bc.ops}, repeat probes ${bc.repeat_probes}, other probes ${bc.other_probes}, distinct cells ${bc.distinct_cells})`],
+            ['no corps silent', silent.length === 0, silent.length ? `silent vs baseline: ${silent.join(', ')}` : bases[n] ? 'every baseline corps launches' : 'no baseline'],
+        ];
+        for (const [k, ok, ev] of a) {
+            L.push(`- ${n} A ${ok ? 'PASS' : 'RED '} ${k}: ${ev}`);
+            if (!ok) licences.push(`REVERT: A red on ${n}: ${k} (§2.6)`);
+        }
+        const newC = s.baseVerify ? s.verify.reds.filter((l) => !s.baseVerify.reds.includes(l)) : [];
+        L.push(`- ${n} C ${newC.length ? 'RED ' : 'PASS'} new red lines vs baseline: ${newC.length ? newC.join(' | ') : 'none'}`);
+        if (newC.length) licences.push(`REVERT: a new C red on ${n} (§2.6, §5)`);
+    }
+    let armsWorse = 0;
+    for (const n of ['k_rate_emer', 'k_bfsd_hist']) {
+        const ledger = (r, v) => ({ l3: r.ev.filter((e) => L3.includes(mun(e.settlement_id))).map((e) => `t${e.turn} ${e.settlement_id}>${e.to}`), g1: v.g.G1, g4: v.g.G4, enclave: v.enclave.filter((e) => !/ (HOLDS|FALLS ON SCHEDULE)$/.test(e)) });
+        const s = ledger(runs[n], side[n].verify);
+        const b = bases[n] ? ledger(bases[n], side[n].baseVerify) : null;
+        const evs = (x) => x.l3.length + (x.g1 === 'PASS' ? 0 : 1) + (x.g4 === 'PASS' ? 0 : 1) + x.enclave.length;
+        const worse = b ? evs(s) > evs(b) : false;
+        if (worse) armsWorse++;
+        L.push(`- ${n} ledger: L1-L3 ${JSON.stringify(s.l3)}; G1 ${s.g1}; G4 ${s.g4}; enclave ${s.enclave.length ? s.enclave.join('; ') : 'clean'}${b ? ` | baseline: L1-L3 ${JSON.stringify(b.l3)}; G1 ${b.g1}; G4 ${b.g4}; enclave ${b.enclave.length ? b.enclave.join('; ') : 'clean'}` : ''}${worse ? ' — MORE guard events than baseline' : ''}`);
+    }
+    if (armsWorse === 2) licences.push('REVERT: both arms gain guard events over their baselines (§2.6)');
+    else if (armsWorse === 1) openNotes.push('one arm gains guard events over its baseline');
+    // 5
+    L.push('', '## 5. Checkpoints, idle, battles, kill ratio, EMPTY-FRONT-CELL', '| run | jan1993 | apr1994 | apr1995 | oct1995 | idle | non-repeat | kill ratio | empty front cells t43 / t104 / t156 / t188 (RBiH+RS+HRHB of front) |', '|---|---|---|---|---|---|---|---|---|');
+    for (const n of RUNS) {
+        const sc = side[n].verify.scores;
+        const efc = CHECK_WEEKS.map((w) => {
+            const e = emptyFrontCells(runs[n], w, root);
+            return `${e.RBiH}+${e.RS}+${e.HRHB} of ${e.front}`;
+        });
+        L.push(`| ${n} | ${sc.jan1993} | ${sc.apr1994} | ${sc.apr1995} | ${sc.oct1995} | ${side[n].health.idle} | ${battleCounts(runs[n]).non_repeat} | ${side[n].health.kw} | ${efc.join(' / ')} |`);
+        if (PAIR.includes(n)) for (const [k, f] of Object.entries(B.floors)) if (sc[k] < f) licences.push(`REVERT unless each lost cell is defect-bought (§2.6, §5): ${n} ${k} raw ${sc[k]} < B ${f}; read section 6`);
+    }
+    // 6
+    L.push('', '## 6. Per-cell list against the baseline (totals are drift: recorded, never credit)');
+    for (const n of RUNS) {
+        if (!bases[n]) {
+            L.push(`- ${n}: no baseline`);
+            continue;
+        }
+        for (const w of CHECK_WEEKS) {
+            const rows = cellDelta(bases[n], runs[n], w);
+            L.push(`- ${n} t${w}: ${rows.length} cell(s)${rows.length ? `: ${rows.join(' ; ')}` : ''}`);
+        }
+    }
+    // 7
+    L.push('', '## 7. Protected reads', '| read | source | hist | emer | k_rate_emer | k_bfsd_hist |', '|---|---|---|---|---|---|');
+    for (const r of protectedReads) {
+        const cells = RUNS.map((n) => {
+            if (!appliesTo(r, n)) return '-';
+            const x = evalRead(r, runs[n], { base: bases[n], oct, verify: side[n].verifyTxt });
+            if (!x.pass && PAIR.includes(n)) {
+                // A flip is a pass on the baseline that fails on the step.
+                const wasOk = bases[n] ? evalRead(r, bases[n], { base: bases[n], oct, verify: '' }).pass || r.kind === 'verify_line' : true;
+                if (wasOk) licences.push(`REVERT: protected read flips on ${n}: ${readLabel(r)} (§2.6)`);
+            }
+            return `${x.pass ? 'PASS' : 'FAIL'} ${x.evidence}`;
+        });
+        L.push(`| ${readLabel(r)} | ${r.source || '(owed: S0.4)'} | ${cells.join(' | ')} |`);
+    }
+    // 8
+    const verdict = licences.length ? 'REVERT' : openNotes.length ? 'LAND-ROW-OPEN' : 'LAND';
+    L.push('', '## 8. Verdict', `**${verdict}**`);
+    for (const l of licences) L.push(`- ${l}`);
+    if (verdict === 'LAND-ROW-OPEN') for (const l of openNotes) L.push(`- licence to land with the row OPEN (§2.7): ${l}`);
+    if (verdict === 'LAND') L.push('- every licence to revert is clear on the pair, and the target holds on all four runs');
+    return { text: `${L.join('\n')}\n`, verdict, hashes: Object.fromEntries(RUNS.map((n) => [n, runs[n].hash])) };
+}
+
+// ---------- run ----------
+function sh(cmd, args, opts) {
+    const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...opts });
+    return { code: r.status, out: `${r.stdout || ''}${r.stderr || ''}` };
+}
+function runStep({ root, out, emerScenario, only, hook, claimPin }) {
+    const arms = require('./standing_arms.cjs');
+    if (hook && !claimPin) throw new Error('--hook needs --claim-pin (the patch that reads it)');
+    const dirty = sh('git', ['status', '--short', '--', 'src', 'data/source'], { cwd: root }).out.trim();
+    if (dirty) throw new Error(`${root}: src/ or data/source/ is dirty; a step runs on a clean tree:\n${dirty}`);
+    fs.mkdirSync(out, { recursive: true });
+    const head = sh('git', ['rev-parse', 'HEAD'], { cwd: root }).out.trim();
+    const emerDst = path.join(root, SCENARIO.emer);
+    const emerCopied = !fs.existsSync(emerDst);
+    if (emerCopied) fs.copyFileSync(emerScenario, emerDst);
+    const meta = { head, claim_pin: !!claimPin, hook: hook || null, runs: {} };
+    const pin = require('./claim_pin.cjs');
+    const pinFile = path.join(root, pin.FILE);
+    try {
+        if (claimPin) fs.writeFileSync(pinFile, pin.applyPin(fs.readFileSync(pinFile, 'utf8')), 'utf8');
+        for (const n of only) {
+            const def = RUN_DEF[n];
+            if (def.arm) {
+                const f = path.join(root, arms.ARMS[def.arm].file);
+                fs.writeFileSync(f, arms.applyArm(fs.readFileSync(f, 'utf8'), def.arm), 'utf8');
+            }
+            const dst = path.join(out, n);
+            fs.rmSync(dst, { recursive: true, force: true });
+            const args = [path.join(root, 'node_modules/tsx/dist/cli.mjs'), 'tools/scenario_runner/run_scenario_with_preflight.ts', '--scenario', SCENARIO[def.mode], '--unique', '--out', dst];
+            const env = { ...process.env, AWWV_DEBUG_REASON_CODES: 'corps_plan,commander_creation' };
+            if (hook) env.AWWV_CALIB_CLAIM_PIN = hook;
+            let r;
+            try {
+                r = sh(process.execPath, args, { cwd: root, env });
+            } finally {
+                if (def.arm) sh('git', ['checkout', '-q', '--', arms.ARMS[def.arm].file], { cwd: root });
+            }
+            fs.writeFileSync(path.join(out, `${n}.log`), r.out, 'utf8');
+            const h = (r.out.match(/final_state_hash: ([0-9a-f]+)/) || [])[1] || null;
+            meta.runs[n] = { exit: r.code, final_state_hash: h, frozen: FROZEN[n], equal_frozen: h === FROZEN[n] };
+            console.log(`${n} exit ${r.code} hash ${h} frozen ${FROZEN[n]} ${h === FROZEN[n] ? 'EQUAL' : 'DIFFERENT'}`);
+            fs.writeFileSync(path.join(out, 'runs.json'), `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
+        }
+    } finally {
+        if (claimPin) sh('git', ['checkout', '-q', '--', pin.FILE], { cwd: root });
+        if (emerCopied) fs.rmSync(emerDst, { force: true });
+    }
+    const after = sh('git', ['status', '--short', '--', 'src', 'data/source'], { cwd: root }).out.trim();
+    if (after) throw new Error(`tree not clean after the step: ${after}`);
+    return meta;
+}
+
+function arg(argv, k, d) {
+    const i = argv.indexOf(k);
+    return i >= 0 ? argv[i + 1] : d;
+}
+function main(argv) {
+    const cmd = argv[0];
+    const root = path.resolve(arg(argv, '--root', process.cwd()));
+    try {
+        if (cmd === 'run') {
+            const out = arg(argv, '--out');
+            const emer = arg(argv, '--emer-scenario');
+            if (!out || !emer) throw new Error('run needs --out and --emer-scenario');
+            const only = (arg(argv, '--only', RUNS.join(',')) || '').split(',');
+            for (const n of only) if (!RUN_DEF[n]) throw new Error(`unknown run ${n}`);
+            runStep({ root, out: path.resolve(out), emerScenario: path.resolve(emer), only, hook: arg(argv, '--hook'), claimPin: argv.includes('--claim-pin') });
+            return 0;
+        }
+        if (cmd === 'record') {
+            const reg = JSON.parse(fs.readFileSync(arg(argv, '--reg'), 'utf8'));
+            const stepSpec = arg(argv, '--step');
+            const step = parseBase(stepSpec);
+            const base = parseBase(arg(argv, '--base'));
+            const pf = arg(argv, '--protected', path.join(__dirname, 'protected_reads.json'));
+            const protectedReads = JSON.parse(fs.readFileSync(pf, 'utf8')).reads;
+            const out = path.resolve(arg(argv, '--out'));
+            const sideDir = stepSpec.includes('=') ? path.resolve(arg(argv, '--sidecars', `${out.replace(/\.md$/, '')}_sidecars`)) : path.resolve(stepSpec);
+            fs.mkdirSync(sideDir, { recursive: true });
+            const rec = buildRecord({ reg, step, sideDir, base, protectedReads, root });
+            fs.writeFileSync(out, rec.text, 'utf8');
+            console.log(`${rec.verdict} ${JSON.stringify(rec.hashes)} -> ${out}`);
+            return { LAND: 0, 'LAND-ROW-OPEN': 1, REVERT: 2 }[rec.verdict];
+        }
+    } catch (e) {
+        console.error(e.message);
+        return 3;
+    }
+    console.error('usage: step_record.cjs run --out <dir> --emer-scenario <file> [--root <dir>] [--only ...] [--hook <spec>] | record --reg <f> --step <dir> --base <spec> --out <f> [--protected <f>] [--root <dir>]');
+    return 3;
+}
+
+module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, parseVerify, parseHealth, ownersAt, buildRecord, parseBase };
+
+if (require.main === module) process.exit(main(process.argv.slice(2)));

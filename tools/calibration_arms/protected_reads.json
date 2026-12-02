@@ -1,0 +1,32 @@
+{
+  "_doc": "Protected reads for the calibration pass step record (Fable consult 25 §2.5; ruling §176). Each is a dated historical fact the frozen pair reproduces, re-read on all four runs at every step. A flip on the pair is a licence to revert. S0.4 (lane B with the historian) adds the source and tolerance for each line; landed rows add their target reads here in the row's own commit.",
+  "reads": [
+    {
+      "label": "Kupres (kupres_2) HRHB by week 142",
+      "kind": "owner_at",
+      "cell": "op:kupres:kupres_2",
+      "owner": "HRHB",
+      "week": 142,
+      "runs": ["hist"],
+      "source": "Fable 25 §2.5 (frozen hist t138; history about w134); dated source owed by S0.4"
+    },
+    {
+      "label": "Srebrenica falls on schedule (enclave guard)",
+      "kind": "verify_line",
+      "pattern": "^\\s+Srebrenica\\s+.*\\*\\* FALLS ON SCHEDULE \\*\\*",
+      "source": "Fable 25 §2.5; dated source owed by S0.4"
+    },
+    {
+      "label": "Zepa falls on schedule (enclave guard)",
+      "kind": "verify_line",
+      "pattern": "^\\s+Zepa\\s+.*\\*\\* FALLS ON SCHEDULE \\*\\*",
+      "source": "Fable 25 §2.5; dated source owed by S0.4"
+    },
+    {
+      "label": "T4 western set falls (one missed cell per mode tolerated)",
+      "kind": "west_set",
+      "max_missed": 1,
+      "source": "Fable 25 §2.5 (the measured drift floor); eastern_score.cjs T4"
+    }
+  ]
+}
