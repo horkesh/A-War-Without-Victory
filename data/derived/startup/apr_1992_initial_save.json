@@ -3202,7 +3202,7 @@
         "assigned_brigade_ids": [
           "arbih_221st_mountain",
           "arbih_222nd_liberation",
-          "arbih_253rd_mountain"
+          "arbih_252nd_slavna_mountain"
         ],
         "corps_id": "arbih_2nd_corps",
         "defensive_power": 21.97370242214533,
@@ -3521,7 +3521,7 @@
       },
       "sector:arbih_2nd_corps:13": {
         "assigned_brigade_ids": [
-          "arbih_250th_liberation",
+          "arbih_253rd_mountain",
           "hrhb_108th_brko_brigade"
         ],
         "corps_id": "arbih_2nd_corps",
@@ -3612,7 +3612,7 @@
           "op:tuzla:lipnica_gornja_2",
           "op:tuzla:obodnica_donja_2"
         ],
-        "threat_ratio": 163.531703346222
+        "threat_ratio": 109.02113556414801
       },
       "sector:arbih_2nd_corps:14": {
         "assigned_brigade_ids": [],
@@ -4031,7 +4031,7 @@
       },
       "sector:arbih_2nd_corps:3": {
         "assigned_brigade_ids": [
-          "arbih_252nd_slavna_mountain",
+          "arbih_250th_liberation",
           "arbih_255th_slavna_mountain_hajrudin_mesi",
           "arbih_2nd_tuzla"
         ],
@@ -11114,7 +11114,7 @@
           "op:ugljevik:ugljevik_2",
           "op:ugljevik:zabrdje_2"
         ],
-        "threat_ratio": 134.87000481463647
+        "threat_ratio": 116.99566682715454
       },
       "sector:vrs_east_bosnian:3": {
         "assigned_brigade_ids": [
@@ -11298,7 +11298,7 @@
           "rs_3rd_semberija_light_infantry"
         ],
         "corps_id": "vrs_east_bosnian",
-        "defensive_power": 56.816,
+        "defensive_power": 37.87733333333333,
         "density": 0.13333333333333333,
         "edge_ids": [
           "op:brcko:boce_2__op:brcko:potocari_2",
@@ -11381,7 +11381,7 @@
           "op:lopare:lopare_2",
           "op:lopare:mrtvica_2"
         ],
-        "threat_ratio": 22.000844832441565
+        "threat_ratio": 33.00126724866235
       },
       "sector:vrs_herzegovina:0": {
         "assigned_brigade_ids": [
@@ -15326,80 +15326,6 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:arbih_2nd_corps:13"
-        },
-        "cohesion": 48,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 1,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "infantry": 800,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "tanks": 0
-        },
-        "corps_id": "arbih_2nd_corps",
-        "created_turn": 0,
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 6,
-          "total_heavy": 6
-        },
-        "faction": "RBiH",
-        "force_label": "ARBiH",
-        "home_osid": "op:tuzla:gornja_tuzla",
-        "hq_sid": "op:tuzla:gornja_tuzla",
-        "id": "arbih_250th_liberation",
-        "kind": "brigade",
-        "location_osid": "op:tuzla:gornja_tuzla",
-        "max_personnel": 1800,
-        "morale": 60,
-        "name": "250th Liberation",
-        "officer_quality": 0.05,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "tuzla",
-        "personnel": 550,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:arbih_2nd_corps",
-          "equip:light_infantry",
-          "mun:tuzla",
-          "placement:fixed_home_osid"
-        ]
-      },
-      "arbih_252nd_slavna_mountain": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "front",
           "sector_id": "sector:arbih_2nd_corps:3"
         },
         "cohesion": 48,
@@ -15445,15 +15371,15 @@
         },
         "faction": "RBiH",
         "force_label": "ARBiH",
-        "home_osid": "op:tuzla:husino_2",
+        "home_osid": "op:tuzla:gornja_tuzla",
         "hq_sid": "op:tuzla:gornja_tuzla",
-        "id": "arbih_252nd_slavna_mountain",
+        "id": "arbih_250th_liberation",
         "kind": "brigade",
-        "location_osid": "op:zivinice:dubrave_gornje",
+        "location_osid": "op:tuzla:tuzla_2",
         "max_personnel": 1800,
         "morale": 60,
-        "name": "252nd Mountain",
-        "officer_quality": 0.1,
+        "name": "250th Liberation",
+        "officer_quality": 0.05,
         "ops": {
           "fatigue": 0,
           "last_supplied_turn": null
@@ -15469,7 +15395,7 @@
           "placement:fixed_home_osid"
         ]
       },
-      "arbih_253rd_mountain": {
+      "arbih_252nd_slavna_mountain": {
         "activation_gated": false,
         "activation_turn": null,
         "assignment": {
@@ -15520,11 +15446,86 @@
         },
         "faction": "RBiH",
         "force_label": "ARBiH",
+        "home_osid": "op:tuzla:husino_2",
+        "hq_sid": "op:tuzla:gornja_tuzla",
+        "id": "arbih_252nd_slavna_mountain",
+        "kind": "brigade",
+        "location_osid": "op:banovici:seona",
+        "max_personnel": 1800,
+        "morale": 60,
+        "name": "252nd Mountain",
+        "officer_quality": 0.1,
+        "ops": {
+          "fatigue": 0,
+          "last_supplied_turn": null
+        },
+        "origin_mun": "tuzla",
+        "personnel": 550,
+        "readiness": "active",
+        "status": "active",
+        "tags": [
+          "corps:arbih_2nd_corps",
+          "equip:light_infantry",
+          "mun:tuzla",
+          "placement:fixed_home_osid"
+        ]
+      },
+      "arbih_253rd_mountain": {
+        "activation_gated": false,
+        "activation_turn": null,
+        "assignment": {
+          "kind": "sector",
+          "role": "front",
+          "sector_id": "sector:arbih_2nd_corps:13"
+        },
+        "cohesion": 48,
+        "composition": {
+          "aa_systems": 0,
+          "artillery": 1,
+          "artillery_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "infantry": 800,
+          "tank_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "tanks": 0
+        },
+        "corps_id": "arbih_2nd_corps",
+        "created_turn": 0,
+        "doctrine_state": {
+          "active": null,
+          "active_turns": 0,
+          "eligible": {
+            "ARTILLERY_COUNTER": false,
+            "ATTACK": false,
+            "COORDINATED_STRIKE": false,
+            "DEFEND": false,
+            "INFILTRATE": false,
+            "STATIC_DEFENSE": false
+          }
+        },
+        "entrenchment_turns": 0,
+        "equipment_class": "light_infantry",
+        "equipment_state": {
+          "degraded_heavy": 0,
+          "last_maintenance": null,
+          "maintenance_deficit": 0,
+          "non_operational_heavy": 0,
+          "operational_heavy": 6,
+          "total_heavy": 6
+        },
+        "faction": "RBiH",
+        "force_label": "ARBiH",
         "home_osid": "op:tuzla:lipnica_gornja_2",
         "hq_sid": "op:tuzla:gornja_tuzla",
         "id": "arbih_253rd_mountain",
         "kind": "brigade",
-        "location_osid": "op:banovici:seona",
+        "location_osid": "op:tuzla:obodnica_donja_2",
         "max_personnel": 1800,
         "morale": 60,
         "name": "253rd Mountain",
@@ -15927,7 +15928,7 @@
         "hq_sid": "op:tuzla:gornja_tuzla",
         "id": "arbih_2nd_tuzla",
         "kind": "brigade",
-        "location_osid": "op:tuzla:tuzla_2",
+        "location_osid": "op:zivinice:dubrave_gornje",
         "max_personnel": 1800,
         "morale": 60,
         "name": "2nd Tuzla Brigade",
@@ -25851,7 +25852,7 @@
           "last_supplied_turn": null
         },
         "origin_mun": "lopare",
-        "personnel": 2000,
+        "personnel": 1000,
         "readiness": "active",
         "status": "active",
         "tags": [
@@ -29720,7 +29721,7 @@
       },
       "lopare:RS": {
         "available": 0,
-        "committed": 2000,
+        "committed": 1000,
         "exhausted": 0,
         "faction": "RS",
         "fatigue": 0,
