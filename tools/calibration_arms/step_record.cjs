@@ -21,7 +21,7 @@
 // A registration (written BEFORE the run): { "row", "title", "diff", "w_star", "front", "target": [read...] }.
 // A read is one of (every read names its "kind"):
 //   manned      { cell, faction, min_weeks, window?: [a,b] }      a brigade of faction stands on cell
-//   brigade     { brigade, min_weeks, window?, cell?, sector? }   one brigade active (on cell / with a sector)
+//   brigade     { brigade, min_weeks, window?, cell?, sector?, min_personnel? }   one brigade active (on cell / with a sector / at strength)
 //   field_in    { field, window: [a,b] }                          a final-state turn field (dotted path) in the window
 //   op          { name, start_between?, roster_includes?, roster_excludes?, objectives_captured_min?, launched? }
 //   owner_at    { cell, owner, week, tolerance_weeks? }            cell's owner at week (+ tolerance)
@@ -203,9 +203,9 @@ function evalRead(read, run, ctx) {
         let n = 0;
         for (let t = a; t <= b; t++) {
             const r = (run.bdeByTurn.get(t) || []).find((x) => x.brigade_id === read.brigade);
-            if (r && (r.status || 'active') === 'active' && (!read.cell || r.location_osid === read.cell) && (!read.sector || !!r.sector_id)) n++;
+            if (r && (r.status || 'active') === 'active' && (!read.cell || r.location_osid === read.cell) && (!read.sector || !!r.sector_id) && (read.min_personnel == null || Number(r.personnel) >= read.min_personnel)) n++;
         }
-        const what = [read.cell ? `on ${read.cell}` : '', read.sector ? 'with a sector' : ''].filter(Boolean).join(' ') || 'active';
+        const what = [read.cell ? `on ${read.cell}` : '', read.sector ? 'with a sector' : '', read.min_personnel != null ? `at ${read.min_personnel}+ men` : ''].filter(Boolean).join(' ') || 'active';
         return { pass: n >= read.min_weeks, evidence: `${read.brigade} ${what} ${n} of ${b - a + 1} weeks (need ${read.min_weeks})` };
     }
     if (k === 'field_in') {
