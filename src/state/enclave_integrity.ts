@@ -1,5 +1,6 @@
 import { clamp01 } from '../utils/math.js';
 import type { GameState, MunicipalityId } from './game_state.js';
+import { HARDENING_THRESHOLD } from './enclave_resilience_constants.js';
 import { strictCompare } from './validateGameState.js';
 
 /**
@@ -40,11 +41,17 @@ export const SARAJEVO_PRESSURE_MULTIPLIER = 3.0;
  * generic supply-critical detector that populated `state.political.enclaves` is
  * retired (F1i-1/2, 2026-11-30).
  *
- * Pressure shape: (1 - resilience_norm) * pressureMult * visibilityMult, with
- * Sarajevo getting CAPITAL_ENCLAVE_VISIBILITY and SARAJEVO_PRESSURE_MULTIPLIER.
+ * ENCLAVE-TERM-ISOLATION (F1i-3; rulings §167, §169; Fable consult 23): integrity is not
+ * stored in 1.0, so its proxy is the enclave's unbroken isolation,
+ * proxy = H / (H + isolation_turns) with H = HARDENING_THRESHOLD. An enclave's pressure is
+ * (1 - proxy^3) * pressureMult * visibilityMult, clamped per enclave: 0.875 the week it
+ * hardens, about 0.96 after 16 weeks, and it never falls while the isolation lasts
+ * (Engine Invariants §12.2). Relief resets `isolation_turns` and with it the clock.
+ * Resilience (the capacity to endure) no longer enters the term. Sarajevo gets
+ * CAPITAL_ENCLAVE_VISIBILITY and SARAJEVO_PRESSURE_MULTIPLIER.
  *
- * Returns the mean pressure across active hardening enclaves; the IVP layer
- * clamps at 1.0 via clamp01.
+ * Returns the mean pressure across active hardening enclaves (so the term can step down the
+ * week a new enclave hardens); the IVP layer clamps at 1.0 via clamp01.
  */
 export function computeEnclaveResilienceFallbackPressure(state: GameState): number {
     const map = state.political?.enclave_resilience;
@@ -57,15 +64,16 @@ export function computeEnclaveResilienceFallbackPressure(state: GameState): numb
         if (typeof entry !== 'object' || entry == null) continue;
         if (entry.hardening_active !== true) continue;
         if ((entry.isolation_turns ?? 0) <= 0) continue;
-        const resilience = entry.resilience ?? 0;
-        const inverseResilience = clamp01(1 - resilience / 100);
+        const isolationTurns = entry.isolation_turns ?? 0;
+        const integrityProxy = HARDENING_THRESHOLD / (HARDENING_THRESHOLD + isolationTurns);
+        const isolationPressure = clamp01(1 - integrityProxy * integrityProxy * integrityProxy);
         const isCapital = id === 'sarajevo';
         const pressureMult = isCapital ? SARAJEVO_PRESSURE_MULTIPLIER : HUMANITARIAN_PRESSURE_MULTIPLIER;
         const visibilityMult = isCapital ? CAPITAL_ENCLAVE_VISIBILITY : 1.0;
         // Per-enclave clamp01: each enclave's pressure is clamped before being summed.
         // Without this, Sarajevo's amplified contribution (0.55 × 9 = 4.95) saturates the
         // mean even after dividing by N.
-        total += clamp01(inverseResilience * pressureMult * visibilityMult);
+        total += clamp01(isolationPressure * pressureMult * visibilityMult);
         activeCount++;
     }
     // #29 sub-issue 4: mean across active enclaves rather than sum.
