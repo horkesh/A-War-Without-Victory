@@ -1038,8 +1038,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
               isOperationsPanelOpen: false,
               // Staged orders are for the old save's turn — invalid after load
               stagedOrders: [],
-              // Transition overlay: only a live peace->war handoff should arm it.
-              peaceWarTransitionSeen: shouldMarkPeaceWarTransitionSeenOnLoad(previousLoadedGameState, state),
+              // Transition overlay: a loaded war save marks it seen, so a load never arms it.
+              peaceWarTransitionSeen: shouldMarkPeaceWarTransitionSeenOnLoad(state),
               // Tooltip: clear to avoid stale hover references
               tooltipTarget: null,
               tooltipPosition: null,
