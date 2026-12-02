@@ -913,7 +913,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'krupa_town',
                 name: 'Bosanska Krupa',
-                brigades: ['rs_11th_krupa_light_infantry'],
+                brigades: ['rs_11th_krupa_light_infantry', 'rs_1st_novigrad_infantry'],
                 objectives: ['op:bosanska_krupa:veliki_badic'],
                 staging_osid: 'op:bosanska_krupa:ivanjska_2',
             },

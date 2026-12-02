@@ -1455,7 +1455,8 @@
             "axes": [
               {
                 "assigned_brigades": [
-                  "rs_11th_krupa_light_infantry"
+                  "rs_11th_krupa_light_infantry",
+                  "rs_1st_novigrad_infantry"
                 ],
                 "attack_attempt_count": 0,
                 "axis_id": "krupa_town",
@@ -1472,7 +1473,10 @@
                   "op:bosanska_krupa:veliki_badic"
                 ],
                 "staging_osid": "op:bosanska_krupa:ivanjska_2",
-                "status": "executing"
+                "status": "executing",
+                "support_brigades": [
+                  "rs_1st_novigrad_infantry"
+                ]
               },
               {
                 "assigned_brigades": [
@@ -1510,7 +1514,8 @@
             ],
             "participating_brigades": [
               "rs_11th_krupa_light_infantry",
-              "rs_1st_drvar_light_infantry"
+              "rs_1st_drvar_light_infantry",
+              "rs_1st_novigrad_infantry"
             ],
             "phase": "planning",
             "phase_started_turn": 0,
