@@ -1498,6 +1498,7 @@
             ],
             "consecutive_failures_on_current": 0,
             "current_objective_index": 0,
+            "execution_attack_power_mult": 1.1,
             "failure_count": 0,
             "is_pre_planned": true,
             "min_attack_outcome": "repulsed",
