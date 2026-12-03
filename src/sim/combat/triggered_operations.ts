@@ -264,7 +264,7 @@ const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
                     'op:mostar:blagaj_2',        // RBiH — first real target, Neretva valley approach
                     'op:mostar:hodbina_2',       // RBiH — follow-on objective south of Blagaj
                 ],
-                staging_osid: 'op:nevesinje:sopilja',
+                staging_osid: 'op:nevesinje:hrusta_2',
             },
             {
                 axis_id: 'konjic_south',
