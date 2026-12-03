@@ -32,7 +32,8 @@
 // A read may carry "runs": [...] to apply to some runs only (default: all four).
 // A read may carry "class": "HARD" (the default) or "RECORDED" (Fable 26 §2.1; ruling §184.1). A RECORDED read
 // prints in the record, marked RECORDED, and is never a licence: neither REVERT nor LAND-ROW-OPEN.
-// Strict health (engine_health_gate --strict) is HARD on every run, not only the pair (ruling §186.1).
+// Strict health (engine_health_gate --strict) is checked on every run. It is HARD on the pair (hist, emer), the
+// scenarios the merge guard runs; on the k_rate and k_bfsd arms it is RECORDED, never a licence (ruling §187.1).
 // C (new verify red lines vs baseline) is keyed by cell: a red is new only if its op:<mun>:<cell> was not red in
 // the baseline (Fable 26 appendix B). A red line with no cell id is keyed by its text.
 'use strict';
@@ -405,12 +406,15 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
     for (const n of PAIR) if (targetFail[n]) licences.push(`REVERT: the target read fails on ${n} (§2.6)`);
     for (const n of ['k_rate_emer', 'k_bfsd_hist']) if (targetFail[n]) openNotes.push(`the target read fails on ${n}`);
     // 4
-    L.push('', '## 4. Strict health on every run; A and C on the pair; the arm ledger');
+    L.push('', '## 4. Strict health on every run (HARD on the pair, RECORDED on the arms); A and C on the pair; the arm ledger');
     for (const n of RUNS) {
-        // Ruling §186.1: strict health is a merge guard, HARD, on all four runs.
+        // Ruling §187.1: strict health is a merge guard, HARD on the pair; on the arms it is measured and RECORDED.
         const h = side[n].health;
-        L.push(`- ${n} A ${h.exit === 0 ? 'PASS' : 'RED '} engine_health_gate --strict: exit ${h.exit}, idle ${h.idle}${h.fails.length ? ` ${h.fails.join(' | ')}` : ''}`);
-        if (h.exit !== 0) licences.push(`REVERT: strict health fails on ${n}: exit ${h.exit}${h.fails.length ? ` ${h.fails.join(' | ')}` : ''} (§186.1: a merge guard, HARD on every run)`);
+        const hard = PAIR.includes(n);
+        const fails = h.fails.length ? ` ${h.fails.join(' | ')}` : '';
+        L.push(`- ${n} ${hard ? 'A' : 'RECORDED'} ${h.exit === 0 ? 'PASS' : 'RED '} engine_health_gate --strict: exit ${h.exit}, idle ${h.idle}${fails}`);
+        if (h.exit !== 0 && hard) licences.push(`REVERT: strict health fails on ${n}: exit ${h.exit}${fails} (§187.1: a merge guard, HARD on the pair)`);
+        if (h.exit !== 0 && !hard) recorded.push(`strict health fails on ${n}: exit ${h.exit}${fails} (§187.1: RECORDED on the arms)`);
     }
     for (const n of PAIR) {
         const s = side[n];
@@ -455,7 +459,7 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
             const e = emptyFrontCells(runs[n], w, root);
             return `${e.RBiH}+${e.RS}+${e.HRHB} of ${e.front}`;
         });
-        L.push(`| ${n} | ${sc.jan1993} | ${sc.apr1994} | ${sc.apr1995} | ${sc.oct1995} | ${healthCell(side[n].health)} | ${side[n].health.idle} | ${battleCounts(runs[n]).non_repeat} | ${side[n].health.kw} | ${efc.join(' / ')} |`);
+        L.push(`| ${n} | ${sc.jan1993} | ${sc.apr1994} | ${sc.apr1995} | ${sc.oct1995} | ${healthCell(side[n].health)}${PAIR.includes(n) ? '' : ' RECORDED'} | ${side[n].health.idle} | ${battleCounts(runs[n]).non_repeat} | ${side[n].health.kw} | ${efc.join(' / ')} |`);
         if (PAIR.includes(n)) for (const [k, f] of Object.entries(B.floors)) if (sc[k] < f) licences.push(`REVERT unless each lost cell is defect-bought (§2.6, §5): ${n} ${k} raw ${sc[k]} < B ${f}; read section 6`);
     }
     // 6
@@ -496,7 +500,7 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
     L.push('', '## 8. Verdict', `**${verdict}**`);
     for (const l of licences) L.push(`- ${l}`);
     if (verdict === 'LAND-ROW-OPEN') for (const l of openNotes) L.push(`- licence to land with the row OPEN (§2.7): ${l}`);
-    if (verdict === 'LAND') L.push('- every licence to revert is clear (the pair, and strict health on all four runs), and the target holds on all four runs');
+    if (verdict === 'LAND') L.push('- every licence to revert is clear (the pair, with strict health HARD on the pair), and the target holds on all four runs');
     for (const l of recorded) L.push(`- RECORDED, never a licence (Fable 26 §2.1): ${l}`);
     return { text: `${L.join('\n')}\n`, verdict, licences, openNotes, recorded, hashes: Object.fromEntries(RUNS.map((n) => [n, runs[n].hash])) };
 }

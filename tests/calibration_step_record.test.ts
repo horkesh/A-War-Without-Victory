@@ -157,7 +157,7 @@ describe('step record reads on synthetic runs', () => {
         expect(sr.evalRead({ kind: 'field_in', field: 'political.nothing.here', window: [0, 999] }, S, {}).evidence).toMatch(/unset/);
     });
 
-    it('builds a record: RECORDED reads never licence, strict health is HARD on every run, C is keyed by cell', () => {
+    it('builds a record: RECORDED reads never licence, strict health is HARD on the pair and RECORDED on the arms, C is keyed by cell', () => {
         const base = mk('rec_base', { events: [capture], bdeCell: 'op:lopare:priboj_2', opRoster: ['rs_1st_majevica'] });
         const step = mk('rec_step', { events: [], bdeCell: CELL, opRoster: ['rs_1st_majevica'] });
         const root = join(dir, 'rec_root');
@@ -174,7 +174,7 @@ describe('step record reads on synthetic runs', () => {
         for (const n of sr.RUNS) {
             writeFileSync(join(side, `${n}.verify.txt`), `${verifyStep}\nexit 0\n`);
             writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
-            writeFileSync(join(side, `${n}.health.txt`), n === 'k_bfsd_hist' ? healthFail : healthPass);
+            writeFileSync(join(side, `${n}.health.txt`), n === 'k_bfsd_hist' || n === 'emer' ? healthFail : healthPass);
             writeFileSync(join(side, '_base', `${n}.verify.txt`), `${verifyBase}\nexit 0\n`);
         }
         const fall = { kind: 'falls_in', cell: CELL, to: 'RBiH', window: [10, 20], source: 'test' };
@@ -200,10 +200,13 @@ describe('step record reads on synthetic runs', () => {
         expect(rec.licences).toContain('REVERT: protected read flips on emer: default fall (§2.6)');
         // 3. C by cell: Vitkovci was red in the baseline at another week, so only novi_2 is new.
         expect(rec.licences.filter((l: string) => /new C red/.test(l))).toEqual(['REVERT: a new C red on hist: op:teslic:novi_2 (§2.6, §5)', 'REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
-        // 4. Strict health on every run: an arm's fail is a HARD licence.
-        expect(rec.licences.filter((l: string) => /strict health/.test(l))).toEqual(['REVERT: strict health fails on k_bfsd_hist: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§186.1: a merge guard, HARD on every run)']);
-        // 5. The library column.
-        expect(rec.text).toMatch(/\| k_bfsd_hist \| 688 \| undefined \| undefined \| undefined \| FAIL idle 48 \(idle_execution_ops\) \| 48 \|/);
+        // 4. Strict health (§187.1): HARD on the pair, so emer's fail licences; RECORDED on the arms, so k_bfsd's does not.
+        expect(rec.licences.filter((l: string) => /strict health/.test(l))).toEqual(['REVERT: strict health fails on emer: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§187.1: a merge guard, HARD on the pair)']);
+        expect(rec.recorded.filter((l: string) => /strict health/.test(l))).toEqual(['strict health fails on k_bfsd_hist: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§187.1: RECORDED on the arms)']);
+        expect(rec.text).toMatch(/- k_bfsd_hist RECORDED RED  engine_health_gate --strict/);
+        // 5. The library column: the arm's cell is marked RECORDED, the pair's is not.
+        expect(rec.text).toMatch(/\| k_bfsd_hist \| 688 \| undefined \| undefined \| undefined \| FAIL idle 48 \(idle_execution_ops\) RECORDED \| 48 \|/);
+        expect(rec.text).toMatch(/\| emer \| 688 \| undefined \| undefined \| undefined \| FAIL idle 48 \(idle_execution_ops\) \| 48 \|/);
         expect(rec.text).toMatch(/\| hist \| 688 \| undefined \| undefined \| undefined \| PASS idle 43 \| 43 \|/);
         expect(rec.verdict).toBe('REVERT');
         expect(() => sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads: [{ ...fall, label: 'bad', class: 'SOFT' }], root })).toThrow(/class must be HARD or RECORDED/);
