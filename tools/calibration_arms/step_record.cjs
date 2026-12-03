@@ -30,6 +30,11 @@
 //   west_set    { max_missed }                                     the baseline's western falls still fall (T4)
 //   verify_line { pattern }                                        a regex that must match the verify output
 // A read may carry "runs": [...] to apply to some runs only (default: all four).
+// A read may carry "class": "HARD" (the default) or "RECORDED" (Fable 26 §2.1; ruling §184.1). A RECORDED read
+// prints in the record, marked RECORDED, and is never a licence: neither REVERT nor LAND-ROW-OPEN.
+// Strict health (engine_health_gate --strict) is HARD on every run, not only the pair (ruling §186.1).
+// C (new verify red lines vs baseline) is keyed by cell: a red is new only if its op:<mun>:<cell> was not red in
+// the baseline (Fable 26 appendix B). A red line with no cell id is keyed by its text.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -268,6 +273,13 @@ function evalRead(read, run, ctx) {
 }
 const readLabel = (r) => r.label || `${r.kind} ${r.cell || r.brigade || r.field || r.name || r.pattern || ''}`.trim();
 const appliesTo = (r, name) => !r.runs || r.runs.includes(name);
+const CLASSES = Object.freeze(['HARD', 'RECORDED']);
+/** A read's class (Fable 26 §2.1): HARD when missing; anything but HARD or RECORDED is an input error. */
+function readClass(r) {
+    const c = r.class === undefined ? 'HARD' : r.class;
+    if (!CLASSES.includes(c)) throw new Error(`read "${readLabel(r)}": class must be HARD or RECORDED, not ${JSON.stringify(r.class)}`);
+    return c;
+}
 
 // ---------- the three repo checkers ----------
 function sidecar(stepDir, name, kind, root, runLeaf) {
@@ -305,6 +317,30 @@ function parseHealth(txt) {
     const fails = txt.split('\n').filter((l) => /^\s*\[FAIL\]/.test(l)).map((l) => l.trim());
     return { exit: exitOf(txt), idle: idle ? (idle[2] ? `net ${idle[1]} raw ${idle[2]}` : idle[1]) : 'n/a', kw: kw ? Number(kw[1]) : NaN, fails };
 }
+/** The library's strict-health cell (ruling §186.3): PASS/FAIL, the idle count, and the failing checks' names. */
+function healthCell(h) {
+    const names = h.fails.map((l) => (/^\[FAIL\]\s+(\S+)/.exec(l) || [])[1]).filter(Boolean);
+    return `${h.exit === 0 ? 'PASS' : 'FAIL'} idle ${h.idle}${h.exit !== 0 && names.length ? ` (${names.join(', ')})` : ''}`;
+}
+
+/** A verify red line's keys: its op:<mun>:<cell> ids, or (none printed) its own text (Fable 26 appendix B). */
+const redKeys = (line) => {
+    const ids = line.match(/op:[a-z0-9_]+:[a-z0-9_]+/g);
+    return ids ? [...new Set(ids)] : [line];
+};
+/** C keyed by cell: the step's red lines that name a key (cell) not red anywhere in the baseline, and those keys. */
+function newCReds(stepReds, baseReds) {
+    const was = new Set(baseReds.flatMap(redKeys));
+    const lines = [];
+    const keys = new Set();
+    for (const l of stepReds) {
+        const fresh = redKeys(l).filter((k) => !was.has(k));
+        if (!fresh.length) continue;
+        lines.push(l);
+        for (const k of fresh) keys.add(k);
+    }
+    return { lines, keys: [...keys].sort() };
+}
 
 // ---------- record ----------
 function parseBase(spec) {
@@ -333,7 +369,9 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
     const L = [];
     const licences = [];
     const openNotes = [];
+    const recorded = [];
     const wStar = Number(reg.w_star);
+    for (const r of [...(reg.target || []), ...protectedReads]) readClass(r);
     // 1
     L.push(`# Step record: row ${reg.row} — ${reg.title || ''}`.trimEnd(), '');
     L.push('## 1. Registration', `- tip: ${reg.tip || '(not given)'}`, `- diff: ${reg.diff}`, `- w*: ${wStar}`, `- front: ${reg.front}`);
@@ -353,26 +391,33 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
         }
     }
     // 3
-    L.push('', '## 3. Target read', '| run | read | result | evidence |', '|---|---|---|---|');
+    L.push('', '## 3. Target read', '| run | read | class | result | evidence |', '|---|---|---|---|---|');
     const targetFail = {};
     for (const n of RUNS)
         for (const r of reg.target || []) {
             if (!appliesTo(r, n)) continue;
             const x = evalRead(r, runs[n], { base: bases[n], oct, verify: side[n].verifyTxt });
-            if (!x.pass) targetFail[n] = true;
-            L.push(`| ${n} | ${readLabel(r)} | ${x.pass ? 'PASS' : 'FAIL'} | ${x.evidence} |`);
+            const cls = readClass(r);
+            if (!x.pass && cls === 'HARD') targetFail[n] = true;
+            if (!x.pass && cls === 'RECORDED') recorded.push(`target read fails on ${n}: ${readLabel(r)} (${x.evidence})`);
+            L.push(`| ${n} | ${readLabel(r)} | ${cls} | ${x.pass ? 'PASS' : 'FAIL'} | ${x.evidence} |`);
         }
     for (const n of PAIR) if (targetFail[n]) licences.push(`REVERT: the target read fails on ${n} (§2.6)`);
     for (const n of ['k_rate_emer', 'k_bfsd_hist']) if (targetFail[n]) openNotes.push(`the target read fails on ${n}`);
     // 4
-    L.push('', '## 4. A and C on the pair; the arm ledger');
+    L.push('', '## 4. Strict health on every run; A and C on the pair; the arm ledger');
+    for (const n of RUNS) {
+        // Ruling §186.1: strict health is a merge guard, HARD, on all four runs.
+        const h = side[n].health;
+        L.push(`- ${n} A ${h.exit === 0 ? 'PASS' : 'RED '} engine_health_gate --strict: exit ${h.exit}, idle ${h.idle}${h.fails.length ? ` ${h.fails.join(' | ')}` : ''}`);
+        if (h.exit !== 0) licences.push(`REVERT: strict health fails on ${n}: exit ${h.exit}${h.fails.length ? ` ${h.fails.join(' | ')}` : ''} (§186.1: a merge guard, HARD on every run)`);
+    }
     for (const n of PAIR) {
         const s = side[n];
         const bc = battleCounts(runs[n]);
         const floor = B.battles[RUN_DEF[n].mode];
         const silent = bases[n] ? [...new Set(bases[n].aars.map((o) => o.corps_id))].filter((c) => c && !runs[n].aars.some((o) => o.corps_id === c)).sort() : [];
         const a = [
-            ['engine_health_gate --strict', s.health.exit === 0, `exit ${s.health.exit}${s.health.fails.length ? ` ${s.health.fails.join(' | ')}` : ''}`],
             ['validate_run_consistency', s.consistency === 0, `exit ${s.consistency}`],
             ['guard (verify RESULT)', s.verify.guard_intact, s.verify.result],
             ['G1 / G2 / G4', ['G1', 'G2', 'G4'].every((g) => s.verify.g[g] === 'PASS'), ['G1', 'G2', 'G4'].map((g) => `${g} ${s.verify.g[g]}`).join(', ')],
@@ -385,9 +430,10 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
             L.push(`- ${n} A ${ok ? 'PASS' : 'RED '} ${k}: ${ev}`);
             if (!ok) licences.push(`REVERT: A red on ${n}: ${k} (§2.6)`);
         }
-        const newC = s.baseVerify ? s.verify.reds.filter((l) => !s.baseVerify.reds.includes(l)) : [];
-        L.push(`- ${n} C ${newC.length ? 'RED ' : 'PASS'} new red lines vs baseline: ${newC.length ? newC.join(' | ') : 'none'}`);
-        if (newC.length) licences.push(`REVERT: a new C red on ${n} (§2.6, §5)`);
+        // Keyed by cell (Fable 26 appendix B): a red whose cell was already red in the baseline is not new.
+        const newC = s.baseVerify ? newCReds(s.verify.reds, s.baseVerify.reds) : { lines: [], keys: [] };
+        L.push(`- ${n} C ${newC.lines.length ? 'RED ' : 'PASS'} new red cells vs baseline: ${newC.lines.length ? `${newC.keys.join(', ')}: ${newC.lines.join(' | ')}` : 'none'}`);
+        if (newC.lines.length) licences.push(`REVERT: a new C red on ${n}: ${newC.keys.join(', ')} (§2.6, §5)`);
     }
     let armsWorse = 0;
     for (const n of ['k_rate_emer', 'k_bfsd_hist']) {
@@ -402,14 +448,14 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
     if (armsWorse === 2) licences.push('REVERT: both arms gain guard events over their baselines (§2.6)');
     else if (armsWorse === 1) openNotes.push('one arm gains guard events over its baseline');
     // 5
-    L.push('', '## 5. Checkpoints, idle, battles, kill ratio, EMPTY-FRONT-CELL', '| run | jan1993 | apr1994 | apr1995 | oct1995 | idle | non-repeat | kill ratio | empty front cells t43 / t104 / t156 / t188 (RBiH+RS+HRHB of front) |', '|---|---|---|---|---|---|---|---|---|');
+    L.push('', '## 5. Checkpoints, strict health, idle, battles, kill ratio, EMPTY-FRONT-CELL', '| run | jan1993 | apr1994 | apr1995 | oct1995 | strict health | idle | non-repeat | kill ratio | empty front cells t43 / t104 / t156 / t188 (RBiH+RS+HRHB of front) |', '|---|---|---|---|---|---|---|---|---|---|');
     for (const n of RUNS) {
         const sc = side[n].verify.scores;
         const efc = CHECK_WEEKS.map((w) => {
             const e = emptyFrontCells(runs[n], w, root);
             return `${e.RBiH}+${e.RS}+${e.HRHB} of ${e.front}`;
         });
-        L.push(`| ${n} | ${sc.jan1993} | ${sc.apr1994} | ${sc.apr1995} | ${sc.oct1995} | ${side[n].health.idle} | ${battleCounts(runs[n]).non_repeat} | ${side[n].health.kw} | ${efc.join(' / ')} |`);
+        L.push(`| ${n} | ${sc.jan1993} | ${sc.apr1994} | ${sc.apr1995} | ${sc.oct1995} | ${healthCell(side[n].health)} | ${side[n].health.idle} | ${battleCounts(runs[n]).non_repeat} | ${side[n].health.kw} | ${efc.join(' / ')} |`);
         if (PAIR.includes(n)) for (const [k, f] of Object.entries(B.floors)) if (sc[k] < f) licences.push(`REVERT unless each lost cell is defect-bought (§2.6, §5): ${n} ${k} raw ${sc[k]} < B ${f}; read section 6`);
     }
     // 6
@@ -425,11 +471,17 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
         }
     }
     // 7
-    L.push('', '## 7. Protected reads', '| read | source | hist | emer | k_rate_emer | k_bfsd_hist |', '|---|---|---|---|---|---|');
+    L.push('', '## 7. Protected reads (HARD: a flip on the pair is a licence; RECORDED: printed, never a licence)', '| read | class | source | hist | emer | k_rate_emer | k_bfsd_hist |', '|---|---|---|---|---|---|---|');
     for (const r of protectedReads) {
+        const cls = readClass(r);
         const cells = RUNS.map((n) => {
             if (!appliesTo(r, n)) return '-';
             const x = evalRead(r, runs[n], { base: bases[n], oct, verify: side[n].verifyTxt });
+            if (!x.pass && cls === 'RECORDED') {
+                // Fable 26 §2.1: the target of a named later row; never REVERT, never LAND-ROW-OPEN.
+                recorded.push(`protected read fails on ${n}: ${readLabel(r)} (${x.evidence})`);
+                return `FAIL (RECORDED) ${x.evidence}`;
+            }
             if (!x.pass && PAIR.includes(n)) {
                 // A flip is a pass on the baseline that fails on the step.
                 const wasOk = bases[n] ? evalRead(r, bases[n], { base: bases[n], oct, verify: '' }).pass || r.kind === 'verify_line' : true;
@@ -437,15 +489,16 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root }) {
             }
             return `${x.pass ? 'PASS' : 'FAIL'} ${x.evidence}`;
         });
-        L.push(`| ${readLabel(r)} | ${r.source || '(owed: S0.4)'} | ${cells.join(' | ')} |`);
+        L.push(`| ${readLabel(r)} | ${cls} | ${r.source || '(owed: S0.4)'} | ${cells.join(' | ')} |`);
     }
     // 8
     const verdict = licences.length ? 'REVERT' : openNotes.length ? 'LAND-ROW-OPEN' : 'LAND';
     L.push('', '## 8. Verdict', `**${verdict}**`);
     for (const l of licences) L.push(`- ${l}`);
     if (verdict === 'LAND-ROW-OPEN') for (const l of openNotes) L.push(`- licence to land with the row OPEN (§2.7): ${l}`);
-    if (verdict === 'LAND') L.push('- every licence to revert is clear on the pair, and the target holds on all four runs');
-    return { text: `${L.join('\n')}\n`, verdict, hashes: Object.fromEntries(RUNS.map((n) => [n, runs[n].hash])) };
+    if (verdict === 'LAND') L.push('- every licence to revert is clear (the pair, and strict health on all four runs), and the target holds on all four runs');
+    for (const l of recorded) L.push(`- RECORDED, never a licence (Fable 26 §2.1): ${l}`);
+    return { text: `${L.join('\n')}\n`, verdict, licences, openNotes, recorded, hashes: Object.fromEntries(RUNS.map((n) => [n, runs[n].hash])) };
 }
 
 // ---------- run ----------
@@ -540,6 +593,6 @@ function main(argv) {
     return 3;
 }
 
-module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, parseVerify, parseHealth, ownersAt, buildRecord, parseBase };
+module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, ownersAt, buildRecord, parseBase };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
