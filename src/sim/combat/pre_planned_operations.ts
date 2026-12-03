@@ -222,7 +222,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: [
                     'rs_1st_majevica_light_infantry',
                     'rs_2nd_majevica_light_infantry',
-                    'rs_3rd_majevica_infantry',
                 ],
                 objectives: [
                     'op:ugljevik:jasikovac',
