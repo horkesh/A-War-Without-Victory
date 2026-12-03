@@ -199,8 +199,11 @@ describe('step record reads on synthetic runs', () => {
         // 2. HARD (explicit or by default) still licences a flip on the pair.
         expect(rec.licences).toContain('REVERT: protected read flips on hist: hard fall (§2.6)');
         expect(rec.licences).toContain('REVERT: protected read flips on emer: default fall (§2.6)');
-        // 3. C by cell: Vitkovci was red in the baseline at another week, so only novi_2 is new.
-        expect(rec.licences.filter((l: string) => /new C red/.test(l))).toEqual(['REVERT: a new C red on hist: op:teslic:novi_2 (§2.6, §5)', 'REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
+        // 3. C by cell: Vitkovci was red in the baseline at another week, so only novi_2 is new. It is a SHAPE-tier
+        // red, so it is RECORDED, never a licence (§191.2).
+        expect(rec.licences.some((l: string) => /novi_2/.test(l))).toBe(false);
+        expect(rec.recorded).toContain('new SHAPE-tier red on hist: op:teslic:novi_2 (Fable 26 §2.1; §191.2)');
+        expect(rec.recorded).toContain('new SHAPE-tier red on emer: op:teslic:novi_2 (Fable 26 §2.1; §191.2)');
         // 4. Strict health (§187.1, §188.1): HARD on the pair, so emer's fail licences; RECORDED on the arms, so k_bfsd's does not.
         expect(rec.licences.filter((l: string) => /strict health/.test(l))).toEqual(['REVERT: strict health fails on emer: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§188.1: a merge guard, HARD on the pair)']);
         expect(rec.recorded.filter((l: string) => /strict health/.test(l))).toEqual(['strict health fails on k_bfsd_hist: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§188.1: RECORDED on the arms)']);
@@ -255,9 +258,11 @@ describe('step record reads on synthetic runs', () => {
         const rec = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library });
 
         // (a) Vitkovci is RECORDED (red at t175 in the library); novi_2 is new: its only other red is the step's own copy.
+        // A new SHAPE-tier red is RECORDED too (§191.2), on its own line.
         expect(rec.text).toMatch(/- emer C RECORDED a SHAPE red already red at another week: .*op:teslic:vitkovci also SHAPE red on 1 other run\(s\): .*frozen_hist\.verify\.txt/);
         expect(rec.recorded).toContain('SHAPE red on emer already red at another week: op:teslic:vitkovci (Fable 26 §2.1; §188.4)');
-        expect(rec.licences.filter((l: string) => /new C red/.test(l))).toEqual(['REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
+        expect(rec.text).toMatch(/- emer C RECORDED a new SHAPE-tier red: .*op:teslic:novi_2.* \(the target of a named later row\)/);
+        expect(rec.recorded).toContain('new SHAPE-tier red on emer: op:teslic:novi_2 (Fable 26 §2.1; §191.2)');
         expect(rec.text).toMatch(/- library: 2 verify file\(s\) read for SHAPE reds/);
         // (b) The B floors print on every run; the arm's apr1995 672 < 674 is RECORDED, never a licence.
         expect(rec.text).toMatch(/- hist B HARD PASS floors: jan1993 689 >= 685, apr1994 685 >= 677, apr1995 680 >= 674, oct1995 650 >= 623/);
@@ -267,7 +272,21 @@ describe('step record reads on synthetic runs', () => {
         // (c) The arm's guard-ledger worsening is RECORDED; the arm's target still gates.
         expect(rec.recorded).toContain('1 arm(s) gain guard events over their baselines (§188.1: RECORDED on the arms)');
         expect(rec.licences.some((l: string) => /arms gain/.test(l))).toBe(false);
-        expect(rec.licences).toEqual(['REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
+        expect(rec.licences).toEqual([]);
+        expect(rec.verdict).toBe('LAND');
+
+        // A cell-less SHAPE-tier red (the Donje Žešće case, §191.1) is RECORDED; a new red outside the SHAPE tier
+        // still licences.
+        const sprecha = '    Spreča / north Ozren       -- SHAPE RED: no credited capture';
+        const gate = '    Vozuća (13 Sep 1995)       not attacked by Farz/Uragan ** FAIL **';
+        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit, sprecha])}\nexit 0\n`);
+        const shapeOnly = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
+        expect(shapeOnly.recorded).toContain('new SHAPE-tier red on emer: Spreča / north Ozren -- SHAPE RED: no credited capture (Fable 26 §2.1; §191.2)');
+        expect(shapeOnly.verdict).toBe('LAND');
+        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit, gate])}\nexit 0\n`);
+        const gated = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
+        expect(gated.licences).toEqual(['REVERT: a new GATE-tier red on emer: Vozuća (13 Sep 1995) not attacked by Farz/Uragan ** FAIL ** (§2.6, §5; a SHAPE-tier red is RECORDED, §191.2)']);
+        expect(gated.verdict).toBe('REVERT');
 
         // Without novi_2 the step LANDS; a target that fails on an arm alone REVERTS it.
         writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit])}\nexit 0\n`);
