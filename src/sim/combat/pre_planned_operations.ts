@@ -681,6 +681,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:trnovo:kijevo_2',
                     'op:trnovo:delijas',
                     'op:foca:mazlina',
+                    'op:foca:donje_zesce',
                     'op:pale:podgrab',
                 ],
                 staging_osid: 'op:trnovo:gornja_presjenica',
