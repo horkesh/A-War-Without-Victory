@@ -37,9 +37,11 @@
 // protected reads gate hist and emer only. On the k_rate and k_bfsd arms only the row's own target gates; every
 // other arm read (strict health, the B floors, the guard ledger) is measured and RECORDED.
 // C (new verify red lines vs baseline) is keyed by cell: a red is new only if its op:<mun>:<cell> was not red in
-// the baseline (Fable 26 appendix B). A red line with no cell id is keyed by its text. A new SHAPE red on a cell
-// that is already SHAPE red at another week, on any of the four base runs or in the library, is RECORDED, never
-// a licence (Fable 26 §2.1; ruling §188.4).
+// the baseline (Fable 26 appendix B). A red line with no cell id is keyed by its text. A new SHAPE-tier red is
+// RECORDED, never a licence, whether or not it names a cell (Fable 26 §2.1; ruling §191.2): it becomes the target
+// of a named later row. The record says whether its cell is already SHAPE red at another week, on any of the four
+// base runs or in the library (ruling §188.4). Only a new red outside the SHAPE tier (a GATE-tier line, which A's
+// guard RESULT also reads) is still a licence.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -493,22 +495,26 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root, library =
         }
         // Keyed by cell (Fable 26 appendix B): a red whose cell was already red in the baseline is not new.
         const newC = s.baseVerify ? newCReds(s.verify.reds, s.baseVerify.reds) : { lines: [], keys: [] };
-        // Ruling §188.4: a SHAPE red on a cell already SHAPE red at another week (base or library) is RECORDED.
-        const fresh = [];
+        // Ruling §191.2: a new SHAPE-tier red is RECORDED, never a licence (the target of a named later row).
+        // §188.4 (a cell already SHAPE red at another week, on the base or in the library) is its narrower case
+        // and keeps its own line. A new red outside the SHAPE tier is still a licence.
+        const freshLines = [];
         for (const l of newC.lines) {
             const keys = redKeys(l).filter((k) => newC.keys.includes(k));
-            if (!(/SHAPE RED/.test(l) && keys.every((k) => known.has(k)))) {
-                fresh.push(...keys);
-                continue;
+            if (!/SHAPE RED/.test(l)) {
+                freshLines.push(l);
+            } else if (keys.every((k) => known.has(k))) {
+                const where = keys.map((k) => `${k} also SHAPE red on ${known.get(k).length} other run(s): ${known.get(k).slice(0, 3).join('; ')}${known.get(k).length > 3 ? '; ...' : ''}`);
+                L.push(`- ${n} C RECORDED a SHAPE red already red at another week: ${l} (${where.join(' / ')})`);
+                recorded.push(`SHAPE red on ${n} already red at another week: ${keys.join(', ')} (Fable 26 §2.1; §188.4)`);
+            } else {
+                L.push(`- ${n} C RECORDED a new SHAPE-tier red: ${l} (the target of a named later row)`);
+                recorded.push(`new SHAPE-tier red on ${n}: ${keys.join(', ')} (Fable 26 §2.1; §191.2)`);
             }
-            const where = keys.map((k) => `${k} also SHAPE red on ${known.get(k).length} other run(s): ${known.get(k).slice(0, 3).join('; ')}${known.get(k).length > 3 ? '; ...' : ''}`);
-            L.push(`- ${n} C RECORDED a SHAPE red already red at another week: ${l} (${where.join(' / ')})`);
-            recorded.push(`SHAPE red on ${n} already red at another week: ${keys.join(', ')} (Fable 26 §2.1; §188.4)`);
         }
-        const freshKeys = [...new Set(fresh)].sort();
-        const freshLines = newC.lines.filter((l) => redKeys(l).some((k) => freshKeys.includes(k)));
-        L.push(`- ${n} C ${freshLines.length ? 'RED ' : 'PASS'} new red cells vs baseline: ${freshLines.length ? `${freshKeys.join(', ')}: ${freshLines.join(' | ')}` : 'none'}`);
-        if (freshLines.length) licences.push(`REVERT: a new C red on ${n}: ${freshKeys.join(', ')} (§2.6, §5)`);
+        const freshKeys = [...new Set(freshLines.flatMap((l) => redKeys(l).filter((k) => newC.keys.includes(k))))].sort();
+        L.push(`- ${n} C ${freshLines.length ? 'RED ' : 'PASS'} new GATE-tier red cells vs baseline: ${freshLines.length ? `${freshKeys.join(', ')}: ${freshLines.join(' | ')}` : 'none'}`);
+        if (freshLines.length) licences.push(`REVERT: a new GATE-tier red on ${n}: ${freshKeys.join(', ')} (§2.6, §5; a SHAPE-tier red is RECORDED, §191.2)`);
     }
     L.push(`- library: ${library.length} verify file(s) read for SHAPE reds`);
     let armsWorse = 0;
