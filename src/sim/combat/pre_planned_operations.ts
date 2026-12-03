@@ -907,11 +907,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         staging_osid: 'op:bosanska_krupa:ivanjska_2',
         available_from: 0,
         min_attack_outcome: 'repulsed',
-        // Calibration stage 1 row 2 (§184.4): the town fell to the Grmec TO with at least one
-        // battalion of the JNA 6th Partisan Brigade (no formation in the model) and a mortar
-        // barrage on 22 Apr 1992 (BB1 printed p.149 / KB p.185; Brdjanin TJ paras 103, 608).
-        // Signed at 1.1 by operations-expert and the historian; a higher value needs a new signature.
-        execution_attack_power_mult: 1.1,
         planning_duration: 2,
         minimum_viable_participants: 1,
         axes: [

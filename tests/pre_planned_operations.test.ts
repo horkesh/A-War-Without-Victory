@@ -1154,7 +1154,6 @@ describe('pre-planned operations', () => {
         assert.equal(operation.available_from, 0);
         assert.equal(operation.minimum_viable_participants, 1);
         assert.equal(operation.planning_duration, 2);
-        assert.equal(operation.execution_attack_power_mult, 1.1);
         assert.equal(operation.staging_osid, 'op:bosanska_krupa:ivanjska_2');
         assert.deepEqual(operation.axes, [
             {
