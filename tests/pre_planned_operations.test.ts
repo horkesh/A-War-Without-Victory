@@ -255,6 +255,7 @@ describe('pre-planned operations', () => {
             'op:trnovo:kijevo_2',
             'op:trnovo:delijas',
             'op:foca:mazlina',
+            'op:foca:donje_zesce',
             'op:pale:podgrab',
         ]);
     });
