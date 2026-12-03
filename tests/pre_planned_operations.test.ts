@@ -192,6 +192,10 @@ describe('pre-planned operations', () => {
         const operation = _ALL_PRE_PLANNED.find((def) => def.name === 'Operation Foca');
         assert.ok(operation);
         assert.equal(operation.prestage_from, 0);
+        // Calibration stage 1 row 7 (§185.1, §184.4): the takeover's power, and kolovarice off both axes
+        // (painted RS at jan1993 is wrong: ARBiH held it until 10 Apr 1994, BB2 printed 460).
+        assert.equal(operation.execution_attack_power_mult, 2);
+        assert.ok(operation.axes.every((axis) => !axis.objectives.includes('op:gorazde:kolovarice')));
         const valleyAxis = operation.axes.find((candidate) => candidate.axis_id === 'foca_valley');
         assert.ok(valleyAxis);
         assert.equal(valleyAxis.staging_osid, 'op:foca:foca_3');
@@ -200,7 +204,6 @@ describe('pre-planned operations', () => {
             'op:foca:patkovina',
             'op:foca:prevrac',
             'op:foca:ustikolina',
-            'op:gorazde:kolovarice',
         ]);
 
         const southernAxis = operation.axes.find((candidate) => candidate.axis_id === 'foca_south');
@@ -3403,7 +3406,6 @@ describe('pre-planned operations', () => {
                         'op:cajnice:batotici',
                         'op:cajnice:miljeno_2',
                         'op:foca:brusna_2',
-                        'op:gorazde:kolovarice',
                     ],
                 },
             ],

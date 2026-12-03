@@ -782,6 +782,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // 1 turn before brigades arrive → zero_eligible_axis. Extending to 6 shifts anti-paralysis
         // to elapsed=6 (t11=w10) when kalinovik_brigade is already at vlaholje. n93 regression.
         planning_duration: 6,
+        // Calibration stage 1 row 7 (§185.1, §184.4): Foča's rural cells fell in the first weeks.
+        // Filipovići and Paunci burned 25-26 Apr 1992 and Ustikolina was attacked about 28 Apr
+        // (Krajišnik TJ paras 633-634; Krnojelac TJ para 25; BB1 printed 139). Operations-expert
+        // GO-WITH-CONDITIONS; the historian signs 2 on the condition that kolovarice leaves both axes.
+        execution_attack_power_mult: 2,
         axes: [
             {
                 axis_id: 'foca_valley',
@@ -796,7 +801,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:foca:patkovina',            // RBiH-held; painted RS — R22 insertion, foca_3-adjacent
                     'op:foca:prevrac',              // RS waypoint; stripped at execution
                     'op:foca:ustikolina',           // census RBiH; painted RS — northern branch from Prevrac
-                    'op:gorazde:kolovarice',         // RBiH-held; painted RS — legitimate enclave approach target
                 ],
                 staging_osid: 'op:foca:foca_3',
             },
@@ -825,7 +829,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:cajnice:batotici',
                     'op:cajnice:miljeno_2',
                     'op:foca:brusna_2',
-                    'op:gorazde:kolovarice',
                 ],
                 staging_osid: 'op:cajnice:cajnice_2',
             },
