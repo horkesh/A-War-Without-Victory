@@ -29,7 +29,42 @@ describe('step record pins', () => {
             expect(['manned', 'brigade', 'quiet', 'field_in', 'op', 'owner_at', 'falls_in', 'west_set', 'verify_line']).toContain(r.kind);
             expect(r.label).toBeTruthy();
             expect(r.source).toBeTruthy();
+            expect(sr.CLASSES).toContain(sr.readClass(r));
         }
+        // Fable 26 appendix B: Kupres by 142, Sanski Most and the T4 count are RECORDED, never a licence.
+        const recorded = pr.filter((r: { class?: string }) => r.class === 'RECORDED').map((r: { kind: string; cell?: string }) => r.cell || r.kind);
+        expect(recorded).toEqual(expect.arrayContaining(['op:kupres:kupres_2', 'op:sanski_most:sanski_most_2', 'west_set']));
+    });
+
+    it('a read is HARD unless it says RECORDED; any other class is an input error', () => {
+        expect(sr.readClass({ kind: 'falls_in' })).toBe('HARD');
+        expect(sr.readClass({ kind: 'falls_in', class: 'HARD' })).toBe('HARD');
+        expect(sr.readClass({ kind: 'falls_in', class: 'RECORDED' })).toBe('RECORDED');
+        expect(() => sr.readClass({ kind: 'falls_in', label: 'x', class: 'recorded' })).toThrow(/class must be HARD or RECORDED/);
+    });
+
+    it('keys C by cell: a red whose cell was red in the baseline is not new (Fable 26 appendix B)', () => {
+        const base = ['t175 op:teslic:vitkovci by arbih_303rd_vitezka_mountain (arbih_3rd_corps) arbih_3rd_corps:Operacija Magla 3:t173 oct95=RS -- SHAPE RED', 'Spreča / north Ozren -- SHAPE RED: no credited capture'];
+        const step = [
+            't161 op:teslic:vitkovci by arbih_303rd_vitezka_mountain (arbih_3rd_corps) arbih_3rd_corps:Operacija Magla 2:t160 oct95=RS -- SHAPE RED',
+            'Spreča / north Ozren -- SHAPE RED: no credited capture',
+            'S5 anchor contract: 30/31 failed: op:teslic:vitkovci -- SHAPE RED',
+            'S5 anchor contract: 29/31 failed: op:teslic:vitkovci, op:doboj:boljanic_2 -- SHAPE RED',
+            'Vozuća (13 Sep 1995) -- SHAPE RED: no credited capture',
+        ];
+        expect(sr.redKeys(step[3])).toEqual(['op:teslic:vitkovci', 'op:doboj:boljanic_2']);
+        expect(sr.redKeys(step[4])).toEqual([step[4]]);
+        const c = sr.newCReds(step, base);
+        expect(c.lines).toEqual([step[3], step[4]]);
+        expect(c.keys).toEqual(['Vozuća (13 Sep 1995) -- SHAPE RED: no credited capture', 'op:doboj:boljanic_2']);
+        expect(sr.newCReds(base, base)).toEqual({ lines: [], keys: [] });
+    });
+
+    it('prints the library strict-health cell: PASS/FAIL, the idle count and the failing checks', () => {
+        const pass = sr.parseHealth('  [PASS] idle_execution_ops 43 <= 46 (stationary 28, masked 15)\n[engine_health_gate] PASS\n\nexit 0\n');
+        const fail = sr.parseHealth('  [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18)\n  [FAIL] kw_ratio           4.5 in [3.221, 4.358]\n[engine_health_gate] FAIL\n\nexit 1\n');
+        expect(sr.healthCell(pass)).toBe('PASS idle 43');
+        expect(sr.healthCell(fail)).toBe('FAIL idle 48 (idle_execution_ops, kw_ratio)');
     });
 });
 
@@ -120,6 +155,58 @@ describe('step record reads on synthetic runs', () => {
         expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [88, 106] }, S, {}).pass).toBe(true);
         expect(sr.evalRead({ kind: 'field_in', field: 'political.rbih_hrhb_state.washington_turn', window: [92, 106] }, S, {}).pass).toBe(false);
         expect(sr.evalRead({ kind: 'field_in', field: 'political.nothing.here', window: [0, 999] }, S, {}).evidence).toMatch(/unset/);
+    });
+
+    it('builds a record: RECORDED reads never licence, strict health is HARD on every run, C is keyed by cell', () => {
+        const base = mk('rec_base', { events: [capture], bdeCell: 'op:lopare:priboj_2', opRoster: ['rs_1st_majevica'] });
+        const step = mk('rec_step', { events: [], bdeCell: CELL, opRoster: ['rs_1st_majevica'] });
+        const root = join(dir, 'rec_root');
+        mkdirSync(join(root, 'data/derived/operational'), { recursive: true });
+        mkdirSync(join(root, 'data/source/calibration'), { recursive: true });
+        writeFileSync(join(root, 'data/derived/operational/operational_contact_graph.json'), JSON.stringify({ edges: [{ a: CELL, b: OTHER }] }));
+        writeFileSync(join(root, 'data/source/calibration/painted_control_oct1995.json'), JSON.stringify({ by_settlement_id: {} }));
+        const side = join(dir, 'rec_side');
+        mkdirSync(join(side, '_base'), { recursive: true });
+        const healthPass = '  [PASS] idle_execution_ops 43 <= 46 (stationary 28, masked 15)\n[engine_health_gate] PASS\n\nexit 0\n';
+        const healthFail = '  [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18)\n[engine_health_gate] FAIL\n\nexit 1\n';
+        const verifyStep = ['  jan1993   688 / 712', '    t161 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', '    t170 op:teslic:novi_2 by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', 'RESULT: guard intact.', ''].join('\n');
+        const verifyBase = ['  jan1993   688 / 712', '    t175 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', 'RESULT: guard intact.', ''].join('\n');
+        for (const n of sr.RUNS) {
+            writeFileSync(join(side, `${n}.verify.txt`), `${verifyStep}\nexit 0\n`);
+            writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
+            writeFileSync(join(side, `${n}.health.txt`), n === 'k_bfsd_hist' ? healthFail : healthPass);
+            writeFileSync(join(side, '_base', `${n}.verify.txt`), `${verifyBase}\nexit 0\n`);
+        }
+        const fall = { kind: 'falls_in', cell: CELL, to: 'RBiH', window: [10, 20], source: 'test' };
+        const protectedReads = [
+            { ...fall, label: 'hard fall', class: 'HARD', runs: ['hist'] },
+            { ...fall, label: 'recorded fall', class: 'RECORDED', runs: ['hist', 'emer'] },
+            { ...fall, label: 'default fall', runs: ['emer'] },
+        ];
+        const reg = { row: 't', title: 'synthetic', diff: '-', w_star: 1, front: 'lopare', target: [{ ...fall, label: 'recorded target', class: 'RECORDED' }] };
+        const all = Object.fromEntries(sr.RUNS.map((n: string) => [n, step]));
+        const bases = Object.fromEntries(sr.RUNS.map((n: string) => [n, base]));
+        const rec = sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads, root });
+
+        // 1. RECORDED: printed, marked, never a licence (neither REVERT nor LAND-ROW-OPEN).
+        expect(rec.licences.some((l: string) => /recorded/.test(l))).toBe(false);
+        expect(rec.openNotes).toEqual([]);
+        expect(rec.recorded.filter((l: string) => /recorded fall/.test(l)).length).toBe(2);
+        expect(rec.recorded.filter((l: string) => /recorded target/.test(l)).length).toBe(4);
+        expect(rec.text).toMatch(/\| recorded fall \| RECORDED \| test \| FAIL \(RECORDED\) /);
+        expect(rec.text).toMatch(/- RECORDED, never a licence \(Fable 26 §2\.1\): protected read fails on hist: recorded fall/);
+        // 2. HARD (explicit or by default) still licences a flip on the pair.
+        expect(rec.licences).toContain('REVERT: protected read flips on hist: hard fall (§2.6)');
+        expect(rec.licences).toContain('REVERT: protected read flips on emer: default fall (§2.6)');
+        // 3. C by cell: Vitkovci was red in the baseline at another week, so only novi_2 is new.
+        expect(rec.licences.filter((l: string) => /new C red/.test(l))).toEqual(['REVERT: a new C red on hist: op:teslic:novi_2 (§2.6, §5)', 'REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
+        // 4. Strict health on every run: an arm's fail is a HARD licence.
+        expect(rec.licences.filter((l: string) => /strict health/.test(l))).toEqual(['REVERT: strict health fails on k_bfsd_hist: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§186.1: a merge guard, HARD on every run)']);
+        // 5. The library column.
+        expect(rec.text).toMatch(/\| k_bfsd_hist \| 688 \| undefined \| undefined \| undefined \| FAIL idle 48 \(idle_execution_ops\) \| 48 \|/);
+        expect(rec.text).toMatch(/\| hist \| 688 \| undefined \| undefined \| undefined \| PASS idle 43 \| 43 \|/);
+        expect(rec.verdict).toBe('REVERT');
+        expect(() => sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads: [{ ...fall, label: 'bad', class: 'SOFT' }], root })).toThrow(/class must be HARD or RECORDED/);
     });
 
     it('counts non-repeat battles as §110 does: probes on a cell one corps probes 5+ times are dropped', () => {
