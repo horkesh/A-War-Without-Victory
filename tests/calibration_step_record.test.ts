@@ -99,14 +99,15 @@ describe('step record reads on synthetic runs', () => {
     afterAll(() => rmSync(dir, { recursive: true, force: true }));
     const CELL = 'op:lopare:lopare_selo_2';
     const OTHER = 'op:tuzla:x_2';
-    const mk = (name: string, opts: { events: unknown[]; bdeCell: string; opRoster: string[] }) => {
+    const mk = (name: string, opts: { events: unknown[]; bdeCell: string; opRoster: string[]; battles?: number }) => {
         const d = join(dir, name);
         rmSync(d, { recursive: true, force: true });
         mkdirSync(d);
         const fin = { political: { control_events: opts.events, initial_political_controllers: { [CELL]: 'RS', [OTHER]: 'RBiH' } } };
         writeFileSync(join(d, 'final_save.json'), JSON.stringify(fin));
         writeFileSync(join(d, 'run_summary.json'), JSON.stringify({ final_state_hash: name }));
-        writeFileSync(join(d, 'weekly_report.jsonl'), `${JSON.stringify({ battles: [] })}\n`);
+        const battles = Array.from({ length: opts.battles ?? 0 }, (_, i) => ({ battle_id: `${1 + (i % 20)}:b${i}`, operation_name: 'Op', operation_id: 'vrs_east_bosnian:Op', target_osid: `c${i}` }));
+        writeFileSync(join(d, 'weekly_report.jsonl'), `${JSON.stringify({ battles })}\n`);
         const rows = [];
         for (let t = 1; t <= 20; t++) rows.push(JSON.stringify({ brigade_id: 'rs_3rd_majevica_infantry', faction: 'RS', status: 'active', turn: t, location_osid: t < 13 ? CELL : opts.bdeCell, personnel: 800 }));
         writeFileSync(join(d, 'brigade_temporal_log.jsonl'), `${rows.join('\n')}\n`);
@@ -188,9 +189,9 @@ describe('step record reads on synthetic runs', () => {
         const bases = Object.fromEntries(sr.RUNS.map((n: string) => [n, base]));
         const rec = sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads, root });
 
-        // 1. RECORDED: printed, marked, never a licence (neither REVERT nor LAND-ROW-OPEN).
+        // 1. RECORDED: printed, marked, never a licence.
         expect(rec.licences.some((l: string) => /recorded/.test(l))).toBe(false);
-        expect(rec.openNotes).toEqual([]);
+        expect(rec.openNotes).toBeUndefined();
         expect(rec.recorded.filter((l: string) => /recorded fall/.test(l)).length).toBe(2);
         expect(rec.recorded.filter((l: string) => /recorded target/.test(l)).length).toBe(4);
         expect(rec.text).toMatch(/\| recorded fall \| RECORDED \| test \| FAIL \(RECORDED\) /);
@@ -200,9 +201,9 @@ describe('step record reads on synthetic runs', () => {
         expect(rec.licences).toContain('REVERT: protected read flips on emer: default fall (§2.6)');
         // 3. C by cell: Vitkovci was red in the baseline at another week, so only novi_2 is new.
         expect(rec.licences.filter((l: string) => /new C red/.test(l))).toEqual(['REVERT: a new C red on hist: op:teslic:novi_2 (§2.6, §5)', 'REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
-        // 4. Strict health (§187.1): HARD on the pair, so emer's fail licences; RECORDED on the arms, so k_bfsd's does not.
-        expect(rec.licences.filter((l: string) => /strict health/.test(l))).toEqual(['REVERT: strict health fails on emer: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§187.1: a merge guard, HARD on the pair)']);
-        expect(rec.recorded.filter((l: string) => /strict health/.test(l))).toEqual(['strict health fails on k_bfsd_hist: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§187.1: RECORDED on the arms)']);
+        // 4. Strict health (§187.1, §188.1): HARD on the pair, so emer's fail licences; RECORDED on the arms, so k_bfsd's does not.
+        expect(rec.licences.filter((l: string) => /strict health/.test(l))).toEqual(['REVERT: strict health fails on emer: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§188.1: a merge guard, HARD on the pair)']);
+        expect(rec.recorded.filter((l: string) => /strict health/.test(l))).toEqual(['strict health fails on k_bfsd_hist: exit 1 [FAIL] idle_execution_ops 48 <= 46 (stationary 30, masked 18) (§188.1: RECORDED on the arms)']);
         expect(rec.text).toMatch(/- k_bfsd_hist RECORDED RED  engine_health_gate --strict/);
         // 5. The library column: the arm's cell is marked RECORDED, the pair's is not.
         expect(rec.text).toMatch(/\| k_bfsd_hist \| 688 \| undefined \| undefined \| undefined \| FAIL idle 48 \(idle_execution_ops\) RECORDED \| 48 \|/);
@@ -210,6 +211,72 @@ describe('step record reads on synthetic runs', () => {
         expect(rec.text).toMatch(/\| hist \| 688 \| undefined \| undefined \| undefined \| PASS idle 43 \| 43 \|/);
         expect(rec.verdict).toBe('REVERT');
         expect(() => sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads: [{ ...fall, label: 'bad', class: 'SOFT' }], root })).toThrow(/class must be HARD or RECORDED/);
+    });
+
+    it('§188.4: a SHAPE red already red elsewhere is RECORDED; the B floors get their own line; on the arms only the target gates', () => {
+        const base = mk('g_base', { events: [capture], bdeCell: 'op:lopare:priboj_2', opRoster: ['rs_1st_majevica'], battles: 400 });
+        const step = mk('g_step', { events: [], bdeCell: CELL, opRoster: ['rs_1st_majevica'], battles: 400 });
+        // The k_bfsd arm gains an L1-L3 event over its baseline (a guard-ledger worsening).
+        const back = { turn: 150, settlement_id: CELL, from: 'RBiH', to: 'RS' };
+        const armStep = mk('g_arm', { events: [capture, back], bdeCell: CELL, opRoster: ['rs_1st_majevica'], battles: 400 });
+        const root = join(dir, 'g_root');
+        mkdirSync(join(root, 'data/derived/operational'), { recursive: true });
+        mkdirSync(join(root, 'data/source/calibration'), { recursive: true });
+        writeFileSync(join(root, 'data/derived/operational/operational_contact_graph.json'), JSON.stringify({ edges: [{ a: CELL, b: OTHER }] }));
+        writeFileSync(join(root, 'data/source/calibration/painted_control_oct1995.json'), JSON.stringify({ by_settlement_id: {} }));
+        const side = join(dir, 'g_side');
+        mkdirSync(join(side, '_base'), { recursive: true });
+        const scores = (apr95: number) => ['  jan1993   689 / 712', '  apr1994   685 / 712', `  apr1995   ${apr95} / 712`, '  oct1995   650 / 712'];
+        const pass = '  [PASS] idle_execution_ops 43 <= 46 (stationary 28, masked 15)\n[engine_health_gate] PASS\n\nexit 0\n';
+        const vit = '    t176 op:teslic:vitkovci by arbih_327th (arbih_3rd_corps)  oct95=RS -- SHAPE RED';
+        const nov = '    t170 op:teslic:novi_2 by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED';
+        const green = ['  G1 eastern', '    all ** PASS **', '  G2 ownership', '    all ** PASS **', '  G4 western', '    all ** PASS **', 'EASTERN CAPTURE PROVENANCE', '    ** CLEAN **'];
+        const stepVerify = (apr95: number, extra: string[]) => [...scores(apr95), ...green, ...extra, 'RESULT: guard intact.', ''].join('\n');
+        const own: Record<string, string> = { hist: stepVerify(680, []), emer: stepVerify(683, [vit, nov]), k_rate_emer: stepVerify(682, []), k_bfsd_hist: stepVerify(672, []) };
+        for (const n of sr.RUNS) {
+            writeFileSync(join(side, `${n}.verify.txt`), `${own[n]}\nexit 0\n`);
+            writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
+            writeFileSync(join(side, `${n}.health.txt`), pass);
+            writeFileSync(join(side, '_base', `${n}.verify.txt`), `${stepVerify(680, [])}\nexit 0\n`);
+        }
+        // The library: Vitkovci red at t175 on another run; novi_2 red only on a copy of this step's own emer output.
+        const lib = join(dir, 'g_lib');
+        mkdirSync(join(lib, 'a'), { recursive: true });
+        writeFileSync(join(lib, 'a', 'frozen_hist.verify.txt'), `${stepVerify(677, ['    t175 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  oct95=RS -- SHAPE RED'])}\nexit 0\n`);
+        writeFileSync(join(lib, 'a', 'copy_of_step_emer.verify.txt'), `${own.emer}\nexit 0\n`);
+        const library = sr.readLibrary([lib]);
+        expect(library.map((f: { file: string }) => f.file.split(/[\\/]/).pop())).toEqual(['copy_of_step_emer.verify.txt', 'frozen_hist.verify.txt']);
+        expect(sr.shapeKeys([vit, nov, 'Spreča -- SHAPE RED: no credited capture'])).toEqual(['op:teslic:vitkovci', 'op:teslic:novi_2']);
+
+        const tgt = { kind: 'manned', cell: CELL, faction: 'RS', min_weeks: 15, window: [1, 20], label: 'target manned', source: 'test' };
+        const reg = { row: 'g', title: 'synthetic §188', diff: '-', w_star: 1, front: 'lopare', target: [tgt] };
+        const steps = { hist: step, emer: step, k_rate_emer: step, k_bfsd_hist: armStep };
+        const bases = Object.fromEntries(sr.RUNS.map((n: string) => [n, base]));
+        const rec = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library });
+
+        // (a) Vitkovci is RECORDED (red at t175 in the library); novi_2 is new: its only other red is the step's own copy.
+        expect(rec.text).toMatch(/- emer C RECORDED a SHAPE red already red at another week: .*op:teslic:vitkovci also SHAPE red on 1 other run\(s\): .*frozen_hist\.verify\.txt/);
+        expect(rec.recorded).toContain('SHAPE red on emer already red at another week: op:teslic:vitkovci (Fable 26 §2.1; §188.4)');
+        expect(rec.licences.filter((l: string) => /new C red/.test(l))).toEqual(['REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
+        expect(rec.text).toMatch(/- library: 2 verify file\(s\) read for SHAPE reds/);
+        // (b) The B floors print on every run; the arm's apr1995 672 < 674 is RECORDED, never a licence.
+        expect(rec.text).toMatch(/- hist B HARD PASS floors: jan1993 689 >= 685, apr1994 685 >= 677, apr1995 680 >= 674, oct1995 650 >= 623/);
+        expect(rec.text).toMatch(/- k_bfsd_hist B RECORDED RED  floors: .*apr1995 672 < 674/);
+        expect(rec.recorded).toContain('B floor under on k_bfsd_hist: apr1995 raw 672 < B 674 (§188.1: RECORDED on the arms)');
+        expect(rec.licences.some((l: string) => /B 674/.test(l))).toBe(false);
+        // (c) The arm's guard-ledger worsening is RECORDED; the arm's target still gates.
+        expect(rec.recorded).toContain('1 arm(s) gain guard events over their baselines (§188.1: RECORDED on the arms)');
+        expect(rec.licences.some((l: string) => /arms gain/.test(l))).toBe(false);
+        expect(rec.licences).toEqual(['REVERT: a new C red on emer: op:teslic:novi_2 (§2.6, §5)']);
+
+        // Without novi_2 the step LANDS; a target that fails on an arm alone REVERTS it.
+        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit])}\nexit 0\n`);
+        const clean = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
+        expect(clean.verdict).toBe('LAND');
+        const armTarget = { ...tgt, label: 'arm-only target', min_weeks: 20 };
+        const failArm = sr.buildRecord({ reg: { ...reg, target: [armTarget] }, step: { ...steps, k_rate_emer: base }, sideDir: side, base: bases, protectedReads: [], root, library: [] });
+        expect(failArm.licences.filter((l: string) => /target read fails/.test(l))).toEqual(['REVERT: the target read fails on k_rate_emer (§2.6; §188.1: the target gates all four)']);
+        expect(failArm.verdict).toBe('REVERT');
     });
 
     it('counts non-repeat battles as §110 does: probes on a cell one corps probes 5+ times are dropped', () => {
