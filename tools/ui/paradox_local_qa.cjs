@@ -2274,6 +2274,54 @@ function archiveTurnAutosaveSnapshot(sourcePath, evidenceRoot, faction, turn, re
   return record;
 }
 
+// A turn that fires a player decision pauses before combat (owner decision 2026-11-05): the
+// renderer then shows the paused working turn while the canonical autosave stays on the
+// pre-turn state until the pause resolves. The provisional snapshot of that turn is therefore
+// deferred until the autosave reaches it, and must exist before the turn is settled.
+function createProvisionalTurnArchiver(readAutosaveTurn, archive) {
+  let pendingTurn = null;
+  const flush = () => {
+    if (pendingTurn === null) return null;
+    const observed = readAutosaveTurn();
+    if (Number.isSafeInteger(observed) && observed > pendingTurn) {
+      throw new Error(`Turn autosave snapshot turn mismatch: expected ${pendingTurn}, observed ${observed} (provisional snapshot skipped)`);
+    }
+    if (observed !== pendingTurn) return null;
+    const record = archive(pendingTurn);
+    pendingTurn = null;
+    return record;
+  };
+  return {
+    request(turn) {
+      if (pendingTurn !== null && pendingTurn !== turn) {
+        flush();
+        if (pendingTurn !== null) {
+          throw new Error(`Provisional turn ${pendingTurn} autosave was never written before turn ${turn} began`);
+        }
+      }
+      pendingTurn = turn;
+      return flush();
+    },
+    flush,
+    requireArchived(turn) {
+      flush();
+      if (pendingTurn !== null && pendingTurn <= turn) {
+        throw new Error(`Turn autosave snapshot turn mismatch: expected ${pendingTurn}, observed ${readAutosaveTurn() ?? 'unavailable'} (provisional snapshot still pending at settlement)`);
+      }
+    },
+    pendingTurn: () => pendingTurn,
+  };
+}
+
+function readAutosaveMetaTurn(autosavePath) {
+  try {
+    const turn = JSON.parse(fs.readFileSync(autosavePath, 'utf8'))?.meta?.turn;
+    return Number.isSafeInteger(turn) ? turn : null;
+  } catch (_error) {
+    return null;
+  }
+}
+
 function validateSettledTurnArchiveReadiness(
   beforeState,
   afterState,
@@ -6639,16 +6687,30 @@ async function playTurns(page, frame, faction, events, targetTurn) {
   const guardLimit = Math.max(120, targetTurn * 8 + 60);
   const checkpointTurns = selectCheckpointTurns(checkpointTurnsArg, targetTurn, skipCheckpointTour);
   const checkpointTour = lightCheckpointTour ? lightTurnCheckpointTour : turnCheckpointTour;
-  const archiveProvisionalTurn = (turn) => archiveTurnAutosaveSnapshot(
-    canonicalAutosavePath,
-    evidenceDir,
-    faction,
-    turn,
-    provisionalTurnAutosaveEvidenceByTurn,
-    'provisional',
+  const provisionalTurnArchiver = createProvisionalTurnArchiver(
+    () => readAutosaveMetaTurn(canonicalAutosavePath),
+    (turn) => archiveTurnAutosaveSnapshot(
+      canonicalAutosavePath,
+      evidenceDir,
+      faction,
+      turn,
+      provisionalTurnAutosaveEvidenceByTurn,
+      'provisional',
+    ),
   );
+  const archiveProvisionalTurn = (turn) => {
+    const record = provisionalTurnArchiver.request(turn);
+    if (!record) turnEvents.push({ guard, step: 'provisional-turn-archive-deferred', turn, autosaveTurn: readAutosaveMetaTurn(canonicalAutosavePath) });
+  };
+  const flushProvisionalTurn = () => {
+    if (!archiveTurnAutosaves) return;
+    const pending = provisionalTurnArchiver.pendingTurn();
+    const record = provisionalTurnArchiver.flush();
+    if (record) turnEvents.push({ guard, step: 'provisional-turn-archive-flushed', turn: pending, record });
+  };
   const archiveSettledTurn = async (turn) => {
     if (!archiveTurnAutosaves || turn < 1 || turnAutosaveEvidenceByTurn.has(turn)) return null;
+    provisionalTurnArchiver.requireArchived(turn);
     const beforeState = await readState(frame);
     const beforeModalInventory = await readOwnedModalInventory(frame);
     const beforeAutosaveIdentity = filePersistenceFingerprint(canonicalAutosavePath);
@@ -6699,6 +6761,7 @@ async function playTurns(page, frame, faction, events, targetTurn) {
   };
   while (lastTurn < targetTurn && guard < guardLimit) {
     guard += 1;
+    flushProvisionalTurn();
     const before = await readState(frame).catch(() => null);
     const surfaceBefore = await bodyText(frame);
     const unresolvedStateBlocker = Object.values(before?.blockerInventory ?? {})
@@ -6733,6 +6796,8 @@ async function playTurns(page, frame, faction, events, targetTurn) {
       turnEvents.push({ guard, step: 'handled', action: handled.action, before, after: afterHandle });
       if (archiveTurnAutosaves && afterHandle?.turn > (before?.turn ?? -1)) {
         archiveProvisionalTurn(afterHandle.turn);
+      } else {
+        flushProvisionalTurn();
       }
       lastTurn = afterHandle?.turn ?? lastTurn;
       continue;
