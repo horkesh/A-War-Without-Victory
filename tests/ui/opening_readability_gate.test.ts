@@ -59,6 +59,22 @@ describe('retained Electron shakedown readability gates', () => {
     }
   });
 
+  it('keeps the R8 sweep\'s menu, record, error and palette text at 12 CSS px or larger', () => {
+    // R8 dry run 2 failed the harness gate on the locale note at 11.2 px; the sweep raised these.
+    const css = readFileSync(resolve(repoRoot, 'src/ui/map/styles/globals.css'), 'utf8');
+    const sweptSelectors = [
+      '.main-menu-opening__locale-note',
+      '.record-list__meta',
+      '.command-error',
+      '.command-palette__status',
+      '.command-palette li small',
+    ];
+
+    for (const selector of sweptSelectors) {
+      expect(declaredRemSize(css, selector), selector).toBeGreaterThanOrEqual(0.75);
+    }
+  });
+
   it('uses an AA critical-pressure color on the darkest Army HQ card surface', () => {
     const presentation = getPlayerSafeThreatPresentation(2.1);
 
