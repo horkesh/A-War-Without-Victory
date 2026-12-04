@@ -98,6 +98,7 @@ test('electron-builder config matches the packaged runtime resource contract', a
             'src/desktop/strategic_posture_review_contract.cjs',
             'src/desktop/ipc_mutex.cjs',
             'src/desktop/ipc_mutation_policy.cjs',
+            'src/desktop/ai_commander_config_guard.cjs',
         ],
         'packaged desktop should ship the Electron entrypoints and any local main-process CJS helpers that electron-main.cjs requires, directly or transitively, from app.asar',
     );

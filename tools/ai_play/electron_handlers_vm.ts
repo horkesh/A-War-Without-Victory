@@ -21,6 +21,10 @@ const require = createRequire(import.meta.url);
 const { computeCorpsCommandStrain } = require('../../src/desktop/command_strain.cjs') as {
     computeCorpsCommandStrain: (state: unknown, corpsId: string, turn: number) => { totalStrain: number; isCompromised: boolean };
 };
+// setCurrentStateSnapshots calls the BC10 guard (§204.3) on every state it stores.
+const { guardAiCommanderConfig } = require('../../src/desktop/ai_commander_config_guard.cjs') as {
+    guardAiCommanderConfig: (state: unknown) => boolean;
+};
 
 export type Handler = (event: object, payload: unknown) => Promise<Record<string, unknown>>;
 
@@ -70,6 +74,7 @@ export function loadElectronHandlers(state: GameState, channels: readonly string
         sendReplayManifestToRenderer: () => undefined,
         liveReplayManifestFrames: [] as unknown[],
         computeCorpsCommandStrain,
+        guardAiCommanderConfig,
     };
     runInNewContext(`${canonical}\n${parts.join('\n')}`, context);
     return {

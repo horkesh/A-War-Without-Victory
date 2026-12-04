@@ -605,7 +605,8 @@ gates:
   - id: R8-OPTIONAL-AI-OWNERSHIP
     lane: R8
     title: BC10 optional AI command ownership and recorded replay
-    status: open
+    status: closed
+    closed: 2026-12-04
     kind: acceptance
     opened: 2026-09-07
     blocks: [R8, R9]
@@ -613,16 +614,26 @@ gates:
       Phase 0 review, one canonical command emitter, stable recorded-input replay with
       zero API calls, fallback and player-authorization checks, and the owning plan's
       required runtime and deterministic campaign evidence.
-    evidence_path: null
+    evidence_path: tests/desktop_ai_commander_config_guard.test.ts
     source: docs/plans/2026-09-07-r8-runtime-input-ai-integrity-plan.md
     notes: >
-      BC09 Phase 1 is integrated and reviewed; BC10 Phase 2 is still planned.
+      2026-12-04 (orchestrator ruling §204.3): PARKED for a post-1.0 add-on: unreachable
+      in 1.0; latent path guarded. No control opens AiSettingsPanel or AiAdvisorPanel, so
+      1.0 already ships without the paid modes. The one latent path was a save or IPC
+      call carrying a non-cadet ai_commander_config or an API key; the desktop now resets
+      any such config to cadet and drops the key on every state it loads and on the
+      set-ai-commander-config IPC (src/desktop/ai_commander_config_guard.cjs), and the get
+      never returns a key. Nothing is deleted: the panels, the AI modules and the SDK stay
+      for the add-on, like the parked operation planner. The narrative_queue enqueue is
+      unchanged and the guard leaves a state with no config byte-identical, so the 188-week
+      pins do not move. The evidence_required above is the add-on's bar, not 1.0's.
+      Earlier: BC09 Phase 1 is integrated and reviewed; BC10 Phase 2 is still planned.
       This reconciliation does not activate a repair or a paid API campaign.
 
   - id: R8-PACKAGE-SHAKEDOWN
     lane: R8
     title: Readability, runtime, Save/load and package-directory acceptance
-    status: blocked
+    status: open
     kind: acceptance
     opened: 2026-09-10
     blocks: [R8, R9]
@@ -633,6 +644,29 @@ gates:
     evidence_path: null
     source: docs/plans/2026-07-31-full-campaign-electron-validation-plan.md
     notes: >
+      2026-12-04 (R8 intake, orchestrator ruling §204): the findings below are settled
+      and none blocks R8. (1a) The retained ambient aborts are net::ERR_ABORTED on
+      detached Audio media GETs; tools/ui/paradox_local_qa.cjs now classifies them
+      (installAmbientLifecycleObserver, attributeAmbientLifecycleAborts, buffered-loop
+      proof), RS-08 classified all 16 of its raw aborts, and the nine old records stay
+      unclassified on purpose (no retroactive relabel). The strict runtime and audio
+      check carries into every R8 run. (1b) The Ajnie turn-16 sector seal failure was
+      caused by 1c; RBiH-16 on package r8-shakedown-20261112p, after the fix, had 0
+      unexpected stderr, and the 188-turn campaigns re-check it by grepping UNRESOLVED
+      in main stderr. (1c) The operation-release ownership gap is fixed and live
+      (32057d766: classifyReleasedOperationParticipants runs before distribution; test
+      tests/operation_completion_stranded_handoff.test.ts); the "no adoption" wording
+      below is stale. (1d) The turn-0 initial tour failure at the 161st (Olovo)
+      formation counter was a harness race, fixed in d71bf4e79 (two settled reads before
+      one click, plus a failure sidecar); the same-day opening passed 11/11 counters.
+      (1e) The replay-equivalence finding refers to an engine that no longer exists; it
+      is replaced by the same-input determinism repeat (R8 run 4).
+      Exit criterion 1 (three 24-turn shakedowns on one package) was met on 2026-11-12/13
+      (RS-08, HRHB-04, RBiH-16 PASS), but that was before the engine freeze and does not
+      qualify. The gate stays open until R8 runs 1-4 pass on one fresh unpacked package
+      built from the frozen tree: RBiH, RS and HRHB 24-turn shakedowns (HRHB at autonomy
+      1 as the post-freeze PK1 check) and a same-input RBiH repeat compared byte for byte.
+      Older notes, kept as history:
       Retain September RBiH 24/577 evidence and the October 24/569-event failed run.
       Source 2d1872e15 and immutable clip2 package verify font/contrast/directive wrap;
       native zero-turn Save/load passes all three factions with exact canonical bytes.

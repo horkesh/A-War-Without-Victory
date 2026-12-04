@@ -13,6 +13,7 @@
  * executed in a vm context, replacing only the process and IO boundaries.
  */
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 import * as desktopSim from '../src/desktop/desktop_sim.js';
@@ -26,6 +27,11 @@ import {
 import { initializeStrategicDimensions } from '../src/sim/events/strategic_dimensions.js';
 
 type Handler = (event: object, payload: unknown) => Promise<Record<string, unknown>>;
+
+// setCurrentStateSnapshots calls the BC10 guard (§204.3) on every state it stores.
+const { guardAiCommanderConfig } = createRequire(import.meta.url)('../src/desktop/ai_commander_config_guard.cjs') as {
+    guardAiCommanderConfig: (state: unknown) => boolean;
+};
 
 const FACTIONS = ['RBiH', 'RS', 'HRHB'] as const;
 const FULL_CASUALTIES = 2000;
@@ -123,6 +129,7 @@ function loadHandlers(state: GameState) {
         sendGameStateToRenderer,
         sendReplayManifestToRenderer,
         liveReplayManifestFrames: [{ ...LIVE_FRAME }] as unknown[],
+        guardAiCommanderConfig,
     };
     runInNewContext(`${canonical}\n${peace}\n${dayton}`, context);
     return {
