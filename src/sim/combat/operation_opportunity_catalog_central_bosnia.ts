@@ -215,9 +215,12 @@ const KUPRES_CINCAR_STAGING_ANCHORS: readonly string[] = [
 const KUPRES_CINCAR_OBJECTIVES: readonly string[] = [
     'op:kupres:bucovaca',
     'op:kupres:donji_malovan',
-    'op:kupres:goravci',
     'op:kupres:kupres_2',
     'op:kupres:novo_selo_2',
+    // Calibration stage 2 (W1): goravci last. ARBiH's 7th Corps contests it from
+    // 20 Oct 1994 (BB2 Annex 58); after Washington an ally-taken current objective
+    // ends the operation as political_blocked before Kupres falls (S0.7 read).
+    'op:kupres:goravci',
 ];
 
 const KUPRES_CINCAR_GLAMOC_SHOULDER_OBJECTIVES: readonly string[] = [
