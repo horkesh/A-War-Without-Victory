@@ -359,7 +359,8 @@
       "src/desktop/army_clash_ipc.cjs",
       "src/desktop/strategic_posture_review_contract.cjs",
       "src/desktop/ipc_mutex.cjs",
-      "src/desktop/ipc_mutation_policy.cjs"
+      "src/desktop/ipc_mutation_policy.cjs",
+      "src/desktop/ai_commander_config_guard.cjs"
     ],
     "extraResources": [
       {

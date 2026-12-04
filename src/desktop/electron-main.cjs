@@ -40,6 +40,7 @@ const { recordArmyClashAnswer } = require('./army_clash_ipc.cjs');
 const { stageOpDirective } = require('./op_directive_staging.cjs');
 const { stageCoReplacement } = require('./co_replacement.cjs');
 const { createSerialMutex } = require('./ipc_mutex.cjs');
+const { guardAiCommanderConfig, cadetConfigFor, publicAiCommanderConfig } = require('./ai_commander_config_guard.cjs');
 const {
   createPauseAwareMutex,
   createPausedTurnController,
@@ -475,6 +476,10 @@ function readCanonicalCurrentState(sim) {
 }
 
 function setCurrentStateSnapshots(sim, state) {
+  // BC10 guard (§204.3): every state that enters the desktop runtime (save load, scenario
+  // load, Resume, new campaign, turn advance) runs cadet only and carries no API key.
+  // A state with no ai_commander_config is untouched, so its bytes do not change.
+  guardAiCommanderConfig(state);
   const runtimeStateJson = sim.serializeRuntimeState(state);
   const canonicalSaveJson = sim.serializeState(state);
   currentGameStateJson = runtimeStateJson;
@@ -3978,17 +3983,15 @@ app.whenReady().then(() => {
   // --- AI Commander IPC handlers ---
   ipcMain.handle('set-ai-commander-config', async (_event, payload) => {
     if (!currentGameStateJson) return { ok: false, error: 'No game loaded' };
-    const { mode, anthropic_api_key } = payload || {};
+    const { mode } = payload || {};
     if (typeof mode !== 'string') return { ok: false, error: 'Invalid payload: mode required' };
     try {
       const sim = getDesktopSim();
       const state = sim.deserializeState(currentGameStateJson);
       if (!state.meta) state.meta = {};
-      state.meta.ai_commander_config = {
-        mode,
-        ...(typeof anthropic_api_key === 'string' ? { anthropic_api_key } : {}),
-        session_cost_estimate: state.meta.ai_commander_config?.session_cost_estimate ?? 0,
-      };
+      // BC10 guard (§204.3): paid AI command ownership is parked for a post-1.0 add-on.
+      // Whatever mode the payload asks for, the stored config is cadet and holds no key.
+      state.meta.ai_commander_config = cadetConfigFor(state.meta.ai_commander_config);
       writeCanonicalCurrentState(sim, state, _event.sender);
       return { ok: true };
     } catch (e) {
@@ -4001,7 +4004,7 @@ app.whenReady().then(() => {
     try {
       const sim = getDesktopSim();
       const state = sim.deserializeState(currentGameStateJson);
-      return state.meta?.ai_commander_config ?? { mode: 'cadet', session_cost_estimate: 0 };
+      return publicAiCommanderConfig(state.meta?.ai_commander_config);
     } catch (e) {
       return { mode: 'cadet', session_cost_estimate: 0 };
     }

@@ -27,6 +27,8 @@ import * as desktopSim from '../../src/desktop/desktop_sim.js';
 import { warCostLine } from '../../src/sim/negotiation/delegation_folder.js';
 
 const { projectPlayerVisibleStateJson } = createRequire(import.meta.url)('../../src/desktop/player_visible_state.cjs');
+// setCurrentStateSnapshots calls the BC10 guard (§204.3) on every state it stores.
+const { guardAiCommanderConfig } = createRequire(import.meta.url)('../../src/desktop/ai_commander_config_guard.cjs');
 
 const PENDING: PendingDaytonPacket = {
     territorial_packages: [
@@ -125,6 +127,7 @@ function loadDaytonHandlers(state = makeState(), useCanonicalSerialization = fal
         // Module-level live replay ledger that writeCanonicalCurrentState reads when a war ends.
         liveReplayManifestFrames: [] as unknown[],
         sendReplayManifestToRenderer: vi.fn(),
+        guardAiCommanderConfig,
     };
     runInNewContext(`${canonical}\n${dayton}`, context);
     return { invoke: (channel: DaytonChannel, payload: unknown) => handlers.get(channel)!({}, payload), sim, context };
