@@ -3785,6 +3785,8 @@ describe('Operation Uragan 95 model', () => {
     const corps = 'arbih_2nd_corps';
     const staging = 'op:banovici:seona';
     const objective = 'op:zavidovici:vozuca_2';
+    // Calibration stage 2 row 15: Briješnica follows Vozuća on the 2nd Corps axis.
+    const objectives = [objective, 'op:lukavac:brijesnica_donja_2'];
     const roster = [
         'arbih_9th_muslim_liberation',
         'arbih_211th_liberation',
@@ -3804,7 +3806,7 @@ describe('Operation Uragan 95 model', () => {
         assert.equal(def!.staging_osid, staging);
         assert.equal(def!.axes.length, 1);
         assert.equal(def!.axes[0]!.staging_osid, staging);
-        assert.deepEqual(def!.axes[0]!.objectives, [objective]);
+        assert.deepEqual(def!.axes[0]!.objectives, objectives);
         assert.deepEqual(def!.axes[0]!.brigades, roster);
         assert.equal(def!.sync_operation_name, undefined);
         assert.equal((def as any).force_launch, undefined);
@@ -3858,7 +3860,7 @@ describe('Operation Uragan 95 model', () => {
         assert.ok(command.active_operations.some((candidate) =>
             candidate.name === 'probe_2nd_corps_uragan_window'
             && candidate.participating_brigades.includes(roster[0])));
-        assert.deepEqual(operation!.axes![0]!.objectives, [objective]);
+        assert.deepEqual(operation!.axes![0]!.objectives, objectives);
         assert.equal(operation!.axes![0]!.staging_osid, staging);
     });
 
