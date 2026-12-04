@@ -55,7 +55,7 @@ test('Mistral 2 wording stays neutral and avoids triumphalist operation framing'
     }
 
     assert.ok(text.includes('HV/HVO forces advance from the Grahovo-Glamoč area during Operation Mistral 2'));
-    assert.ok(text.includes('Jajce -- the symbolic prize lost in October 1992 amid mutual HVO-ARBiH recriminations -- is recaptured'));
+    assert.ok(text.includes('The plan then sends the main force on to Šipovo and Jajce, held by the VRS since 1992'));
     assert.ok(text.includes('VRS positions in western Bosnia come under severe pressure'));
-    assert.ok(text.includes('advance through western Bosnia, taking substantial territory and forcing VRS withdrawals'));
+    assert.ok(text.includes('HV and HVO forces attack the VRS line northeast of Glamoč, aiming for Šipovo and Jajce'));
 });

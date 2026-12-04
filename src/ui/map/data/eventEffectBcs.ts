@@ -340,8 +340,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "5. korpus ulazi u operaciju Sana sa zarobljenom teškom opremom i artiljerijskom podrškom HV-a, koje jačaju njegov ofanzivni položaj.",
     },
     "operation_mistral_2_1995#0": {
-        en: "Jajce is recaptured after three years. HV-HVO forces advance through western Bosnia, taking substantial territory and forcing VRS withdrawals.",
-        bcs: "Jajce je ponovo zauzeto nakon tri godine. Snage HV-a i HVO-a napreduju kroz zapadnu Bosnu, zauzimaju znatnu teritoriju i primoravaju VRS na povlačenja.",
+        en: "HV and HVO forces attack the VRS line northeast of Glamoč, aiming for Šipovo and Jajce.",
+        bcs: "Snage HV-a i HVO-a napadaju linije VRS-a sjeveroistočno od Glamoča, s ciljem da izbiju na Šipovo i Jajce.",
     },
     "operation_sana_1995#0": {
         en: "The 5th Corps advances from the Bihać pocket toward Bosanski Petrovac, Ključ, Bosanska Krupa, and Sanski Most.",
