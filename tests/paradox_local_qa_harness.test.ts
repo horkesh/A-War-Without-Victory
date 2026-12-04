@@ -5255,3 +5255,51 @@ test('directional map probes hit-test their point and step around an overlay ins
     assert.match(mapProbe, /resolveUncoveredDirectionalPoint\(map, probe\)[\s\S]*?await map\.click\(\{ position: \{ x: pos\.x, y: pos\.y \}/);
     assert.match(mapProbe, /\[map-probe\]/);
 });
+
+test('Command Authority levers pass by a held G1 date gate before week 84, never by a refused spend', () => {
+    const harness = readHarness();
+    const leverOk = loadFunction<(result: Record<string, unknown>) => boolean>(harness, 'commandAuthorityLeverResultOk');
+    const gate = {
+        lever: 'front-visit', openedCard: true, gated: true, availableFromTurn: 84, currentTurn: 0,
+        issueDisabled: true, issued: false, spent: 0, stagedEventId: null,
+    };
+    assert.equal(leverOk(gate), true);
+    assert.equal(leverOk({ ...gate, issueDisabled: false }), false, 'an enabled Issue button means the gate did not hold');
+    assert.equal(leverOk({ ...gate, spent: 20 }), false, 'a gated lever must spend nothing');
+    assert.equal(leverOk({ ...gate, stagedEventId: 'evt' }), false, 'a gated lever must stage no event');
+    assert.equal(leverOk({ ...gate, availableFromTurn: 0 }), false, 'a gate that has already opened is not a pass');
+    assert.equal(leverOk({ ...gate, availableFromTurn: null }), false, 'the gate must name its opening turn');
+    assert.equal(leverOk({ ...gate, openedCard: false }), false);
+    assert.equal(leverOk({ lever: 'address-nation', issued: true, spent: 20, responsePresented: true, responded: true }), true);
+    assert.equal(leverOk({ lever: 'address-nation', issued: true, spent: 0, responsePresented: true, responded: true }), false);
+    assert.equal(leverOk({ lever: 'address-nation', issued: false, spent: 0 }), false, 'an ungated lever that was not issued fails');
+
+    const exercise = extractFunctionSource(harness, 'exerciseCommandAuthorityLevers');
+    assert.match(exercise, /availability: 'getFrontVisitAvailability'/);
+    assert.match(exercise, /availability: 'getAddressNationAvailability'/);
+    assert.match(exercise, /availability: 'getDecorateUnitAvailability'/);
+    assert.match(exercise, /reason === 'not_yet_available'/);
+    assert.match(exercise, /commandAuthorityLeverResultOk\(result\) && !\(requireIssued && result\.gated\)/);
+
+    const openingTurn = loadFunction<(commandAuthority: unknown) => number | null>(harness, 'g1OpeningTurnFromLeverResults');
+    assert.equal(openingTurn({ results: [gate, { ...gate, lever: 'address-nation', availableFromTurn: 84 }] }), 84);
+    assert.equal(openingTurn({ results: [{ lever: 'address-nation', issued: true, spent: 20 }] }), null, 'an open gate at turn 0 sets no later check');
+    assert.equal(openingTurn(null), null);
+});
+
+test('a campaign past the G1 opening turn must issue the levers at its first checkpoint there', () => {
+    const harness = readHarness();
+    const playTurns = extractFunctionSource(harness, 'playTurns');
+    assert.match(
+        playTurns,
+        /turn >= g1GestureOpeningTurn\)[\s\S]*?exerciseCommandAuthorityLevers\(page, frame, faction, events, \{\s*requireIssued: true/,
+        'the first checkpoint at or after the opening turn re-runs the levers and requires the issued branch',
+    );
+    assert.match(playTurns, /Command Authority levers did not issue after the G1 gate opened/);
+    assert.match(playTurns, /without exercising the opened Command Authority levers/);
+    assert.match(playTurns, /openedGateLeverProof,\n/);
+    assert.match(
+        extractFunctionSource(harness, 'runFaction'),
+        /Command Authority lever exercise failed[\s\S]*?g1GestureOpeningTurn = g1OpeningTurnFromLeverResults\(strategicCommandAuthority\)/,
+    );
+});

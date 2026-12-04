@@ -2596,17 +2596,30 @@ async function configureStrategicRun(frame) {
   };
 }
 
-async function exerciseCommandAuthorityLevers(page, frame, faction, events) {
+// The turn the G1 gate opens, as the turn-0 lever exercise read it from the gestures' own
+// availability (null until a fresh strategic run has read a held gate). Once a campaign reaches its
+// first checkpoint at or after this turn, playTurns exercises the levers again and requires the
+// issued branch, so a 188-turn campaign proves both sides of the gate.
+let g1GestureOpeningTurn = null;
+
+function g1OpeningTurnFromLeverResults(commandAuthority) {
+  const turns = (commandAuthority?.results ?? [])
+    .filter((result) => result.gated && typeof result.availableFromTurn === 'number')
+    .map((result) => result.availableFromTurn);
+  return turns.length > 0 ? Math.max(...turns) : null;
+}
+
+async function exerciseCommandAuthorityLevers(page, frame, faction, events, { requireIssued = false, labelPrefix = 'strategic-ca' } = {}) {
   const initial = await readState(frame).catch(() => null);
   const priorSpend = initial?.commandAuthority?.lifetime_spent ?? 0;
   const levers = priorSpend > 0
     ? [
-        { id: 'address-nation', title: /Address the nation/i },
-        { id: 'decorate-unit', title: /Decorate a unit/i },
+        { id: 'address-nation', title: /Address the nation/i, availability: 'getAddressNationAvailability' },
+        { id: 'decorate-unit', title: /Decorate a unit/i, availability: 'getDecorateUnitAvailability' },
       ]
     : [
-        { id: 'front-visit', title: /Visit the front/i },
-        { id: 'address-nation', title: /Address the nation/i },
+        { id: 'front-visit', title: /Visit the front/i, availability: 'getFrontVisitAvailability' },
+        { id: 'address-nation', title: /Address the nation/i, availability: 'getAddressNationAvailability' },
       ];
   const results = [];
 
@@ -2620,7 +2633,41 @@ async function exerciseCommandAuthorityLevers(page, frame, faction, events) {
       ? await selectDecisionRoomCard(frame, lever.title, { afterMs: 1200 })
       : false;
     const before = await readState(frame).catch(() => null);
-    await snapshot(page, frame, faction, events, `strategic-ca-${lever.id}-before`, { openedCommandSurface, openedCommandCategory, openedCard, before });
+    // G1 (#756, 2026-11-16): a President's gesture is unavailable before its event's trigger
+    // turn_min (week 84), and the card disables Issue with a dated "not yet" line. Before that turn
+    // the lever is proven by the gate holding (Issue disabled, nothing spent, no event staged),
+    // not by a spend the product correctly refuses. Read through the card's own read-only IPC.
+    const availability = await frame
+      .evaluate(async (method) => window.awwv?.[method]?.() ?? null, lever.availability)
+      .catch((error) => ({ ok: false, error: error.message }));
+    const gated = availability?.reason === 'not_yet_available';
+    const issueButton = frame.getByRole('button', { name: /^Issue(?:\s*\(\d+\))?$/i }).first();
+    const issueDisabled = openedCard
+      ? await issueButton.isDisabled({ timeout: 2000 }).catch(() => null)
+      : null;
+    await snapshot(page, frame, faction, events, `${labelPrefix}-${lever.id}-before`, { openedCommandSurface, openedCommandCategory, openedCard, availability, issueDisabled, before });
+    if (gated) {
+      const afterGate = await readState(frame).catch(() => null);
+      const gateSpent = (afterGate?.commandAuthority?.lifetime_spent ?? 0) - (before?.commandAuthority?.lifetime_spent ?? 0);
+      const gateBeforePending = new Set(before?.pendingEventDecisionIds ?? []);
+      const gateStagedEventId = (afterGate?.pendingEventDecisionIds ?? [])
+        .find((eventId) => !gateBeforePending.has(eventId)) ?? null;
+      results.push({
+        lever: lever.id,
+        openedCommandSurface,
+        openedCommandCategory,
+        openedCard,
+        gated: true,
+        availableFromTurn: availability?.availableFromTurn ?? null,
+        currentTurn: availability?.currentTurn ?? null,
+        issueDisabled,
+        issued: false,
+        spent: gateSpent,
+        stagedEventId: gateStagedEventId,
+      });
+      await closeOpenSurface(frame);
+      continue;
+    }
     const issued = openedCard
       ? await clickMatch(frame, /^Issue(?:\s*\(\d+\))?$/i, `${lever.id} issue`, { afterMs: 1400 })
       : false;
@@ -2631,7 +2678,7 @@ async function exerciseCommandAuthorityLevers(page, frame, faction, events) {
     const beforePending = new Set(before?.pendingEventDecisionIds ?? []);
     const stagedEventId = (afterIssue?.pendingEventDecisionIds ?? [])
       .find((eventId) => !beforePending.has(eventId)) ?? null;
-    await snapshot(page, frame, faction, events, `strategic-ca-${lever.id}-after`, { issued, spent, afterIssue });
+    await snapshot(page, frame, faction, events, `${labelPrefix}-${lever.id}-after`, { issued, spent, afterIssue });
 
     const responseControl = frame.locator('[data-testid="event-decision-response"]').first();
     let mountedResponse = issued && stagedEventId
@@ -2655,7 +2702,7 @@ async function exerciseCommandAuthorityLevers(page, frame, faction, events) {
       ? await clickTestId(frame, 'event-decision-response', `${lever.id} event response`, { afterMs: 1200 })
       : false;
     if (responsePresented) {
-      await snapshot(page, frame, faction, events, `strategic-ca-${lever.id}-response`, { responded });
+      await snapshot(page, frame, faction, events, `${labelPrefix}-${lever.id}-response`, { responded });
     }
     results.push({ lever: lever.id, openedCommandSurface, openedCommandCategory, openedCard, issued, spent, stagedEventId, responsePresented, responded });
     await closeOpenSurface(frame);
@@ -2663,10 +2710,26 @@ async function exerciseCommandAuthorityLevers(page, frame, faction, events) {
 
   return {
     ok: results.length === levers.length
-      && results.every((result) => result.issued && result.spent > 0 && result.responsePresented && result.responded),
+      && results.every((result) => commandAuthorityLeverResultOk(result) && !(requireIssued && result.gated)),
+    requireIssued,
     priorSpend,
     results,
   };
+}
+
+// A lever passes when it was issued, spent authority and its leadership event was answered; or,
+// before its G1 opening turn, when the dated gate held: Issue disabled, nothing spent, no event.
+function commandAuthorityLeverResultOk(result) {
+  if (result.gated) {
+    return result.openedCard === true
+      && result.issueDisabled === true
+      && result.spent === 0
+      && result.stagedEventId === null
+      && typeof result.availableFromTurn === 'number'
+      && typeof result.currentTurn === 'number'
+      && result.availableFromTurn > result.currentTurn;
+  }
+  return Boolean(result.issued && result.spent > 0 && result.responsePresented && result.responded);
 }
 
 async function attemptStrategicRecruitment(frame, faction) {
@@ -6566,6 +6629,7 @@ async function playTurns(page, frame, faction, events, targetTurn) {
   const turnAutosaveEvidenceByTurn = new Map();
   const provisionalTurnAutosaveEvidenceByTurn = new Map();
   const checkpointTourTurns = new Set();
+  let openedGateLeverProof = null;
   const recruitmentAttemptTurns = new Set();
   let recruitmentSucceeded = !autoRecruit;
   let lastTurn = (await readState(frame))?.turn ?? 0;
@@ -6619,6 +6683,19 @@ async function playTurns(page, frame, faction, events, targetTurn) {
     }
     await checkpointTour(page, frame, faction, events, turn);
     checkpointTourTurns.add(turn);
+    if (strategicRun && g1GestureOpeningTurn !== null && openedGateLeverProof === null && turn >= g1GestureOpeningTurn) {
+      // The first checkpoint at or after the G1 opening turn: the gate must be open now, so the
+      // levers must take the issued branch (spend, stage and answer their leadership event).
+      openedGateLeverProof = await exerciseCommandAuthorityLevers(page, frame, faction, events, {
+        requireIssued: true,
+        labelPrefix: `turn-${turn}-ca-opened-gate`,
+      });
+      openedGateLeverProof = { turn, openingTurn: g1GestureOpeningTurn, ...openedGateLeverProof };
+      turnEvents.push({ guard, step: 'g1-opened-gate-levers', proof: openedGateLeverProof });
+      if (!openedGateLeverProof.ok) {
+        throw new Error(`Command Authority levers did not issue after the G1 gate opened: ${JSON.stringify(openedGateLeverProof)}`);
+      }
+    }
   };
   while (lastTurn < targetTurn && guard < guardLimit) {
     guard += 1;
@@ -6707,6 +6784,15 @@ async function playTurns(page, frame, faction, events, targetTurn) {
   });
   await archiveSettledTurn(targetTurn);
   await runCheckpointTourAfterSettlement(targetTurn);
+  if (
+    strategicRun
+    && g1GestureOpeningTurn !== null
+    && targetTurn >= g1GestureOpeningTurn
+    && checkpointTurns.size > 0
+    && openedGateLeverProof === null
+  ) {
+    throw new Error(`Run reached turn ${targetTurn} past the G1 opening turn ${g1GestureOpeningTurn} without exercising the opened Command Authority levers`);
+  }
   const finalTourProof = finalCheckpointTour
     ? await fullFinalStateTour(page, frame, faction, events, targetTurn)
     : null;
@@ -6783,6 +6869,7 @@ async function playTurns(page, frame, faction, events, targetTurn) {
   return {
     finalState,
     finalFormationAudit,
+    openedGateLeverProof,
     turnEvents,
     guard,
     guardLimit,
@@ -8466,6 +8553,7 @@ async function runFaction(faction, result) {
       if (!strategicCommandAuthority.ok) {
         throw new Error(`Command Authority lever exercise failed: ${JSON.stringify(strategicCommandAuthority)}`);
       }
+      g1GestureOpeningTurn = g1OpeningTurnFromLeverResults(strategicCommandAuthority);
     }
     playtest = await playTurns(page, frame, faction, events, maxTurns)
       .catch((error) => settleDaytonVerdictSegment(error, events));
