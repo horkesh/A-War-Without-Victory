@@ -3169,11 +3169,16 @@
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
     "trigger": {
       "turn_min": 131,
-      "turn_max": 133,
+      "turn_max": 143,
       "phase": "war",
       "requires_events": [
         "hrhb_washington_agreement_1994"
-      ]
+      ],
+      "condition": {
+        "type": "territory_control",
+        "osid": "op:kupres:kupres_2",
+        "faction": "HRHB"
+      }
     },
     "once": true,
     "effect": {
