@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
-  "fingerprint": "21d61adcaf536476",
+  "fingerprint": "f61177b9a44cd67e",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
     "weeks": 40,
     "final_turn": 40,
     "control_counts": {
-      "HRHB": 87,
-      "RBiH": 262,
-      "RS": 363
+      "HRHB": 88,
+      "RBiH": 253,
+      "RS": 371
     },
     "control_flips": [
       {
@@ -175,8 +175,20 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:breza:podgora",
-        "municipality_id": "breza",
+        "settlement_id": "op:cajnice:batotici",
+        "municipality_id": "cajnice",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:cajnice:miljeno_2",
+        "municipality_id": "cajnice",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:cajnice:todorovici",
+        "municipality_id": "cajnice",
         "from": "RBiH",
         "to": "RS"
       },
@@ -211,12 +223,6 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:donji_vakuf:donji_vakuf_2",
-        "municipality_id": "donji_vakuf",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
         "settlement_id": "op:donji_vakuf:jemanlici",
         "municipality_id": "donji_vakuf",
         "from": "RS",
@@ -235,10 +241,52 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:foca:donje_zesce",
+        "settlement_id": "op:foca:brusna_2",
         "municipality_id": "foca",
-        "from": "RS",
-        "to": "RBiH"
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:foca:izbisno",
+        "municipality_id": "foca",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:foca:kosman",
+        "municipality_id": "foca",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:foca:miljevina_2",
+        "municipality_id": "foca",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:foca:patkovina",
+        "municipality_id": "foca",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:foca:tjentiste_2",
+        "municipality_id": "foca",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:foca:ustikolina",
+        "municipality_id": "foca",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:gacko:bahori",
+        "municipality_id": "gacko",
+        "from": "RBiH",
+        "to": "RS"
       },
       {
         "settlement_id": "op:gacko:gacko_2",
@@ -265,6 +313,12 @@
         "to": "RBiH"
       },
       {
+        "settlement_id": "op:gorazde:kolovarice",
+        "municipality_id": "gorazde",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
         "settlement_id": "op:gorazde:sopotnica",
         "municipality_id": "gorazde",
         "from": "RS",
@@ -278,12 +332,6 @@
       },
       {
         "settlement_id": "op:ilidza:rakovica_2",
-        "municipality_id": "ilidza",
-        "from": "RBiH",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:ilidza:sarajevo_dio_ilidza_2",
         "municipality_id": "ilidza",
         "from": "RBiH",
         "to": "RS"
@@ -343,16 +391,22 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:jajce:lupnica",
-        "municipality_id": "jajce",
-        "from": "HRHB",
-        "to": "RS"
-      },
-      {
         "settlement_id": "op:jajce:vinac_2",
         "municipality_id": "jajce",
         "from": "RBiH",
         "to": "RS"
+      },
+      {
+        "settlement_id": "op:kakanj:biljesevo",
+        "municipality_id": "kakanj",
+        "from": "RS",
+        "to": "RBiH"
+      },
+      {
+        "settlement_id": "op:kalesija:gojcin_2",
+        "municipality_id": "kalesija",
+        "from": "RS",
+        "to": "RBiH"
       },
       {
         "settlement_id": "op:kalinovik:golubici_2",
@@ -442,12 +496,6 @@
         "settlement_id": "op:odzak:potocani_2",
         "municipality_id": "odzak",
         "from": "HRHB",
-        "to": "RS"
-      },
-      {
-        "settlement_id": "op:pale:praca",
-        "municipality_id": "pale",
-        "from": "RBiH",
         "to": "RS"
       },
       {
@@ -577,12 +625,6 @@
         "to": "RS"
       },
       {
-        "settlement_id": "op:trnovo:tosici",
-        "municipality_id": "trnovo",
-        "from": "RS",
-        "to": "RBiH"
-      },
-      {
         "settlement_id": "op:tuzla:simin_han_2",
         "municipality_id": "tuzla",
         "from": "RS",
@@ -639,6 +681,12 @@
       {
         "settlement_id": "op:vlasenica:vlasenica_2",
         "municipality_id": "vlasenica",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:vogosca:hotonj",
+        "municipality_id": "vogosca",
         "from": "RBiH",
         "to": "RS"
       },
