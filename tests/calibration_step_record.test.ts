@@ -18,7 +18,7 @@ describe('step record pins', () => {
         expect(sr.RUNS).toEqual(['hist', 'emer', 'k_rate_emer', 'k_bfsd_hist']);
         expect(sr.FROZEN).toEqual({ hist: '542ff63d36c62473', emer: '1560fdeddaba4826', k_rate_emer: '9d0720467f97b433', k_bfsd_hist: '4b1cdcd09977ac74' });
         for (const p of arms.STANDING_PAIR) expect(sr.FROZEN[`${p.arm}_${p.mode}`]).toBe(p.final_state_hash);
-        expect(sr.B).toEqual({ floors: { jan1993: 685, apr1994: 677, apr1995: 674, oct1995: 623 }, battles: { hist: 378, emer: 371 } });
+        expect(sr.B).toEqual({ floors: { jan1993: 686, apr1994: 679, apr1995: 674, oct1995: 623 }, battles: { hist: 380, emer: 382 } });
         expect(sr.CHECK_WEEKS).toEqual([43, 104, 156, 188]);
     });
 
@@ -265,7 +265,7 @@ describe('step record reads on synthetic runs', () => {
         expect(rec.recorded).toContain('new SHAPE-tier red on emer: op:teslic:novi_2 (Fable 26 §2.1; §191.2)');
         expect(rec.text).toMatch(/- library: 2 verify file\(s\) read for SHAPE reds/);
         // (b) The B floors print on every run; the arm's apr1995 672 < 674 is RECORDED, never a licence.
-        expect(rec.text).toMatch(/- hist B HARD PASS floors: jan1993 689 >= 685, apr1994 685 >= 677, apr1995 680 >= 674, oct1995 650 >= 623/);
+        expect(rec.text).toMatch(/- hist B HARD PASS floors: jan1993 689 >= 686, apr1994 685 >= 679, apr1995 680 >= 674, oct1995 650 >= 623/);
         expect(rec.text).toMatch(/- k_bfsd_hist B RECORDED RED  floors: .*apr1995 672 < 674/);
         expect(rec.recorded).toContain('B floor under on k_bfsd_hist: apr1995 raw 672 < B 674 (§188.1: RECORDED on the arms)');
         expect(rec.licences.some((l: string) => /B 674/.test(l))).toBe(false);

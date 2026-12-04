@@ -61,8 +61,8 @@ const SCENARIO = Object.freeze({
 });
 // Frozen at aebd6c257 (tag engine-freeze-20261202; §174.2) and the standing arms (§173.5b, #948).
 const FROZEN = Object.freeze({ hist: '542ff63d36c62473', emer: '1560fdeddaba4826', k_rate_emer: '9d0720467f97b433', k_bfsd_hist: '4b1cdcd09977ac74' });
-// B (#947, §172.4): raw checkpoint floors and the non-repeat battle floor (hist / emer).
-const B = Object.freeze({ floors: { jan1993: 685, apr1994: 677, apr1995: 674, oct1995: 623 }, battles: { hist: 378, emer: 371 } });
+// B (re-derived at the calibration exit, §201.5; #947 values held where the rule would loosen): raw checkpoint floors and the non-repeat battle floor (hist / emer).
+const B = Object.freeze({ floors: { jan1993: 686, apr1994: 679, apr1995: 674, oct1995: 623 }, battles: { hist: 380, emer: 382 } });
 const CHECK_WEEKS = Object.freeze([43, 104, 156, 188]);
 const L3 = Object.freeze(['lopare', 'sekovici', 'kalesija']);
 
