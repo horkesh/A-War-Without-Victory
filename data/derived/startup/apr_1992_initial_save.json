@@ -1169,7 +1169,7 @@
           "Operation Circle"
         ],
         "stance": "balanced",
-        "subordinate_count": 34
+        "subordinate_count": 33
       },
       "arbih_2nd_corps": {
         "active_ogs": [],
@@ -2065,9 +2065,7 @@
           "RS"
         ],
         "rear_brigade_ids": [],
-        "reserve_brigade_ids": [
-          "arbih_851st_vitezka_liberation"
-        ],
+        "reserve_brigade_ids": [],
         "sector_id": "sector:arbih_1st_corps:1",
         "sector_stance": "defend",
         "stance_source": "bot",
@@ -2837,7 +2835,7 @@
       },
       "sector:arbih_1st_corps:4": {
         "assigned_brigade_ids": [
-          "arbih_843rd_light"
+          "arbih_851st_vitezka_liberation"
         ],
         "corps_id": "arbih_1st_corps",
         "defensive_power": 48.48979591836735,
@@ -18408,90 +18406,13 @@
           "placement:fixed_home_osid"
         ]
       },
-      "arbih_843rd_light": {
+      "arbih_851st_vitezka_liberation": {
         "activation_gated": false,
         "activation_turn": null,
         "assignment": {
           "kind": "sector",
           "role": "front",
           "sector_id": "sector:arbih_1st_corps:4"
-        },
-        "cohesion": 72,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 0,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 0
-          },
-          "infantry": 1100,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 0
-          },
-          "tanks": 0
-        },
-        "corps_id": "arbih_1st_corps",
-        "created_turn": 0,
-        "defense_terrain_bonus": 0.25,
-        "displaced_from": "cajnice",
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 6,
-          "total_heavy": 6
-        },
-        "faction": "RBiH",
-        "force_label": "ARBiH",
-        "home_osid": "op:gorazde:faocici_2",
-        "hq_sid": "op:gorazde:bacci",
-        "id": "arbih_843rd_light",
-        "kind": "brigade",
-        "location_osid": "op:gorazde:faocici_2",
-        "max_personnel": 1800,
-        "morale": 60,
-        "name": "843rd Light",
-        "officer_quality": 0.05,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "gorazde",
-        "personnel": 1100,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:arbih_1st_corps",
-          "enclave",
-          "equip:light_infantry",
-          "mun:gorazde",
-          "placement:fixed_home_osid"
-        ]
-      },
-      "arbih_851st_vitezka_liberation": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "reserve",
-          "sector_id": "sector:arbih_1st_corps:1"
         },
         "cohesion": 72,
         "composition": {
@@ -18525,6 +18446,7 @@
             "STATIC_DEFENSE": false
           }
         },
+        "entrenchment_turns": 0,
         "equipment_class": "light_infantry",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -18540,7 +18462,7 @@
         "hq_sid": "op:gorazde:bacci",
         "id": "arbih_851st_vitezka_liberation",
         "kind": "brigade",
-        "location_osid": "op:gorazde:semihova_2",
+        "location_osid": "op:gorazde:faocici_2",
         "max_personnel": 1800,
         "morale": 60,
         "name": "851st Liberation",
@@ -28962,7 +28884,7 @@
       },
       "gorazde:RBiH": {
         "available": 0,
-        "committed": 5500,
+        "committed": 4400,
         "exhausted": 0,
         "faction": "RBiH",
         "fatigue": 0,
@@ -34352,7 +34274,6 @@
         "arbih_801st_light",
         "arbih_802nd_light",
         "arbih_808th_liberation",
-        "arbih_843rd_light",
         "arbih_851st_vitezka_liberation",
         "arbih_hvo_kralj_tvrtko",
         "hrhb_108th_brko_brigade",

@@ -1835,6 +1835,7 @@
     "kind": "brigade",
     "default_equipment_class": "light_infantry",
     "available_from": 8,
+    "available_from_note": "UNVERIFIED (calib2, historian judgment): week 8 = 1 June 1992. Cajnice was Serb-held by about April 1992 (BB1 p.201 n.120); the May 1992 push on Gorazde from Cajnice failed, fighting into July (BB1 p.187), so the displaced Cajnice brigade is dated after that push. No sourced date for its formation. Strictly sourced alternative: week 62 (43rd Drina Shock Brigade on the Cajnice road, June 1993, BB2 p.409).",
     "mandatory": true,
     "manpower_cost": 40,
     "initial_personnel": 1100,
