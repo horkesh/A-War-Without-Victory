@@ -383,7 +383,8 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         preserve_objective_sequence: true,
     },
     {
-        // Calibration assumption (oct1995): once Lušci Palanka is taken the two brigades of
+        // Calibration assumption (oct1995): once Sanski Most is taken (was Lušci Palanka until
+        // calibration stage 2 W2) the two brigades of
         // the Sanski Most axis split. The 506th keeps the town walk; the 517th turns east
         // along Jelašinovci - Kljevci - Ilidža (a contiguous graph walk). Measured: on one
         // axis the pair moves together and Ilidža falls one week after the oct1995 checkpoint.
@@ -400,7 +401,9 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         preserve_objective_sequence: true,
         phase_gate: {
             main_axis_id: 'sana_sanski_most_kljuc',
-            requires_operation_captures: ['op:sanski_most:lusci_palanka_2'],
+            // Calibration stage 2 W2: the 517th splits off only after the town falls, so the
+            // 506th does not walk into Sanski Most alone (5th Corps took it 10 Oct 1995, BB1 p.428).
+            requires_operation_captures: ['op:sanski_most:sanski_most_2'],
             handoff: {
                 brigade_id: 'arbih_517th_light' as FormationId,
                 source_axis_id: 'sana_sanski_most_kljuc',
