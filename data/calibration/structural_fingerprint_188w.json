@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "fingerprint": "26d410251c7fd879",
+  "fingerprint": "21d61adcaf536476",
   "fields": {
     "schema_version": 2,
     "scenario_id": "apr1992_definitive_188w",
@@ -8,8 +8,8 @@
     "final_turn": 40,
     "control_counts": {
       "HRHB": 87,
-      "RBiH": 263,
-      "RS": 362
+      "RBiH": 262,
+      "RS": 363
     },
     "control_flips": [
       {
@@ -74,6 +74,12 @@
       },
       {
         "settlement_id": "op:bosanska_krupa:arapusa_2",
+        "municipality_id": "bosanska_krupa",
+        "from": "RBiH",
+        "to": "RS"
+      },
+      {
+        "settlement_id": "op:bosanska_krupa:veliki_badic",
         "municipality_id": "bosanska_krupa",
         "from": "RBiH",
         "to": "RS"
