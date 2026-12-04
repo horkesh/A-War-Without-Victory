@@ -1795,6 +1795,40 @@ test('turn autosave evidence keeps provisional bytes separate from one immutable
     }
 });
 
+test('provisional turn archive waits out a pause-before-combat and fails closed at settlement', () => {
+    const create = loadFunction<(read: () => number | null, archive: (turn: number) => unknown) => any>(
+        readHarness(), 'createProvisionalTurnArchiver',
+    );
+    let autosaveTurn: number | null = 11;
+    const archived: number[] = [];
+    const archiver = create(() => autosaveTurn, (turn) => { archived.push(turn); return { turn }; });
+    // R8 run 1: the advance shows paused working turn 12 while the autosave is still 11.
+    assert.equal(archiver.request(12), null);
+    assert.equal(archiver.pendingTurn(), 12);
+    assert.equal(archiver.flush(), null);
+    assert.deepEqual(archived, []);
+    assert.throws(() => archiver.requireArchived(12), /expected 12, observed 11.*pending at settlement/);
+    archiver.requireArchived(11);
+    // The pause resolves and the canonical autosave reaches turn 12.
+    autosaveTurn = 12;
+    assert.deepEqual(archiver.flush(), { turn: 12 });
+    assert.equal(archiver.pendingTurn(), null);
+    archiver.requireArchived(12);
+    // An unpaused turn archives at once.
+    autosaveTurn = 13;
+    assert.deepEqual(archiver.request(13), { turn: 13 });
+    assert.deepEqual(archived, [12, 13]);
+    // A skipped provisional snapshot still fails closed.
+    autosaveTurn = 15;
+    assert.throws(() => archiver.request(14), /expected 14, observed 15/);
+    const stuck = create(() => 11, () => ({}));
+    stuck.request(12);
+    assert.throws(() => stuck.request(13), /turn 12 autosave was never written before turn 13/);
+    const playTurns = extractFunctionSource(readHarness(), 'playTurns');
+    assert.match(playTurns, /provisionalTurnArchiver\.requireArchived\(turn\)/);
+    assert.match(playTurns, /guard \+= 1;\s*flushProvisionalTurn\(\);/);
+});
+
 test('settled turn readiness fails closed for blockers, exact owned modals, wrong turn, and unstable autosave identity', async () => {
     const harness = readHarness();
     const validate = loadFunction<(beforeState: any, afterState: any, beforeInventory: any, afterInventory: any, turn: number, before: string, after: string) => unknown>(
