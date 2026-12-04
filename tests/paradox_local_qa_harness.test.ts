@@ -5201,3 +5201,57 @@ test('campaign runner photographs the turn report before it closes it', () => {
     assert.ok(reportShot < closeClick, 'the report screenshot must come before the close click');
     assert.match(surfaceSource, /data-turn-aftermath-mode/);
 });
+
+test('directional map probes hit-test their point and step around an overlay inside the same quadrant', async () => {
+    const harness = readHarness();
+    const candidatesSource = extractFunctionSource(harness, 'directionalProbeCandidates');
+    const candidates = loadFunction<(
+        width: number, height: number,
+        region: { xMin: number; xMax: number; yMin: number; yMax: number },
+        preferred: { xRatio: number; yRatio: number },
+        step?: number,
+    ) => Array<{ xRatio: number; yRatio: number; x: number; y: number; distance: number }>>(harness, 'directionalProbeCandidates');
+    const southWest = { xMin: 0.04, xMax: 0.46, yMin: 0.54, yMax: 0.96 };
+    const list = candidates(1000, 800, southWest, { xRatio: 0.28, yRatio: 0.72 });
+    assert.equal(list[0].xRatio, 0.28);
+    assert.equal(list[0].yRatio, 0.72);
+    assert.ok(list.every((point) => point.xRatio >= 0.04 && point.xRatio <= 0.46 && point.yRatio >= 0.54 && point.yRatio <= 0.96));
+    for (let index = 1; index < list.length; index += 1) assert.ok(list[index - 1].distance <= list[index].distance);
+    assert.deepEqual(candidates(1000, 800, southWest, { xRatio: 0.28, yRatio: 0.72 }), list, 'ordering is deterministic');
+
+    // A fake map 1000x800 at the frame origin; a legend covers x < 400, y > 500 (the whole
+    // preferred south-west neighbourhood), everything else belongs to the map.
+    const mapChild = { tagName: 'CANVAS' };
+    const mapElement = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 800 }), contains: (node: unknown) => node === mapChild };
+    const legendSpan = { tagName: 'SPAN', getAttribute: () => null, textContent: 'Strength / morale' };
+    const makeDocument = (covered: (x: number, y: number) => boolean) => ({
+        elementFromPoint: (x: number, y: number) => (covered(x, y) ? legendSpan : mapChild),
+    });
+    const makeMap = (document: unknown) => ({
+        boundingBox: async () => ({ x: 0, y: 0, width: 1000, height: 800 }),
+        evaluate: async (fn: (element: unknown, points: unknown) => unknown, points: unknown) => (
+            runInNewContext(`(${fn.toString()})`, { document }) as (element: unknown, points: unknown) => unknown
+        )(mapElement, points),
+    });
+    const resolve = (document: unknown) => loadAsyncFunction<(map: unknown, probe: unknown) => Promise<Record<string, unknown>>>(
+        harness, 'resolveUncoveredDirectionalPoint', { directionalProbeCandidates: runInNewContext(`(${candidatesSource})`) },
+    )(makeMap(document), { label: 'south-west', xRatio: 0.28, yRatio: 0.72, region: southWest });
+
+    const clear = await resolve(makeDocument(() => false));
+    assert.equal(clear.adjusted, false);
+    assert.equal(clear.xRatio, 0.28);
+
+    const stepped = await resolve(makeDocument((x, y) => x < 400 && y > 500));
+    assert.equal(stepped.adjusted, true);
+    // Nearest exit from (280, 576): up to y = 0.62 (496 px, 80 px away) beats right to x = 0.40 (120 px).
+    assert.equal(stepped.xRatio, 0.28);
+    assert.equal(stepped.yRatio, 0.62, 'steps to the nearest uncovered point, still inside the south-west quadrant');
+    assert.equal(stepped.distancePx, 80);
+    assert.equal((stepped.preferredCoveredBy as { text: string }).text, 'Strength / morale');
+
+    await assert.rejects(resolve(makeDocument(() => true)), /Map unclickable: no uncovered point in the south-west quadrant/);
+
+    const mapProbe = extractFunctionSource(harness, 'mapInteractionProbe');
+    assert.match(mapProbe, /resolveUncoveredDirectionalPoint\(map, probe\)[\s\S]*?await map\.click\(\{ position: \{ x: pos\.x, y: pos\.y \}/);
+    assert.match(mapProbe, /\[map-probe\]/);
+});

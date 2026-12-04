@@ -4319,6 +4319,74 @@ async function verifyExactFormationCounterSelection(page, frame, faction, events
   }
 }
 
+// Directional map probes aim at a fixed fraction of the map box. Player overlays (the map legend,
+// the minimap, open panels) sit on the map on purpose, so a fixed point can land under one; a
+// player simply clicks beside it (R8 run 1, 2026-12-04: the legend's "Strength / morale" row
+// covered the south-west point). Candidates stay inside the probe's own quadrant, ordered by
+// distance from the preferred point with a fixed tie-break, so the chosen point is deterministic
+// for a given layout.
+function directionalProbeCandidates(width, height, region, preferred, step = 0.02) {
+  const candidates = [];
+  const span = (min, max) => {
+    const values = [];
+    for (let value = min; value <= max + 1e-9; value += step) values.push(Math.round(value * 1000) / 1000);
+    return values;
+  };
+  for (const yRatio of span(region.yMin, region.yMax)) {
+    for (const xRatio of span(region.xMin, region.xMax)) {
+      const dx = (xRatio - preferred.xRatio) * width;
+      const dy = (yRatio - preferred.yRatio) * height;
+      candidates.push({ xRatio, yRatio, x: width * xRatio, y: height * yRatio, distance: Math.hypot(dx, dy) });
+    }
+  }
+  candidates.sort((a, b) => a.distance - b.distance || a.yRatio - b.yRatio || a.xRatio - b.xRatio);
+  return candidates;
+}
+
+// Returns the first candidate whose topmost element is the map itself or inside it: the same
+// receiver test Playwright applies before it reports "intercepts pointer events".
+async function resolveUncoveredDirectionalPoint(map, probe) {
+  const box = await map.boundingBox();
+  if (!box) throw new Error(`Tactical map geometry unavailable for directional probe ${probe.label}`);
+  const candidates = directionalProbeCandidates(box.width, box.height, probe.region, probe);
+  const result = await map.evaluate((element, points) => {
+    const rect = element.getBoundingClientRect();
+    const describe = (node) => node ? {
+      tag: node.tagName?.toLowerCase() ?? null,
+      testId: node.getAttribute?.('data-testid') ?? null,
+      text: (node.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    } : null;
+    const receives = (node) => Boolean(node) && (node === element || element.contains(node));
+    const preferredTop = document.elementFromPoint(rect.left + points[0].x, rect.top + points[0].y);
+    for (let index = 0; index < points.length; index += 1) {
+      const top = document.elementFromPoint(rect.left + points[index].x, rect.top + points[index].y);
+      if (receives(top)) {
+        return { index, preferredCoveredBy: index === 0 ? null : describe(preferredTop) };
+      }
+    }
+    return { index: -1, preferredCoveredBy: describe(preferredTop) };
+  }, candidates.map(({ x, y }) => ({ x, y })));
+  const preferredPoint = { xRatio: probe.xRatio, yRatio: probe.yRatio, x: box.width * probe.xRatio, y: box.height * probe.yRatio };
+  if (result.index < 0) {
+    throw new Error(
+      `Map unclickable: no uncovered point in the ${probe.label} quadrant `
+      + `(${candidates.length} candidates; preferred point covered by ${JSON.stringify(result.preferredCoveredBy)})`,
+    );
+  }
+  const chosen = candidates[result.index];
+  return {
+    label: probe.label,
+    x: chosen.x,
+    y: chosen.y,
+    xRatio: chosen.xRatio,
+    yRatio: chosen.yRatio,
+    adjusted: result.index !== 0,
+    preferred: preferredPoint,
+    preferredCoveredBy: result.preferredCoveredBy,
+    distancePx: Math.round(chosen.distance),
+  };
+}
+
 async function mapInteractionProbe(page, frame, faction, events, labelPrefix = 'map') {
   await clearOpenSurfaces(frame);
   const openedWarMap = await openExactWarMapRoute(frame, `${labelPrefix} exact War Map`, { afterMs: 2000 });
@@ -4410,14 +4478,14 @@ async function mapInteractionProbe(page, frame, faction, events, labelPrefix = '
   if (!counterCoverage.ok) {
     throw new Error(`No exact formation counter could be verified: ${JSON.stringify(counterCoverage)}`);
   }
-  const directionalMapBox = await map.boundingBox();
-  if (!directionalMapBox) throw new Error(`Tactical map geometry unavailable for directional probes: ${labelPrefix}`);
-  const positions = [
-    { label: 'center', x: directionalMapBox.width * 0.50, y: directionalMapBox.height * 0.50 },
-    { label: 'north-west', x: directionalMapBox.width * 0.28, y: directionalMapBox.height * 0.28 },
-    { label: 'north-east', x: directionalMapBox.width * 0.72, y: directionalMapBox.height * 0.28 },
-    { label: 'south-west', x: directionalMapBox.width * 0.28, y: directionalMapBox.height * 0.72 },
-    { label: 'south-east', x: directionalMapBox.width * 0.72, y: directionalMapBox.height * 0.72 },
+  // Each probe keeps its preferred fraction; the point actually clicked is hit-tested just before
+  // the click (resolveUncoveredDirectionalPoint) and stays inside the probe's own quadrant.
+  const directionalProbes = [
+    { label: 'center', xRatio: 0.50, yRatio: 0.50, region: { xMin: 0.30, xMax: 0.70, yMin: 0.30, yMax: 0.70 } },
+    { label: 'north-west', xRatio: 0.28, yRatio: 0.28, region: { xMin: 0.04, xMax: 0.46, yMin: 0.04, yMax: 0.46 } },
+    { label: 'north-east', xRatio: 0.72, yRatio: 0.28, region: { xMin: 0.54, xMax: 0.96, yMin: 0.04, yMax: 0.46 } },
+    { label: 'south-west', xRatio: 0.28, yRatio: 0.72, region: { xMin: 0.04, xMax: 0.46, yMin: 0.54, yMax: 0.96 } },
+    { label: 'south-east', xRatio: 0.72, yRatio: 0.72, region: { xMin: 0.54, xMax: 0.96, yMin: 0.54, yMax: 0.96 } },
   ];
   const selectionPanel = frame.locator('[data-testid="selection-panel"]').first();
   const directionalFormationDetail = frame.locator('[data-testid="formation-detail-panel"]').first();
@@ -4432,7 +4500,8 @@ async function mapInteractionProbe(page, frame, faction, events, labelPrefix = '
     await directionalStackExpansion.waitFor({ state: 'hidden', timeout: 5000 });
   };
   let successfulDirectionalSelections = 0;
-  for (const pos of positions) {
+  for (const probe of directionalProbes) {
+    const pos = { label: probe.label };
     if (await directionalStackExpansion.isVisible().catch(() => false)) {
       await closeDirectionalStackExpansion(`before ${pos.label}`);
     }
@@ -4452,6 +4521,14 @@ async function mapInteractionProbe(page, frame, faction, events, labelPrefix = '
       await directionalCorpsPanel.locator('button').first().click({ timeout: 5000 });
       await directionalCorpsPanel.waitFor({ state: 'hidden', timeout: 5000 });
     }
+    // Resolve after the panels above are closed, so the hit test sees the layout the click meets.
+    Object.assign(pos, await resolveUncoveredDirectionalPoint(map, probe));
+    console.log(
+      `[map-probe] ${labelPrefix} ${pos.label}: click (${Math.round(pos.x)}, ${Math.round(pos.y)}) `
+      + `ratio (${pos.xRatio}, ${pos.yRatio})`
+      + (pos.adjusted ? `, moved ${pos.distancePx}px from the preferred point, covered by ${JSON.stringify(pos.preferredCoveredBy)}` : ', preferred point'),
+    );
+    events.push({ type: 'harness_note', note: `map probe ${labelPrefix} ${pos.label} point`, directionalProbePoint: { ...pos } });
     await map.click({ position: { x: pos.x, y: pos.y }, timeout: 5000 });
     try {
       await selectionPanel.waitFor({ state: 'visible', timeout: 5000 });
