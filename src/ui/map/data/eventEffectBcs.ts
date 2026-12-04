@@ -320,8 +320,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "NATO pokreće operaciju Deliberate Force. Kontinuirani zračni udari pogađaju vojnu infrastrukturu VRS-a širom Bosne.",
     },
     "federation_ground_offensive_1995#0": {
-        en: "Federation forces launch a broad offensive. VRS lines collapse across western Bosnia as Republika Srpska's territory shrinks dramatically.",
-        bcs: "Snage Federacije pokreću široku ofanzivu. Linije VRS-a se urušavaju širom zapadne Bosne, a teritorija Republike Srpske dramatično se smanjuje.",
+        en: "Croatian and Federation forces open a coordinated offensive in western Bosnia. The VRS must hold long lines with few reserves.",
+        bcs: "Hrvatske snage i snage Federacije pokreću usklađenu ofanzivu u zapadnoj Bosni. VRS mora braniti duge linije s malo rezervi.",
     },
     "rapid_reaction_force_1995#0": {
         en: "The UN Rapid Reaction Force deploys heavy artillery on Mount Igman. For the first time, the international military presence in Bosnia has offensive capability.",
