@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { loadStateFromPath } from '../src/desktop/desktop_sim.js';
 import { deserializeState, serializeState } from '../src/state/serialize.js';
+import { withoutComments } from './helpers/sourceComments.js';
 
 const require = createRequire(import.meta.url);
 const { guardAiCommanderConfig, cadetConfigFor, publicAiCommanderConfig } = require(
@@ -103,7 +104,7 @@ describe('BC10 guard: desktop runs cadet only and stores no API key', () => {
     });
 
     it('electron-main routes every runtime state and the set/get IPC through the guard', () => {
-        const main = readFileSync(resolve(process.cwd(), 'src/desktop/electron-main.cjs'), 'utf8');
+        const main = withoutComments(readFileSync(resolve(process.cwd(), 'src/desktop/electron-main.cjs'), 'utf8'));
         const snapshots = main.slice(main.indexOf('function setCurrentStateSnapshots('));
         expect(snapshots.slice(0, snapshots.indexOf('\n}\n'))).toContain('guardAiCommanderConfig(state);');
         // setCurrentStateSnapshots is the only writer of the runtime state outside its own rollback.
