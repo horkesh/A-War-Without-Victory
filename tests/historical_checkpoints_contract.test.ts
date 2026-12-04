@@ -166,7 +166,11 @@ describe('exactly one calibration scenario', () => {
         const { readdirSync } = await import('node:fs');
         const { loadScenario } = await import('../src/scenario/scenario_loader.js');
         const scoring: string[] = [];
-        for (const f of readdirSync('data/scenarios').filter((x) => x.endsWith('.json'))) {
+        // `*_emergent_local.json` is the git-excluded emergent copy the calibration tools
+        // (step_record.cjs, standing_arms.cjs) read from data/scenarios. It is never in the
+        // repo, so it is not a second calibration number.
+        const inRepo = (x: string) => x.endsWith('.json') && !x.endsWith('_emergent_local.json');
+        for (const f of readdirSync('data/scenarios').filter(inRepo)) {
             let s: ScenarioLike & { scenario_id?: string };
             try {
                 s = (await loadScenario('data/scenarios/' + f)) as typeof s;
