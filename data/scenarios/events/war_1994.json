@@ -3163,7 +3163,13 @@
     "id": "operation_cincar_1994",
     "image": "event_highland_offensive.webp",
     "title": "Operation Cincar — Kupres Falls to HVO",
-    "narrative": "The HVO, reinforced by Croatian Army units, launches Operation Cincar against VRS positions around Kupres. After fierce fighting in mountainous terrain, Kupres falls on November 3. The operation captures a strategically vital junction that threatens VRS supply routes to Donji Vakuf. The Washington Agreement's military dividend is becoming apparent.",
+    "narrative": "Kupres is in Croat hands. Operation Cincar, the HVO attack from the south, began on 1 November 1994. For two weeks before that, the ARBiH 7th Corps had fought its way toward the town from Bugojno and tied down the VRS defenders. HVO special forces and Bosnian Croat special police were the first to enter Kupres, on 3 November. It was the first major ARBiH-HVO military cooperation since the Federation agreement of March 1994.",
+    "localizations": {
+      "bcs": {
+        "title": "Operacija Cincar -- Kupres pada u ruke HVO-a",
+        "narrative": "Kupres je u hrvatskim rukama. Operacija Cincar, napad HVO-a s juga, počela je 1. novembra 1994. Dvije sedmice prije toga 7. korpus ARBiH probijao se prema gradu iz pravca Bugojna i vezao branioce iz VRS-a. Specijalne snage HVO-a i specijalna policija bosanskih Hrvata prve su ušle u Kupres, 3. novembra. Bila je to prva veća vojna saradnja ARBiH i HVO-a od sporazuma o Federaciji iz marta 1994."
+      }
+    },
     "category": "military",
     "source_tier": "icty_icj_un",
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
