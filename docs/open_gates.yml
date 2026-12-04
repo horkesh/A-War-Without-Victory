@@ -32,7 +32,7 @@
 #   npm run gates                           prints the currently-open rows
 
 version: 1
-updated: 2026-11-14
+updated: 2026-12-04
 
 lanes: [R1, R2, R3, R4, R5, R6, R7, R8, R9, RC, RD, DC, RE, RF, REPO]
 
@@ -42,7 +42,8 @@ gates:
   - id: RF-CALIBRATION-RESIGNOFF
     lane: RF
     title: Calibration re-signed after the one calibration pass that follows the engine freeze
-    status: open
+    status: closed
+    closed: 2026-12-04
     kind: acceptance
     opened: 2026-11-13
     blocks: [R8, R9]
@@ -54,9 +55,19 @@ gates:
       gate PASS on the 188-week run; baseline manifest and fingerprint re-pinned with the
       reason; and live = headless re-measured, 0 cells differing for RBiH, RS and HRHB as
       player.
-    evidence_path: null
+    evidence_path: docs/ledger/fragments/2026-12-04-rf-gates-close.md
     source: docs/plans/MASTER_ROADMAP.md
     notes: >
+      CLOSED 2026-12-04 (orchestrator ruling §203.4) at main 112fbf23b (#955): the one
+      calibration pass is done. The 712-scale clause ("no checkpoint below main's figures at
+      the freeze") is superseded: it was written for attributed scores, and since ruling §170
+      the gate reads raw scores with B as the net (Fable consult 25 §5, re-derived at the exit
+      in #955: 686/679/674/623, idle 46, battle floor 380/382). The other clauses are met:
+      guards intact; 0 consistency failures; strict health PASS (CI engine-health-188w on
+      #955); manifest and fingerprint pinned with the reason (hist a0eb0cc6afa217b0, emer
+      8fbae11e973f14f2, fingerprint 21d61adcaf536476); live = headless, 0 paths, for RBiH
+      (lane B s78, same sim tree) and for RS and HRHB (lane B s82 on 112fbf23b), in both
+      historical and emergent mode. The history below is kept as written.
       Main stands at 709/709/708/681 after #591 (RF-1 Phase B, the 7th Corps; the lost cell is
       Oborci in October 1995, a timing loss; recorded under the hold; baselines re-blessed;
       consistency read 1 until SE7E-h was fixed in #685, validator only, and is 0 again;
@@ -80,7 +91,8 @@ gates:
   - id: RF-ENGINE-FREEZE
     lane: RF
     title: Engine freeze before qualifying R8 campaigns
-    status: open
+    status: closed
+    closed: 2026-12-04
     kind: acceptance
     opened: 2026-11-13
     blocks: [R8, R9]
@@ -156,9 +168,14 @@ gates:
       headless final_state_hash is unchanged, and a change that moves the hash needs the
       owner's OK. The one calibration pass then runs on the frozen engine under the
       unchanged gates (RF-CALIBRATION-RESIGNOFF closes it).
-    evidence_path: null
+    evidence_path: docs/plans/MASTER_ROADMAP.md#4.1
     source: docs/plans/MASTER_ROADMAP.md
     notes: >
+      CLOSED 2026-12-04 (orchestrator ruling §203.3): the engine froze at tag
+      engine-freeze-20261202 on aebd6c257 (ruling §174), recorded in the roadmap §4.1
+      register. From here the 188-week hash on main is final: a change that moves the
+      historical or emergent hash needs the owner's OK (the §174 byte test is unchanged).
+      The history below is kept as written.
       R8 dry runs before the freeze are allowed and never count as qualifying. Owner ruling
       2026-11-16: the improvising (emergent) mode ships in 1.0 and stays the default;
       historical-mode calibration remains the engine health check. Owner ruling
