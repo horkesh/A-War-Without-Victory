@@ -715,7 +715,13 @@
     "id": "federation_ground_offensive_1995",
     "image": "event_highland_offensive.webp",
     "title": "Federation Ground Offensive",
-    "narrative": "Coordinated ARBiH and HVO ground forces, supported by Croatian Army units, launch a broad offensive across western and central Bosnia. The operation rapidly captures Šipovo, Jajce, Mrkonjić Grad, and Ključ, reducing Republika Srpska's territory from roughly 70% to near the 49% envisioned by the Contact Group plan. The VRS, battered by NATO strikes and stretched thin, cannot hold its extended lines.",
+    "narrative": "With NATO's air campaign under way, the HV, HVO, and ARBiH open a coordinated ground campaign against the VRS in western Bosnia. The HV and HVO carry the main attack, aimed at Šipovo, Jajce, and Drvar. The ARBiH 5th Corps is to push out of the Bihać pocket toward the Sana valley, and the 7th Corps is to take Donji Vakuf. In the historical record most VRS troops in the region faced the two ARBiH corps, leaving a thin line in front of the stronger HV and HVO.",
+    "localizations": {
+      "bcs": {
+        "title": "Kopnena ofanziva Federacije",
+        "narrative": "Dok traje NATO-ova zračna kampanja, HV, HVO i ARBiH pokreću usklađenu kopnenu kampanju protiv VRS-a u zapadnoj Bosni. Glavni napad nose HV i HVO, s ciljem da zauzmu Šipovo, Jajce i Drvar. Peti korpus ARBiH treba izbiti iz bihaćkog džepa prema dolini Sane, a 7. korpus treba zauzeti Donji Vakuf. U historijskom zapisu većina snaga VRS-a na tom području stajala je naspram dva korpusa ARBiH, pa je linija pred jačim HV-om i HVO-om bila tanka."
+      }
+    },
     "category": "military",
     "historical_source": "ICTY Karadžić Trial Judgment (IT-95-5/18-T), autumn 1995 operations; Balkan Battlegrounds, Vol. I, pp. 380-395",
     "source_tier": "icty_icj_un",
@@ -761,7 +767,7 @@
       },
       {
         "kind": "narrative",
-        "text": "Federation forces launch a broad offensive. VRS lines collapse across western Bosnia as Republika Srpska's territory shrinks dramatically."
+        "text": "Croatian and Federation forces open a coordinated offensive in western Bosnia. The VRS must hold long lines with few reserves."
       }
     ]
   },
