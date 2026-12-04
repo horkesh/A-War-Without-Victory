@@ -507,7 +507,7 @@ export function OnboardingRestartButton(props: OnboardingRestartButtonProps): JS
                 border: '1px solid rgba(205, 185, 140, 0.5)',
                 borderRadius: 3,
                 padding: '4px 10px',
-                fontSize: 11,
+                fontSize: 12,
                 cursor: pending || !ipc ? 'wait' : 'pointer',
             }}
         >

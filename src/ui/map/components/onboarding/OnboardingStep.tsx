@@ -53,7 +53,7 @@ export function OnboardingStep(props: OnboardingStepProps): JSX.Element {
         >
             <div
                 style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     letterSpacing: 1,
                     textTransform: 'uppercase',
                     opacity: 0.6,
