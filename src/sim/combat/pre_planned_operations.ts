@@ -1981,7 +1981,9 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                     'arbih_222nd_liberation',
                     'arbih_250th_liberation',
                 ],
-                objectives: ['op:zavidovici:vozuca_2'],
+                // Calibration stage 2 row 15: Sižje / Briješnica (18 Sep 1995) was a 2nd Corps
+                // 22nd Division gain after Vozuća, not Farz's (ICTY Delić TJ ¶391).
+                objectives: ['op:zavidovici:vozuca_2', 'op:lukavac:brijesnica_donja_2'],
                 staging_osid: 'op:banovici:seona',
             },
         ],
