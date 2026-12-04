@@ -31,9 +31,10 @@ const fall = (osid: string, turn: number, ops: string[]) => ({ osid, turn, attac
 describe('§117 B: score nets in the thresholds file', () => {
     const band = thresholds['188w'];
 
-    // Re-derived once at the freeze candidate 2475e148b (§117 D, §170; lane B s59): eight control arms per mode.
-    it('checkpoint floors are the lowest control arm less 3 cells', () => {
-        expect(band.checkpoint_matched_min).toEqual({ jan1993: 685, apr1994: 677, apr1995: 674, oct1995: 623 });
+    // Re-derived at the freeze candidate 2475e148b (§117 D, §170; lane B s59), then once more at the calibration exit
+    // (§201.5; lane B s81) from the s78 band: eight arms per mode, held at #947 wherever the rule would loosen (Fable 25 §5 B).
+    it('checkpoint floors are the lowest control arm less 3 cells, never below #947', () => {
+        expect(band.checkpoint_matched_min).toEqual({ jan1993: 686, apr1994: 679, apr1995: 674, oct1995: 623 });
     });
 
     it('one terminal floor: matched_osids_min is the October floor', () => {
@@ -41,7 +42,7 @@ describe('§117 B: score nets in the thresholds file', () => {
         expect(band.matched_osids_min).toBe(band.checkpoint_matched_min.oct1995);
     });
 
-    it('the idle ceiling is the highest control arm plus 3', () => {
+    it('the idle ceiling is the highest control arm plus 3, never above #947', () => {
         expect(band.idle_execution_ops_max).toBe(46);
     });
 
