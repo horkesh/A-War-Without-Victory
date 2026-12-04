@@ -2020,7 +2020,13 @@
     "id": "operation_sana_1995",
     "image": "event_highland_offensive.webp",
     "title": "Operation Sana -- The 5th Corps Advances",
-    "narrative": "In September and October 1995, the ARBiH 5th Corps advanced from the Bihać pocket toward Bosanski Petrovac, Ključ, Bosanska Krupa, and Sanski Most. Bosanski Petrovac fell on 15 September, Ključ two days later, and Sanski Most on 10 October. The advance shifted RS-held western Bosnia toward the 49 percent Dayton line before the October ceasefire.",
+    "narrative": "The ARBiH 5th Corps opens Operation Sana from the Bihać pocket. Its orders are to drive toward Prijedor and take Bosanska Krupa, Bosanski Petrovac, Ključ, and Sanski Most on the way. In the historical record the offensive began on 13 September 1995; Bosanski Petrovac fell on 15 September, Ključ on 17 September, and Sanski Most in October.",
+    "localizations": {
+      "bcs": {
+        "title": "Operacija Sana -- 5. korpus napreduje",
+        "narrative": "Peti korpus ARBiH pokreće operaciju Sana iz bihaćkog džepa. Naređeno mu je da napreduje prema Prijedoru i usput zauzme Bosansku Krupu, Bosanski Petrovac, Ključ i Sanski Most. U historijskom zapisu ofanziva je počela 13. septembra 1995.; Bosanski Petrovac pao je 15. septembra, Ključ 17. septembra, a Sanski Most u oktobru."
+      }
+    },
     "category": "military",
     "source_tier": "icty_icj_un",
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
