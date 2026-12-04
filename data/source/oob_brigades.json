@@ -1834,7 +1834,7 @@
     "displaced_from": "cajnice",
     "kind": "brigade",
     "default_equipment_class": "light_infantry",
-    "available_from": 0,
+    "available_from": 8,
     "mandatory": true,
     "manpower_cost": 40,
     "initial_personnel": 1100,
