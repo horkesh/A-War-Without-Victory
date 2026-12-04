@@ -7961,22 +7961,22 @@ function validateExpectedLoadHydrationDelta(beforeProjection, expectedProjection
       || !isPlainJsonObject(beforeCache) || !isPlainJsonObject(expectedCache)) {
     throw new Error('Authoritative load hydration requires before and after cache to be own plain JSON objects');
   }
-  const cacheKeys = Object.keys(beforeCache).sort();
-  if (cacheKeys.some((key) => typeof beforeCache[key] !== 'number'
-      || !Number.isFinite(beforeCache[key]) || beforeCache[key] < 0)) {
+  const isHopCount = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  if (Object.values(beforeCache).some((value) => !isHopCount(value))) {
     throw new Error('Authoritative load hydration before cache must be a flat record of finite non-negative numbers');
   }
-  if (Object.keys(expectedCache).length !== 0) {
-    throw new Error('Authoritative load hydration requires after cache to be empty');
+  // HOME-DISTANCE-FRESH (#916, ruling §100): load re-derives the transient cache from the loaded
+  // placements (`refreshHomeDistanceCacheOnState`), so the after cache is a fresh derivation, not `{}`.
+  // The live cache holds the turn's last in-phase refresh, so entries may differ, appear or vanish;
+  // each change must still be a direct hop-count leaf, and the root is never replaced.
+  if (Object.values(expectedCache).some((value) => !isHopCount(value))) {
+    throw new Error('Authoritative load hydration after cache must be a flat record of finite non-negative numbers');
   }
   const homeDistanceCacheChanges = changes.filter((change) => belongsTo(change, allowedPrefixes[0]));
-  const expectedCacheLeafPaths = cacheKeys.map((key) => `${allowedPrefixes[0]}.${key}`).sort();
-  const changedCacheLeafPaths = homeDistanceCacheChanges.map((change) => change.path).sort();
-  if (JSON.stringify(changedCacheLeafPaths) !== JSON.stringify(expectedCacheLeafPaths)
-      || homeDistanceCacheChanges.some((change) => change.path === allowedPrefixes[0]
-        || typeof change.before !== 'number' || !Number.isFinite(change.before) || change.before < 0
-        || change.after?.kind !== 'missing')) {
-    throw new Error('Authoritative load hydration cache delta must directly remove every finite non-negative entry without replacing its root');
+  const isLeafSide = (side) => isHopCount(side) || side?.kind === 'missing';
+  if (homeDistanceCacheChanges.some((change) => change.path === allowedPrefixes[0]
+      || !isLeafSide(change.before) || !isLeafSide(change.after))) {
+    throw new Error('Authoritative load hydration cache delta must change direct finite non-negative entries without replacing its root');
   }
   const sectorCombatRatingChanges = changes.filter((change) => belongsTo(change, allowedPrefixes[1]));
   const sectors = Object.values(expected.military?.corps_front_sectors ?? {});
@@ -8039,7 +8039,7 @@ function validateExpectedLoadHydrationDelta(beforeProjection, expectedProjection
     changes,
     allowedPrefixes,
     changeClasses: {
-      homeDistanceCacheRemovals: homeDistanceCacheChanges.length,
+      homeDistanceCacheChanges: homeDistanceCacheChanges.length,
       sectorCombatRatingChanges: sectorCombatRatingChanges.length,
     },
     ownSectorIds,

@@ -2503,7 +2503,7 @@ test('save menu payload directory creates a missing parent and refuses to overwr
     }
 });
 
-test('Save/load hydration permits only cache removal and owned-sector rating recomputation', () => {
+test('Save/load hydration permits only a fresh hop-count cache and owned-sector rating recomputation', () => {
     const harness = readHarness();
     const validateDelta = loadFunction<(
         before: string,
@@ -2546,14 +2546,16 @@ test('Save/load hydration permits only cache removal and owned-sector rating rec
         },
     };
     const hydrated = structuredClone(base) as any;
-    hydrated.military.home_distance_cache = {};
+    // HOME-DISTANCE-FRESH (#916): load re-derives the cache from the loaded placements, so an entry may
+    // change (brigade_a), vanish (brigade_b) or appear (brigade_c) against the live turn-end cache.
+    hydrated.military.home_distance_cache = { brigade_a: 4, brigade_c: 1 };
     hydrated.military.sector_combat_ratings = {
         own: rating('own', 10, 'adequate'),
         own_new: rating('own_new', 5, 'critical'),
     };
     const receipt = validateDelta(JSON.stringify(base), JSON.stringify(hydrated), 'RBiH', 4) as any;
     assert.deepEqual(receipt.allowedPrefixes, ['military.home_distance_cache', 'military.sector_combat_ratings']);
-    assert.equal(receipt.changeClasses.homeDistanceCacheRemovals > 0, true);
+    assert.equal(receipt.changeClasses.homeDistanceCacheChanges, 3);
     assert.equal(receipt.changeClasses.sectorCombatRatingChanges > 0, true);
     const emptyTransient = structuredClone(base) as any;
     emptyTransient.military.home_distance_cache = {};
@@ -2563,9 +2565,22 @@ test('Save/load hydration permits only cache removal and owned-sector rating rec
         () => validateDelta(JSON.stringify(base), JSON.stringify({ ...hydrated, unrelated: true }), 'RBiH', 4),
         /outside declared hydration fields/,
     );
-    const populatedAfterCache = structuredClone(hydrated);
-    populatedAfterCache.military.home_distance_cache = { brigade_a: 4 };
-    assert.throws(() => validateDelta(JSON.stringify(base), JSON.stringify(populatedAfterCache), 'RBiH', 4), /cache.*empty/i);
+    const emptyAfterCache = structuredClone(hydrated);
+    emptyAfterCache.military.home_distance_cache = {};
+    assert.doesNotThrow(() => validateDelta(JSON.stringify(base), JSON.stringify(emptyAfterCache), 'RBiH', 4));
+    const unchangedAfterCache = structuredClone(hydrated);
+    unchangedAfterCache.military.home_distance_cache = structuredClone(base.military.home_distance_cache);
+    assert.equal((validateDelta(JSON.stringify(base), JSON.stringify(unchangedAfterCache), 'RBiH', 4) as any)
+        .changeClasses.homeDistanceCacheChanges, 0);
+    const negativeAfterCache = structuredClone(hydrated);
+    negativeAfterCache.military.home_distance_cache.brigade_a = -1;
+    assert.throws(() => validateDelta(JSON.stringify(base), JSON.stringify(negativeAfterCache), 'RBiH', 4), /after cache.*finite.*non-negative/i);
+    const nestedAfterCache = structuredClone(hydrated) as any;
+    nestedAfterCache.military.home_distance_cache = { brigade_a: { hops: 4 } };
+    assert.throws(() => validateDelta(JSON.stringify(base), JSON.stringify(nestedAfterCache), 'RBiH', 4), /after cache.*flat/i);
+    const stringAfterCache = structuredClone(hydrated) as any;
+    stringAfterCache.military.home_distance_cache.brigade_a = '4';
+    assert.throws(() => validateDelta(JSON.stringify(base), JSON.stringify(stringAfterCache), 'RBiH', 4), /after cache.*flat/i);
     const missingAfterCache = structuredClone(hydrated);
     delete missingAfterCache.military.home_distance_cache;
     assert.throws(() => validateDelta(JSON.stringify(base), JSON.stringify(missingAfterCache), 'RBiH', 4), /cache.*own.*plain/i);
