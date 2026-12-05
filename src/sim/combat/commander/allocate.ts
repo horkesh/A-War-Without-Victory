@@ -248,11 +248,17 @@ export function sortZonesByPriority(zones: ZoneAssessment[]): ZoneAssessment[] {
  *
  * Returns updated zone assessments with garrison/surplus assignments and
  * the list of garrison-locked brigades.
+ *
+ * `heldByOtherCorpsOperation` (CROSS-CORPS-ROSTER, rulings §240): brigades another
+ * corps' operation or authored plan owns (`getCrossCorpsAuthoredHeldBrigadeIds`). Like a
+ * brigade on loan, they never enter the surplus pool, so no operation this corps builds
+ * and no re-tasking that draws on the pool can take them.
  */
 export function allocateBrigades(
     zones: ZoneAssessment[],
     forces: ForceAssessment,
     personality: OfficerPersonality,
+    heldByOtherCorpsOperation: ReadonlySet<FormationId> = new Set<FormationId>(),
 ): AllocationResult {
     // Track which brigades have been assigned to garrison
     const garrisonAssigned = new Set<string>();
@@ -301,7 +307,8 @@ export function allocateBrigades(
         const zoneBrigadeEvals: BrigadeEvaluation[] = [];
         for (const brigId of zone.assigned_brigades) {
             const ev = evalByBrigade.get(brigId);
-            if (ev && !garrisonAssigned.has(brigId)) {
+            // Not this corps' to garrison either while another corps' operation owns it.
+            if (ev && !garrisonAssigned.has(brigId) && !heldByOtherCorpsOperation.has(brigId)) {
                 zoneBrigadeEvals.push(ev);
             }
         }
@@ -352,7 +359,8 @@ export function allocateBrigades(
     const surplusEvals: BrigadeEvaluation[] = [];
 
     for (const ev of [...forces.evaluations].sort((a, b) => strictCompare(a.brigade_id, b.brigade_id))) {
-        if (!garrisonAssigned.has(ev.brigade_id) && !ev.is_on_loan) {
+        if (!garrisonAssigned.has(ev.brigade_id) && !ev.is_on_loan
+            && !heldByOtherCorpsOperation.has(ev.brigade_id)) {
             surplusEvals.push(ev);
         }
     }

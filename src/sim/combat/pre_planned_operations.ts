@@ -106,6 +106,12 @@ export interface PrePlannedOp {
     sync_operation_name?: string;
     /** Optional faction-wide Army HQ donor pool for a historically HQ-directed operation. */
     army_hq_op_id?: string;
+    /**
+     * Turn from which a live operation of this plan stands down: the lifecycle ends it
+     * (`manual_termination`) and its roster returns to its corps. Used by a hold whose
+     * purpose has a known end, so a borrowed brigade goes home.
+     */
+    stand_down_from?: number;
 }
 
 export interface PrePlannedOperationInjectionOptions {
@@ -1578,6 +1584,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 21,
         planning_duration: 4,
         min_attack_outcome: 'decisive_victory',
+        // calib2 p4 (§240): calibration assumption (owner directive 2026-11-05), not a sourced
+        // date. The hold stands down at t33, after the SRK's t25-t29 window on Podgora, so the
+        // borrowed 303rd returns to the 3rd Corps.
+        stand_down_from: 33,
         axes: [
             {
                 axis_id: 'breza_podgora_hold',
@@ -2848,6 +2858,104 @@ export function isHeldByLiveDatedPrestage(
     return getDatedPrestageHeldBrigadeIds(state, turn).has(brigadeId);
 }
 
+/**
+ * CROSS-CORPS-ROSTER (rulings §240; register 2026-12-05): brigades that another corps'
+ * operation owns, so their home corps must not re-task them. Faction-blind. A brigade is
+ * held when its home corps differs from the operation's corps and either
+ *  - it is a participant of that corps' live (planning or execution) operation, of any
+ *    kind: a home-corps operation that took it double-commits it, and the post-turn
+ *    invariant `operation.participant_double_committed` aborts the run; or
+ *  - it is on the roster of that corps' authored plan and not yet admitted: the plan's
+ *    dated prestage is marshaling it (the prestage's own gates and skips, any queue
+ *    position), or the plan is executing and the brigade stands at its axis staging cell,
+ *    where `admitAuthoredPrePlannedReinforcements` admits it. Without this, the home
+ *    corps pulls it away from the march (p3 V-B1: the 303rd, t18-t20 and t27).
+ * Same-corps rosters are not read here: the queue-head reservations already cover them.
+ *
+ * Read-only. Deterministic: corps in `strictCompare` order, definitions in authored order;
+ * the Set is membership only.
+ */
+export function getCrossCorpsAuthoredHeldBrigadeIds(
+    state: GameState,
+    turn: number = state.meta?.turn ?? 0,
+): Set<FormationId> {
+    const held = new Set<FormationId>();
+    const formations = state.military?.formations ?? {};
+    const commands = state.military?.corps_command ?? {};
+    const homeCorpsDiffers = (brigadeId: FormationId, hostCorpsId: string): boolean => {
+        const formation = formations[brigadeId];
+        if (!formation) return false;
+        const homeCorpsId = getFormationCorpsId(formation);
+        return homeCorpsId != null && homeCorpsId !== hostCorpsId;
+    };
+
+    for (const corpsId of Object.keys(commands).sort(strictCompare)) {
+        for (const operation of commands[corpsId]?.active_operations ?? []) {
+            if (operation.phase !== 'planning' && operation.phase !== 'execution') continue;
+            for (const brigadeId of operation.participating_brigades ?? []) {
+                if (homeCorpsDiffers(brigadeId, corpsId)) held.add(brigadeId);
+            }
+        }
+    }
+
+    for (const def of ALL_PRE_PLANNED) {
+        const command = commands[def.corps];
+        if (!command) continue;
+        // Cheap first: most plans borrow nobody, and the gates below read control.
+        const borrowed: Array<{ brigadeId: FormationId; formation: FormationState; staging?: string }> = [];
+        for (const axis of def.axes) {
+            for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
+                const resolved = resolveOperationFormation(formations, authoredFormationId);
+                if (!resolved.formation_id || !resolved.formation) continue;
+                if (!homeCorpsDiffers(resolved.formation_id, def.corps)) continue;
+                borrowed.push({
+                    brigadeId: resolved.formation_id,
+                    formation: resolved.formation,
+                    staging: axis.staging_osid ?? def.staging_osid,
+                });
+            }
+        }
+        if (borrowed.length === 0) continue;
+
+        const liveOperation = (command.active_operations ?? []).find((operation) => (
+            operation.is_pre_planned === true && operation.name === def.name
+        ));
+        if (liveOperation?.phase === 'execution') {
+            for (const entry of borrowed) {
+                if (entry.formation.location_osid !== entry.staging) continue;
+                if (hasConflictingOperationCommitment(state, entry.brigadeId, def.name)) continue;
+                held.add(entry.brigadeId);
+            }
+            continue;
+        }
+        if (!datedPrestageQueueOpen(state, def, turn)) continue;
+        if (!openDatedPrestageGate(state, def, turn)) continue;
+        const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
+        for (const entry of borrowed) {
+            if (prestageSkipsBrigade(state, def, entry.brigadeId, entry.formation, headHeldBrigadeIds)) continue;
+            held.add(entry.brigadeId);
+        }
+    }
+    return held;
+}
+
+/**
+ * True when a live authored operation has reached its plan's `stand_down_from` turn. The
+ * operation lifecycle (sector_offensive) then ends it with `manual_termination`, so the
+ * roster, including brigades borrowed from another corps, returns to its corps.
+ */
+export function isPrePlannedOperationPastStandDown(
+    corpsId: string,
+    operation: Pick<CorpsOperation, 'name' | 'is_pre_planned'>,
+    turn: number,
+): boolean {
+    if (operation.is_pre_planned !== true) return false;
+    const def = ALL_PRE_PLANNED.find((candidate) => (
+        candidate.corps === corpsId && candidate.name === operation.name
+    ));
+    return def?.stand_down_from != null && turn >= def.stand_down_from;
+}
+
 function prestageReservedPrePlannedElites(
     state: GameState,
     def: PrePlannedOp,
@@ -3550,7 +3658,9 @@ export function injectQueuedOperation(
  * t28→t29 Donji Vakuf window): the plan then still holds authored ownership of that
  * brigade and must claim it before a generic operation does. Recovery and completion
  * close the window; execution is the only later phase and every other gate below
- * (exact authored staging OSID, no competing commitment, same corps) still binds.
+ * (exact authored staging OSID, no competing commitment) still binds. The member's
+ * corps is not a gate: an authored member from another corps is admitted at the
+ * staging cell, as initial injection admits it (CROSS-CORPS-ROSTER, rulings §240).
  */
 export function admitAuthoredPrePlannedReinforcements(state: GameState): number {
     const formations = state.military.formations ?? {};
@@ -3601,7 +3711,10 @@ export function admitAuthoredPrePlannedReinforcements(state: GameState): number 
 
                     const isArmyHqElite = isSectorAssignmentExemptCorpsId(formation.corps_id)
                         && formation.elite_loan_state != null;
-                    if (!isArmyHqElite && getFormationCorpsId(formation) !== corpsId) continue;
+                    // CROSS-CORPS-ROSTER (rulings §240): an authored member from another
+                    // corps that reaches the exact staging cell is admitted like a home
+                    // brigade. Initial injection never checked the corps; this check alone
+                    // left it outside the plan, where its home corps took it back.
                     if (isArmyHqElite) {
                         if (formation.elite_loan_state?.on_loan) continue;
                         if (!isEliteAvailableForLoan(formation, state.meta.turn)) continue;

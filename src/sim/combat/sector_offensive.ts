@@ -131,6 +131,7 @@ import {
 } from './oct1995_ceasefire.js';
 import { isOperationObjectiveForeignControlled } from './operation_objective_hostility.js';
 import { effectiveOperationMinimum } from './operation_minimum_policy.js';
+import { isPrePlannedOperationPastStandDown } from './pre_planned_operations.js';
 import {
     allAxesTerminal,
     assignBrigadeRoles,
@@ -1916,7 +1917,13 @@ export function advanceSectorOffensives(
         // Supply readiness is fixed at 1.0 since the supply-reserve economy was retired (2026-11-17).
         op.supply_readiness = 1.0;
 
-        if (op.recovery_reason === 'manual_termination' && op.phase !== 'recovery') {
+        // An authored plan's `stand_down_from` ends its live operation (rulings §240): a hold
+        // with a known end releases its roster, borrowed brigades included, to their corps.
+        if (
+            (op.recovery_reason === 'manual_termination'
+                || isPrePlannedOperationPastStandDown(corpsId, op, turn))
+            && op.phase !== 'recovery'
+        ) {
             beginRecovery(op, turn, 'manual_termination', state);
             continue;
         }
