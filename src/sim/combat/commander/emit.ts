@@ -63,7 +63,7 @@ import {
 import { getPoliticalControllerOSID } from '../../../state/settlement_control.js';
 import { isRbihHrhbCombatBlocked } from '../../early_war/alliance_update.js';
 import { shouldGrazBlockAttack } from '../../local_truces.js';
-import { getHeadQueuedPrePlannedBrigadeIds } from '../pre_planned_operations.js';
+import { getCrossCorpsAuthoredHeldBrigadeIds, getHeadQueuedPrePlannedBrigadeIds } from '../pre_planned_operations.js';
 import { corpsHasDueArmyHqReservation } from '../triggered_operations.js';
 import type {
     CommanderBeliefState,
@@ -2456,7 +2456,7 @@ function buildOperationsImpl(
         if (
             activePlan.source !== 'pre_planned'
             && briefing.state_ref
-            && corpsHasDueArmyHqReservation(briefing.state_ref, briefing.corps_id, briefing.turn)
+            && corpsHasDueArmyHqReservation(briefing.state_ref, briefing.corps_id, briefing.turn, briefing.spatial?.adjacency as ReadonlyMap<string, readonly string[]> | undefined)
         ) {
             markCommanderCreationExit(obs, 'reserved_for_army_hq');
             armyHqReservedPlanFellThrough = true;
@@ -2478,9 +2478,14 @@ function buildOperationsImpl(
             // repartition may garrison-lock them because the bilateral front has
             // many edges; that allocation churn must not erase the real operation
             // between READY and emission. Combat readiness and reachability remain
-            // enforced below for every reserved participant.
+            // enforced below for every reserved participant. A brigade another
+            // corps' operation has taken since is not re-added (CROSS-CORPS-ROSTER, §240).
+            const heldByOtherCorps = briefing.state_ref
+                ? getCrossCorpsAuthoredHeldBrigadeIds(briefing.state_ref)
+                : new Set<FormationId>();
             for (const brigadeId of activePlan.assigned_brigades) {
-                if (mayJoinPlanOperation(brigadeId) && !queueHeadHeld.has(brigadeId)) surplusSet.add(brigadeId);
+                if (mayJoinPlanOperation(brigadeId) && !queueHeadHeld.has(brigadeId)
+                    && !heldByOtherCorps.has(brigadeId)) surplusSet.add(brigadeId);
             }
         }
 

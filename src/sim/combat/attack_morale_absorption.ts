@@ -112,7 +112,15 @@ export function evaluateAndApplyMoraleAbsorption(params: {
         // defender on a ≥50% Bosniak cell absorbed victory and costly_victory at ANY morale)
         // is deleted. A rule may not name a faction. Co-ethnic ground still counts through
         // the faction-blind ethnic defence bonus and morale drift.
-        const professionalResilience = defMorale >= resistFloor
+        // calib2 s9 (§211a, OFF-CELL-ABSORPTION): only a defender standing ON the target can
+        // hold it by morale. On an empty cell the N5 primary defender is the largest weighted
+        // contributor of the sector roster (attack_resolution_osid.ts ~810), often on another
+        // cell; its power is already counted as reserves moving in, but it cannot "absorb
+        // without retreating" from ground it does not occupy (Seher: the 242nd at Sapna;
+        // Vranjevići: the 445th at Kružanj).
+        const defenderOnTarget = defenderFormation.location_osid === targetOsid;
+        const professionalResilience = defenderOnTarget
+            && defMorale >= resistFloor
             && (outcome === 'costly_victory' || outcome === 'victory');
         const absorb = capitalLastStand
             ? (outcome !== 'decisive_victory')

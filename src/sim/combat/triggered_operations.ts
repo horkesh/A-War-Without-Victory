@@ -50,7 +50,8 @@ import {
     hasAvailableSlotIgnoringRecovery,
 } from './corps_operation_helpers.js';
 import { ensureHistoricalOperationAuthorizationReview, peekHistoricalOperationAuthorizationStatus } from './historical_operation_authorization.js';
-import { evaluateLaunchFeasibility, type LaunchFeasibilityResult } from './sector_offensive_launch_helpers.js';
+import { evaluateLaunchFeasibility, type LaunchDefenceEstimator, type LaunchFeasibilityResult } from './sector_offensive_launch_helpers.js';
+import { estimateSectorDefensePower } from './operation_preparation.js';
 // ADR-0005 v3.0 Army HQ Operations: faction-wide cross-corps offensives, frequency-gated.
 import {
     ENABLE_TG_ARMY_HQ_OPS,
@@ -182,6 +183,88 @@ function zepaFallReceiptFired(state: GameState): boolean {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
+    {
+        // calib2 s11 (§206.2, §208.4, §211b): Obadi starts RS and is painted RBiH for
+        // January 1993. Before the standing paramilitary order bound bots it fell to an
+        // RBiH t1 sweep (ruled an engine artefact); the owner ruled it is taken by an
+        // ordinary 1992 operation. The five Srebrenica brigades (lineage proxies for the
+        // Osmače/Sućeska TOs) sit idle beside it once the Link-Up and Korak end (~t24);
+        // date UNVERIFIED. Two axes, one per cell the brigades settle on, so each is
+        // admitted at its own staging cell. Contingent: fires only while Obadi is
+        // hostile; no control write, no power multiplier; the outcome is the resolver's.
+        name: 'Srebrenica Obadi Clearing',
+        faction: 'RBiH',
+        primary_corps: 'arbih_2nd_corps',
+        staging_osid: 'op:srebrenica:ljeskovik_2',
+        planning_duration: 3,
+        min_attack_outcome: 'repulsed',
+        trigger: (state, turn) => turn >= 26 && hasEnemyObjective(state, 'RBiH', [
+            'op:srebrenica:obadi',
+        ]),
+        axes: [
+            {
+                axis_id: 'obadi_from_ljeskovik',
+                name: 'Obadi from Ljeskovik',
+                corps: 'arbih_2nd_corps',
+                brigades: [
+                    'arbih_283rd_east_bosnian_light' as FormationId,
+                    'arbih_284th_east_bosnian_light' as FormationId,
+                    'arbih_281st_east_bosnian_light' as FormationId,
+                ],
+                objectives: ['op:srebrenica:obadi'],
+                // RBiH from t0; adjacent to Obadi (283rd/284th settle here t26; 281st 2 hops).
+                staging_osid: 'op:srebrenica:ljeskovik_2',
+            },
+            {
+                axis_id: 'obadi_from_potocari',
+                name: 'Obadi from Potočari',
+                corps: 'arbih_2nd_corps',
+                brigades: [
+                    'arbih_282nd_east_bosnian_light' as FormationId,
+                    'arbih_280th_east_bosnian_light' as FormationId,
+                ],
+                objectives: ['op:srebrenica:obadi'],
+                // RBiH from t0; adjacent to Obadi (282nd settles here; 280th 1 hop at Milačevići).
+                staging_osid: 'op:srebrenica:donji_potocari_2',
+            },
+        ],
+    },
+    {
+        // calib2 s8 (§208-§210): Operation Srbobran. The SJB took the town of Donji Vakuf on
+        // 17 April 1992 and Korenići on 21 May; "the 19th Infantry Brigade of the VRS and Serb
+        // police ... took control of the territory of Donji Vakuf" (ICTY Stanišić & Župljanin TJ
+        // Vol I §238, §242; Krajišnik TJ §438-9; BB2 p.330 "the 19th at Donji Vakuf"). The sim
+        // starts both cells RBiH (initial control is never overridden), so the local organic
+        // brigades take them by an ordinary operation. Neither brigade is on another 1KK roster.
+        // Contingent: fires only while an objective is hostile; the outcome is the resolver's.
+        name: 'Operation Srbobran',
+        faction: 'RS',
+        primary_corps: 'vrs_1st_krajina',
+        staging_osid: 'op:donji_vakuf:komar_2',
+        planning_duration: 2,
+        min_attack_outcome: 'repulsed',
+        trigger: (state, turn) => turn >= 2 && hasEnemyObjective(state, 'RS', [
+            'op:donji_vakuf:donji_vakuf_2',
+            'op:donji_vakuf:korenici',
+        ]),
+        axes: [
+            {
+                axis_id: 'srbobran_town',
+                name: 'Donji Vakuf Town',
+                corps: 'vrs_1st_krajina',
+                brigades: [
+                    'rs_19th_krajina_light_infantry' as FormationId,
+                    'rs_31st_light_infantry' as FormationId,
+                ],
+                objectives: [
+                    'op:donji_vakuf:donji_vakuf_2',
+                    'op:donji_vakuf:korenici',
+                ],
+                // RS from t0; adjacent to the town and Korenići.
+                staging_osid: 'op:donji_vakuf:komar_2',
+            },
+        ],
+    },
     {
         // Operation Posavina Corridor — 1KK contracts the surviving HVO Orašje
         // bridgehead without overrunning its two-cell core (~w31+; BB1 pp.182-184).
@@ -921,6 +1004,7 @@ function buildOperation(
     def: TriggeredOpDef,
     state: GameState,
     turn: number,
+    adjacency?: ReadonlyMap<string, readonly string[]>,
 ): {
     op: CorpsOperation;
     corpsAxes: Map<string, OperationAxis[]>;
@@ -1044,11 +1128,31 @@ function buildOperation(
     // Sector anchoring now derives from the primary corps brigade set.
     const op = buildCorpsOperation(def, builtAxes, allParticipating, turn, false, primarySectorId);
     op.preserve_objective_sequence = true;
+    // calib2 s11 (TRIGGERED-GATE-DEFENCE): with the turn's adjacency, the gate reads the
+    // defence the battle will meet (P3-EST `estimateSectorDefensePower`). Without it (unit
+    // tests, legacy callers) the gate keeps its legacy stacked-roster estimate.
+    const defenceEstimator: LaunchDefenceEstimator | undefined = adjacency
+        ? (objectiveOsid, attackerCount, artSuppression, terrainMultByOsid, supplyByOsid) =>
+            estimateSectorDefensePower(
+                state,
+                objectiveOsid,
+                def.faction,
+                attackerCount,
+                adjacency,
+                terrainMultByOsid,
+                artSuppression,
+                supplyByOsid,
+                () => 0,
+            )
+        : undefined;
     const feasibility = evaluateLaunchFeasibility(
         state,
         op.participating_brigades,
         op.objectives ?? [],
         def.faction,
+        undefined,
+        undefined,
+        defenceEstimator,
     );
     if (!feasibility.feasible) return { failure: `build_${feasibility.blocker || 'launch_feasibility'}`, launch_feasibility: feasibility };
 
@@ -1233,7 +1337,7 @@ function prestageReservedTriggeredElites(state: GameState, def: TriggeredOpDef, 
  * Check triggered operation conditions and auto-inject for bot factions.
  * Called each turn from the pipeline. Returns names of newly injected ops.
  */
-export function checkTriggeredOperations(state: GameState): string[] {
+export function checkTriggeredOperations(state: GameState, adjacency?: ReadonlyMap<string, readonly string[]>): string[] {
     const turn = state.meta?.turn ?? 0;
     const cc = state.military.corps_command;
     if (!cc) return [];
@@ -1400,7 +1504,7 @@ export function checkTriggeredOperations(state: GameState): string[] {
         }
 
         // Bot auto-accept: build and inject the operation
-        const result = buildOperation(effectiveDef, state, turn);
+        const result = buildOperation(effectiveDef, state, turn, adjacency);
         if ('failure' in result) {
             recordWatchedOperationTrace(state, def, turn, {
                 launch_status: 'not_launched',
@@ -1492,7 +1596,7 @@ const ARMY_HQ_RESERVATION_EXPIRY_TURNS = 3;
  * Pure: it writes nothing (no warnings collected, no review created). Faction-blind; keyed only on
  * def fields. Panel: operations-expert, corps-army-commander, historian, scenario-tester, integrator.
  */
-export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, turn: number): boolean {
+export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, turn: number, adjacency?: ReadonlyMap<string, readonly string[]>): boolean {
     if (!ENABLE_TG_ARMY_HQ_OPS) return false;
     const cc = state.military.corps_command;
     const cmd = cc?.[corpsId];
@@ -1543,7 +1647,7 @@ export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, 
         // launch feasibility), or the reservation would hold the corps' generic offensives for a
         // window in which nothing can launch, freezing that front. buildOperation writes no state;
         // its elite loans and restages are applied only by the injection path after it succeeds.
-        const built = buildOperation({ ...def, axes: liveAxes }, state, turn);
+        const built = buildOperation({ ...def, axes: liveAxes }, state, turn, adjacency);
         if ('failure' in built) continue;
         return true;
     }
@@ -1569,7 +1673,7 @@ export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, 
  * Fully gated by ENABLE_TG_ARMY_HQ_OPS — early-returns (no read/write) when off, so the
  * flag-off path is byte-identical. Returns names of newly injected ops.
  */
-export function injectArmyHqOperations(state: GameState): string[] {
+export function injectArmyHqOperations(state: GameState, adjacency?: ReadonlyMap<string, readonly string[]>): string[] {
     if (!ENABLE_TG_ARMY_HQ_OPS) return [];
     const turn = state.meta?.turn ?? 0;
     const cc = state.military.corps_command;
@@ -1667,7 +1771,7 @@ export function injectArmyHqOperations(state: GameState): string[] {
         });
         if (authorization === 'pending' || authorization === 'declined') continue;
 
-        const result = buildOperation(effectiveDef, state, turn);
+        const result = buildOperation(effectiveDef, state, turn, adjacency);
         if ('failure' in result) continue;
 
         retaskTriggeredEliteLoans(state, result.eliteRetasks, effectiveDef, turn);

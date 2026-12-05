@@ -84,7 +84,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
     describe('enclave capital last stand', () => {
         it('decisive_victory -> NOT absorbed (flip stays true)', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 80 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const result = evaluateAndApplyMoraleAbsorption({
@@ -107,7 +107,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('victory -> absorbed (flip becomes false)', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 80 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const result = evaluateAndApplyMoraleAbsorption({
@@ -132,7 +132,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('costly_victory -> absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 30 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 30 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const result = evaluateAndApplyMoraleAbsorption({
@@ -162,7 +162,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
     describe('RBiH below its morale floor (no homeland last stand, P2-F3)', () => {
         it('costly_victory -> NOT absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 30 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RBiH', morale: 30 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const result = evaluateAndApplyMoraleAbsorption({
@@ -185,7 +185,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('victory -> NOT absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 30 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RBiH', morale: 30 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -206,7 +206,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('decisive_victory -> NOT absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RBiH', morale: 80 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -227,7 +227,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('stalemate -> NOT absorbed (flip was false to begin with)', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RBiH', morale: 80 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -255,7 +255,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
     describe('professional resilience', () => {
         // RS floor = 55, HRHB floor = 60
         it('RS costly_victory at morale >= floor (55) -> absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 60 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 60 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const result = evaluateAndApplyMoraleAbsorption({
@@ -278,7 +278,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('RS victory at morale >= floor -> absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 70 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 70 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -298,8 +298,59 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
             expect(result.flip).toBe(false);
         });
 
-        it('decisive_victory -> NOT absorbed even at high morale', () => {
+        // OFF-CELL-ABSORPTION (calib2 s9, §211a; panel §214): absorption is retreat resistance by the
+        // unit standing in the village. A task-group defender on another cell lends power to the
+        // battle but cannot hold ground it does not occupy, so a won battle flips the cell.
+        it('a defender standing on another cell does NOT absorb costly_victory or victory, even above its floor', () => {
+            for (const outcome of ['costly_victory', 'victory'] as CombatOutcome[]) {
+                const def = makeFormation({ id: 'def_1', location_osid: 'op:test:other_2', faction: 'RS', morale: 90, personnel: 1000 });
+                const report = makeReport();
+                const snapEvents: AttackResolutionOsidSnapEvent[] = [];
+                const result = evaluateAndApplyMoraleAbsorption({
+                    defenderFormation: def,
+                    attackerFormations: [makeFormation({ id: 'atk_1', faction: 'RBiH' })],
+                    targetOsid: TARGET_OSID,
+                    outcome,
+                    flip: true,
+                    personnelAttacker: 1000,
+                    finalAttackerCas: 50,
+                    finalDefenderCas: 30,
+                    casualtyLedger: initializeCasualtyLedger(['RBiH', 'RS', 'HRHB']),
+                    report,
+                    firstAttackerId: 'atk_1',
+                    battleSnapEvents: snapEvents,
+                });
+                expect(result.moraleAbsorbed).toBe(false);
+                expect(result.flip).toBe(true);
+                expect(snapEvents).toHaveLength(0);
+                // No absorption extras are charged to a brigade that was not in the village.
+                expect(def.personnel).toBe(1000);
+                expect(def.morale).toBe(90);
+            }
+        });
+
+        it('a defender with no location does NOT absorb (it is not standing on the target)', () => {
             const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 90 });
+            const result = evaluateAndApplyMoraleAbsorption({
+                defenderFormation: def,
+                attackerFormations: [makeFormation({ id: 'atk_1', faction: 'RBiH' })],
+                targetOsid: TARGET_OSID,
+                outcome: 'victory',
+                flip: true,
+                personnelAttacker: 1000,
+                finalAttackerCas: 50,
+                finalDefenderCas: 30,
+                casualtyLedger: initializeCasualtyLedger(['RBiH', 'RS', 'HRHB']),
+                report: makeReport(),
+                firstAttackerId: 'atk_1',
+                battleSnapEvents: [],
+            });
+            expect(result.moraleAbsorbed).toBe(false);
+            expect(result.flip).toBe(true);
+        });
+
+        it('decisive_victory -> NOT absorbed even at high morale', () => {
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 90 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -326,7 +377,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
     describe('below morale floor', () => {
         it('RS morale below floor (55) on costly_victory -> no absorption', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 40 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 40 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -347,7 +398,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('HRHB morale below floor (60) on victory -> no absorption', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'HRHB', morale: 55 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'HRHB', morale: 55 });
             const report = makeReport();
             const result = evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -376,7 +427,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         it('attacker extra casualties = Math.round(finalAttackerCas * 0.6) distributed by personnel fraction', () => {
             const atk1 = makeFormation({ id: 'atk_1', faction: 'RS', personnel: 600 });
             const atk2 = makeFormation({ id: 'atk_2', faction: 'RS', personnel: 400 });
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 80, personnel: 1000 });
             const report = makeReport();
             const ledger = initializeCasualtyLedger(['RBiH', 'RS', 'HRHB']);
             const finalAttackerCas = 100;
@@ -408,7 +459,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
         it('defender extra casualties = Math.round(finalDefenderCas * 0.6) clamped by MIN_COMBAT_PERSONNEL', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RS', personnel: 1000 });
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80, personnel: 150 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 80, personnel: 150 });
             const report = makeReport();
             const ledger = initializeCasualtyLedger(['RBiH', 'RS', 'HRHB']);
             const finalDefenderCas = 200;
@@ -435,7 +486,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
         it('recordBattleCasualties called with correct KIA/WIA/MIA split', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RS', personnel: 1000 });
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 80, personnel: 1000 });
             const ledger = initializeCasualtyLedger(['RBiH', 'RS', 'HRHB']);
             const report = makeReport();
             const finalDefenderCas = 100;
@@ -472,7 +523,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
         it('report.casualty_attacker and report.casualty_defender updated', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RS', personnel: 1000 });
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 80, personnel: 1000 });
             const report = makeReport();
             report.casualty_attacker = 100;
             report.casualty_defender = 80;
@@ -505,7 +556,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
     describe('morale drain', () => {
         it('defender morale decreases by 5 when absorbed', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 70 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 70 });
             const report = makeReport();
             evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
@@ -525,7 +576,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         });
 
         it('morale does not go below 0', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 3 });
+            const def = makeFormation({ id: 'def_1', location_osid: ENCLAVE_CAPITAL_OSID, faction: 'RBiH', morale: 3 });
             evaluateAndApplyMoraleAbsorption({
                 defenderFormation: def,
                 attackerFormations: [makeFormation({ id: 'atk_1', faction: 'RS' })],
@@ -550,7 +601,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
     describe('snap event', () => {
         it('morale_absorption event pushed to both battleSnapEvents and report', () => {
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 70 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 70 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             evaluateAndApplyMoraleAbsorption({
@@ -588,7 +639,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
     describe('no absorption -> no side effects', () => {
         it('decisive_victory: no extra casualties, no snap event, flip stays true', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RS', personnel: 1000 });
-            const def = makeFormation({ id: 'def_1', faction: 'RBiH', morale: 80, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RBiH', morale: 80, personnel: 1000 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const ledger = initializeCasualtyLedger(['RBiH', 'RS', 'HRHB']);
@@ -618,7 +669,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
         it('below-floor morale on costly_victory: no side effects', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RBiH', personnel: 1000 });
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 40, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 40, personnel: 1000 });
             const report = makeReport();
             const snapEvents: AttackResolutionOsidSnapEvent[] = [];
             const result = evaluateAndApplyMoraleAbsorption({
@@ -678,7 +729,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
         it('returns exactly the personnel removed on each side', () => {
             const a1 = makeFormation({ id: 'atk_1', faction: 'RBiH', personnel: 600 });
             const a2 = makeFormation({ id: 'atk_2', faction: 'RBiH', personnel: 400 });
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 80, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 80, personnel: 1000 });
             const report = makeReport();
             const result = absorb([a1, a2], def, report);
             expect(result.moraleAbsorbed).toBe(true);
@@ -694,7 +745,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
         it('reports the floor-clamped figure, not the requested extra', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RBiH', personnel: MIN_COMBAT_PERSONNEL + 5 });
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 80, personnel: MIN_COMBAT_PERSONNEL + 7 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 80, personnel: MIN_COMBAT_PERSONNEL + 7 });
             const report = makeReport();
             const result = absorb([atk], def, report);
             expect(result.moraleAbsorbed).toBe(true);
@@ -706,7 +757,7 @@ describe('evaluateAndApplyMoraleAbsorption', () => {
 
         it('returns zero extras when absorption does not trigger', () => {
             const atk = makeFormation({ id: 'atk_1', faction: 'RBiH', personnel: 1000 });
-            const def = makeFormation({ id: 'def_1', faction: 'RS', morale: 40, personnel: 1000 });
+            const def = makeFormation({ id: 'def_1', location_osid: TARGET_OSID, faction: 'RS', morale: 40, personnel: 1000 });
             const result = absorb([atk], def, makeReport());
             expect(result.moraleAbsorbed).toBe(false);
             expect(result.extraAttackerApplied).toBe(0);

@@ -890,7 +890,7 @@ export function resolveAttackOrdersOsid(
         // fights alongside regular brigades in besieged enclaves.
         // Added to ALL defense paths — even ghost militia gets reinforced.
         const garrisonPower = getEnclaveGarrisonPower(
-            state, targetOsid, osidPopulationMap?.get(targetOsid) ?? 0
+            state, targetOsid, osidPopulationMap?.get(targetOsid) ?? 0, attackerFaction
         );
         defenderPower += garrisonPower;
         // COLLAPSE PHASE IV-e — combat consumer (own-OSID-only defender degradation).
@@ -938,6 +938,9 @@ export function resolveAttackOrdersOsid(
         const firepowerDeficitMult = getAttackerFirepowerDeficitMult(
             state, attackerFormations,
             sectorDefenseBrigades ?? (defenderFormation ? [defenderFormation] : []),
+            sectorDefenseBrigades && sectorBrigadeMeta
+                ? new Map(Array.from(sectorBrigadeMeta, ([id, meta]) => [id, meta.hops] as [string, number]))
+                : null,
         );
         const attackerPower = computeAttackForcePower(
             state, attackerFormations, targetOsid, adjacency, targetTerrainMult,

@@ -47,7 +47,7 @@ import { bfsDistance } from './sector_utils.js';
 import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
 import { ENABLE_STANDING_OG_RESERVE_COMMIT } from './standing_og_defense.js';
 import { isEnclaveMovementDestinationAllowed } from './enclave_resilience.js';
-import { getQueuedDatedPrestageBrigadeIds, getQueuedPrePlannedBrigadeIds } from './pre_planned_operations.js';
+import { getCrossCorpsAuthoredHeldBrigadeIds, getQueuedDatedPrestageBrigadeIds, getQueuedPrePlannedBrigadeIds } from './pre_planned_operations.js';
 import { createFrontDistributionRecorder, type FrontDistributionCallsite, type FrontDistributionDiagnostics, type FrontDistributionRecorder } from './front_distribution_diagnostic.js';
 import { computeDefenderPower } from './combat_math.js';
 import {
@@ -139,6 +139,9 @@ function isSarajevoSiegeSector(sector: CorpsFrontSector): boolean {
 function buildOperationParticipantSet(state: GameState): Set<string> {
     const participants = new Set<string>();
     for (const brigadeId of getQueuedDatedPrestageBrigadeIds(state)) participants.add(brigadeId);
+    // CROSS-CORPS-ROSTER (rulings §240): a borrowed brigade marching to another corps'
+    // authored plan is not its home task group's to fill a gap with.
+    for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state)) participants.add(brigadeId);
     const formations: Record<string, CorpsAssetFormationState> = state.military.formations ?? {};
     for (const fid of Object.keys(formations)) {
         const f = formations[fid];

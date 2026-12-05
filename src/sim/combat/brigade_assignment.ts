@@ -32,7 +32,8 @@ import { isEnclaveMovementDestinationAllowed } from './enclave_resilience.js';
 import type { SectorTopologyMutationRecorder } from './sector_topology_mutation_journal.js';
 import type { SectorTopologyDiagnosticCollector } from './sector_topology_diagnostic.js';
 import type { SectorTopologyNarrowReadState } from './sector_topology_narrow_reads.js';
-import { getQueuedDatedPrestageBrigadeIds } from './pre_planned_operations.js';
+import { getCrossCorpsAuthoredHeldBrigadeIds, getQueuedDatedPrestageBrigadeIds } from './pre_planned_operations.js';
+import type { GameState } from '../../state/game_state.js';
 import type { SectorTopologyWorkingFormation } from './sector_topology_narrow_formation.js';
 import {
     buildContactOsidsByFaction,
@@ -265,6 +266,9 @@ export function buildOperationParticipantSet(state: SectorTopologyNarrowReadStat
         }
     }
     for (const brigadeId of getQueuedDatedPrestageBrigadeIds(state)) participants.add(brigadeId);
+    // CROSS-CORPS-ROSTER (rulings §240): borrowed brigades another corps' plan owns. The
+    // turn pipeline passes the full state; the helper reads only optional fields defensively.
+    for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state as GameState)) participants.add(brigadeId);
     return participants;
 }
 

@@ -600,17 +600,23 @@ const GARRISON_EFFECTIVENESS = 0.15;
  * @param state - Game state (for enclave resilience data)
  * @param osid - Target OSID being attacked
  * @param osidPopulation - Population of the target OSID
+ * @param attackerFaction - The attacking side. The garrison is the enclave's own
+ *   civilian defence, so it never fights the enclave's own army (calib2 s7,
+ *   §205.4 engine fix: an RS-held Srebrenica cell, Obadi, drew the Srebrenica
+ *   garrison against the ARBiH and forecast power ratio 0.15 for a lone attack).
  * @returns Raw defense power from garrison, or 0 if not in an enclave
  */
 export function getEnclaveGarrisonPower(
     state: GameState,
     osid: string,
-    osidPopulation: number
+    osidPopulation: number,
+    attackerFaction?: FactionId,
 ): number {
     const resilience = state.political.enclave_resilience;
 
     for (const enclave of ENCLAVE_DEFINITIONS) {
         if (osidBelongsToEnclave(osid, enclave)) {
+            if (attackerFaction != null && attackerFaction === enclave.faction) return 0;
             const entry = resilience ? readEntry(resilience[enclave.id]) : readEntry(undefined);
             // At resilience 0 (no siege adaptation): garrison still forms but at base effectiveness
             // At resilience 20 (initial Sarajevo): 1.0 + 20*0.02 = 1.4× garrison effectiveness
