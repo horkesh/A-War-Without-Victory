@@ -183,6 +183,42 @@ function zepaFallReceiptFired(state: GameState): boolean {
 
 const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
     {
+        // calib2 s8 (§208-§210): Operation Srbobran. The SJB took the town of Donji Vakuf on
+        // 17 April 1992 and Korenići on 21 May; "the 19th Infantry Brigade of the VRS and Serb
+        // police ... took control of the territory of Donji Vakuf" (ICTY Stanišić & Župljanin TJ
+        // Vol I §238, §242; Krajišnik TJ §438-9; BB2 p.330 "the 19th at Donji Vakuf"). The sim
+        // starts both cells RBiH (initial control is never overridden), so the local organic
+        // brigades take them by an ordinary operation. Neither brigade is on another 1KK roster.
+        // Contingent: fires only while an objective is hostile; the outcome is the resolver's.
+        name: 'Operation Srbobran',
+        faction: 'RS',
+        primary_corps: 'vrs_1st_krajina',
+        staging_osid: 'op:donji_vakuf:komar_2',
+        planning_duration: 2,
+        min_attack_outcome: 'repulsed',
+        trigger: (state, turn) => turn >= 2 && hasEnemyObjective(state, 'RS', [
+            'op:donji_vakuf:donji_vakuf_2',
+            'op:donji_vakuf:korenici',
+        ]),
+        axes: [
+            {
+                axis_id: 'srbobran_town',
+                name: 'Donji Vakuf Town',
+                corps: 'vrs_1st_krajina',
+                brigades: [
+                    'rs_19th_krajina_light_infantry' as FormationId,
+                    'rs_31st_light_infantry' as FormationId,
+                ],
+                objectives: [
+                    'op:donji_vakuf:donji_vakuf_2',
+                    'op:donji_vakuf:korenici',
+                ],
+                // RS from t0; adjacent to the town and Korenići.
+                staging_osid: 'op:donji_vakuf:komar_2',
+            },
+        ],
+    },
+    {
         // Operation Posavina Corridor — 1KK contracts the surviving HVO Orašje
         // bridgehead without overrunning its two-cell core (~w31+; BB1 pp.182-184).
         // The painted Jan-1993 perimeter is the operational-cell authority here:
