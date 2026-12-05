@@ -1292,6 +1292,50 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
 
 const HRHB_PRE_PLANNED: PrePlannedOp[] = [
     {
+        // calib2 apr1994 lane D probe (rulings §230.4a): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. The HVO April 1993 Lašva
+        // offensive (16 April ≈ t53). On 963b9f555 the HVO's own commander plans
+        // (Obzor t63, Grom t68) never launch: Obzor's axis is dead (no brigade
+        // adjacent, no staging), Grom's two brigades meet Travnik town at 0.57,
+        // under the bilateral "stalemate" bar. Each axis here starts from a cell its
+        // brigade already holds and launches at `repulsed`, like the Prozor op; it
+        // still wins or fails by ordinary combat. Injected at runtime (enqueue_from),
+        // so the startup queue is unchanged.
+        corps: 'hvo_central_bosnia',
+        faction: 'HRHB',
+        name: 'Lašva Offensive (Model)',
+        staging_osid: 'op:busovaca:bare_2',
+        available_from: 53,
+        enqueue_from: 50,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'busovaca_preocica',
+                name: 'Busovača–Preočica',
+                brigades: ['hrhb_jure_franceti_brigade'],
+                objectives: ['op:vitez:preocica_3'],
+                staging_osid: 'op:busovaca:bare_2',
+            },
+            {
+                axis_id: 'novi_travnik_trenica',
+                name: 'Novi Travnik–Trenica',
+                brigades: ['hrhb_stjepan_tomaevi_brigade'],
+                objectives: ['op:novi_travnik:trenica_2'],
+                staging_osid: 'op:novi_travnik:rankovici_2',
+            },
+            {
+                axis_id: 'kiseljak_bukovica',
+                name: 'Kiseljak–Bukovica',
+                brigades: ['hrhb_ban_jelai_brigade'],
+                objectives: ['op:kiseljak:bukovica'],
+                staging_osid: 'op:kresevo:polje_2',
+            },
+        ],
+    },
+    {
         corps: 'hvo_southeast_herzegovina',
         faction: 'HRHB',
         name: 'Operation Jackal',
@@ -1839,8 +1883,23 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                     'arbih_712th_mountain',
                     'arbih_727th_slavna',
                 ],
-                objectives: ['op:novi_travnik:ruda_2'],
+                // calib2 apr1994 lane D probe (rulings §230.4a): calibration assumption
+                // (owner directive 2026-11-05). Trenica follows Ruda: the summer
+                // counteroffensive retakes ground the HVO took in April (both cells
+                // border Novi Travnik town).
+                objectives: ['op:novi_travnik:ruda_2', 'op:novi_travnik:trenica_2'],
                 staging_osid: 'op:novi_travnik:novi_travnik_2',
+            },
+            {
+                // calib2 apr1994 lane D probe (rulings §230.4a): calibration assumption
+                // (owner directive 2026-11-05), not a sourced roster. Preočica, taken by
+                // the HVO in April, is retaken from Travnik Čukle by the 706th (at
+                // Gluha Bukovica, not on another axis of this operation).
+                axis_id: 'travnik_preocica',
+                name: 'Travnik–Preočica',
+                brigades: ['arbih_706th_muslim_mountain'],
+                objectives: ['op:vitez:preocica_3'],
+                staging_osid: 'op:travnik:cukle_2',
             },
             {
                 axis_id: 'zavidovici_position',
