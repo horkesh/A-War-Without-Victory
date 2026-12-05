@@ -183,6 +183,52 @@ function zepaFallReceiptFired(state: GameState): boolean {
 
 const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
     {
+        // calib2 s11 (§206.2, §208.4, §211b): Obadi starts RS and is painted RBiH for
+        // January 1993. Before the standing paramilitary order bound bots it fell to an
+        // RBiH t1 sweep (ruled an engine artefact); the owner ruled it is taken by an
+        // ordinary 1992 operation. The five Srebrenica brigades (lineage proxies for the
+        // Osmače/Sućeska TOs) sit idle beside it once the Link-Up and Korak end (~t24);
+        // date UNVERIFIED. Two axes, one per cell the brigades settle on, so each is
+        // admitted at its own staging cell. Contingent: fires only while Obadi is
+        // hostile; no control write, no power multiplier; the outcome is the resolver's.
+        name: 'Srebrenica Obadi Clearing',
+        faction: 'RBiH',
+        primary_corps: 'arbih_2nd_corps',
+        staging_osid: 'op:srebrenica:ljeskovik_2',
+        planning_duration: 3,
+        min_attack_outcome: 'repulsed',
+        trigger: (state, turn) => turn >= 26 && hasEnemyObjective(state, 'RBiH', [
+            'op:srebrenica:obadi',
+        ]),
+        axes: [
+            {
+                axis_id: 'obadi_from_ljeskovik',
+                name: 'Obadi from Ljeskovik',
+                corps: 'arbih_2nd_corps',
+                brigades: [
+                    'arbih_283rd_east_bosnian_light' as FormationId,
+                    'arbih_284th_east_bosnian_light' as FormationId,
+                    'arbih_281st_east_bosnian_light' as FormationId,
+                ],
+                objectives: ['op:srebrenica:obadi'],
+                // RBiH from t0; adjacent to Obadi (283rd/284th settle here t26; 281st 2 hops).
+                staging_osid: 'op:srebrenica:ljeskovik_2',
+            },
+            {
+                axis_id: 'obadi_from_potocari',
+                name: 'Obadi from Potočari',
+                corps: 'arbih_2nd_corps',
+                brigades: [
+                    'arbih_282nd_east_bosnian_light' as FormationId,
+                    'arbih_280th_east_bosnian_light' as FormationId,
+                ],
+                objectives: ['op:srebrenica:obadi'],
+                // RBiH from t0; adjacent to Obadi (282nd settles here; 280th 1 hop at Milačevići).
+                staging_osid: 'op:srebrenica:donji_potocari_2',
+            },
+        ],
+    },
+    {
         // calib2 s8 (§208-§210): Operation Srbobran. The SJB took the town of Donji Vakuf on
         // 17 April 1992 and Korenići on 21 May; "the 19th Infantry Brigade of the VRS and Serb
         // police ... took control of the territory of Donji Vakuf" (ICTY Stanišić & Župljanin TJ
