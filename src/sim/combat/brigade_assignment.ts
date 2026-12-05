@@ -268,7 +268,7 @@ export function buildOperationParticipantSet(state: SectorTopologyNarrowReadStat
     for (const brigadeId of getQueuedDatedPrestageBrigadeIds(state)) participants.add(brigadeId);
     // CROSS-CORPS-ROSTER (rulings §240): borrowed brigades another corps' plan owns. The
     // turn pipeline passes the full state; the helper reads only optional fields defensively.
-    for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state as unknown as GameState)) participants.add(brigadeId);
+    for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state as GameState)) participants.add(brigadeId);
     return participants;
 }
 
