@@ -63,11 +63,11 @@ describe('historical territory checkpoints', () => {
 
 describe('historical band and gate', () => {
     it('spans the two checkpoints either side of the turn', () => {
-        expect(historicalShareBand(20, 'RS')).toEqual([52.692, 63.424]);
-        expect(historicalShareBand(39, 'RS')).toEqual([52.692, 63.424]);
-        expect(historicalShareBand(40, 'RS')).toEqual([63.424, 66.227]);
-        expect(historicalShareBand(170, 'RS')).toEqual([47.399, 63.677]);
-        expect(historicalShareBand(200, 'RS')).toEqual([47.399, 63.677]); // past the last checkpoint
+        expect(historicalShareBand(20, 'RS')).toEqual([52.692, 63.711]);
+        expect(historicalShareBand(39, 'RS')).toEqual([52.692, 63.711]);
+        expect(historicalShareBand(40, 'RS')).toEqual([63.711, 66.514]);
+        expect(historicalShareBand(170, 'RS')).toEqual([47.399, 63.56]);
+        expect(historicalShareBand(200, 'RS')).toEqual([47.399, 63.56]); // past the last checkpoint
     });
 
     it('reads zero overshoot inside the band and the distance outside it', () => {
@@ -75,7 +75,7 @@ describe('historical band and gate', () => {
         const inside = historicalBandOvershootPp(60, at({ RS: 65, RBiH: 23, HRHB: 12 }));
         expect(inside).toBe(0);
         const rbihOut = historicalBandOvershootPp(60, at({ RS: 65, RBiH: 18, HRHB: 12 }));
-        expect(rbihOut).toBeCloseTo(22.675 - 18, 9);
+        expect(rbihOut).toBeCloseTo(22.238 - 18, 9);
     });
 
     it('opens only past the 3 pp margin', () => {

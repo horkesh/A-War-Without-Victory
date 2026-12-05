@@ -15,9 +15,11 @@
  * 1995) does not open the gate. The gate opens when any faction sits more than
  * DIVERGENCE_GATE_MARGIN_PP outside its band. Recomputed at every decision; no state.
  *
- * Measured margin (2026-11-16, main df206642c): the largest excursion outside the band in a
- * hands-off 188w run is 0.42 pp (historical mode) and 0.24 pp (emergent), both RBiH at t73.
- * The 3 pp margin is more than twice that, so a left-alone game stays closed.
+ * Measured margin (2026-12-06, calib2/jan1993 9d582b0fe, with the jan1993/apr1994/apr1995 rows
+ * re-baked after the owner's repaints): the largest excursion outside the band in a hands-off 188w
+ * run is 1.25 pp (historical mode) and 1.14 pp (emergent), both RS at t140 (1.37 and 1.25 pp under
+ * the old rows, so the re-bake moves no decision in either run). The 3 pp margin is more than twice
+ * that, so a left-alone game stays closed.
  */
 
 import type { FactionId, GameState } from '../../state/game_state.js';
@@ -43,9 +45,9 @@ export interface HistoricalTerritoryCheckpoint {
  */
 export const HISTORICAL_TERRITORY_CHECKPOINTS: readonly HistoricalTerritoryCheckpoint[] = [
     { turn: 0, id: 'start', share: { RS: 52.692, RBiH: 32.264, HRHB: 15.044 } },
-    { turn: 39, id: 'jan1993', share: { RS: 63.424, RBiH: 24.215, HRHB: 12.361 } },
-    { turn: 104, id: 'apr1994', share: { RS: 66.227, RBiH: 22.675, HRHB: 11.099 } },
-    { turn: 156, id: 'apr1995', share: { RS: 63.677, RBiH: 24.001, HRHB: 12.322 } },
+    { turn: 39, id: 'jan1993', share: { RS: 63.711, RBiH: 23.778, HRHB: 12.511 } },
+    { turn: 104, id: 'apr1994', share: { RS: 66.514, RBiH: 22.238, HRHB: 11.249 } },
+    { turn: 156, id: 'apr1995', share: { RS: 63.560, RBiH: 23.968, HRHB: 12.472 } },
     { turn: 188, id: 'oct1995', share: { RS: 47.399, RBiH: 31.859, HRHB: 20.741 } },
 ] as const;
 
