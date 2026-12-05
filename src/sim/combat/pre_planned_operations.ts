@@ -601,7 +601,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RS',
         name: 'Operation Kijevo',
         staging_osid: 'op:trnovo:gornja_presjenica',
-        available_from: 24,
+        // calib2 p2b (rulings §230.4a): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Window t24 -> t22
+        // are calibration data: the shoulder commits its SRK brigades before bot
+        // Operacija Kamen gathers them against Breza Podgora (painted RBiH for
+        // January 1993) from t23. Ordinary attack, no control write.
+        available_from: 22,
         min_attack_outcome: 'repulsed',
         axes: [
             {
