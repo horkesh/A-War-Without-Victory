@@ -6,13 +6,20 @@
     "description": "Painted control target: April 1995",
     "total_osids": 712,
     "counts": {
-      "RS": 388,
+      "RS": 387,
       "RBiH": 248,
-      "HRHB": 76
+      "HRHB": 77
     },
     "source": "painted_control_targets",
-    "revision": 10,
+    "revision": 11,
     "changelog": [
+      {
+        "date": "2026-12-05",
+        "osid": "op:orasje:ostra_luka",
+        "from": "RS",
+        "to": "HRHB",
+        "rationale": "Owner determination, 2026-12-05 (in chat): \"let's say Kruzanj and Ostra Luka can be repainted.\" Applied at jan1993, apr1994 and apr1995; oct1995 unchanged. No dated VRS capture of Ostra Luka or Bok was found in any source; the one large VRS push on Orasje (November 1992) failed (BB1 printed p.146), and the HVO 106th was in the vicinity of Ostra Luka in May 1995 (BB1 printed p.400). The cell is mixed (Ostra Luka and Bok about 3,600 Croats; Donji Zabar, Loncari and Brvnik about 2,350 Serbs), so this is the owner's reference determination for a split cell. Not op:sanski_most:ostra_luka, a different cell that is unchanged."
+      },
       {
         "date": "2026-12-05",
         "osid": "op:maglaj:jablanica",
@@ -728,7 +735,7 @@
     "op:olovo:slivnje": "RS",
     "op:orasje:donja_mahala": "HRHB",
     "op:orasje:orasje": "HRHB",
-    "op:orasje:ostra_luka": "RS",
+    "op:orasje:ostra_luka": "HRHB",
     "op:pale:bulozi": "RS",
     "op:pale:gornje_pale": "RS",
     "op:pale:hotocina": "RS",
