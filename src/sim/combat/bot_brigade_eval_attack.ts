@@ -228,7 +228,7 @@ function wasRecentlyRepulsedFromTarget(
  * adjacent to the objective, and not currently in transit. No hypothetical or filtered
  * brigades are imputed. Deterministic: deduped and sorted by brigade id.
  */
-function collectActualJointDirectObjectiveAttackers(
+export function collectActualJointDirectObjectiveAttackers(
     state: GameState,
     faction: FactionId,
     targetOsid: Osid,
