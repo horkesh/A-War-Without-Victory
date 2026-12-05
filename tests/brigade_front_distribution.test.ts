@@ -700,6 +700,81 @@ describe('distributeBrigadesToFront', () => {
         expect(locations).toEqual(['op:sokolac:rear_empty', 'op:sokolac:rear_stack']);
     });
 
+    it('a siege-exempt corps reserve refills an empty front cell; the siege-line stack stays put (IDLE-INTERIOR-BRIGADE)', () => {
+        const state = makeState({
+            brig_siege_1: makeFormation({ faction: 'RBiH', location_osid: 'op:novo_sarajevo:sarajevo_dio_novo_sarajevo' }),
+            brig_siege_2: makeFormation({ faction: 'RBiH', location_osid: 'op:novo_sarajevo:sarajevo_dio_novo_sarajevo' }),
+            brig_rear_near: makeFormation({ faction: 'RBiH', location_osid: 'op:breza:rear_1', personnel: 600 }),
+            brig_rear_far: makeFormation({ faction: 'RBiH', location_osid: 'op:vares:rear_3', personnel: 600 }),
+        });
+        state.political.political_controllers = {
+            'op:novo_sarajevo:sarajevo_dio_novo_sarajevo': 'RBiH',
+            'op:breza:podgora': 'RBiH',
+            'op:breza:zupca': 'RBiH',
+            'op:breza:rear_1': 'RBiH',
+            'op:vares:rear_2': 'RBiH',
+            'op:vares:rear_3': 'RBiH',
+        };
+
+        const sectors = [
+            makeSector({
+                corps_id: 'arbih_1st_corps',
+                faction: 'RBiH',
+                assigned_brigade_ids: ['brig_siege_1', 'brig_siege_2'],
+                reserve_brigade_ids: ['brig_rear_near'],
+                rear_brigade_ids: ['brig_rear_far'],
+                sub_segments: [
+                    {
+                        sub_segment_id: 'subseg:arbih_1st:0',
+                        friendly_osids: ['op:novo_sarajevo:sarajevo_dio_novo_sarajevo'],
+                        enemy_osids: ['op:novo_sarajevo:lukavica'],
+                        primary_brigade_ids: ['brig_siege_1', 'brig_siege_2'],
+                        edge_ids: [],
+                        length_edges: 1,
+                    },
+                    {
+                        sub_segment_id: 'subseg:arbih_1st:1',
+                        friendly_osids: ['op:breza:podgora'],
+                        enemy_osids: ['op:ilijas:srednje'],
+                        primary_brigade_ids: [],
+                        edge_ids: [],
+                        length_edges: 1,
+                    },
+                    {
+                        sub_segment_id: 'subseg:arbih_1st:2',
+                        friendly_osids: ['op:breza:zupca'],
+                        enemy_osids: ['op:ilijas:podlugovi'],
+                        primary_brigade_ids: [],
+                        edge_ids: [],
+                        length_edges: 1,
+                    },
+                ],
+            }),
+        ];
+
+        const adjacency = makeAdjacency([
+            ['op:breza:rear_1', 'op:breza:podgora'],
+            ['op:breza:podgora', 'op:breza:zupca'],
+            ['op:vares:rear_3', 'op:vares:rear_2'],
+            ['op:vares:rear_2', 'op:breza:zupca'],
+            ['op:novo_sarajevo:sarajevo_dio_novo_sarajevo', 'op:breza:rear_1'],
+        ]);
+
+        distributeBrigadesToFront(state, sectors, adjacency);
+
+        // The siege-line packet is still exempt from Phase A/B spreading.
+        expect(state.military.formations.brig_siege_1.location_osid).toBe('op:novo_sarajevo:sarajevo_dio_novo_sarajevo');
+        expect(state.military.formations.brig_siege_2.location_osid).toBe('op:novo_sarajevo:sarajevo_dio_novo_sarajevo');
+        expect(state.military.brigade_movement_orders.brig_siege_1).toBeUndefined();
+        expect(state.military.brigade_movement_orders.brig_siege_2).toBeUndefined();
+        // The reserve one hop behind the empty Podgora cell steps onto it.
+        expect(state.military.formations.brig_rear_near.location_osid).toBe('op:breza:podgora');
+        // The rear brigade two hops from the empty Župča cell gets a column order to it.
+        expect(state.military.formations.brig_rear_far.location_osid).toBe('op:vares:rear_3');
+        expect(state.military.brigade_movement_orders.brig_rear_far).toBeDefined();
+        expect(JSON.stringify(state.military.brigade_movement_orders.brig_rear_far)).toContain('op:breza:zupca');
+    });
+
     it('skips brigades too far away (> MAX_REDISTRIBUTION_DISTANCE)', () => {
         // Brigade 22 hops from front (beyond MAX_REDISTRIBUTION_DISTANCE=20 and bfsDistance cap=20)
         const state = makeState({
