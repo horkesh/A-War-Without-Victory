@@ -1999,6 +1999,35 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 s7 (§206.2): Bukvik Gornji starts RS at turn 0 and is painted RBiH
+        // for January 1993. It fell to an RBiH t1 paramilitary sweep before the
+        // standing order bound bots (historian: engine artefact); the owner ruled it
+        // is taken by an ordinary 1992 operation. Sourced: the mixed 1992 108th HVO
+        // Brigade (Brčko) took Bukvik on 14-15 September 1992 (Court of BiH,
+        // Đakić/Kajtazi, appeal final 2019; Detektor 2013), turn 23. A separate 2nd
+        // Corps role is UNVERIFIED. Measured mechanism: the 108th sits idle at Boče
+        // all war and no operation in Brčko targets the cell. Ordinary attack: no
+        // control write, capture not guaranteed.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Bukvik Operation (Model)',
+        staging_osid: 'op:brcko:gornji_rahic_2',
+        available_from: 23,
+        enqueue_from: 23,
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'brcko_bukvik',
+                name: 'Bukvik',
+                brigades: ['hrhb_108th_brko_brigade'],
+                objectives: ['op:brcko:bukvik_gornji_2'],
+                staging_osid: 'op:brcko:gornji_rahic_2',
+            },
+        ],
+    },
     // R28 BLOCKED: Op Sana 95 on arbih_5th_corps caused regression (−6, −1pp).
     // Root cause: triggered "Operation Sana" already runs on 5th Corps at w175-188.
     // Op Sana 95 queued behind it, stayed in planning, brigade marching from
