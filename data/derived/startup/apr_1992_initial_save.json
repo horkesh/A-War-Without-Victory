@@ -1589,27 +1589,6 @@
                   "rs_1st_milii",
                   "rs_1st_vlasenica"
                 ]
-              },
-              {
-                "assigned_brigades": [
-                  "rs_visegrad_brigade"
-                ],
-                "attack_attempt_count": 0,
-                "axis_id": "upper_drina_approaches",
-                "consecutive_failures_on_current": 0,
-                "current_objective_index": 0,
-                "failure_count": 0,
-                "idle_execution_turn_streak": 0,
-                "main_brigade": "rs_visegrad_brigade",
-                "momentum": 0,
-                "movement_only_execution_turns": 0,
-                "name": "Upper Drina Approaches",
-                "objective_capture_count": 0,
-                "objectives": [
-                  "op:cajnice:miljeno_2"
-                ],
-                "staging_osid": "op:cajnice:zaborak",
-                "status": "executing"
               }
             ],
             "consecutive_failures_on_current": 0,
@@ -1625,16 +1604,14 @@
               "op:zvornik:donja_kamenica",
               "op:bratunac:bratunac_2",
               "op:bratunac:glogova",
-              "op:vlasenica:vlasenica_2",
-              "op:cajnice:miljeno_2"
+              "op:vlasenica:vlasenica_2"
             ],
             "participating_brigades": [
               "rs_1st_birac",
               "rs_1st_bratunac",
               "rs_1st_milii",
               "rs_1st_vlasenica",
-              "rs_1st_zvornik",
-              "rs_visegrad_brigade"
+              "rs_1st_zvornik"
             ],
             "phase": "planning",
             "phase_started_turn": 0,
@@ -1771,6 +1748,7 @@
             "axes": [
               {
                 "assigned_brigades": [
+                  "rs_visegrad_brigade",
                   "rs_ajnie_brigade",
                   "jna_uzice_corps_tg",
                   "jna_visegrad_local_to_tg",
@@ -1782,7 +1760,7 @@
                 "current_objective_index": 0,
                 "failure_count": 0,
                 "idle_execution_turn_streak": 0,
-                "main_brigade": "rs_ajnie_brigade",
+                "main_brigade": "rs_visegrad_brigade",
                 "momentum": 0,
                 "movement_only_execution_turns": 0,
                 "name": "Visegrad Seizure",
@@ -1796,7 +1774,8 @@
                 "support_brigades": [
                   "jna_rudo_to_tg",
                   "jna_uzice_corps_tg",
-                  "jna_visegrad_local_to_tg"
+                  "jna_visegrad_local_to_tg",
+                  "rs_ajnie_brigade"
                 ]
               }
             ],
@@ -1815,7 +1794,8 @@
               "jna_rudo_to_tg",
               "jna_uzice_corps_tg",
               "jna_visegrad_local_to_tg",
-              "rs_ajnie_brigade"
+              "rs_ajnie_brigade",
+              "rs_visegrad_brigade"
             ],
             "phase": "planning",
             "phase_started_turn": 0,

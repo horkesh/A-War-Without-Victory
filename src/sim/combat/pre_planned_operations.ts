@@ -268,19 +268,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 ],
                 staging_osid: 'op:bratunac:slapasnica',
             },
-            {
-                // This is the Višegrad Brigade's own Drina Corps column. Running it
-                // in the opening approach fighting places the Čajniče road seizures
-                // before the late-July ARBiH counteroffensive.
-                axis_id: 'upper_drina_approaches',
-                name: 'Upper Drina Approaches',
-                brigades: ['rs_visegrad_brigade'],
-                objectives: [
-                    'op:cajnice:miljeno_2',
-                    'op:gorazde:podkozara_donja_2',
-                ],
-                staging_osid: 'op:cajnice:zaborak',
-            },
+            // The `upper_drina_approaches` axis (rs_visegrad_brigade -> Miljeno,
+            // Podkozara Donja) was DROPPED by the 2026-12-05 broader bright-line
+            // panel (8/8; orchestrator ruling §217; record in the §6 table of
+            // SENSITIVE_HISTORY_DESIGN_GATE.md). No source puts the Višegrad
+            // Brigade in Čajniče. Miljeno stays only on Operation Foca's
+            // `cajnice_south`. The axis returns only with a source and a new panel.
         ],
     },
     {

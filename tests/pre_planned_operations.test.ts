@@ -3411,15 +3411,21 @@ describe('pre-planned operations', () => {
         );
         const drina = _ALL_PRE_PLANNED.find((def) => def.name === 'Operation Drina');
         assert.ok(drina);
-        assert.deepEqual(
+        // §217 (2026-12-05): the unsourced Višegrad Brigade axis on Miljeno is
+        // dropped; Miljeno stays only on Operation Foca's cajnice_south.
+        assert.equal(
             drina!.axes.find((axis) => axis.axis_id === 'upper_drina_approaches'),
-            {
-                axis_id: 'upper_drina_approaches',
-                name: 'Upper Drina Approaches',
-                brigades: ['rs_visegrad_brigade'],
-                objectives: ['op:cajnice:miljeno_2', 'op:gorazde:podkozara_donja_2'],
-                staging_osid: 'op:cajnice:zaborak',
-            },
+            undefined,
+        );
+        assert.deepEqual(
+            drina!.axes.map((axis) => axis.axis_id),
+            ['zvornik_sweep', 'bratunac_vlasenica'],
+        );
+        assert.deepEqual(
+            _ALL_PRE_PLANNED.flatMap((def) => def.axes)
+                .filter((axis) => axis.objectives.includes('op:cajnice:miljeno_2'))
+                .map((axis) => axis.axis_id),
+            ['cajnice_south'],
         );
     });
 });
