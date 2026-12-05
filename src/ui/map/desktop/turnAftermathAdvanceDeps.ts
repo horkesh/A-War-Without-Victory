@@ -10,6 +10,7 @@ export interface TurnAftermathAdvanceDeps {
   setTurnAftermath: (view: TurnAftermathView | null) => void;
   setTurnAftermathOpen: (open: boolean) => void;
   setTurnAftermathDigest: (digest: TurnAftermathDigest | null) => void;
+  setChapterCardStartTurn: (startTurn: number | null) => void;
 }
 
 export function getTurnAftermathAdvanceDeps(): TurnAftermathAdvanceDeps {
@@ -20,5 +21,6 @@ export function getTurnAftermathAdvanceDeps(): TurnAftermathAdvanceDeps {
     setTurnAftermath: (view) => useGameStore.getState().setTurnAftermath(view),
     setTurnAftermathOpen: (open) => useGameStore.getState().setTurnAftermathOpen(open),
     setTurnAftermathDigest: (digest) => useGameStore.getState().setTurnAftermathDigest(digest),
+    setChapterCardStartTurn: (startTurn) => useGameStore.getState().setChapterCardStartTurn(startTurn),
   };
 }

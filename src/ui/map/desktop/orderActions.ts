@@ -3,6 +3,7 @@ import type { LoadedGameState } from '../data/types';
 import { buildTurnAftermathDigest, buildTurnAftermathView, type TurnAftermathDigest, type TurnAftermathReportInput, type TurnAftermathView } from '../data/turnAftermath';
 import type { LastTurnReport } from '../store/gameStore';
 import { playerFacingErrorCopy } from '../utils/errorCopy';
+import { chapterCrossedByAdvance } from '../data/campaignChapters';
 
 interface AdvanceTurnDeps {
     ipc: Pick<IPC, 'advanceTurn' | 'getCurrentGameState'>;
@@ -15,6 +16,8 @@ interface AdvanceTurnDeps {
     setTurnAftermath?: (view: TurnAftermathView | null) => void;
     setTurnAftermathOpen?: (open: boolean) => void;
     setTurnAftermathDigest?: (digest: TurnAftermathDigest | null) => void;
+    /** Arms the chapter card when this Advance crossed a chapter start (presentation only). */
+    setChapterCardStartTurn?: (startTurn: number | null) => void;
 }
 
 function normalizeTurnReport(report: unknown): (LastTurnReport & TurnAftermathReportInput) | null {
@@ -50,6 +53,7 @@ export async function advanceTurnAndSync({
     setTurnAftermath,
     setTurnAftermathOpen,
     setTurnAftermathDigest,
+    setChapterCardStartTurn,
 }: AdvanceTurnDeps): Promise<void> {
     const previousState = getCurrentState?.() ?? null;
     setTurnAftermathDigest?.(null);
@@ -83,6 +87,10 @@ export async function advanceTurnAndSync({
             setTurnAftermathDigest?.(buildTurnAftermathDigest(aftermath));
             setTurnAftermathOpen?.(true);
         }
+        // Campaign chapters: an Advance across a chapter start arms its card, which shows once
+        // the week's dispatch is closed. Read-only on the two states; nothing reaches the sim.
+        const crossed = chapterCrossedByAdvance(previousState?.turn, nextState?.turn);
+        if (crossed) setChapterCardStartTurn?.(crossed.startTurn);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         setLoadError(message);

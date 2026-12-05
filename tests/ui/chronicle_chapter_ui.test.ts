@@ -34,7 +34,7 @@ describe('Chronicle chapter UI controls', () => {
         }));
 
         expect(screen.getByText('Lens: Cost')).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: /Chapters/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Phases/i }));
 
         rerender(createElement(ChronicleViewModeToggle, {
             mode,
@@ -44,7 +44,7 @@ describe('Chronicle chapter UI controls', () => {
         }));
 
         expect(screen.getByText('Lens: Cost')).toBeTruthy();
-        expect(screen.getByRole('button', { name: /Chapters/i }).getAttribute('aria-pressed')).toBe('true');
+        expect(screen.getByRole('button', { name: /Phases/i }).getAttribute('aria-pressed')).toBe('true');
     });
 
     it('localizes Chronicle review controls in BCS mode', () => {
@@ -58,8 +58,8 @@ describe('Chronicle chapter UI controls', () => {
         }));
 
         expect(screen.getByRole('button', { name: 'Zapisi' })).toBeTruthy();
-        expect(screen.getByRole('button', { name: 'Poglavlja' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Faze' })).toBeTruthy();
         expect(screen.getByText('Fokus: Cijena')).toBeTruthy();
-        expect(screen.getByText('2 poglavlja')).toBeTruthy();
+        expect(screen.getByText('2 faza')).toBeTruthy();
     });
 });

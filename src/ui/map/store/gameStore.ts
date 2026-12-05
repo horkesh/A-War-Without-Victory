@@ -362,6 +362,15 @@ export interface GameStore {
   peaceWarTransitionSeen: boolean;
   setPeaceWarTransitionSeen: (v: boolean) => void;
 
+  /**
+   * Campaign chapters (presentation frame only; src/ui/map/data/campaignChapters.ts): the start
+   * week of the chapter whose card is armed or open, else null. Armed by an Advance that crosses a
+   * chapter start, by the war-start splash (Chapter I) or by the Chronicle's reopen button; a load
+   * never arms it. UI-only: never written to GameState or a save.
+   */
+  chapterCardStartTurn: number | null;
+  setChapterCardStartTurn: (startTurn: number | null) => void;
+
   /** Whether the Game Chronicle panel is open. */
   chronicleOpen: boolean;
   setChronicleOpen: (open: boolean) => void;
@@ -1055,6 +1064,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
                 turnAftermath: null,
                 turnAftermathOpen: false,
                 turnAftermathDigest: null,
+                // A chapter card belongs to the Advance that armed it; a load never shows one.
+                chapterCardStartTurn: null,
               }),
               focusedAftermathTurn: null,
               focusedOperationHistoryId: null,
@@ -1109,6 +1120,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   peaceWarTransitionSeen: false,
   setPeaceWarTransitionSeen: (v) => set({ peaceWarTransitionSeen: v }),
+
+  chapterCardStartTurn: null,
+  setChapterCardStartTurn: (startTurn) => set({ chapterCardStartTurn: startTurn }),
 
   chronicleOpen: false,
   setChronicleOpen: (open) => set({
