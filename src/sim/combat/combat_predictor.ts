@@ -546,7 +546,7 @@ export function predictCombatOutcome(
 
     // Enclave garrison: organized civilian defense (same as resolver)
     const garrisonPower = getEnclaveGarrisonPower(
-        state, targetOsid, osidPopulationMap?.get(targetOsid) ?? 0
+        state, targetOsid, osidPopulationMap?.get(targetOsid) ?? 0, attackerFaction
     );
     // The owner extended the existing confidence rule to this enemy estimate.
     // Apply it once to the full garrison estimate; actual battle power is unchanged.
