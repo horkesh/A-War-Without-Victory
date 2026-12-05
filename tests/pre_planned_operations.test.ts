@@ -2442,6 +2442,7 @@ describe('pre-planned operations', () => {
                 'op:cajnice:batotici',
                 'op:foca:brusna_2',
                 'op:cajnice:miljeno_2',
+                'op:cajnice:todorovici',
                 'op:gorazde:podkozara_donja_2',
                 'op:kalinovik:vlaholje',
                 'op:kalinovik:golubici_2',
@@ -2471,6 +2472,7 @@ describe('pre-planned operations', () => {
         state.military.formations['rs_ajnie_brigade']!.personnel = 300;
         state.military.formations['rs_visegrad_brigade']!.personnel = 300;
         state.military.formations['jna_kalinovik_to_tg']!.status = 'inactive';
+        state.military.formations['jna_rudo_to_tg']!.status = 'inactive';
 
         const injected = injectQueuedOperation(state, 'vrs_herzegovina');
 
@@ -3403,6 +3405,7 @@ describe('pre-planned operations', () => {
                     objectives: [
                         'op:cajnice:batotici',
                         'op:cajnice:miljeno_2',
+                        'op:cajnice:todorovici',
                         'op:foca:brusna_2',
                         'op:gorazde:kolovarice',
                     ],

@@ -175,7 +175,11 @@ const JNA_PHANTOM_DEFS: PhantomDef[] = [
         name: 'Rudo Serb TO',
         corps_id: 'vrs_herzegovina' as FormationId,
         location_osid: 'op:visegrad:donji_dobrun_2',
-        withdrawal_turn: 8,
+        // calib2 p3: calibration assumption (owner directive 2026-11-05), not a sourced roster
+        // (ruling §230). Was 8. The Rudo TO stays to t14 so that, after Operation Visegrad, it
+        // joins the Čajniče forces on Operation Foča's `cajnice_south` axis (Rudo borders
+        // Todorovići and Miljeno; historically the Rudo TO became a VRS brigade and never withdrew).
+        withdrawal_turn: 14,
         tanks: 0, artillery: 0, apcs: 0,
         no_equipment_handoff: true,
     },
