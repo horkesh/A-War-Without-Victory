@@ -3833,6 +3833,7 @@
   },
   {
     "id": "mostar_liberation_1992",
+    "image": "event_mostar_1992_liberated.webp",
     "title": "Mostar Liberated",
     "narrative": "Joint HVO-ARBiH forces have pushed the JNA out of Mostar. The city is free — but the question of who controls it is already causing friction between your allies. The east bank is mostly Bosniak. The west bank is mostly Croat. The liberation was shared. The city may not be.",
     "category": "territorial",
@@ -5219,7 +5220,7 @@
   },
   {
     "id": "hvo_arbih_tensions_rise_1992",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_lasva_valley_checkpoint.webp",
     "title": "HVO-ARBiH Clash at Prozor",
     "narrative": "The fragile alliance between the HVO and ARBiH fractures openly at Prozor in central Bosnia. HVO forces attack Bosniak civilians and ARBiH positions in a calculated bid to assert Croat control over the town. Further clashes erupt near Novi Travnik. The incidents mark the first serious military confrontation between the two nominal allies.",
     "source_note": "Existing event/essay/project sources ground the row's institutional and operational context. This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
