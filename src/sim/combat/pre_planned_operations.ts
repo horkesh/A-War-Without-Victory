@@ -1446,17 +1446,28 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             // brigade is the ordinary main of its own axis. This moves no unit and
             // invents no brigade. Ordinary launch, authority, admission, manual and
             // retreat rules are unchanged, and capture is not guaranteed.
+            //
+            // calib2 s6 (2026-12-05), Jan 1993 calibration, UNVERIFIED model assumption,
+            // not a historical claim: the two brigades swap axes. The Sarajevo-side 102nd
+            // takes the Delijas -> Tosici axis (its ordinary route from Tarcin runs through
+            // Trnovo), and the Gorazde 31st Drina lineage takes the Podgrab -> Donje Zesce
+            // axis (its ordinary route runs Osjecani -> Podgrab inside the Gorazde pocket).
+            // Measured reason: the 31st's ordinary shortest route to Delijas ran
+            // Kolovarice > Ustikolina > Patkovina > Izbisno > Mazlina, across the VRS Foca
+            // drive's objectives, so the march was cancelled when those cells fell and the
+            // operation formed two weeks late. No unit moved, no brigade added, objectives,
+            // staging cells and every gate unchanged; capture is not guaranteed.
             {
                 axis_id: 'trnovo_eastern_counterattack',
                 name: 'Eastern Trnovo Counterattack',
-                brigades: ['arbih_831st_drina_lineage'],
+                brigades: ['arbih_102nd_motorized'],
                 objectives: ['op:trnovo:tosici'],
                 staging_osid: 'op:trnovo:delijas',
             },
             {
                 axis_id: 'trnovo_donje_concentration',
                 name: 'Donje Zesce Concentration',
-                brigades: ['arbih_102nd_motorized'],
+                brigades: ['arbih_831st_drina_lineage'],
                 objectives: ['op:foca:donje_zesce'],
                 // Bounded model assumption: stage the 102nd at friendly Podgrab
                 // instead of Mazlina to test whether avoiding the opening

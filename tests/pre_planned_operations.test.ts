@@ -3895,8 +3895,8 @@ describe('Operation Uragan 95 model', () => {
 
 describe('Trnovo Eastern Counterattack (Model)', () => {
     const name = 'Trnovo Eastern Counterattack (Model)';
-    const brigadeId = 'arbih_831st_drina_lineage';
-    const supportBrigadeId = 'arbih_102nd_motorized';
+    const brigadeId = 'arbih_102nd_motorized';
+    const supportBrigadeId = 'arbih_831st_drina_lineage';
     const stagingOsid = 'op:trnovo:delijas';
     const objectiveOsid = 'op:trnovo:tosici';
     const supportStagingOsid = 'op:pale:podgrab';
