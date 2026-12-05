@@ -345,6 +345,7 @@ Formation cohesion must remain in [0, 100] after all updates.
 - Population affinity (1991 census co-ethnic fraction) drives morale drift direction.
 - Encirclement of own-population defenders (affinity > 0.50) causes morale to drift UP ("cornered rat"); low-affinity encirclement drifts DOWN.
 - Morale gates retreat: high morale + costly_victory -> defender absorbs and holds. Decisive victory always causes retreat.
+- Only a defender standing on the target absorbs: a task-group (sector) defender on another cell adds power to the battle but cannot hold ground it does not occupy, so its morale never cancels a won battle there (OFF-CELL-ABSORPTION, panel §214; the forecast's morale downgrade follows the same rule).
 - Default morale for new formations: 60.
 - Faction-specific morale retreat resistance floors: RBiH=50, RS=55, HRHB=60.
 
