@@ -237,11 +237,16 @@ function collectActualJointDirectObjectiveAttackers(
     processedBrigadeIds: readonly FormationId[] | undefined,
     authoritativePriorAttackOrders: Readonly<Record<string, string>> | undefined,
     adjacency: Map<Osid, Osid[]>,
+    decidedBrigadeIds?: ReadonlySet<FormationId>,
+    passAttackOrders?: Readonly<Record<string, string | null | undefined>>,
 ): FormationId[] {
     const cohort = new Set<FormationId>();
     const processed = processedBrigadeIds ? new Set(processedBrigadeIds) : null;
     for (const peerId of operationCohort) {
         if (processed && !processed.has(peerId)) continue;
+        // COHORT-MISMATCH: a peer already evaluated this pass supports only if it
+        // holds an order on this target (the set the final consistency veto counts).
+        if (decidedBrigadeIds?.has(peerId) && passAttackOrders?.[peerId] !== targetOsid) continue;
         cohort.add(peerId);
     }
     if (authoritativePriorAttackOrders) {
@@ -477,6 +482,8 @@ export function evaluateSectorAttack(ctx: BrigadeEvaluationContext): boolean {
                         ctx.processedBrigadeIds,
                         ctx.authoritativePriorAttackOrders,
                         adjacency,
+                        ctx.decidedBrigadeIds,
+                        result.attack_orders,
                     ),
                 );
                 const combatOfficerLookup = getOfficerCombatLookup?.() ?? officerCombatLookup;
