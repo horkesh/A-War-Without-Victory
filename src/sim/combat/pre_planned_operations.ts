@@ -1460,6 +1460,32 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
 
 const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     {
+        // calib2 apr1994 lane D probe (rulings §230.4a): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. Gornja Rovna (painted RBiH)
+        // falls to the HVO bot op at t70 once the HVO attacks again; the 165th,
+        // standing on the adjacent Fojnica Živčići, retakes it before the t87
+        // ceasefire by ordinary combat.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Gornja Rovna Counterattack',
+        staging_osid: 'op:fojnica:zivcici_2',
+        available_from: 73,
+        enqueue_from: 71,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'zivcici_gornja_rovna',
+                name: 'Živčići–Gornja Rovna',
+                brigades: ['arbih_165th_mountain'],
+                objectives: ['op:busovaca:gornja_rovna'],
+                staging_osid: 'op:fojnica:zivcici_2',
+            },
+        ],
+    },
+    {
         // Local 1st Corps perimeter action. Gornja Vratnica is an exposed RS-held
         // micro-salient between Visoko and Breza at war start and is painted RBiH
         // by January 1993. This remains ordinary battle-owned control: the operation
