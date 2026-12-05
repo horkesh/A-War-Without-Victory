@@ -1091,6 +1091,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_1st_sipovo_light_infantry',
                 ],
                 objectives: [
+                    // calib2 p3: calibration assumption (owner directive 2026-11-05), not a
+                    // sourced roster (ruling §230). Volari and Jezero, the RBiH-held pocket
+                    // between Šipovo and Jajce (militia only), are cleared first by the local
+                    // Šipovo brigade; before, only a late 1KK bot operation took them.
+                    'op:sipovo:volari_2',
+                    'op:jajce:jezero_2',
                     'op:jajce:kruscica',
                     'op:jajce:vinac_2',
                 ],
