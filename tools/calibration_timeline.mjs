@@ -219,6 +219,11 @@ function stateAt(week) {
 const maxEventTurn = events.length ? events[events.length - 1].turn : 0;
 const declaredWeeks = Number(runMeta?.weeks ?? runMeta?.scenario?.weeks ?? 0) || 0;
 const maxWeek = Math.max(declaredWeeks, maxEventTurn);
+// The page opens on the latest checkpoint the run reached. A 40-week calibration run
+// ends at week 40, one week past jan1993 (w39); opening there would show no mismatch
+// markers at all under the four-snapshot rule, which reads as "nothing wrong".
+// A full 188-week run still opens on its last week, which is the oct1995 checkpoint.
+const startWeek = CHECKPOINTS.reduce((w, cp) => (cp.week <= maxWeek ? cp.week : w), maxWeek);
 
 const scores = [];
 for (const cp of CHECKPOINTS) {
@@ -497,7 +502,7 @@ body{background:linear-gradient(145deg,#17140f,#211d17 68%,#15120e)}button,input
 <div class="mapcol">
   <div class="bar timelinebar">
     <button id="prev" title="Previous week with a flip">◀ flip</button>
-    <input type="range" id="week" min="0" max="${maxWeek}" value="${maxWeek}" step="1">
+    <input type="range" id="week" min="0" max="${maxWeek}" value="${startWeek}" step="1">
     <button id="next" title="Next week with a flip">flip ▶</button>
     <strong class="mono" id="weeklabel"></strong>
   </div>
@@ -565,6 +570,7 @@ const MCOLOR=${payload(MECHANISM_COLOR)};
 const MARKERS=${payload(markers)};
 const FSHORT=${payload(FACTION_SHORT)};
 const MAXWEEK=${maxWeek};
+const STARTWEEK=${startWeek};
 
 const svg=document.getElementById('map'),tip=document.getElementById('tip');
 const NS='http://www.w3.org/2000/svg';
@@ -725,7 +731,7 @@ const SCORED_META=new Map();
 for(const c of CELLS)if(!SCORED_META.has(c.s)||c.o===c.s)SCORED_META.set(c.s,c);
 const SEARCHABLE=[...SCORED_META.entries()].map(([osid,c])=>({osid,n:c.n||'',u:c.u||''}))
   .sort((a,b)=>(a.n||a.osid).localeCompare(b.n||b.osid)||a.osid.localeCompare(b.osid));
-let week=MAXWEEK,selected=SEARCHABLE[0]?.osid||null;
+let week=STARTWEEK,selected=SEARCHABLE[0]?.osid||null;
 function renderSelection(st,cp){
   const box=document.getElementById('selection-detail');
   if(!selected){box.innerHTML='<div class="note">Choose a settlement from search, the map, a mismatch, or a flip.</div>';return}
