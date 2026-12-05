@@ -184,5 +184,10 @@ describe('campaign chapter frame', () => {
     expect(screen.getByTestId('chapter-card-assessment').textContent).toContain('Assessment of the Situation');
     expect(screen.getByTestId('chapter-card-record').textContent).toContain('Record of Chapter I: The Lines Are Drawn');
     expect(screen.getByTestId('chapter-card-record').textContent).toContain('A record, not a verdict.');
+    // The chapter's own plate, decorative (empty alt), with the @2x copy for high-DPI screens.
+    const plate = screen.getByTestId('chapter-card-plate') as HTMLImageElement;
+    expect(plate.getAttribute('src')).toMatch(/chapter_2_plate\.webp/);
+    expect(plate.getAttribute('srcset')).toMatch(/chapter_2_plate@2x\.webp 2x/);
+    expect(plate.getAttribute('alt')).toBe('');
   });
 });

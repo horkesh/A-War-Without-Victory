@@ -22,10 +22,19 @@ import { formatCount, turnToDateString } from '../utils/formatters';
 import {
   buildChapterCardView,
   chapterForTurn,
+  type CampaignChapterId,
   type ChapterCardView,
   type ChapterCloseRecord,
 } from '../data/campaignChapters';
 import type { LoadedGameState } from '../data/types';
+import chapter1Plate from '../assets/chapters/chapter_1_plate.webp';
+import chapter1Plate2x from '../assets/chapters/chapter_1_plate@2x.webp';
+import chapter2Plate from '../assets/chapters/chapter_2_plate.webp';
+import chapter2Plate2x from '../assets/chapters/chapter_2_plate@2x.webp';
+import chapter3Plate from '../assets/chapters/chapter_3_plate.webp';
+import chapter3Plate2x from '../assets/chapters/chapter_3_plate@2x.webp';
+import chapter4Plate from '../assets/chapters/chapter_4_plate.webp';
+import chapter4Plate2x from '../assets/chapters/chapter_4_plate@2x.webp';
 import {
   SURFACE_LABEL,
   SURFACE_LABEL_MUTED,
@@ -79,22 +88,48 @@ function ChapterRecord({ record }: { record: ChapterCloseRecord }) {
   );
 }
 
+/** Unlabeled terrain-sheet plate per chapter (Codex, PR #965): 1120x280 plus a 2240x560 @2x copy. */
+const CHAPTER_PLATES: Record<CampaignChapterId, { src: string; src2x: string }> = {
+  I: { src: chapter1Plate, src2x: chapter1Plate2x },
+  II: { src: chapter2Plate, src2x: chapter2Plate2x },
+  III: { src: chapter3Plate, src2x: chapter3Plate2x },
+  IV: { src: chapter4Plate, src2x: chapter4Plate2x },
+};
+
 export function ChapterCardBody({ view }: { view: ChapterCardView }) {
   const { chapter } = view;
+  const plate = CHAPTER_PLATES[chapter.id];
   const dates = view.endTurn == null
     ? t('chapters.datesOpen', { start: turnToDateString(chapter.startTurn) })
     : t('chapters.dates', { start: turnToDateString(chapter.startTurn), end: turnToDateString(view.endTurn) });
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-10 py-8">
       <header className="border-b border-accent-gold/25 pb-6 text-center">
-        <div className={SURFACE_LABEL} data-testid="chapter-card-eyebrow">{t('chapters.eyebrow', { numeral: chapter.id })}</div>
-        <h2 id="chapter-card-title" className="mt-3 text-[40px] font-bold leading-tight text-[#f3e6c4]" data-testid="chapter-card-title">
-          {t(chapter.titleKey)}
-        </h2>
-        {view.subtitleKey && (
-          <div className="mt-2 text-[22px] italic text-[#e0c27a]" data-testid="chapter-card-subtitle">{t(view.subtitleKey)}</div>
-        )}
-        <div className="mt-3 font-mono text-[14px] uppercase tracking-[0.14em] text-[#b9ad94]" data-testid="chapter-card-dates">{dates}</div>
+        <div className="relative -mx-10 -mt-8 overflow-hidden px-10 pb-8 pt-10" data-testid="chapter-card-plate-band">
+          <img
+            src={plate.src}
+            srcSet={`${plate.src} 1x, ${plate.src2x} 2x`}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            data-testid="chapter-card-plate"
+          />
+          {/* Scrim: dims the plate and fades it into the panel so the title stays readable. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,17,23,0.72)_0%,rgba(14,17,23,0.45)_70%),linear-gradient(to_bottom,rgba(14,17,23,0.15)_0%,rgba(14,17,23,0.35)_60%,#0e1117_100%)]"
+          />
+          <div className="relative">
+            <div className={SURFACE_LABEL} data-testid="chapter-card-eyebrow">{t('chapters.eyebrow', { numeral: chapter.id })}</div>
+            <h2 id="chapter-card-title" className="mt-3 text-[40px] font-bold leading-tight text-[#f3e6c4] [text-shadow:0_2px_12px_rgba(0,0,0,0.85)]" data-testid="chapter-card-title">
+              {t(chapter.titleKey)}
+            </h2>
+            {view.subtitleKey && (
+              <div className="mt-2 text-[22px] italic text-[#e0c27a] [text-shadow:0_1px_8px_rgba(0,0,0,0.85)]" data-testid="chapter-card-subtitle">{t(view.subtitleKey)}</div>
+            )}
+            <div className="mt-3 font-mono text-[14px] uppercase tracking-[0.14em] text-[#d6caae] [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]" data-testid="chapter-card-dates">{dates}</div>
+          </div>
+        </div>
         <p className="mx-auto mt-5 max-w-[46rem] text-[18px] leading-relaxed text-[#e8dcbc]" data-testid="chapter-card-line">
           {t(chapter.cardLineKey)}
         </p>
