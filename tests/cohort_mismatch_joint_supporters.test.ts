@@ -8,7 +8,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { collectActualJointDirectObjectiveAttackers } from '../src/sim/combat/bot_brigade_eval_attack.js';
-import type { FormationId, GameState, Osid } from '../src/state/game_state.js';
+import type { FormationId, GameState } from '../src/state/game_state.js';
+import type { Osid } from '../src/sim/combat/osid_adjacency.js';
 
 const T = 'op:test:target' as Osid;
 const A = 'op:test:approach' as Osid;
