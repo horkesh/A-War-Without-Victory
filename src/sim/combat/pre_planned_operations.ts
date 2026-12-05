@@ -312,7 +312,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'kalesija_seher',
                 name: 'Kalesija Seher',
-                brigades: ['rs_1st_zvornik'],
+                // calib2 s8 (§206.2, §208.4): the 1st Birač joins the 1st Zvornik on the
+                // Caparde-Šeher road belt. Historian VERIFIED pair and window (BB2
+                // pp.335-336: the 1st Birač took Mt Vis on 19 June 1992 and the 1st
+                // Zvornik retook Memići on 9 July; Caparde case KTO-3/17). Moved from the
+                // Srebrenica Ring axis. Ordinary attack, no control write.
+                brigades: ['rs_1st_zvornik', 'rs_1st_birac'],
                 objectives: ['op:kalesija:seher_2'],
                 staging_osid: 'op:zvornik:krizevici',
             },
@@ -322,7 +327,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: [
                     'rs_1st_bratunac',
                     'rs_1st_milii',
-                    'rs_1st_birac',
                 ],
                 // BROKEN AXIS — never fires. DO NOT FIX without addressing cascade coupling below.
                 // slapasnica NOT adj vranesevici (Sacred Rule 3 violation) → axis produces zero effects.
