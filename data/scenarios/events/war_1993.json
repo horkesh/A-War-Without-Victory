@@ -652,6 +652,7 @@
   },
   {
     "id": "us_envoy_appointed_1993",
+    "image": "event_us_envoy_engagement.webp",
     "title": "US Special Envoy — American Engagement Begins",
     "narrative": "President Clinton names Ambassador Reginald Bartholomew as the first US special envoy to Bosnia negotiations, signaling increased American engagement with the conflict. In May, Secretary of State Warren Christopher proposes a 'lift and strike' policy — lifting the arms embargo and using air strikes against VRS positions — but Britain and France reject it. Despite this setback, American diplomatic involvement has begun in earnest.",
     "category": "diplomatic",
@@ -1293,7 +1294,7 @@
   },
   {
     "id": "hrhb_central_bosnia_defense_1993",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_central_bosnia_pocket.webp",
     "title": "Central Bosnia Pocket: HZ HB Records Its Defense Posture",
     "narrative": "The break with the ARBiH has cut the HVO in central Bosnia off from Herzegovina. It holds the Vitez-Busovača pocket in the Lašva valley, the Kiseljak pocket, and the Žepče exclave further north, each hemmed in by ARBiH units, chiefly of the 3rd Corps, that outnumber the local HVO Operative Zone Central Bosnia; Kiseljak and Žepče also border VRS lines. Little reaches the pockets from outside. Colonel Tihomir Blaškić commands the Operative Zone from Vitez; Dario Kordić, a vice-president of Herceg-Bosna, is the leading HZ HB political figure in central Bosnia. Mate Boban must record HZ HB's posture toward the pockets: hold them, withdraw to Herzegovina, order a breakout, or open early federation talks with Sarajevo.",
     "localizations": {
@@ -2591,6 +2592,7 @@
   },
   {
     "id": "operation_sharp_guard_1993",
+    "image": "event_adriatic_naval_blockade.webp",
     "title": "Operation Sharp Guard — NATO Naval Blockade",
     "narrative": "NATO and the Western European Union begin Operation Sharp Guard, a combined naval blockade in the Adriatic Sea to enforce UN sanctions against the Federal Republic of Yugoslavia and the arms embargo on all former Yugoslav republics. The operation intercepts merchant shipping, tightening the economic noose on Serbia while limiting — though not eliminating — arms flows to all parties.",
     "category": "military",
@@ -4672,7 +4674,7 @@
   },
   {
     "id": "operation_neretva_93_1993",
-    "image": "event_highland_offensive.webp",
+    "image": "event_neretva_valley_front.webp",
     "title": "Operation Neretva '93",
     "narrative": "In mid-September 1993 the ARBiH opens an offensive east of Prozor, part of the Neretva fighting. In the historical record the offensive began on 14 September, pushed south from Jablanica and Drežnica toward Vrdi, and was followed on 17 September by an attack out of East Mostar. Its gains stayed limited, and there was no decisive breakthrough.",
     "localizations": {
@@ -5043,6 +5045,7 @@
   },
   {
     "id": "abdic_karadzic_pact_1993",
+    "image": "event_bihac_pocket_pact.webp",
     "title": "Abdic-Karadzic Pact",
     "narrative": "Fikret Abdić signs a declaration with RS President Radovan Karadžić recognizing the Autonomous Province of Western Bosnia's sovereignty. The VRS commits to non-aggression, joint defense coordination, and logistical support including arms supplies, while the RSK also provides backing. The pact transforms the Bihać pocket into a three-way battleground: 5th Corps against Abdić's APWB forces backed by both Serb entities.",
     "category": "political",
