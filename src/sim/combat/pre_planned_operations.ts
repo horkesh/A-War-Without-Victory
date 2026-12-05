@@ -1018,7 +1018,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_16th_krajina_motorized',     // redeployed from Op Prijedor (Sanski Most axis) — historically at Derventa
                     'rs_1st_trebava_infantry',       // homed at Modriča — local knowledge, natural staging
                     'rs_1st_krnjin_light_infantry',  // local — home: Doboj area
-                    'rs_3rd_ozren_light_infantry',   // local — home: Doboj area
+                    // calib2 p3: rs_3rd_ozren_light_infantry removed. Calibration assumption (owner
+                    // directive 2026-11-05), not a sourced roster (ruling §230). Its HQ is in Doboj,
+                    // but its home ground is the Maglaj face of the Ozren, Donja Bočinja (ruling D on
+                    // #774). After Corridor it parked at Doboj and left that cell empty to a late
+                    // ARBiH 3rd Corps attack. It now stays on its home ground.
                     'rs_1st_prnjavor_light_infantry', // retained on the main east axis while 27th Derventa clears its home pocket
                 ],
                 objectives: [
@@ -1091,6 +1095,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_1st_sipovo_light_infantry',
                 ],
                 objectives: [
+                    // calib2 p3: calibration assumption (owner directive 2026-11-05), not a
+                    // sourced roster (ruling §230). Volari and Jezero, the RBiH-held pocket
+                    // between Šipovo and Jajce (militia only), are cleared first by the local
+                    // Šipovo brigade; before, only a late 1KK bot operation took them.
+                    'op:sipovo:volari_2',
+                    'op:jajce:jezero_2',
                     'op:jajce:kruscica',
                     'op:jajce:vinac_2',
                 ],

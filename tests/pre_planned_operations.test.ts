@@ -1683,7 +1683,7 @@ describe('pre-planned operations', () => {
             'rs_16th_krajina_motorized',
             'rs_1st_trebava_infantry',
             'rs_1st_krnjin_light_infantry',
-            'rs_3rd_ozren_light_infantry',
+            // calib2 p3 (§230): the 3rd Ozren stays on its Maglaj-face home ground (Donja Bočinja).
             'rs_1st_prnjavor_light_infantry',
         ]);
         assert.deepEqual(pocketAxis.brigades, ['rs_27th_derventa_motorized']);
