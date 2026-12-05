@@ -1062,14 +1062,21 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'vrbas_west',
                 name: 'Vrbas West',
+                // calib2 p1: Tactical Group 2 on the western/northern axes. TG-2 roster sourced
+                // (BB2 printed pp.330, 333: the reinforced 17th Ključ LIB, 2,000-2,500 men, the
+                // main advance on the western and northern axes; p.331: on 27 Oct it reached the
+                // Jajce 2 dam, ~5 km north). Settlement-level capture of Lupnica unsourced (the
+                // cell straddles that northern axis; no source names it).
                 brigades: [
                     'rs_11th_mrkonji_light_infantry',
                     'rs_22nd_krajina_infantry',
+                    'rs_17th_klju_light_infantry',
                 ],
                 objectives: [
                     'op:jajce:divicani_2',
                     'op:jajce:barevo_2',
                     'op:jajce:jajce_3',
+                    'op:jajce:lupnica',
                 ],
                 staging_osid: 'op:mrkonjic_grad:bjelajce_2',
             },
