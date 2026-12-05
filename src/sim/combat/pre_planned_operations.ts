@@ -1999,6 +1999,36 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 s7 (§206.2): Obadi starts RS at turn 0 and is painted RBiH for
+        // January 1993 (ARBiH-held until the March-April 1993 VRS push; see the
+        // Srebrenica enclave note in enclave_resilience.ts). Before the standing
+        // paramilitary order bound bots it fell to an RBiH t1 sweep, which the
+        // historian ruled an engine artefact; the owner ruled it is to be taken by
+        // an ordinary 1992 operation. Measured mechanism: an unguarded RS cell
+        // beside three idle Srebrenica brigades that no commander op ever targets.
+        // Turn 24 (21 September 1992, after the Srebrenica-Cerska link-up) is a
+        // model due point, UNVERIFIED as a capture date. Ordinary attack: no
+        // control write, capture not guaranteed, no immunity from later VRS action.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Srebrenica Obadi Clearing (Model)',
+        staging_osid: 'op:srebrenica:srebrenica_2',
+        available_from: 24,
+        enqueue_from: 24,
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'srebrenica_obadi',
+                name: 'Obadi',
+                brigades: ['arbih_284th_east_bosnian_light'],
+                objectives: ['op:srebrenica:obadi'],
+                staging_osid: 'op:srebrenica:srebrenica_2',
+            },
+        ],
+    },
     // R28 BLOCKED: Op Sana 95 on arbih_5th_corps caused regression (−6, −1pp).
     // Root cause: triggered "Operation Sana" already runs on 5th Corps at w175-188.
     // Op Sana 95 queued behind it, stayed in planning, brigade marching from
