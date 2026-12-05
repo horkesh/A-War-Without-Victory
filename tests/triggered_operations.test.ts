@@ -87,6 +87,11 @@ function makeState(turn: number): GameState {
             }
         }
     }
+    // calib2 s8 (cae02461a): Operation Srbobran (1st Krajina, from t2) would take the corps' slot
+    // ahead of the operations under test; hold its objectives RS so it stays dormant here.
+    for (const osid of _TRIGGERED_OPS.find((def) => def.name === 'Operation Srbobran')!.axes.flatMap((axis) => axis.objectives)) {
+        politicalControllers[osid] = 'RS';
+    }
 
     return {
         schema_version: CURRENT_SCHEMA_VERSION,
@@ -130,10 +135,13 @@ describe('triggered operations definitions', () => {
         // step when ENABLE_TG_ARMY_HQ_OPS is on). Inserted after Krivaja-95, before
         // Stupčanica-95. The fabricated "Lukavac 93" RBiH def was dropped because the
         // historical VRS operation is represented by the pre-planned Operation Trnovo.
-        assert.equal(_TRIGGERED_OPS.length, 7);
+        // calib2 s11 (61209d228) added Srebrenica Obadi Clearing and calib2 s8 (cae02461a) Operation Srbobran: 7 -> 9.
+        assert.equal(_TRIGGERED_OPS.length, 9);
         assert.deepEqual(
             _TRIGGERED_OPS.map((def) => def.name),
             [
+                'Srebrenica Obadi Clearing',
+                'Operation Srbobran',
                 'Operation Posavina Corridor',
                 'Operation Herzegovina Consolidation',
                 'Operation Kotor Varos',

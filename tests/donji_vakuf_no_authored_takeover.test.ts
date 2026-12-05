@@ -212,7 +212,8 @@ describe('Operation Donji Vakuf — ordinary combat configuration stays bounded'
         expect(sweep, 'the donji_vakuf_sweep axis must exist').toBeTruthy();
         expect(pocket, 'the vlasic_pocket axis must exist').toBeTruthy();
         expect(pocket).toMatchObject({
-            brigades: ['rs_1st_banja_luka_light_infantry', 'rs_43rd_prijedor_motorized'],
+            // calib2 p1 (59dc6fae7) moved the 22nd Krajina here from the sweep axis.
+            brigades: ['rs_1st_banja_luka_light_infantry', 'rs_43rd_prijedor_motorized', 'rs_22nd_krajina_infantry'],
             objectives: ['op:travnik:gornje_krcevine'],
             staging_osid: 'op:travnik:varosluk',
         });
@@ -228,8 +229,8 @@ describe('Operation Donji Vakuf — ordinary combat configuration stays bounded'
             KORENICI,
             JEMANLICI,
         ]);
+        // calib2 p1 (59dc6fae7) moved the 22nd Krajina to the vlasic_pocket axis.
         expect(sweep!.brigades).toEqual([
-            'rs_22nd_krajina_infantry',
             'rs_5th_kozara_light_infantry',
             'rs_16th_krajina_motorized',
         ]);
@@ -257,7 +258,11 @@ describe('Operation Donji Vakuf — ordinary combat configuration stays bounded'
     it('no target-specific victory bonus was added for any guarded cell', () => {
         // A per-objective "win this battle" multiplier would be the same prohibited move in
         // another costume: the outcome assigned rather than resolved.
-        const serialized = JSON.stringify(op);
+        // calib2 p1 (59dc6fae7) shortened the sweep roster, which brought the operation-wide
+        // execution_attack_power_mult (pinned at 1.65 above) inside the 200-char window; it is
+        // not per-objective, so leave it out of the scan.
+        const { execution_attack_power_mult: _opWideMult, ...opWithoutOpWideMult } = op!;
+        const serialized = JSON.stringify(opWithoutOpWideMult);
         for (const cell of GUARDED_CELLS) {
             const index = serialized.indexOf(cell);
             if (index < 0) continue;

@@ -842,7 +842,8 @@ describe('pre-planned operations', () => {
     });
 
     it('defines the current pre-planned operation catalog', () => {
-        assert.equal(_ALL_PRE_PLANNED.length, 34);
+        // calib2 p2b (a0b79aeec) added the Bukvik Operation (Model): 34 -> 35.
+        assert.equal(_ALL_PRE_PLANNED.length, 35);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -877,6 +878,7 @@ describe('pre-planned operations', () => {
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
                 'Gorazde Local Counterattack (Model)',
+                'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
                 'Maglaj Local Counterattack',
                 'Central Bosnia Counteroffensive',
@@ -1389,6 +1391,8 @@ describe('pre-planned operations', () => {
             state.military.formations![brigadeId]!.personnel = 100;
         }
         state.military.formations!.arbih_1st_cerska!.personnel = 1000;
+        // calib2 p2b (a0b79aeec): the Bukvik op queues ahead of the link-up in the 2nd Corps; mark it done.
+        state.operation_history = [{ corps_id: 'arbih_2nd_corps', operation_name: 'Bukvik Operation (Model)', ended_turn: 3, outcome: 'success' } as any];
 
         injectPrePlannedOperations(state);
 
@@ -1408,6 +1412,8 @@ describe('pre-planned operations', () => {
         const state = makeMinimalState();
         state.meta.turn = 4;
         delete state.military.formations!.arbih_1st_cerska;
+        // calib2 p2b (a0b79aeec): the Bukvik op queues ahead of the link-up in the 2nd Corps; mark it done.
+        state.operation_history = [{ corps_id: 'arbih_2nd_corps', operation_name: 'Bukvik Operation (Model)', ended_turn: 3, outcome: 'success' } as any];
         injectPrePlannedOperations(state);
 
         const operation = state.military.corps_command!.arbih_2nd_corps!.active_operations
@@ -1631,6 +1637,8 @@ describe('pre-planned operations', () => {
         state.military.formations!.arbih_1st_kamenica!.personnel = 0;
         state.military.formations!.arbih_283rd_east_bosnian_light!.status = 'destroyed' as any;
         state.military.formations!.arbih_284th_east_bosnian_light!.disrupted_turns = 1;
+        // calib2 p2b (a0b79aeec): the Bukvik op queues ahead of the link-up in the 2nd Corps; mark it done.
+        state.operation_history = [{ corps_id: 'arbih_2nd_corps', operation_name: 'Bukvik Operation (Model)', ended_turn: 3, outcome: 'success' } as any];
 
         injectPrePlannedOperations(state);
         const operation = state.military.corps_command!.arbih_2nd_corps!.active_operations
@@ -1907,8 +1915,8 @@ describe('pre-planned operations', () => {
         // Jemanlići follows Korenići as the final sweep objective (contact edge verified).
         assert.equal(sweep.objectives.at(-1), 'op:donji_vakuf:jemanlici');
         assert.equal(sweep.objectives.at(-2), 'op:donji_vakuf:korenici');
+        // calib2 p1 (59dc6fae7) moved the 22nd Krajina to the vlasic_pocket axis.
         assert.deepEqual(sweep.brigades, [
-            'rs_22nd_krajina_infantry',
             'rs_5th_kozara_light_infantry',
             'rs_16th_krajina_motorized',
         ]);
@@ -1946,9 +1954,11 @@ describe('pre-planned operations', () => {
 
         assert.deepEqual(axis.objectives, ['op:travnik:gornje_krcevine']);
         assert.equal(axis.staging_osid, 'op:travnik:varosluk');
+        // calib2 p1 (59dc6fae7) moved the 22nd Krajina here from the donji_vakuf_sweep axis.
         assert.deepEqual(axis.brigades, [
             'rs_1st_banja_luka_light_infantry',
             'rs_43rd_prijedor_motorized',
+            'rs_22nd_krajina_infantry',
         ]);
         assert.equal(axis.minimum_forward_brigades, 2);
 
@@ -2655,7 +2665,8 @@ describe('pre-planned operations', () => {
         );
         assert.deepEqual(
             [...operation!.participating_brigades].sort(),
-            jajce.axes.find((axis) => axis.axis_id === 'vrbas_west')!.brigades,
+            // calib2 p1 (a94c6b412) added the 17th Kljuc; the authored order is no longer sorted.
+            [...jajce.axes.find((axis) => axis.axis_id === 'vrbas_west')!.brigades].sort(),
         );
         assert.deepEqual(state.military.brigade_movement_state?.[southBrigade], transit);
         assert.deepEqual(state.military.brigade_movement_orders?.[southBrigade], order);

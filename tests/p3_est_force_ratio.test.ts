@@ -356,6 +356,8 @@ describe('P3-EST §11: the attack side mirrors the battle', () => {
             sOn,
             [sOn.military.formations.attacker!, sOn.military.formations.attacker_2!],
             [sOn.military.formations.on_cell!, sOn.military.formations.reserve!],
+            // calib2 s10 (7e581cefb): guns weighted by friendly-route hops (reserve at C2 = 2 hops).
+            new Map([['on_cell', 0], ['reserve', 2]]),
         );
         expect(Number.isFinite(off)).toBe(true);
         expect(mult).toBeLessThan(1);
