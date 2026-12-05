@@ -348,6 +348,7 @@ export function predictCombatOutcome(
     let defenderDisrupted = false;
     let defenderCohesion = 60;
     let sectorDefBrigades: FormationState[] | null = null;
+    let sectorDefHops: Map<string, number> | null = null;
     // Positive-contributor membership for the engaged personnel base and
     // primary metadata. Nominal full-roster power remains unchanged.
     let sectorEligibleBrigadeIds: Set<string> | null = null;
@@ -497,6 +498,7 @@ export function predictCombatOutcome(
             defenderHasBrigade = contributingBrigadeCount > 0;
             defenderFormation = defenderHasBrigade ? (eligiblePrimary ?? primary) : null;
             sectorDefBrigades = defenderHasBrigade ? sectorBrigades : null;
+            sectorDefHops = defenderHasBrigade ? hopsById : null;
             defenderDisrupted = defenderFormation != null && ((defenderFormation.disrupted_turns ?? 0) > 0 || defenderFormation.disrupted === true);
             defenderCohesion = defenderFormation?.cohesion ?? 60;
         } else {
@@ -570,6 +572,7 @@ export function predictCombatOutcome(
     const firepowerDeficitMult = getAttackerFirepowerDeficitMult(
         state, attackerFormations,
         sectorDefBrigades ?? (defenderFormation ? [defenderFormation] : []),
+        sectorDefBrigades ? sectorDefHops : null,
     );
     const attackerPower = predictorPerfTime(
         profilePrefix,

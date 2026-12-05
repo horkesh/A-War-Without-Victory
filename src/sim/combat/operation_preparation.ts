@@ -649,8 +649,9 @@ export function estimateForceRatio(
             state, op, sectorId, attackerFaction, objectives, launchViewFor),
     );
 
-    // The resolver's deficit compares the attackers with the whole defending roster.
-    const firepowerDeficitMult = getAttackerFirepowerDeficitMult(state, fightingFormations, defence?.roster ?? []);
+    // The resolver's deficit compares the attackers with the defending roster, each brigade's
+    // guns weighted by its friendly-route distance (same hops as the resolver and predictor).
+    const firepowerDeficitMult = getAttackerFirepowerDeficitMult(state, fightingFormations, defence?.roster ?? [], defence?.hopsById ?? null);
     // The battle reads the lead attacker's intel where it attacks from; a lead brigade still
     // moving to its staging area is read there (the in-transit context location).
     const leadAttacker = fightingFormations[0]!;
@@ -917,7 +918,7 @@ export function estimateSectorDefensePower(
     supplyByOsid: SupplyStateByOsidReport | null | undefined,
     ethnicBonusFn: (d: FormationState) => number,
     simultaneousAxesForSector: (sectorId: string | undefined) => number = () => 1,
-): { power: number; contributors: number; sectorId: string | undefined; roster: FormationState[]; controller: FactionId } | null {
+): { power: number; contributors: number; sectorId: string | undefined; roster: FormationState[]; controller: FactionId; hopsById: Map<string, number> } | null {
     const controller = getPoliticalControllerOSID(state, targetOsid, undefined);
     if (controller === null || controller === attackerFaction) return null;
     const physical = Object.values(state.military.formations ?? {})
@@ -936,6 +937,7 @@ export function estimateSectorDefensePower(
     let physicalPower = 0;
     let effectiveReserves = 0;
     let contributors = 0;
+    const hopsById = new Map<string, number>();
     for (const b of roster) {
         const loc = b.location_osid ?? '';
         const p = computeDefenderPower(state, b, targetOsid as Osid, terrainMultByOsid, artSuppression, supplyByOsid, ethnicBonusFn(b));
@@ -943,9 +945,11 @@ export function estimateSectorDefensePower(
         const homeBonus = homeMun && homeMun === targetMun ? HOME_DEFENSE_REACTIVE_BONUS : 1.0;
         if (loc === targetOsid) {
             physicalPower += p;
+            hopsById.set(b.id, 0);
             if (p * homeBonus > 0) contributors += 1;
         } else {
             const hops = bfsDistanceFriendly(loc, targetOsid, adjacency, pc, controller);
+            hopsById.set(b.id, hops);
             const contribution = p * getReactiveDistanceWeight(hops) * homeBonus;
             effectiveReserves += contribution;
             if (contribution > 0) contributors += 1;
@@ -956,7 +960,7 @@ export function estimateSectorDefensePower(
     const boosted = effectiveReserves * SECTOR_STANCE_REACTIVE_BONUS[sector?.sector_stance ?? 'defend'] / simultaneousAxes;
     const reactive = Math.min(boosted, attackerCount * avgPower * REACTIVE_DEFENSE_RATIO);
     const power = applyMinimumSectorDefenseFloor(physicalPower + reactive, avgPower * MIN_DEFENSE_FLOOR_FRACTION, contributors);
-    return { power, contributors, sectorId: sector?.sector_id, roster, controller };
+    return { power, contributors, sectorId: sector?.sector_id, roster, controller, hopsById };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

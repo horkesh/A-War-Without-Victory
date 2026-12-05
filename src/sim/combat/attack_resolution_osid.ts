@@ -938,6 +938,9 @@ export function resolveAttackOrdersOsid(
         const firepowerDeficitMult = getAttackerFirepowerDeficitMult(
             state, attackerFormations,
             sectorDefenseBrigades ?? (defenderFormation ? [defenderFormation] : []),
+            sectorDefenseBrigades && sectorBrigadeMeta
+                ? new Map(Array.from(sectorBrigadeMeta, ([id, meta]) => [id, meta.hops] as [string, number]))
+                : null,
         );
         const attackerPower = computeAttackForcePower(
             state, attackerFormations, targetOsid, adjacency, targetTerrainMult,
