@@ -2254,14 +2254,14 @@ export const warPhases: NamedPhase[] = [
         name: 'inject-army-hq-operations',
         run: (context) => {
             if (context.state.meta.phase !== 'war') return;
-            injectArmyHqOperations(context.state);
+            injectArmyHqOperations(context.state, getSpatialContextCache(context)?.preCombat.adjacency as ReadonlyMap<string, readonly string[]> | undefined);
         }
     },
     {
         name: 'check-triggered-operations',
         run: (context) => {
             if (context.state.meta.phase !== 'war') return;
-            checkTriggeredOperations(context.state);
+            checkTriggeredOperations(context.state, getSpatialContextCache(context)?.preCombat.adjacency as ReadonlyMap<string, readonly string[]> | undefined);
         }
     },
     {

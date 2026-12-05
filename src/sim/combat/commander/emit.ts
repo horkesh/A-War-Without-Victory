@@ -2456,7 +2456,7 @@ function buildOperationsImpl(
         if (
             activePlan.source !== 'pre_planned'
             && briefing.state_ref
-            && corpsHasDueArmyHqReservation(briefing.state_ref, briefing.corps_id, briefing.turn)
+            && corpsHasDueArmyHqReservation(briefing.state_ref, briefing.corps_id, briefing.turn, briefing.spatial?.adjacency as ReadonlyMap<string, readonly string[]> | undefined)
         ) {
             markCommanderCreationExit(obs, 'reserved_for_army_hq');
             armyHqReservedPlanFellThrough = true;

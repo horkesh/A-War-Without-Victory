@@ -50,7 +50,8 @@ import {
     hasAvailableSlotIgnoringRecovery,
 } from './corps_operation_helpers.js';
 import { ensureHistoricalOperationAuthorizationReview, peekHistoricalOperationAuthorizationStatus } from './historical_operation_authorization.js';
-import { evaluateLaunchFeasibility, type LaunchFeasibilityResult } from './sector_offensive_launch_helpers.js';
+import { evaluateLaunchFeasibility, type LaunchDefenceEstimator, type LaunchFeasibilityResult } from './sector_offensive_launch_helpers.js';
+import { estimateSectorDefensePower } from './operation_preparation.js';
 // ADR-0005 v3.0 Army HQ Operations: faction-wide cross-corps offensives, frequency-gated.
 import {
     ENABLE_TG_ARMY_HQ_OPS,
@@ -1003,6 +1004,7 @@ function buildOperation(
     def: TriggeredOpDef,
     state: GameState,
     turn: number,
+    adjacency?: ReadonlyMap<string, readonly string[]>,
 ): {
     op: CorpsOperation;
     corpsAxes: Map<string, OperationAxis[]>;
@@ -1126,11 +1128,31 @@ function buildOperation(
     // Sector anchoring now derives from the primary corps brigade set.
     const op = buildCorpsOperation(def, builtAxes, allParticipating, turn, false, primarySectorId);
     op.preserve_objective_sequence = true;
+    // calib2 s11 (TRIGGERED-GATE-DEFENCE): with the turn's adjacency, the gate reads the
+    // defence the battle will meet (P3-EST `estimateSectorDefensePower`). Without it (unit
+    // tests, legacy callers) the gate keeps its legacy stacked-roster estimate.
+    const defenceEstimator: LaunchDefenceEstimator | undefined = adjacency
+        ? (objectiveOsid, attackerCount, artSuppression, terrainMultByOsid, supplyByOsid) =>
+            estimateSectorDefensePower(
+                state,
+                objectiveOsid,
+                def.faction,
+                attackerCount,
+                adjacency,
+                terrainMultByOsid,
+                artSuppression,
+                supplyByOsid,
+                () => 0,
+            )
+        : undefined;
     const feasibility = evaluateLaunchFeasibility(
         state,
         op.participating_brigades,
         op.objectives ?? [],
         def.faction,
+        undefined,
+        undefined,
+        defenceEstimator,
     );
     if (!feasibility.feasible) return { failure: `build_${feasibility.blocker || 'launch_feasibility'}`, launch_feasibility: feasibility };
 
@@ -1315,7 +1337,7 @@ function prestageReservedTriggeredElites(state: GameState, def: TriggeredOpDef, 
  * Check triggered operation conditions and auto-inject for bot factions.
  * Called each turn from the pipeline. Returns names of newly injected ops.
  */
-export function checkTriggeredOperations(state: GameState): string[] {
+export function checkTriggeredOperations(state: GameState, adjacency?: ReadonlyMap<string, readonly string[]>): string[] {
     const turn = state.meta?.turn ?? 0;
     const cc = state.military.corps_command;
     if (!cc) return [];
@@ -1482,7 +1504,7 @@ export function checkTriggeredOperations(state: GameState): string[] {
         }
 
         // Bot auto-accept: build and inject the operation
-        const result = buildOperation(effectiveDef, state, turn);
+        const result = buildOperation(effectiveDef, state, turn, adjacency);
         if ('failure' in result) {
             recordWatchedOperationTrace(state, def, turn, {
                 launch_status: 'not_launched',
@@ -1574,7 +1596,7 @@ const ARMY_HQ_RESERVATION_EXPIRY_TURNS = 3;
  * Pure: it writes nothing (no warnings collected, no review created). Faction-blind; keyed only on
  * def fields. Panel: operations-expert, corps-army-commander, historian, scenario-tester, integrator.
  */
-export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, turn: number): boolean {
+export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, turn: number, adjacency?: ReadonlyMap<string, readonly string[]>): boolean {
     if (!ENABLE_TG_ARMY_HQ_OPS) return false;
     const cc = state.military.corps_command;
     const cmd = cc?.[corpsId];
@@ -1625,7 +1647,7 @@ export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, 
         // launch feasibility), or the reservation would hold the corps' generic offensives for a
         // window in which nothing can launch, freezing that front. buildOperation writes no state;
         // its elite loans and restages are applied only by the injection path after it succeeds.
-        const built = buildOperation({ ...def, axes: liveAxes }, state, turn);
+        const built = buildOperation({ ...def, axes: liveAxes }, state, turn, adjacency);
         if ('failure' in built) continue;
         return true;
     }
@@ -1651,7 +1673,7 @@ export function corpsHasDueArmyHqReservation(state: GameState, corpsId: string, 
  * Fully gated by ENABLE_TG_ARMY_HQ_OPS — early-returns (no read/write) when off, so the
  * flag-off path is byte-identical. Returns names of newly injected ops.
  */
-export function injectArmyHqOperations(state: GameState): string[] {
+export function injectArmyHqOperations(state: GameState, adjacency?: ReadonlyMap<string, readonly string[]>): string[] {
     if (!ENABLE_TG_ARMY_HQ_OPS) return [];
     const turn = state.meta?.turn ?? 0;
     const cc = state.military.corps_command;
@@ -1749,7 +1771,7 @@ export function injectArmyHqOperations(state: GameState): string[] {
         });
         if (authorization === 'pending' || authorization === 'declined') continue;
 
-        const result = buildOperation(effectiveDef, state, turn);
+        const result = buildOperation(effectiveDef, state, turn, adjacency);
         if ('failure' in result) continue;
 
         retaskTriggeredEliteLoans(state, result.eliteRetasks, effectiveDef, turn);
