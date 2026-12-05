@@ -62,11 +62,11 @@ function ChapterRecord({ record }: { record: ChapterCloseRecord }) {
         {t('chapters.record.weeks', { start: turnToDateString(record.startTurn), end: turnToDateString(record.endTurn) })}
       </div>
       <dl className="mt-3">
-        {record.settlementsAtStart != null && record.settlementsAtEnd != null && (
+        {record.territoryPctAtStart != null && record.territoryPctAtEnd != null && (
           <RecordRow
-            testId="chapter-record-settlements"
+            testId="chapter-record-territory"
             label={t('chapters.record.settlements')}
-            value={t('chapters.record.settlementsValue', { start: formatCount(record.settlementsAtStart), end: formatCount(record.settlementsAtEnd) })}
+            value={t('chapters.record.settlementsValue', { start: record.territoryPctAtStart, end: record.territoryPctAtEnd })}
           />
         )}
         <RecordRow testId="chapter-record-raised" label={t('chapters.record.formationsRaised')} value={formatCount(record.formationsRaised)} />
@@ -100,7 +100,7 @@ export function ChapterCardBody({ view }: { view: ChapterCardView }) {
         </p>
       </header>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className={`mt-6 grid gap-6 ${view.closeRecord ? 'md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : ''}`}>
         <section data-testid="chapter-card-assessment">
           <div className={SURFACE_LABEL}>{t('chapters.assessment.heading')}</div>
           <div className="mt-1 text-[13px] text-[#8f8672]">{t('chapters.assessment.byline')}</div>

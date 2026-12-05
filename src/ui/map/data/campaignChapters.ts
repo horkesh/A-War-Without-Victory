@@ -21,6 +21,9 @@
 
 import type { LoadedGameState } from './types';
 import type { MessageKey } from '../i18n';
+// The one runtime import: a dependency-free leaf with the canonical war-weariness band cuts
+// (read-only; the guard test checks the leaf itself imports nothing).
+import { warWearinessBandForExhaustion } from '../../../state/war_weariness_bands.js';
 
 export type CampaignChapterId = 'I' | 'II' | 'III' | 'IV';
 export type WarroomChapterSceneYear = 1992 | 1993 | 1994 | 1995;
@@ -98,10 +101,7 @@ const RECENT_FIGHTING_WEEKS = 8;
 
 type ChapterStateView = Pick<LoadedGameState, 'turn'> & Partial<Pick<LoadedGameState,
   | 'player_faction'
-  | 'controlBySettlement'
-  | 'initialControlBySettlement'
   | 'allControlEvents'
-  | 'displacementEventLog'
   | 'turnSummaries'
   | 'firedEvents'
   | 'formations'
@@ -147,28 +147,37 @@ export function chapterSubtitleKey(chapter: CampaignChapterDef, state: ChapterSt
   return null;
 }
 
-// ─── Settlement counts and the closing record ─────────────────────────────────
+// ─── Ground and the closing record ────────────────────────────────────────────
+//
+// Everything historical is read from `turnSummaries`, which keeps every week of the war (the same
+// source as the Records territory chart). The control-event and displacement logs in the loaded
+// state hold only recent entries, so they cannot answer "how much did we hold in April 1993".
 
-/** Settlements the faction held at the start of `turn` (initial control replayed through the control log). */
-export function settlementsHeldAtTurn(state: ChapterStateView, faction: string, turn: number): number | null {
-  const initial = state.initialControlBySettlement;
-  if (!initial) return null;
-  const control = new Map<string, string | null>(Object.entries(initial));
-  const events = [...(state.allControlEvents ?? [])]
-    .filter((e) => e.turn < turn)
-    .sort((a, b) => a.turn - b.turn || (a.settlementId < b.settlementId ? -1 : a.settlementId > b.settlementId ? 1 : 0));
-  for (const e of events) control.set(e.settlementId, e.to);
-  let count = 0;
-  for (const holder of control.values()) if (holder === faction) count += 1;
-  return count;
+/**
+ * The faction's share of the country (area-weighted, 0..1) at the end of week `turn`: the latest
+ * turn summary at or before it that carries a territory snapshot. For a turn before the first
+ * summary, the first snapshot. Null when no summary carries one.
+ */
+export function territoryShareAtEndOfWeek(state: ChapterStateView, faction: string, turn: number): number | null {
+  let best: { turn: number; share: number } | null = null;
+  let earliest: { turn: number; share: number } | null = null;
+  for (const summary of state.turnSummaries ?? []) {
+    const share = summary?.territory_snapshot?.[faction as keyof NonNullable<typeof summary.territory_snapshot>];
+    if (typeof summary?.turn !== 'number' || typeof share !== 'number' || !Number.isFinite(share)) continue;
+    if (!earliest || summary.turn < earliest.turn) earliest = { turn: summary.turn, share };
+    if (summary.turn <= turn && (!best || summary.turn > best.turn)) best = { turn: summary.turn, share };
+  }
+  return (best ?? earliest)?.share ?? null;
 }
 
-function settlementsHeldNow(state: ChapterStateView, faction: string): number | null {
-  const control = state.controlBySettlement;
-  if (!control) return null;
-  let count = 0;
-  for (const holder of Object.values(control)) if (holder === faction) count += 1;
-  return count;
+/** Share at the start of week `turn` (= the end of the week before). */
+function territoryShareAtStartOfWeek(state: ChapterStateView, faction: string, turn: number): number | null {
+  return territoryShareAtEndOfWeek(state, faction, turn - 1);
+}
+
+/** A 0..1 share as a whole percent, the way the Records chart shows it. */
+export function sharePercent(share: number): number {
+  return Math.round(share * 100);
 }
 
 export interface ChapterCloseRecord {
@@ -176,18 +185,21 @@ export interface ChapterCloseRecord {
   startTurn: number;
   /** Last week of the closed chapter. */
   endTurn: number;
-  settlementsAtStart: number | null;
-  settlementsAtEnd: number | null;
+  /** Own share of the country, whole percent, at the chapter's start and end; null when unrecorded. */
+  territoryPctAtStart: number | null;
+  territoryPctAtEnd: number | null;
   formationsRaised: number;
   formationsLost: number;
+  /** All sides, from the weekly reports. */
   civiliansDisplaced: number;
   civiliansKilled: number;
 }
 
 /**
- * The record of a closed chapter for the player's side: ground at start and end, formations raised
- * and lost, civilians displaced and killed in the displacement log the player can see. A record,
- * never a grade: no verdict, no score, no comparison with the enemy.
+ * The record of a closed chapter: the player's share of the country at start and end, own
+ * formations raised and lost, and civilians displaced and killed on all sides, all summed from the
+ * weekly reports. A record, never a grade: no verdict, no score, no comparison with the enemy.
+ * Null when the save carries no weekly reports for the chapter (nothing to record honestly).
  */
 export function buildChapterCloseRecord(chapter: CampaignChapterDef, state: ChapterStateView): ChapterCloseRecord | null {
   const faction = state.player_faction;
@@ -196,28 +208,28 @@ export function buildChapterCloseRecord(chapter: CampaignChapterDef, state: Chap
   const startTurn = chapter.startTurn;
   const endTurn = next.startTurn - 1;
   const inWindow = (turn: number) => turn >= startTurn && turn <= endTurn;
+  let weeks = 0;
   let formationsRaised = 0;
-  for (const f of state.formations ?? []) {
-    if (f.faction === faction && typeof f.createdTurn === 'number' && f.createdTurn > 0 && inWindow(f.createdTurn)) formationsRaised += 1;
-  }
   let formationsLost = 0;
-  for (const summary of state.turnSummaries ?? []) {
-    if (typeof summary?.turn !== 'number' || !inWindow(summary.turn)) continue;
-    for (const d of summary.formation_destructions ?? []) if (d.faction === faction) formationsLost += 1;
-  }
   let civiliansDisplaced = 0;
   let civiliansKilled = 0;
-  for (const entry of state.displacementEventLog ?? []) {
-    if (!inWindow(entry.turn)) continue;
-    civiliansDisplaced += Number.isFinite(entry.displaced) ? entry.displaced : 0;
-    civiliansKilled += Number.isFinite(entry.killed) ? entry.killed : 0;
+  for (const summary of state.turnSummaries ?? []) {
+    if (typeof summary?.turn !== 'number' || !inWindow(summary.turn)) continue;
+    weeks += 1;
+    for (const s of summary.formation_spawns ?? []) if (s.faction === faction) formationsRaised += 1;
+    for (const d of summary.formation_destructions ?? []) if (d.faction === faction) formationsLost += 1;
+    if (Number.isFinite(summary.displacement_total)) civiliansDisplaced += summary.displacement_total;
+    if (Number.isFinite(summary.displacement_killed)) civiliansKilled += summary.displacement_killed ?? 0;
   }
+  if (weeks === 0) return null;
+  const atStart = territoryShareAtStartOfWeek(state, faction, startTurn);
+  const atEnd = territoryShareAtEndOfWeek(state, faction, endTurn);
   return {
     chapter,
     startTurn,
     endTurn,
-    settlementsAtStart: settlementsHeldAtTurn(state, faction, startTurn),
-    settlementsAtEnd: settlementsHeldAtTurn(state, faction, next.startTurn),
+    territoryPctAtStart: atStart == null ? null : sharePercent(atStart),
+    territoryPctAtEnd: atEnd == null ? null : sharePercent(atEnd),
     formationsRaised,
     formationsLost,
     civiliansDisplaced,
@@ -234,10 +246,16 @@ export interface ChapterAssessmentLine {
 
 type Tier = 'low' | 'mid' | 'high';
 
+/** Weeks into the war during which Chapter I's assessment opens with "the war is days old". */
+const OPENING_LINE_WEEKS = 4;
+
+/** Raw `war_exhaustion` (0..10000) to a word, on the game's own war-weariness bands:
+ *  steady → low, strained → mid, cracking or collapsing → high. */
 function exhaustionTier(value: number | undefined): Tier | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
-  if (value < 35) return 'low';
-  if (value < 65) return 'mid';
+  const band = warWearinessBandForExhaustion(value);
+  if (band === null) return 'low';
+  if (band === 'strained') return 'mid';
   return 'high';
 }
 
@@ -252,15 +270,19 @@ export function buildChapterAssessment(chapter: CampaignChapterDef, state: Chapt
   const lines: ChapterAssessmentLine[] = [];
 
   if (chapter.id === 'I') {
-    lines.push({ key: 'chapters.assessment.opening' });
+    // "The war is days old" only while it is; a card reopened later in the year skips the line.
+    if (state.turn < OPENING_LINE_WEEKS) lines.push({ key: 'chapters.assessment.opening' });
   } else {
-    const held = settlementsHeldNow(state, faction);
+    // Ground at this chapter's start against the previous chapter's start, so the line reads the
+    // same whether the card opens on the chapter turn or is reopened later.
     const prev = previousChapter(chapter);
-    const before = prev ? settlementsHeldAtTurn(state, faction, prev.startTurn) : null;
-    if (held != null && before != null) {
-      const diff = held - before;
-      if (diff > 0) lines.push({ key: 'chapters.assessment.ground.gained', params: { held, diff } });
-      else if (diff < 0) lines.push({ key: 'chapters.assessment.ground.lost', params: { held, diff: -diff } });
+    const nowShare = territoryShareAtStartOfWeek(state, faction, Math.min(chapter.startTurn, state.turn));
+    const beforeShare = prev ? territoryShareAtStartOfWeek(state, faction, prev.startTurn) : null;
+    if (nowShare != null && beforeShare != null) {
+      const held = sharePercent(nowShare);
+      const diff = held - sharePercent(beforeShare);
+      if (diff > 0) lines.push({ key: 'chapters.assessment.ground.gained', params: { held, before: sharePercent(beforeShare) } });
+      else if (diff < 0) lines.push({ key: 'chapters.assessment.ground.lost', params: { held, before: sharePercent(beforeShare) } });
       else lines.push({ key: 'chapters.assessment.ground.same', params: { held } });
     }
   }
@@ -285,7 +307,9 @@ export function buildChapterAssessment(chapter: CampaignChapterDef, state: Chapt
   if (chapter.id !== 'I' && (faction === RBIH || faction === HRHB)) {
     const fighting = rbihHrhbFightingTurns(state, state.turn);
     const recent = fighting.length > 0 && state.turn - fighting[fighting.length - 1]! <= RECENT_FIGHTING_WEEKS;
-    lines.push({ key: recent ? 'chapters.assessment.fronts.two' : 'chapters.assessment.fronts.one' });
+    if (recent) lines.push({ key: 'chapters.assessment.fronts.two' });
+    else if (fighting.length > 0) lines.push({ key: `chapters.assessment.fronts.quiet.${faction}` as MessageKey });
+    else lines.push({ key: 'chapters.assessment.fronts.one' });
   }
 
   lines.push({ key: `chapters.${chapter.id}.question.${faction}` as MessageKey });

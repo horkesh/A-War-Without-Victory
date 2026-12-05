@@ -51,12 +51,16 @@ describe('campaign chapters never reach the simulation', () => {
     const text = readFileSync(join(ROOT, CHAPTER_MODULE), 'utf8');
     const imports = [...text.matchAll(/^import[^;]*from\s+'([^']+)'/gm)].map((m) => m[1]);
     expect(imports.length).toBeGreaterThan(0);
-    for (const spec of imports) {
+    // The only allowed exception is the dependency-free war-weariness band leaf (read-only cuts).
+    const LEAF = '../../../state/war_weariness_bands.js';
+    for (const spec of imports.filter((s) => s !== LEAF)) {
       expect(spec, spec).not.toMatch(/\/(sim|state|scenario|desktop)\//);
     }
-    // Type-only imports: the module has no runtime dependency at all.
-    for (const line of text.split('\n').filter((l) => l.startsWith('import '))) {
+    // Every other import is type-only: no runtime dependency on anything else.
+    for (const line of text.split('\n').filter((l) => l.startsWith('import ') && !l.includes(LEAF))) {
       expect(line, line).toMatch(/^import type /);
     }
+    const leafText = readFileSync(join(ROOT, 'src/state/war_weariness_bands.ts'), 'utf8');
+    expect(leafText).not.toMatch(/^import /m);
   });
 });
