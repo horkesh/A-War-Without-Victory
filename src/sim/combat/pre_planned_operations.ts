@@ -1068,6 +1068,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:jajce:divicani_2',
                     'op:jajce:barevo_2',
                     'op:jajce:jajce_3',
+                    // §220 (calib2 s13): BB2 printed p.332, by mid-November 1992 "VRS forces had
+                    // occupied nearly all of the former enclave". Lupnica (2-5 km N/NE of the town)
+                    // is not named in any source, and the unit is not sourced: historically TG-2
+                    // (17th Ključ) held this sector, which the game does not field. Objective only.
+                    'op:jajce:lupnica',
                 ],
                 staging_osid: 'op:mrkonjic_grad:bjelajce_2',
             },
