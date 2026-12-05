@@ -842,7 +842,7 @@ describe('pre-planned operations', () => {
     });
 
     it('defines the current pre-planned operation catalog', () => {
-        assert.equal(_ALL_PRE_PLANNED.length, 34);
+        assert.equal(_ALL_PRE_PLANNED.length, 35);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -877,6 +877,7 @@ describe('pre-planned operations', () => {
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
                 'Gorazde Local Counterattack (Model)',
+                'Breza Line Counterattack (Model)',
                 'Srebrenica–Cerska Link-Up',
                 'Maglaj Local Counterattack',
                 'Central Bosnia Counteroffensive',

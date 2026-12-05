@@ -1573,6 +1573,31 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // Calibration assumption (owner directive 2026-11-05), not a sourced roster.
+        // A local 1st Corps counterattack on the Breza line: the Breza 164th and the
+        // neighbouring Vareš 147th/185th Light (same corps, idle a few hops behind
+        // the line) retake Breza Podgora if the SRK holds it after turn 26. It is an
+        // ordinary operation: no scripted control change, no checkpoint-conditioned
+        // effect; capture is not guaranteed (calib2 s14, ruling §230.5).
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Breza Line Counterattack (Model)',
+        staging_osid: 'op:breza:zupca_2',
+        available_from: 26,
+        enqueue_from: 26,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 2,
+        axes: [
+            {
+                axis_id: 'breza_podgora_counterattack',
+                name: 'Breza Podgora Counterattack',
+                brigades: ['arbih_164th_mountain', 'arbih_147th_light', 'arbih_185th_light'],
+                objectives: ['op:breza:podgora'],
+                staging_osid: 'op:breza:zupca_2',
+            },
+        ],
+    },
+    {
         // Owner-directed chronology: the Cerska/Srebrenica contact is established
         // during summer 1992 and must still be present at the January checkpoint.
         // This is deliberately an ordinary operation: no scripted control change,
