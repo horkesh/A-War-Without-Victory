@@ -783,6 +783,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // 1 turn before brigades arrive → zero_eligible_axis. Extending to 6 shifts anti-paralysis
         // to elapsed=6 (t11=w10) when kalinovik_brigade is already at vlaholje. n93 regression.
         planning_duration: 6,
+        // §216 (calib2 s12, after the Čajniče §6 panel): like the other ops of its group, the axes
+        // attack at forecasts down to `repulsed` instead of the costly-victory default, so one
+        // stalled attack no longer ends the Čajniče axis. Attack threshold only: no change to
+        // combat power, defence estimates or resolution.
+        min_attack_outcome: 'repulsed',
         axes: [
             {
                 axis_id: 'foca_valley',
@@ -819,6 +824,14 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 staging_osid: 'op:gacko:izgori',
             },
             {
+                // §6 RECORD (SENSITIVE_HISTORY_DESIGN_GATE.md §6, Čajniče panel 2026-12-05, ruling
+                // §216): a calibrated model, not attested at hamlet level. ICTY Krajišnik TJ ¶619/¶621:
+                // in early May 1992 local Čajniče Serb forces, with paramilitaries, occupied the
+                // municipality's Muslim villages by force; ¶1014 places the Čajniče Brigade on this
+                // front. The brigade stands in for the local armed forces only; no source names these
+                // hamlets. Batotići, Miljeno and Todorovići are Bosniak-majority: each capture must
+                // book takeover displacement to RS. Brusna and Todorovići are NOT planned to fall by
+                // a sweep; only ordinary combat, or the unchanged pocket sweep firing on its own.
                 axis_id: 'cajnice_south',
                 name: 'Čajniče Southern Approach',
                 brigades: ['rs_ajnie_brigade'],
