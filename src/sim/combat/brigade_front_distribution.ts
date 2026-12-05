@@ -1392,9 +1392,24 @@ export function distributeBrigadesToFront(
         // Skip sectors with no sub-segments
         if (!sector.sub_segments || sector.sub_segments.length === 0) continue;
 
-        // Siege corps keep their dense front packets, but rear/support stacks
-        // still need dispersion so army-HQ loans do not pile up behind the line.
+        // Siege corps keep their dense front packets (Phase A/B below are skipped),
+        // but the exemption covers only those packets. A rear or reserve brigade of
+        // the corps still refills an unmanned front cell of its own task group, and
+        // rear/support stacks still disperse so army-HQ loans do not pile up behind
+        // the line. Same order as the ordinary path below. (IDLE-INTERIOR-BRIGADE,
+        // §223: the whole-corps `continue` left 1st Corps fronts such as Breza
+        // Podgora empty for ~20 turns while a rear brigade idled 4-5 hops away.)
         if (SIEGE_EXEMPT_CORPS.has(sector.corps_id)) {
+            fillEmptyFrontSubsegmentsFromSectorReserve(
+                state,
+                sector,
+                adjacency,
+                friendlyByFaction.get(sector.faction),
+                opParticipants,
+                contactByFaction,
+                options,
+                recorder,
+            );
             disperseStackedRearBrigadesForSector(
                 state,
                 sector,
