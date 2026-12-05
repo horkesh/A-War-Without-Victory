@@ -3905,15 +3905,15 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
     const supportApproachOsid = 'op:trnovo:kijevo_2';
 
     /**
-     * makeMinimalState derives formations from the authored catalog. Until this
-     * experiment names the existing 102nd, the RED fixture must supply that
-     * formation explicitly instead of dereferencing missing fixture data. This
-     * is test setup for an existing in-game unit, not a new production formation.
+     * makeMinimalState derives formations from the authored catalog. The support
+     * axis brigade (the 31st Drina lineage since the calib2 s6 axis swap) is
+     * positioned explicitly here. This is test setup for an existing in-game
+     * unit, not a new production formation.
      */
     function positionExisting102nd(state: GameState): FormationState {
         const formation = {
             id: supportBrigadeId,
-            name: '102nd Motorized Brigade',
+            name: '31st Drina Lineage',
             faction: 'RBiH' as FactionId,
             kind: 'brigade',
             status: 'active',
@@ -4216,7 +4216,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
         for (const circleBrigade of [
             'arbih_801st_light',
             'arbih_802nd_light',
-            brigadeId,
+            supportBrigadeId,
         ]) {
             state.military.formations![circleBrigade]!.location_osid = 'op:gorazde:osjecani_2';
         }
@@ -4225,7 +4225,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
         assert.equal(injectQueuedOperation(state, 'arbih_1st_corps'), true);
         const circle = command.active_operations.find((active) => active.name === 'Operation Circle');
         assert.ok(circle);
-        assert.ok(circle!.participating_brigades.includes(brigadeId));
+        assert.ok(circle!.participating_brigades.includes(supportBrigadeId));
 
         command.queued_operations = [name];
         assert.equal(injectQueuedOperation(state, 'arbih_1st_corps'), false);
@@ -4234,7 +4234,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
             command.active_operations
                 .find((active) => active.name === 'Operation Circle')!
                 .participating_brigades
-                .includes(brigadeId),
+                .includes(supportBrigadeId),
             'Operation Circle must retain the 831st',
         );
     });
@@ -4380,13 +4380,13 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
     it('lets an active queued head Operation Circle order its own 831st to Osjecani at its prestage date', () => {
         const { state, main } = makeQueuedHeadFixture(['Operation Circle', name], stagingOsid);
 
-        assert.ok(getQueuedDatedPrestageBrigadeIds(state).has(brigadeId));
+        assert.ok(getQueuedDatedPrestageBrigadeIds(state).has(supportBrigadeId));
 
         prestageDeferredPrePlannedElites(state);
 
         assert.equal(main.location_osid, stagingOsid);
         assert.deepEqual(
-            state.military.brigade_movement_orders?.[brigadeId],
+            state.military.brigade_movement_orders?.[supportBrigadeId],
             {
                 destination_sids: [osjecaniOsid],
                 stance: 'column',
@@ -4429,7 +4429,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
 
         assert.equal(main.location_osid, stagingOsid);
         assert.deepEqual(
-            state.military.brigade_movement_orders?.[brigadeId],
+            state.military.brigade_movement_orders?.[supportBrigadeId],
             {
                 destination_sids: [osjecaniOsid],
                 stance: 'column',
