@@ -1579,8 +1579,8 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // RBiH until Operation Koridor takes it (t5); from then the Panthers stand
         // there one hop away and feed the reactive defence (s8 reads), so an attack
         // in the later window fails. Before t5 the cell has no RS reserve beside it.
-        // The window (t1), the roster (the 215th at Bijela, the 108th from Boče and
-        // the 253rd from Tuzla, all 2nd Corps, within three hops) and the staging are
+        // The window (t1), the roster (the 215th at Bijela and the 108th from Boče,
+        // both 2nd Corps, within two hops) and the staging are
         // calibration data. The sourced 108th attack was 14-15 Sept 1992 (Court of
         // BiH); the earlier date is the calibration assumption. Listed BEFORE the
         // Cerska link-up on purpose: the deferred queue at t0 follows this list, so
@@ -1601,7 +1601,6 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: [
                     'arbih_215th_vitezka_mountain',
                     'hrhb_108th_brko_brigade',
-                    'arbih_253rd_mountain',
                 ],
                 objectives: ['op:brcko:bukvik_gornji_2'],
                 staging_osid: 'op:brcko:bijela_2',
