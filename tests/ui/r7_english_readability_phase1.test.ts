@@ -49,7 +49,7 @@ describe('R7 English readability Phase 1', () => {
 
     expect(copy).not.toMatch(/\bowns\b|\bshell\b|executable staff items|ghost entry|responsible owner|recorded decision effect/i);
     expect(enMessages['warSummary.objective.commitment.dimension']).not.toMatch(/\byour\b/i);
-    expect(enMessages['chronicle.recapArc']).toBe('Campaign arc: {opening} to {closing} — sensitive-history chapters: {signals}');
+    expect(enMessages['chronicle.recapArc']).toBe('Campaign arc: {opening} to {closing} — sensitive-history phases: {signals}');
   });
 
   it('states cumulative counts and staff-facing units without exposing internal identifiers', () => {

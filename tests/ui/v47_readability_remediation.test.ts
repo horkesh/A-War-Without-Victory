@@ -86,8 +86,8 @@ describe('RBiH v47 evidence-backed readability floor', () => {
     expect(source).not.toContain('text-stone-600');
     expect(source).toContain("chapterCount === 1 ? 'chronicle.chapterCount.one' : 'chronicle.chapterCount.many'");
     expect(source).toContain("recap.chapterCount === 1 ? 'chronicle.recapBody.one' : 'chronicle.recapBody.many'");
-    expect(english).toContain("'chronicle.chapterCount.one': '{count} chapter'");
-    expect(bcs).toContain("'chronicle.chapterCount.one': '{count} poglavlje'");
+    expect(english).toContain("'chronicle.chapterCount.one': '{count} phase'");
+    expect(bcs).toContain("'chronicle.chapterCount.one': '{count} faza'");
   });
 
   it('uses contrast-safe faction labels, paper notices, and primary actions', () => {
