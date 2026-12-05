@@ -1232,7 +1232,7 @@
   {
     "id": "csq_territorial_friction_1993",
     "audience": "all",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_lasva_valley_checkpoint.webp",
     "title": "Who Administers Central Bosnia",
     "narrative": "The alliance does not end; the arguments begin. In Travnik, Zenica, Bugojno, Vitez, Gornji Vakuf — the towns that make up central Bosnia — HVO commanders and ARBiH commanders coexist in practice and negotiate in committee. Committees sit longer. By summer the question of which civilian administration signs requisitions, which police collect taxes, which schools open in which language, and whose flag flies over which building has produced a paper trail that the soldiers quietly curse. None of it is fighting. All of it is tension the alliance has to absorb.",
     "category": "political",
@@ -1890,7 +1890,7 @@
   },
   {
     "id": "csq_alliance_drift_silent_w20",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_lasva_valley_checkpoint.webp",
     "title": "The Silent Drift",
     "narrative": "No declaration, no open break — the alliance simply thins. Joint patrols stop coordinating. Liaison officers are reassigned without replacements. The press communiqués grow shorter. By any measurable count the partnership still exists; in the practice of it the trust has gone elsewhere. Capitals on both sides note the change and adjust their expectations downward.",
     "category": "diplomatic",
@@ -1952,7 +1952,7 @@
   },
   {
     "id": "csq_joint_command_collapse",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_lasva_valley_checkpoint.webp",
     "title": "The Joint Command Comes Apart",
     "narrative": "What had been signed on paper at Sarajevo and reaffirmed in Mostar is now, at the working level, a fiction. Shared objectives are dropped from operational orders. Liaison teams pack their files. The supply ledgers — once cross-credited between corps — are returned to single accounts. The collapse is administrative before it is military, but the military follows.",
     "category": "diplomatic",
