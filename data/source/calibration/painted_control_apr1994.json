@@ -6,13 +6,20 @@
     "description": "Painted control target: April 1994",
     "total_osids": 712,
     "counts": {
-      "RS": 399,
-      "RBiH": 242,
+      "RS": 400,
+      "RBiH": 241,
       "HRHB": 71
     },
     "source": "painted_control_targets",
-    "revision": 6,
+    "revision": 7,
     "changelog": [
+      {
+        "date": "2026-12-05",
+        "osid": "op:maglaj:jablanica",
+        "from": "RBiH",
+        "to": "RS",
+        "rationale": "Owner determination, 2026-12-05 (in chat): \"Yes, you can repaint Maglaj Jablanica to RS.\" Applied at jan1993, apr1994 and apr1995; oct1995 unchanged. The seat village and east bank (about 72% of the population) were Serb-held from June 1992 to the September 1995 Maglaj breakout (BB1 printed pp.387-388); west-bank Ošve was probably ARBiH-held, so the cell is mixed and this is the owner's reference determination for a split cell. Not Jablanica S151041 (Tešanj), a different cell that stays RBiH."
+      },
       {
         "date": "2026-11-02",
         "osid": "op:brcko:brka_2",
@@ -581,7 +588,7 @@
     "op:maglaj:cobe_2": "RBiH",
     "op:maglaj:donja_bocinja_2": "RS",
     "op:maglaj:gornja_bocinja": "RS",
-    "op:maglaj:jablanica": "RBiH",
+    "op:maglaj:jablanica": "RS",
     "op:maglaj:kosova_2": "RBiH",
     "op:maglaj:lijesnica": "RBiH",
     "op:maglaj:maglaj_2": "RBiH",
