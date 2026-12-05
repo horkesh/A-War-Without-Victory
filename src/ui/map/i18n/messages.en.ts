@@ -6879,6 +6879,7 @@ export const enMessages = {
     'chapters.record.formationsLost': 'Formations lost',
     'chapters.record.displaced': 'Civilians displaced, all sides',
     'chapters.record.killed': 'Civilians killed during displacement, all sides',
+    'chapters.record.notReported': 'Not reported for this period',
     'chapters.record.note': 'A record, not a verdict. The war is judged when it ends.',
     'chapters.continue': 'Continue',
     'chapters.reopen': 'Chapter {numeral}: {title}',

@@ -81,7 +81,7 @@ function ChapterRecord({ record }: { record: ChapterCloseRecord }) {
         <RecordRow testId="chapter-record-raised" label={t('chapters.record.formationsRaised')} value={formatCount(record.formationsRaised)} />
         <RecordRow testId="chapter-record-lost" label={t('chapters.record.formationsLost')} value={formatCount(record.formationsLost)} />
         <RecordRow testId="chapter-record-displaced" label={t('chapters.record.displaced')} value={formatCount(record.civiliansDisplaced)} />
-        <RecordRow testId="chapter-record-killed" label={t('chapters.record.killed')} value={formatCount(record.civiliansKilled)} />
+        <RecordRow testId="chapter-record-killed" label={t('chapters.record.killed')} value={record.civiliansKilled == null ? t('chapters.record.notReported') : formatCount(record.civiliansKilled)} />
       </dl>
       <p className="mt-3 text-[13px] italic text-[#8f8672]">{t('chapters.record.note')}</p>
     </section>

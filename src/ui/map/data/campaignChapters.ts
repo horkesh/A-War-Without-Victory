@@ -192,7 +192,8 @@ export interface ChapterCloseRecord {
   formationsLost: number;
   /** All sides, from the weekly reports. */
   civiliansDisplaced: number;
-  civiliansKilled: number;
+  /** Null when any week of the chapter predates the field (older saves): unreported, not zero. */
+  civiliansKilled: number | null;
 }
 
 /**
@@ -213,13 +214,15 @@ export function buildChapterCloseRecord(chapter: CampaignChapterDef, state: Chap
   let formationsLost = 0;
   let civiliansDisplaced = 0;
   let civiliansKilled = 0;
+  let killedReported = true;
   for (const summary of state.turnSummaries ?? []) {
     if (typeof summary?.turn !== 'number' || !inWindow(summary.turn)) continue;
     weeks += 1;
     for (const s of summary.formation_spawns ?? []) if (s.faction === faction) formationsRaised += 1;
     for (const d of summary.formation_destructions ?? []) if (d.faction === faction) formationsLost += 1;
     if (Number.isFinite(summary.displacement_total)) civiliansDisplaced += summary.displacement_total;
-    if (Number.isFinite(summary.displacement_killed)) civiliansKilled += summary.displacement_killed ?? 0;
+    if (typeof summary.displacement_killed === 'number' && Number.isFinite(summary.displacement_killed)) civiliansKilled += summary.displacement_killed;
+    else killedReported = false;
   }
   if (weeks === 0) return null;
   const atStart = territoryShareAtStartOfWeek(state, faction, startTurn);
@@ -233,7 +236,7 @@ export function buildChapterCloseRecord(chapter: CampaignChapterDef, state: Chap
     formationsRaised,
     formationsLost,
     civiliansDisplaced,
-    civiliansKilled,
+    civiliansKilled: killedReported ? civiliansKilled : null,
   };
 }
 
@@ -273,10 +276,11 @@ export function buildChapterAssessment(chapter: CampaignChapterDef, state: Chapt
     // "The war is days old" only while it is; a card reopened later in the year skips the line.
     if (state.turn < OPENING_LINE_WEEKS) lines.push({ key: 'chapters.assessment.opening' });
   } else {
-    // Ground at this chapter's start against the previous chapter's start, so the line reads the
-    // same whether the card opens on the chapter turn or is reopened later.
+    // Ground held NOW (present tense, like the other lines) against the previous chapter's start.
+    // On the chapter turn "now" is the chapter's opening position; a card reopened later reads
+    // the latest reported week, so the assessment never mixes dates.
     const prev = previousChapter(chapter);
-    const nowShare = territoryShareAtStartOfWeek(state, faction, Math.min(chapter.startTurn, state.turn));
+    const nowShare = territoryShareAtStartOfWeek(state, faction, state.turn);
     const beforeShare = prev ? territoryShareAtStartOfWeek(state, faction, prev.startTurn) : null;
     if (nowShare != null && beforeShare != null) {
       const held = sharePercent(nowShare);

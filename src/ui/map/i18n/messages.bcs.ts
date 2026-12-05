@@ -6837,4 +6837,5 @@ export const bcsMessages: Partial<Record<MessageKey, string>> = {
     'chapters.record.formationsLost': 'Izgubljene jedinice',
     'chapters.record.displaced': 'Raseljeni civili, sve strane',
     'chapters.record.killed': 'Civili ubijeni tokom raseljavanja, sve strane',
+    'chapters.record.notReported': 'Nije evidentirano za ovaj period',
 };

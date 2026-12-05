@@ -129,6 +129,20 @@ describe('campaign chapter frame', () => {
     expect(buildChapterCloseRecord(chapterById('I'), baseState({ turnSummaries: [] }))).toBeNull();
   });
 
+  it('reports killed as unreported (not zero) when a week predates the field', () => {
+    const legacy = baseState();
+    delete legacy.turnSummaries[1].displacement_killed;
+    expect(buildChapterCloseRecord(chapterById('I'), legacy)!.civiliansKilled).toBeNull();
+    expect(buildChapterCloseRecord(chapterById('I'), legacy)!.civiliansDisplaced).toBe(1200);
+  });
+
+  it('a reopened card reads the ground held now, not the chapter-opening snapshot', () => {
+    const state = baseState({ turn: 100 });
+    state.turnSummaries.push(week(99, { territory_snapshot: { RBiH: 0.4, RS: 0.5, HRHB: 0.1 } }));
+    const ground = buildChapterAssessment(chapterById('II'), state).find((l) => l.key.startsWith('chapters.assessment.ground.'))!;
+    expect(ground).toEqual({ key: 'chapters.assessment.ground.gained', params: { held: 40, before: 32 } });
+  });
+
   it('opens Chapter I with "the war is days old" only in its first weeks', () => {
     const early = buildChapterAssessment(chapterById('I'), baseState({ turn: 0 })).map((l) => l.key);
     const late = buildChapterAssessment(chapterById('I'), baseState({ turn: 53 })).map((l) => l.key);
