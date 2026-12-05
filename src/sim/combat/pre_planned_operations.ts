@@ -2018,20 +2018,12 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         enqueue_from: 24,
         planning_duration: 2,
         minimum_viable_participants: 1,
-        // Measured (s7): one light brigade forecasts power ratio 0.27-0.53 against
-        // the RS sector defence here, under the 1.0 launch floor, so the three
-        // enclave brigades that sit idle beside Obadi after the link-up go together
-        // (lineage proxies for the 1992 Osmače/Sućeska/Srebrenica TO units).
-        minimum_assembled_participants: 2,
+        minimum_assembled_participants: 1,
         axes: [
             {
                 axis_id: 'srebrenica_obadi',
                 name: 'Obadi',
-                brigades: [
-                    'arbih_282nd_east_bosnian_light',
-                    'arbih_283rd_east_bosnian_light',
-                    'arbih_284th_east_bosnian_light',
-                ],
+                brigades: ['arbih_284th_east_bosnian_light'],
                 objectives: ['op:srebrenica:obadi'],
                 staging_osid: 'op:srebrenica:srebrenica_2',
             },
