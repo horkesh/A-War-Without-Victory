@@ -439,10 +439,15 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // group. Local Drina Corps formations join when the live front and
         // route state permit, but their absence must not cancel the offensive.
         minimum_viable_participants: 2,
-        minimum_assembled_participants: 3,
+        // calib2 apr1994 (rulings §230.4a, §245): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. On 9d582b0fe only the 65th and 5th Podrinje
+        // join, so a three-formation assembly bar held the op in planning from w93 to
+        // w104. Two assembled formations and a five-week preparation open the attack
+        // about w98, before the April checkpoint. Every objective still needs a battle.
+        minimum_assembled_participants: 2,
         // The formations pre-stage before the Drina command slot opens; the
         // preparation budget lets both converging columns assemble.
-        planning_duration: 10,
+        planning_duration: 5,
         // UNADOPTED calibrated modeling assumption: the still-open northern
         // shoulder and strong Ustiprača cutoff are reduced by the existing
         // Army-HQ pair before Slatina, while the local Drina brigades turn on
@@ -1415,6 +1420,58 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
 ];
 
 const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
+    {
+        // calib2 apr1994 (rulings §230.4a, §245): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Preočica (painted RBiH) falls to the HVO's
+        // own commander op at t71; the 706th, idle at Travnik Gluha Bukovica, retakes it
+        // from the adjacent Čukle before the t87 bilateral ceasefire. Ordinary combat; no
+        // control write. Injected at runtime (enqueue_from), so the startup queue is unchanged.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Preočica Counterattack (Model)',
+        staging_osid: 'op:travnik:cukle_2',
+        available_from: 73,
+        enqueue_from: 72,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'cukle_preocica',
+                name: 'Čukle–Preočica',
+                brigades: ['arbih_706th_muslim_mountain'],
+                objectives: ['op:vitez:preocica_3'],
+                staging_osid: 'op:travnik:cukle_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 (rulings §230.4a, §245): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Osječani (painted RBiH) falls to an SRK
+        // commander op at t49 and then stands empty once that brigade leaves (t61); the
+        // 851st, on the adjacent Čitluk, retakes it by ordinary combat. Injected at
+        // runtime (enqueue_from), so the startup queue is unchanged.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Osječani Counterattack (Model)',
+        staging_osid: 'op:gorazde:citluk_2',
+        available_from: 64,
+        enqueue_from: 62,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'citluk_osjecani',
+                name: 'Čitluk–Osječani',
+                brigades: ['arbih_851st_vitezka_liberation'],
+                objectives: ['op:gorazde:osjecani_2'],
+                staging_osid: 'op:gorazde:citluk_2',
+            },
+        ],
+    },
     {
         // Local 1st Corps perimeter action. Gornja Vratnica is an exposed RS-held
         // micro-salient between Visoko and Breza at war start and is painted RBiH
