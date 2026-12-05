@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import {
   CAMPAIGN_CHAPTERS,
+  buildChapterAssessment,
   buildChapterCardView,
   buildChapterCloseRecord,
   chapterById,
   chapterCrossedByAdvance,
   chapterForTurn,
   chapterSubtitleKey,
-  settlementsHeldAtTurn,
+  territoryShareAtEndOfWeek,
 } from '../../src/ui/map/data/campaignChapters';
 import { ChapterCardBody } from '../../src/ui/map/components/ChapterCardModal';
 import { setLocale, t } from '../../src/ui/map/i18n';
@@ -21,19 +22,26 @@ afterEach(() => {
   setLocale('en');
 });
 
+function week(turn: number, extra: Record<string, unknown> = {}): any {
+  return {
+    turn, battles: [], formation_spawns: [], formation_destructions: [],
+    displacement_total: 0, displacement_killed: 0,
+    territory_snapshot: { RBiH: 0.3, RS: 0.6, HRHB: 0.1 },
+    ...extra,
+  };
+}
+
 function baseState(overrides: Record<string, unknown> = {}): any {
   return {
     turn: 54,
     player_faction: 'RBiH',
-    initialControlBySettlement: { a: 'RBiH', b: 'RBiH', c: 'RS', d: 'HRHB' },
-    controlBySettlement: { a: 'RBiH', b: 'RS', c: 'RS', d: 'HRHB' },
     allControlEvents: [{ turn: 20, settlementId: 'b', from: 'RBiH', to: 'RS', mechanism: 'battle' }],
-    displacementEventLog: [
-      { turn: 10, displaced: 1200, killed: 30, fled_abroad: 0, settled: 0 },
-      { turn: 60, displaced: 500, killed: 5, fled_abroad: 0, settled: 0 },
-    ],
     turnSummaries: [
-      { turn: 30, battles: [], formation_destructions: [{ formation_id: 'f9', formation_name: 'X', faction: 'RBiH' }, { formation_id: 'r1', formation_name: 'Y', faction: 'RS' }] },
+      week(0, { territory_snapshot: { RBiH: 0.32, RS: 0.55, HRHB: 0.13 } }),
+      week(10, { displacement_total: 1200, displacement_killed: 30, formation_spawns: [{ formation_id: 'f2', formation_name: 'B', faction: 'RBiH' }, { formation_id: 'r2', formation_name: 'C', faction: 'RS' }] }),
+      week(30, { formation_destructions: [{ formation_id: 'f9', formation_name: 'X', faction: 'RBiH' }, { formation_id: 'r1', formation_name: 'Y', faction: 'RS' }] }),
+      week(53, { territory_snapshot: { RBiH: 0.28, RS: 0.62, HRHB: 0.1 } }),
+      week(54, { displacement_total: 500, displacement_killed: 5 }),
     ],
     formations: [
       { id: 'f1', faction: 'RBiH', kind: 'brigade', status: 'active', createdTurn: 0 },
@@ -41,7 +49,7 @@ function baseState(overrides: Record<string, unknown> = {}): any {
       { id: 'r2', faction: 'RS', kind: 'brigade', status: 'active', createdTurn: 12 },
     ],
     supplySummaryByFaction: { RBiH: { adequate_count: 10, strained_count: 1, critical_count: 0, corridor_open_count: 0, corridor_brittle_count: 0, corridor_cut_count: 0 } },
-    warPhaseExhaustion: { RBiH: 50 },
+    warPhaseExhaustion: { RBiH: 5000 },
     firedEvents: [],
     ...overrides,
   };
@@ -100,21 +108,40 @@ describe('campaign chapter frame', () => {
     expect(chapterSubtitleKey(III, baseState({ turn: 102, turnSummaries: [battle(70)] }))).toBe('chapters.III.subtitle.formerAllies');
   });
 
-  it('replays control to count the ground held at a chapter start', () => {
+  it('reads the share of the country from the weekly reports', () => {
     const state = baseState();
-    expect(settlementsHeldAtTurn(state, 'RBiH', 0)).toBe(2);
-    expect(settlementsHeldAtTurn(state, 'RBiH', 54)).toBe(1);
+    expect(territoryShareAtEndOfWeek(state, 'RBiH', -1)).toBe(0.32);
+    expect(territoryShareAtEndOfWeek(state, 'RBiH', 40)).toBe(0.3);
+    expect(territoryShareAtEndOfWeek(state, 'RBiH', 53)).toBe(0.28);
+    expect(territoryShareAtEndOfWeek({ turn: 5 } as never, 'RBiH', 5)).toBeNull();
   });
 
-  it('closes a chapter with a record of the player\'s own side, not a grade', () => {
+  it('closes a chapter with a record, not a grade', () => {
     const record = buildChapterCloseRecord(chapterById('I'), baseState())!;
     expect(record).toMatchObject({
       startTurn: 0, endTurn: 53,
-      settlementsAtStart: 2, settlementsAtEnd: 1,
+      territoryPctAtStart: 32, territoryPctAtEnd: 28,
       formationsRaised: 1, formationsLost: 1,
       civiliansDisplaced: 1200, civiliansKilled: 30,
     });
     expect(buildChapterCloseRecord(chapterById('II'), baseState())).toBeNull();
+    // No weekly reports for the chapter: no record rather than a row of zeros.
+    expect(buildChapterCloseRecord(chapterById('I'), baseState({ turnSummaries: [] }))).toBeNull();
+  });
+
+  it('opens Chapter I with "the war is days old" only in its first weeks', () => {
+    const early = buildChapterAssessment(chapterById('I'), baseState({ turn: 0 })).map((l) => l.key);
+    const late = buildChapterAssessment(chapterById('I'), baseState({ turn: 53 })).map((l) => l.key);
+    expect(early[0]).toBe('chapters.assessment.opening');
+    expect(late).not.toContain('chapters.assessment.opening');
+  });
+
+  it('reads raw war exhaustion (0..10000) on the shared war-weariness bands', () => {
+    const tierOf = (raw: number) => buildChapterAssessment(chapterById('II'), baseState({ warPhaseExhaustion: { RBiH: raw } }))
+      .map((l) => l.key).find((k) => k.startsWith('chapters.assessment.exhaustion.'));
+    expect(tierOf(1000)).toBe('chapters.assessment.exhaustion.low');
+    expect(tierOf(5000)).toBe('chapters.assessment.exhaustion.mid');
+    expect(tierOf(6900)).toBe('chapters.assessment.exhaustion.high');
   });
 
   it('builds an assessment from own-side state and the faction\'s question', () => {
