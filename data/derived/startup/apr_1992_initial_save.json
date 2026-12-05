@@ -1268,7 +1268,8 @@
             "axes": [
               {
                 "assigned_brigades": [
-                  "jna_nevesinje_garrison"
+                  "jna_nevesinje_garrison",
+                  "jna_mostar_east_garrison"
                 ],
                 "attack_attempt_count": 0,
                 "axis_id": "mostar_heights",
@@ -1286,7 +1287,10 @@
                   "op:mostar:kruzanj_2"
                 ],
                 "staging_osid": "op:nevesinje:sopilja",
-                "status": "executing"
+                "status": "executing",
+                "support_brigades": [
+                  "jna_mostar_east_garrison"
+                ]
               },
               {
                 "assigned_brigades": [
@@ -1326,6 +1330,7 @@
             ],
             "participating_brigades": [
               "jna_konjic_south_tg",
+              "jna_mostar_east_garrison",
               "jna_nevesinje_garrison"
             ],
             "phase": "planning",
@@ -21625,7 +21630,7 @@
         "activation_gated": false,
         "activation_turn": null,
         "assignment": null,
-        "cohesion": 65,
+        "cohesion": 85,
         "composition": {
           "aa_systems": 2,
           "artillery": 10,
@@ -21644,26 +21649,23 @@
         },
         "corps_id": "vrs_herzegovina",
         "created_turn": 0,
-        "defense_streak": 0,
-        "destruction_turn": 0,
-        "disrupted_turns": 3,
-        "entrenchment_turns": 0,
         "equipment_class": "mechanized",
         "experience": 0.6,
         "faction": "RS",
         "force_label": "VRS",
         "id": "jna_mostar_east_garrison",
         "kind": "jna_phantom",
+        "location_osid": "op:nevesinje:sopilja",
         "morale": 90,
         "name": "JNA East Mostar Garrison",
         "ops": {
           "fatigue": 0,
           "last_supplied_turn": null
         },
-        "personnel": 1200,
+        "personnel": 2000,
         "posture": "attack",
         "readiness": "active",
-        "status": "inactive",
+        "status": "active",
         "tags": [
           "jna_phantom",
           "corps:vrs_herzegovina"
