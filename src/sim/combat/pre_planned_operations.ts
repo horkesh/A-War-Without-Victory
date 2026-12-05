@@ -829,10 +829,16 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 // a sweep; only ordinary combat, or the unchanged pocket sweep firing on its own.
                 axis_id: 'cajnice_south',
                 name: 'Čajniče Southern Approach',
-                brigades: ['rs_ajnie_brigade'],
+                // calib2 p3: jna_rudo_to_tg (Rudo Serb TO) is a calibration assumption (owner
+                // directive 2026-11-05), not a sourced roster (ruling §230); withdraws at t14.
+                brigades: ['rs_ajnie_brigade', 'jna_rudo_to_tg'],
                 objectives: [
                     'op:cajnice:batotici',
                     'op:cajnice:miljeno_2',
+                    // calib2 p3: calibration assumption (owner directive 2026-11-05), not a
+                    // sourced roster (ruling §230). Todorovići is an axis objective after
+                    // Miljeno (its only RBiH neighbour): ordinary combat, not left to a sweep.
+                    'op:cajnice:todorovici',
                     'op:foca:brusna_2',
                     'op:gorazde:kolovarice',
                 ],
