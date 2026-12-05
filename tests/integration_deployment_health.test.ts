@@ -30,6 +30,78 @@ function getMunicipality(osid: string): string {
     return osid.split(':')[1] ?? '';
 }
 
+/** An active combat brigade, as `hasPhysicalCombatDefender` (sector_utils.ts) counts one. */
+function isActiveCombatBrigade(f: FormationState | undefined): f is FormationState {
+    if (f?.status !== 'active' || f.kind !== 'brigade') return false;
+    const lifecycle = (f as FormationState & { lifecycle_status?: string }).lifecycle_status;
+    return lifecycle !== 'forming' && lifecycle !== 'destroyed';
+}
+
+/**
+ * Whether every friendly front cell of a task group with no roster of its own is still defended,
+ * by the rule the resolver applies (ruling §246, 2026-12-05). An attack on a front cell meets every
+ * brigade standing on it (`collectSectorDefenseBrigades` always adds them) and the rosters of every
+ * same-corps task group whose front lists it (ruling D step 4), so a cell counts as defended when an
+ * active same-faction combat brigade stands on it, or when a same-corps task group whose front lists
+ * the cell has an active combat brigade on its roster. The case: one cell with three faces that do not
+ * touch each other (Trnovo Delijas) is split into three task groups by the contiguity rule; two
+ * brigades stand on the cell, so one face's task group has no roster while the cell is held.
+ */
+function emptyTaskGroupFrontIsCovered(
+    sector: CorpsFrontSector,
+    sectors: Record<string, CorpsFrontSector>,
+    formations: Record<string, FormationState>,
+): boolean {
+    const frontCells = [...new Set((sector.sub_segments ?? []).flatMap((sub) => sub.friendly_osids ?? []))];
+    if (frontCells.length === 0) return false;
+    const standing = new Set<string>();
+    for (const f of Object.values(formations)) {
+        if (isActiveCombatBrigade(f) && f.faction === sector.faction && f.location_osid) standing.add(f.location_osid);
+    }
+    return frontCells.every((cell) => standing.has(cell) || Object.values(sectors).some((other) =>
+        other.sector_id !== sector.sector_id
+        && other.corps_id === sector.corps_id
+        && other.faction === sector.faction
+        && (other.sub_segments ?? []).some((sub) => (sub.friendly_osids ?? []).includes(cell))
+        && [...(other.assigned_brigade_ids ?? []), ...(other.reserve_brigade_ids ?? [])]
+            .some((id) => isActiveCombatBrigade(formations[id]))));
+}
+
+describe('empty task-group front coverage (ruling §246)', () => {
+    const brigade = (id: string, location_osid: string, faction = 'RBiH') =>
+        ({ id, faction, kind: 'brigade', status: 'active', location_osid }) as unknown as FormationState;
+    const tg = (sector_id: string, cells: string[], assigned: string[] = []) => ({
+        sector_id, corps_id: 'arbih_4th_corps', faction: 'RBiH', edge_ids: [`${sector_id}:e`],
+        assigned_brigade_ids: assigned, reserve_brigade_ids: [],
+        sub_segments: [{ sub_segment_id: `${sector_id}:0`, friendly_osids: cells, enemy_osids: ['op:x:enemy'], edge_ids: [] }],
+    }) as unknown as CorpsFrontSector;
+
+    it('a face task group with no roster is covered when brigades stand on its cell (Delijas shape)', () => {
+        const sectors = {
+            a: tg('a', ['op:trnovo:delijas'], ['b443']),
+            b: tg('b', ['op:trnovo:delijas'], ['b447']),
+            c: tg('c', ['op:trnovo:delijas']),
+        };
+        const formations = { b443: brigade('b443', 'op:trnovo:delijas'), b447: brigade('b447', 'op:trnovo:delijas') };
+        expect(emptyTaskGroupFrontIsCovered(sectors.c, sectors, formations)).toBe(true);
+    });
+
+    it('a cell covered only by a same-corps task group roster listing it counts as covered', () => {
+        const sectors = { a: tg('a', ['op:x:cell'], ['b1']), c: tg('c', ['op:x:cell']) };
+        expect(emptyTaskGroupFrontIsCovered(sectors.c, sectors, { b1: brigade('b1', 'op:x:elsewhere') })).toBe(true);
+    });
+
+    it('a cell with no brigade assigned and none standing on it still fails', () => {
+        const sectors = { a: tg('a', ['op:x:held'], ['b1']), c: tg('c', ['op:x:held', 'op:x:bare']) };
+        const formations = {
+            b1: brigade('b1', 'op:x:held'),
+            enemy: brigade('enemy', 'op:x:bare', 'RS'),
+            gone: { ...brigade('gone', 'op:x:bare'), status: 'inactive' } as unknown as FormationState,
+        };
+        expect(emptyTaskGroupFrontIsCovered(sectors.c, sectors, formations)).toBe(false);
+    });
+});
+
 async function loadContactGraph(): Promise<Map<string, string[]>> {
     const graphPath = join(process.cwd(), 'data', 'derived', 'operational', 'operational_contact_graph.json');
     const raw = JSON.parse(await readFile(graphPath, 'utf8'));
@@ -378,6 +450,7 @@ describe('deployment health (canonical 188w @40w)', () => {
 
             const sectors = (state as any).military.corps_front_sectors as Record<string, CorpsFrontSector> ?? {};
             const controllers = (state as any).political.political_controllers as Record<string, string>;
+            const formations = (state as any).military.formations as Record<string, FormationState>;
             const emptyDefenseSectors: string[] = [];
 
             for (const [sectorId, sector] of Object.entries(sectors)) {
@@ -385,7 +458,8 @@ describe('deployment health (canonical 188w @40w)', () => {
                 const assigned = s.assigned_brigade_ids?.length ?? 0;
                 const reserves = s.reserve_brigade_ids?.length ?? 0;
                 if (s.unstaffed_front === true) continue;
-                if (assigned + reserves === 0 && (s.edge_ids?.length ?? 0) > 0) {
+                if (assigned + reserves === 0 && (s.edge_ids?.length ?? 0) > 0
+                    && !emptyTaskGroupFrontIsCovered(sector, sectors, formations)) {
                     // This sector has a front but nobody defending it
                     // Check: are the territory OSIDs still friendly?
                     const friendlyOsids = (s.territory_osids ?? []) as string[];
