@@ -1633,7 +1633,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // calib2 p2b (rulings §230.4a): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Breza Podgora is painted RBiH for
         // January 1993 but stands empty when the SRK's bot Operacija Kamen takes it
-        // at t25. This plan walks the 131st and the 147th onto Podgora from t14
+        // at t25. This plan walks a garrison onto Podgora from t14
         // (non-dated prestage, held at staging while queued behind Operation
         // Circle) so the cell is garrisoned before Kamen forms. The window, roster,
         // staging and the high launch bar are calibration data; it attacks
@@ -1652,7 +1652,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'breza_podgora_hold',
                 name: 'Breza Podgora',
-                brigades: ['arbih_131st_light', 'arbih_147th_light'],
+                // calib2 p2b: calibration assumption (owner directive 2026-11-05). The 146th
+                // and 123rd come from Rajčići (Visoko), three hops; forecast with them on the
+                // cell holds Kamen's pair to a stalemate (probe, t22 save).
+                brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_146th_light', 'arbih_123rd_light'],
                 objectives: ['op:ilijas:podlugovi'],
                 staging_osid: 'op:breza:podgora',
             },
