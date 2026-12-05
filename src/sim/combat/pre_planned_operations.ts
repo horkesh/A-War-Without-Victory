@@ -1867,13 +1867,17 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // operation rather than the summer Central Bosnia counteroffensive.
         // The force concentrates after Bugojno and still has to take both
         // positions through ordinary operation combat.
+        // Staging at Kakanj Vukanovići (RBiH all game, next to Gornja
+        // Borovica): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Staged at Budoželje, the brigades shuffled
+        // beside the RS line until the ceasefire closed the objectives.
         corps: 'arbih_3rd_corps',
         faction: 'RBiH',
         name: 'Vareš November Offensive',
         available_from: 81,
         enqueue_from: 74,
         prestage_from: 74,
-        staging_osid: 'op:vares:budozelje_2',
+        staging_osid: 'op:kakanj:vukanovici',
         min_attack_outcome: 'repulsed',
         execution_attack_power_mult: 1.35,
         planning_duration: 6,
@@ -1890,7 +1894,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                     'op:vares:gornja_borovica_2',
                     'op:vares:vares_2',
                 ],
-                staging_osid: 'op:vares:budozelje_2',
+                staging_osid: 'op:kakanj:vukanovici',
             },
         ],
     },
