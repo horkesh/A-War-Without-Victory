@@ -1585,7 +1585,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 // calib2 p2b: calibration assumption (owner directive 2026-11-05). The 146th
                 // and 123rd come from Rajčići (Visoko), three hops; forecast with them on the
                 // cell holds Kamen's pair to a stalemate (probe, t22 save).
-                brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_146th_light', 'arbih_123rd_light'],
+                // calib2 p3 V-B2 (§235): calibration assumption (owner directive 2026-11-05), not a
+                // sourced roster. The 314th (Kakanj Sopotnica) and the 7th Muslim (Zenica Briznik),
+                // 3rd Corps, interior cells five friendly hops away, add weight from outside the
+                // 1st Corps' contact cells.
+                brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_146th_light', 'arbih_123rd_light', 'arbih_314th_slavna_liberation', 'arbih_7th_vitezka_muslim_liberation'],
                 objectives: ['op:ilijas:podlugovi'],
                 staging_osid: 'op:breza:podgora',
             },
