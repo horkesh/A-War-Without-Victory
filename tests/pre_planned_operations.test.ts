@@ -2442,6 +2442,7 @@ describe('pre-planned operations', () => {
                 'op:cajnice:batotici',
                 'op:foca:brusna_2',
                 'op:cajnice:miljeno_2',
+                'op:cajnice:todorovici',
                 'op:gorazde:podkozara_donja_2',
                 'op:kalinovik:vlaholje',
                 'op:kalinovik:golubici_2',
@@ -3403,6 +3404,7 @@ describe('pre-planned operations', () => {
                     objectives: [
                         'op:cajnice:batotici',
                         'op:cajnice:miljeno_2',
+                        'op:cajnice:todorovici',
                         'op:foca:brusna_2',
                         'op:gorazde:kolovarice',
                     ],

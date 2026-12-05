@@ -833,6 +833,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 objectives: [
                     'op:cajnice:batotici',
                     'op:cajnice:miljeno_2',
+                    // calib2 p3: calibration assumption (owner directive 2026-11-05), not a
+                    // sourced roster (ruling §230). Todorovići is an axis objective after
+                    // Miljeno (its only RBiH neighbour): ordinary combat, not left to a sweep.
+                    'op:cajnice:todorovici',
                     'op:foca:brusna_2',
                     'op:gorazde:kolovarice',
                 ],

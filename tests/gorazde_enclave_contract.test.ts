@@ -43,9 +43,11 @@ describe('Gorazde enclave defender contract', () => {
     // The 843rd (displaced from Cajnice) is dated to week 8 by calib2 (UNVERIFIED, historian
     // judgment on BB1 p.187; strictly sourced alternative week 62, BB2 p.409). Measured
     // 2026-12-05: the Gorazde enclave guard holds with it absent at t0 (12 live branches + headless 40w).
-    const DATED_GORAZDE_BRIGADES: Record<string, number> = { arbih_843rd_light: 8 };
+    // The 808th is dated to week 9 by calib2 p3: calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster (ruling §230); its t0 placement came from the Oct 1995 OOB only.
+    const DATED_GORAZDE_BRIGADES: Record<string, number> = { arbih_843rd_light: 8, arbih_808th_liberation: 9 };
 
-    it('the Gorazde brigades are available from turn 0, except the dated 843rd', () => {
+    it('the Gorazde brigades are available from turn 0, except the dated 843rd and 808th', () => {
         for (const id of GORAZDE_EARLY_BRIGADES) {
             const bde = oob.find(b => b.id === id)!;
             const expected = DATED_GORAZDE_BRIGADES[id] ?? 0;
