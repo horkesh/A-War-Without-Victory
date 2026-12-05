@@ -727,8 +727,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Mostar Heights',
                 brigades: [
                     'jna_nevesinje_garrison',
-                    // calib2 s9: the East Mostar garrison, alive on the eastern heights (BB1 p.156).
-                    'jna_mostar_east_garrison',
                 ],
                 objectives: [
                     'op:mostar:vranjevici_2',
