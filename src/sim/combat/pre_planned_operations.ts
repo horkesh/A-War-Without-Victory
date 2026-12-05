@@ -250,6 +250,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:zvornik:novo_selo',
                     'op:zvornik:krizevici',
                     'op:zvornik:donja_kamenica',
+                    // calib2 s8 (§206.2, §208.4): the Caparde-Šeher road belt. Historian
+                    // (BB2 pp.335-336; Caparde case KTO-3/17): the VRS took it ~9-11 May
+                    // 1992 and held it after the TO retook Kalesija town in late May; the
+                    // 1st Zvornik and 1st Birač are the VERIFIED pair. Ordinary attack, no
+                    // control write; the ARBiH can still hold or retake it.
+                    'op:kalesija:seher_2',
                 ],
                 staging_osid: 'op:zvornik:kozluk_2',
             },
