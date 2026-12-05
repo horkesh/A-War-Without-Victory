@@ -843,7 +843,8 @@ describe('pre-planned operations', () => {
 
     it('defines the current pre-planned operation catalog', () => {
         // calib2 p2b (a0b79aeec) added the Bukvik Operation (Model): 34 -> 35.
-        assert.equal(_ALL_PRE_PLANNED.length, 35);
+        // calib2 p2b/p4 (be00ff913) added the Breza Line Hold (Model): 35 -> 36.
+        assert.equal(_ALL_PRE_PLANNED.length, 36);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -877,6 +878,7 @@ describe('pre-planned operations', () => {
                 'Visoko–Breza Line Clearing',
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
+                'Breza Line Hold (Model)',
                 'Gorazde Local Counterattack (Model)',
                 'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
