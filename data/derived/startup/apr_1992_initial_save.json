@@ -1169,7 +1169,7 @@
           "Operation Circle"
         ],
         "stance": "balanced",
-        "subordinate_count": 33
+        "subordinate_count": 32
       },
       "arbih_2nd_corps": {
         "active_ogs": [],
@@ -2020,12 +2020,11 @@
       },
       "sector:arbih_1st_corps:1": {
         "assigned_brigade_ids": [
-          "arbih_801st_light",
-          "arbih_802nd_light"
+          "arbih_851st_vitezka_liberation"
         ],
         "corps_id": "arbih_1st_corps",
-        "defensive_power": 41.58,
-        "density": 0.125,
+        "defensive_power": 19.305,
+        "density": 0.0625,
         "edge_ids": [
           "op:gorazde:bacci__op:gorazde:glamoc",
           "op:gorazde:bacci__op:gorazde:kamen",
@@ -2110,7 +2109,7 @@
           "op:pale:podgrab",
           "op:pale:praca"
         ],
-        "threat_ratio": 28.860028860028862
+        "threat_ratio": 62.16006216006216
       },
       "sector:arbih_1st_corps:10": {
         "assigned_brigade_ids": [],
@@ -2755,7 +2754,7 @@
       },
       "sector:arbih_1st_corps:3": {
         "assigned_brigade_ids": [
-          "arbih_808th_liberation"
+          "arbih_801st_light"
         ],
         "corps_id": "arbih_1st_corps",
         "defensive_power": 48.48979591836735,
@@ -2820,7 +2819,7 @@
       },
       "sector:arbih_1st_corps:4": {
         "assigned_brigade_ids": [
-          "arbih_851st_vitezka_liberation"
+          "arbih_802nd_light"
         ],
         "corps_id": "arbih_1st_corps",
         "defensive_power": 48.48979591836735,
@@ -11840,7 +11839,7 @@
           "op:cajnice:zaborak",
           "op:rudo:gornja_strmica"
         ],
-        "threat_ratio": 17.373450209271105
+        "threat_ratio": 0
       },
       "sector:vrs_herzegovina:6": {
         "assigned_brigade_ids": [],
@@ -12679,7 +12678,7 @@
           "op:pale:vrazalice",
           "op:rogatica:varosiste_2"
         ],
-        "threat_ratio": 230.64909944190768
+        "threat_ratio": 153.7660662946051
       },
       "sector:vrs_sarajevo_romanija:8": {
         "assigned_brigade_ids": [],
@@ -18170,7 +18169,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:arbih_1st_corps:1"
+          "sector_id": "sector:arbih_1st_corps:3"
         },
         "cohesion": 72,
         "composition": {
@@ -18245,7 +18244,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:arbih_1st_corps:1"
+          "sector_id": "sector:arbih_1st_corps:4"
         },
         "cohesion": 72,
         "composition": {
@@ -18278,6 +18277,7 @@
             "STATIC_DEFENSE": false
           }
         },
+        "entrenchment_turns": 0,
         "equipment_class": "light_infantry",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -18293,87 +18293,10 @@
         "hq_sid": "op:gorazde:bacci",
         "id": "arbih_802nd_light",
         "kind": "brigade",
-        "location_osid": "op:gorazde:osjecani_2",
+        "location_osid": "op:gorazde:faocici_2",
         "max_personnel": 1800,
         "morale": 60,
         "name": "802nd Light",
-        "officer_quality": 0.05,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "gorazde",
-        "personnel": 1100,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:arbih_1st_corps",
-          "enclave",
-          "equip:light_infantry",
-          "mun:gorazde",
-          "placement:fixed_home_osid"
-        ]
-      },
-      "arbih_808th_liberation": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "front",
-          "sector_id": "sector:arbih_1st_corps:3"
-        },
-        "cohesion": 72,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 0,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 0
-          },
-          "infantry": 1100,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 0
-          },
-          "tanks": 0
-        },
-        "corps_id": "arbih_1st_corps",
-        "created_turn": 0,
-        "defense_terrain_bonus": 0.2,
-        "displaced_from": "visegrad",
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 6,
-          "total_heavy": 6
-        },
-        "faction": "RBiH",
-        "force_label": "ARBiH",
-        "home_osid": "op:gorazde:ustipraca_2",
-        "hq_sid": "op:gorazde:bacci",
-        "id": "arbih_808th_liberation",
-        "kind": "brigade",
-        "location_osid": "op:gorazde:ustipraca_2",
-        "max_personnel": 1800,
-        "morale": 60,
-        "name": "808th Liberation",
         "officer_quality": 0.05,
         "ops": {
           "fatigue": 0,
@@ -18397,7 +18320,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:arbih_1st_corps:4"
+          "sector_id": "sector:arbih_1st_corps:1"
         },
         "cohesion": 72,
         "composition": {
@@ -18447,7 +18370,7 @@
         "hq_sid": "op:gorazde:bacci",
         "id": "arbih_851st_vitezka_liberation",
         "kind": "brigade",
-        "location_osid": "op:gorazde:faocici_2",
+        "location_osid": "op:gorazde:citluk_2",
         "max_personnel": 1800,
         "morale": 60,
         "name": "851st Liberation",
@@ -28866,7 +28789,7 @@
       },
       "gorazde:RBiH": {
         "available": 0,
-        "committed": 4400,
+        "committed": 3300,
         "exhausted": 0,
         "faction": "RBiH",
         "fatigue": 0,
@@ -34255,7 +34178,6 @@
         "arbih_7th_vitezka_muslim_liberation",
         "arbih_801st_light",
         "arbih_802nd_light",
-        "arbih_808th_liberation",
         "arbih_851st_vitezka_liberation",
         "arbih_hvo_kralj_tvrtko",
         "hrhb_108th_brko_brigade",
