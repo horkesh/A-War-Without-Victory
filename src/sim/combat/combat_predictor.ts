@@ -586,10 +586,15 @@ export function predictCombatOutcome(
     const powerRatio = defenderPower <= 0 ? 10 : attackerPower / defenderPower;
     let predicted = classifyOutcome(powerRatio);
 
-    // Morale resistance: downgrade costly_victory to stalemate if defender morale is high
+    // Morale resistance: downgrade costly_victory to stalemate if defender morale is high.
+    // calib2 s10 (§213, OFF-CELL-ABSORPTION consistency): the resolver lets only a defender
+    // standing ON the target absorb (attack_morale_absorption.ts ~121), so the forecast reads
+    // the same condition. Off-cell, the downgrade refused orders for battles the resolver
+    // would flip (Čajniče brigade at Batotići t7-10; the link-up's 280th-283rd at t20).
     const defenderMorale = defenderFormation?.morale ?? 60;
     const defenderFactionId = defenderFormation?.faction as string ?? '';
-    if (defenderFormation && predicted === 'costly_victory' && defenderMorale >= getMoraleResistFloor(defenderFactionId)) {
+    if (defenderFormation && defenderFormation.location_osid === targetOsid
+        && predicted === 'costly_victory' && defenderMorale >= getMoraleResistFloor(defenderFactionId)) {
         predicted = 'stalemate';
     }
 
