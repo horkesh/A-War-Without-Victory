@@ -1159,8 +1159,8 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'donji_vakuf_sweep',
                 name: 'Donji Vakuf Sweep',
+                // calib2 p1: the 22nd Krajina moved to the Vlašić Pocket axis (below).
                 brigades: [
-                    'rs_22nd_krajina_infantry' as FormationId,
                     'rs_5th_kozara_light_infantry' as FormationId,
                     'rs_16th_krajina_motorized' as FormationId,
                 ],
@@ -1185,9 +1185,15 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 // retreat path for its isolated defender.
                 axis_id: 'vlasic_pocket',
                 name: 'Vlašić Pocket',
+                // calib2 p1: the 22nd Krajina (ex-122nd Partisan, Skender Vakuf) joins this axis.
+                // In the Jajce campaign (July-November 1992) it had "2 battalions facing Travnik"
+                // (BB2 printed p.333, VRS OOB table); Gornje Krčevine is the Travnik-side pocket.
+                // Before, it stood idle on the Donji Vakuf Sweep at Barevo. Roster sourced at
+                // area level; the settlement-level capture is not.
                 brigades: [
                     'rs_1st_banja_luka_light_infantry' as FormationId,
                     'rs_43rd_prijedor_motorized' as FormationId,
+                    'rs_22nd_krajina_infantry' as FormationId,
                 ],
                 objectives: ['op:travnik:gornje_krcevine'],
                 staging_osid: 'op:travnik:varosluk',
