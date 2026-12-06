@@ -999,7 +999,8 @@ describe('entry-specific: sana_95 family', () => {
             'arbih_503rd_slavna_mountain',
         ]);
         // Calibration 2026-11-06: Vranjska, Jasenica, Gornja Suvaja and Krnjeusa moved to the 505th axis.
-        expect(krupa.objectives).toHaveLength(5);
+        // calib2 oct1995 W2: + Budimlić Japra, Stari Majdan, Sanski Most tail.
+        expect(krupa.objectives).toHaveLength(8);
         expect(SANA_95_OPPORTUNITY.planning_duration).toBe(5);
         expect(badic505).toMatchObject({
             brigades: [],
@@ -1190,8 +1191,11 @@ describe('entry-specific: sana_95 family', () => {
             'op:bosanska_krupa:ivanjska_2',
             'op:bosanska_krupa:arapusa_2',
             'op:bosanska_krupa:donji_dubovik_2',
-            'op:bosanski_novi:krslje_2',
             'op:bosanski_novi:matavazi_2',
+            'op:bosanski_novi:krslje_2',
+            'op:sanski_most:budimlic_japra_2',
+            'op:sanski_most:stari_majdan',
+            'op:sanski_most:sanski_most_2',
         ]);
         expect(SANA_95_OPPORTUNITY.axes.find(a => a.axis_id === 'sana_veliki_badic_505th'))
             .toMatchObject({ brigades: [], objectives: [

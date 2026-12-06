@@ -361,8 +361,11 @@ describe('Operation Sana bounded pocket cleanup tails', () => {
             'op:bosanska_krupa:ivanjska_2',
             'op:bosanska_krupa:arapusa_2',
             donjiDubovik,
-            'op:bosanski_novi:krslje_2',
             matavazi,
+            'op:bosanski_novi:krslje_2',
+            'op:sanski_most:budimlic_japra_2',
+            'op:sanski_most:stari_majdan',
+            'op:sanski_most:sanski_most_2',
         ]);
         // Calibration 2026-11-06: the idle 505th continues Veliki Badic -> Gornja Suvaja ->
         // Krnjeusa -> Jasenica -> Vranjska (each step adjacent).

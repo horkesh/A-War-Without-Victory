@@ -94,8 +94,17 @@ const KRUPA_VALLEY_OBJECTIVES = [
     // 505th Veliki Badic axis (below). The 505th took Veliki Badic at t180 and then stood
     // idle to t188, while this serial axis reached the Bosanski Novi strip only at t187-188.
     // Bosanski Novi extension — adjacent to donji_dubovik_2 (live axis terminus):
-    'op:bosanski_novi:krslje_2',   // adj donji_dubovik_2 ✓
-    'op:bosanski_novi:matavazi_2', // adj donji_dubovik_2 + krslje_2 ✓
+    // calib2 oct1995 W2 (rulings §287.4; orchestrator order 2026-12-06): calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster. Matavaži before Krslje so the walk ends on Krslje,
+    // which borders Budimlić Japra; the axis then turns into the Sanski Most valley instead
+    // of standing idle from t181 (all graph-adjacent: donji_dubovik_2 - matavazi_2 - krslje_2 -
+    // budimlic_japra_2 - stari_majdan - sanski_most_2). Cells another axis takes first are
+    // skipped as friendly.
+    'op:bosanski_novi:matavazi_2', // adj donji_dubovik_2 ✓
+    'op:bosanski_novi:krslje_2',   // adj donji_dubovik_2 + matavazi_2 ✓
+    'op:sanski_most:budimlic_japra_2', // adj krslje_2 ✓
+    'op:sanski_most:stari_majdan',     // adj budimlic_japra_2 ✓
+    'op:sanski_most:sanski_most_2',    // adj stari_majdan ✓
 ];
 
 // R15 (2026-05-25): removed trubar from the sequence — trubar is NOT adjacent
