@@ -169,6 +169,8 @@ import {
 import { evaluateHomeReturn } from '../combat/brigade_home_return.js';
 import { applyFrontlineAttrition } from '../combat/frontline_attrition.js';
 import { advanceSectorOffensives, cancelOffensivesForOct1995Ceasefire, confirmLaunchedOperationOrders, recordExecutionOrderSilence, updateSectorOffensiveResults, reevaluateWeakenedOperations } from '../combat/sector_offensive.js';
+import { HOLD_DEFEAT_RELIEF } from '../combat/bot_constants.js';
+import { relieveBeatenHoldBrigades } from '../combat/hold_defeat_relief.js';
 import {
     clampCorpsStancesForOct1995Ceasefire,
     isCorpsBoundByOct1995Ceasefire,
@@ -2089,6 +2091,13 @@ export const warPhases: NamedPhase[] = [
         run: (context) => {
             if (context.state.meta.phase !== 'war') return;
             reevaluateWeakenedOperations(context.state);
+            // HOLD-DEFEAT-RELIEF (rulings §279, opt-in, default off): same step, after the reevaluation.
+            if (HOLD_DEFEAT_RELIEF) {
+                relieveBeatenHoldBrigades(
+                    context.state,
+                    getSpatialContextCache(context)?.preCombat.adjacency as ReadonlyMap<string, readonly string[]> | undefined,
+                );
+            }
         }
     },
     {

@@ -62,6 +62,8 @@ import {
     emitPreplannedEligibilityRecord,
     isReasonCodeTopicEnabled,
 } from './reason_code_debug.js';
+import { HOLD_DEFEAT_RELIEF } from './bot_constants.js';
+import { isBeatenHoldBrigade } from './hold_defeat_rule.js';
 // Graz truce imports removed: east Herzegovina truce is handled by sector_offensive
 // on operation completion (graz_east_herzegovina_active_turn), not by injection.
 
@@ -3717,6 +3719,40 @@ function openDatedPrestageGate(
     return { liveOperation };
 }
 
+/** The staging cells of an authored plan: every axis staging cell and the plan's own, sorted. */
+export function holdStagingCells(def: PrePlannedOp): Set<string> {
+    const cells: string[] = [];
+    if (def.staging_osid) cells.push(def.staging_osid);
+    for (const axis of def.axes) if (axis.staging_osid) cells.push(axis.staging_osid);
+    return new Set(cells.sort(strictCompare));
+}
+
+/** The first turn a hold can hold anyone: its enqueue date, else its prestage date, else its availability. */
+export function holdStartTurn(def: PrePlannedOp): number {
+    return def.enqueue_from ?? def.prestage_from ?? def.available_from ?? 0;
+}
+
+/**
+ * HOLD-DEFEAT-RELIEF (rulings §279): the brigade lost K defensive battles within W turns at one of
+ * this outside-queue hold's staging cells since the hold began (hold_defeat_rule.ts). Any other
+ * plan: false. Read-only. Callers test the flag first, so with the flag off this is never read.
+ */
+export function isBeatenOnOutsideQueueHold(
+    state: GameState,
+    def: PrePlannedOp,
+    formation: FormationState,
+): boolean {
+    if (def.outside_authored_queue !== true) return false;
+    return isBeatenHoldBrigade(formation, holdStagingCells(def), holdStartTurn(def), state.meta?.turn ?? 0);
+}
+
+/** The outside-queue hold definition of a live operation, by corps and name; undefined otherwise. */
+export function findOutsideQueueHoldDef(corpsId: string, operationName: string): PrePlannedOp | undefined {
+    return ALL_PRE_PLANNED.find((def) => (
+        def.outside_authored_queue === true && def.corps === corpsId && def.name === operationName
+    ));
+}
+
 /**
  * The per-brigade skips of a dated prestage, before it reads any movement: a brigade the queued
  * head is marshaling, a brigade another operation commits, and a loan this operation does not own.
@@ -3731,6 +3767,8 @@ function prestageSkipsBrigade(
     // A lower queued plan must not retask a brigade the head is already
     // marshaling; its own nonshared brigades continue.
     if (headHeldBrigadeIds.has(brigadeId)) return true;
+    // HOLD-DEFEAT-RELIEF (rulings §279, flag off by default): a beaten hold brigade is not re-pinned.
+    if (HOLD_DEFEAT_RELIEF && isBeatenOnOutsideQueueHold(state, def, formation)) return true;
     if (hasConflictingOperationCommitment(state, brigadeId, def.name)) return true;
     // A Main Staff loan may pass directly from one completed dated
     // operation to another in the same receiving corps. The active-op
@@ -4721,6 +4759,9 @@ export function admitAuthoredPrePlannedReinforcements(state: GameState): number 
                     if (!isEligibleOperationFormation(formation)) continue;
                     if ((formation.disrupted_turns ?? 0) > 0) continue;
                     if (formation.location_osid !== stagingOsid) continue;
+                    // HOLD-DEFEAT-RELIEF (rulings §279, flag off by default): a beaten hold
+                    // brigade is not re-admitted at its staging cell.
+                    if (HOLD_DEFEAT_RELIEF && isBeatenOnOutsideQueueHold(state, def, formation)) continue;
 
                     const isArmyHqElite = isSectorAssignmentExemptCorpsId(formation.corps_id)
                         && formation.elite_loan_state != null;

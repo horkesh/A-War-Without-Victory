@@ -74,6 +74,14 @@ export const HOLD_FREES_COMMANDER = true;
  */
 export const PROBE_FREE_WHILE_BLOCKED = true;
 
+/**
+ * HOLD-DEFEAT-RELIEF (calib2 oct1995, rulings §274.4(b), §279, opt-in, Variant B): a brigade on an
+ * outside-queue hold that lost 3 defensive battles at the hold's staging cell within 8 turns is
+ * relieved: a same-corps brigade joins the axis, and once it stands on staging the beaten brigade
+ * leaves the hold. See hold_defeat_rule.ts and hold_defeat_relief.ts. Off: behaviour unchanged.
+ */
+export const HOLD_DEFEAT_RELIEF = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;
