@@ -1473,6 +1473,51 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-d (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the 1KK forms Operacija Obala at t66
+        // with the four Donji Vakuf front brigades and takes Bugojno Kula (painted RBiH at
+        // April 1994) at t71 from the local defence. The 1KK holds the Donji Vakuf line instead:
+        // the four brigades stand on Komar, Pribrača and Korenići to the April 1994 checkpoint.
+        // The objective is two hops from every staging cell, so the hold never attacks. Dated by
+        // enqueue_from with no available_from, so no brigade is reserved before the hold injects.
+        // Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Donji Vakuf Line Hold (Model)',
+        staging_osid: 'op:donji_vakuf:korenici',
+        outside_authored_queue: true,
+        enqueue_from: 64,
+        prestage_from: 64,
+        planning_duration: 41, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'dv_korenici_hold',
+                name: 'Korenići',
+                brigades: ['rs_1st_sipovo_light_infantry', 'rs_1st_novigrad_infantry'],
+                objectives: ['op:bugojno:gracanica'],
+                staging_osid: 'op:donji_vakuf:korenici',
+            },
+            {
+                axis_id: 'dv_komar_hold',
+                name: 'Komar',
+                brigades: ['rs_12th_kotorsko_light_infantry'],
+                objectives: ['op:bugojno:gracanica'],
+                staging_osid: 'op:donji_vakuf:komar_2',
+            },
+            {
+                axis_id: 'dv_pribraca_hold',
+                name: 'Pribrača',
+                brigades: ['rs_16th_krajina_motorized'],
+                objectives: ['op:bugojno:gracanica'],
+                staging_osid: 'op:donji_vakuf:pribraca_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. The Ozren cells (painted RS at April 1995) rest on worn Ozren
         // brigades, and the 1st Gradiška leaves Petrovo for Operacija Bunar at t110; the ARBiH
