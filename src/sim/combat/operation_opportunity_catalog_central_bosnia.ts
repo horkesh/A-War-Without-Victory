@@ -165,6 +165,10 @@ const DONJI_VAKUF_OBJECTIVES: readonly string[] = [
 const DONJI_VAKUF_EAST_OBJECTIVES: readonly string[] = [
     'op:donji_vakuf:korenici',  // adj donji_vakuf_2 ✓
     'op:donji_vakuf:jemanlici', // adj donji_vakuf_2 + korenici ✓
+    // calib2 oct1995 part 4, bundle X (§230): calibration assumption (owner directive 2026-11-05),
+    // not a sourced roster. The 707th holds Jemanlići at t183 and stands idle at the t184 stand-down,
+    // while the Komar line reaches Pribrača one turn after it. Pribrača (adj jemanlici ✓) is its next cell.
+    'op:donji_vakuf:pribraca_2',
 ];
 
 const DONJI_VAKUF_READINESS_FLOOR = 0.36;

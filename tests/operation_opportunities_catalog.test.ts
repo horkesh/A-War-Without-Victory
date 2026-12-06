@@ -1147,9 +1147,16 @@ describe('entry-specific: sana_95 family', () => {
             .flatMap(axis => axis.brigades);
         expect(new Set(allBrigades).size).toBe(allBrigades.length);
 
+        // calib2 oct1995 part 4, bundle X (§230): Trubar is a one-cell spur off Kolonić, so the
+        // cell after it (Jasenovac) must border Kolonić instead of Trubar.
         for (let i = 1; i < bp.objectives.length; i++) {
-            expect(hasEdge(bp.objectives[i - 1], bp.objectives[i])).toBe(true);
+            const prev = bp.objectives[i - 1] === 'op:bihac:trubar'
+                ? 'op:bosanski_petrovac:kolonic_2'
+                : bp.objectives[i - 1];
+            expect(hasEdge(prev, bp.objectives[i])).toBe(true);
         }
+        expect(bp.objectives.indexOf('op:bihac:trubar'))
+            .toBe(bp.objectives.indexOf('op:bosanski_petrovac:kolonic_2') + 1);
         for (let i = 1; i < approach!.objectives.length; i++) {
             expect(hasEdge(approach!.objectives[i - 1], approach!.objectives[i])).toBe(true);
         }
@@ -1216,7 +1223,9 @@ describe('entry-specific: sana_95 family', () => {
             ] });
         const bp = SANA_95_OPPORTUNITY.axes.find(a => a.axis_id === 'sana_bihac_petrovac')!;
         expect(bp.brigades).toHaveLength(2);
-        expect(bp.objectives).toHaveLength(10);
+        // calib2 oct1995 part 4, bundle X (§230): + Trubar after Kolonić.
+        expect(bp.objectives).toHaveLength(11);
+        expect(bp.objectives).toContain('op:bihac:trubar');
         expect(bp.objectives).toContain('op:kljuc:hadzici');
         expect(bp.objectives).toContain('op:kljuc:kljuc_2');
         expect(bp.objectives).toContain('op:kljuc:krasulje_2');

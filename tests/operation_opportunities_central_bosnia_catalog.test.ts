@@ -1726,7 +1726,7 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         // Calibration 2026-11-06: Korenici and Jemanlici are a 707th handoff gated on the town.
         expect(DONJI_VAKUF_95_OPPORTUNITY.axes.find((axis) => axis.axis_id === 'donji_vakuf_east_707th')).toMatchObject({
             brigades: [],
-            objectives: ['op:donji_vakuf:korenici', 'op:donji_vakuf:jemanlici'],
+            objectives: ['op:donji_vakuf:korenici', 'op:donji_vakuf:jemanlici', 'op:donji_vakuf:pribraca_2'],
             staging_osid: 'op:donji_vakuf:donji_vakuf_2',
             phase_gate: {
                 main_axis_id: 'donji_vakuf_komar_line',

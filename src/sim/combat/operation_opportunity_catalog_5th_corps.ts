@@ -138,6 +138,11 @@ const BIHAC_PETROVAC_OBJECTIVES = [
     'op:bosanski_petrovac:dobro_selo_2',
     'op:bosanski_petrovac:bosanski_petrovac_2',
     'op:bosanski_petrovac:kolonic_2',
+    // calib2 oct1995 part 4, bundle X (§230): calibration assumption (owner directive 2026-11-05),
+    // not a sourced roster. After the 510th's Dobro Selo hand-off, the 501st reaches Kolonić at t183
+    // and stands idle at the t184 stand-down, as the cells behind it fall to the 510th. Trubar
+    // (adj kolonic_2 ✓; on the approach axis tail, which reaches it after the cap) is its next cell.
+    'op:bihac:trubar',
     'op:bosanski_petrovac:jasenovac_2',
     // Ključ interior extension — Petrovac axis (1-hop from jasenovac_2):
     'op:kljuc:hadzici',
