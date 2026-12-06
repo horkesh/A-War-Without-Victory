@@ -854,7 +854,9 @@ describe('pre-planned operations', () => {
         // Podgora Counterattacks and the Gradačac Reserve Hold (Model): 43 -> 56.
         // calib2 apr1995-c/d/e (§270.4, §271, §272) added the Donji Vakuf, Kula, Breza 1993, Lopare and
         // Šekovići Line Holds, the Bijela Raid 1994, Bijela Attack and Toljenak Raid (Model): 56 -> 64.
-        assert.equal(_ALL_PRE_PLANNED.length, 64);
+        // calib2 oct1995 item 2 added the Ilidža Line Hold 1995 and Nevesinje Line Hold (Model),
+        // both outside the authored queue: 64 -> 66.
+        assert.equal(_ALL_PRE_PLANNED.length, 66);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -885,6 +887,8 @@ describe('pre-planned operations', () => {
                 'Brcko Corridor Counterpressure (Model)',
                 'Brka Attack (Model)',
                 'Ilidža Line Hold (Model)',
+                'Ilidža Line Hold 1995 (Model)',
+                'Nevesinje Line Hold (Model)',
                 'Gojčin Line Hold (Model)',
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',

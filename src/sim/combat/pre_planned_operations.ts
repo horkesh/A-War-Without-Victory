@@ -1386,6 +1386,69 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 oct1995 item 2 (rulings §230; orchestrator order 2026-12-06): calibration
+        // assumption (owner directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio
+        // (painted RS at every checkpoint) falls to the ARBiH's Operacija Plamičak 2 at t176 at
+        // odds 1.25: no brigade stands on it, and its reactive defender sits at Hadžići Miševići.
+        // The Ilidža reserve brigade, idle one hop away at Ilidža Rudnik, stands on the cell to
+        // the October 1995 checkpoint and attacks only on a decisive forecast. Outside the
+        // authored queue; as a live operation it fills the SRK's one commander slot. Ordinary
+        // operation: no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Ilidža Line Hold 1995 (Model)',
+        staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
+        outside_authored_queue: true,
+        prestage_from: 168,
+        available_from: 170,
+        planning_duration: 19, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 189,
+        axes: [
+            {
+                axis_id: 'ilidza_sarajevo_dio_hold_1995',
+                name: 'Ilidža Sarajevo-dio',
+                brigades: ['rs_ilidza_reserve_brigade'],
+                objectives: ['op:novi_grad_sarajevo:sarajevo_dio_novi_grad_sarajevo'],
+                staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
+            },
+        ],
+    },
+    {
+        // calib2 oct1995 item 2 (rulings §230; orchestrator order 2026-12-06): calibration
+        // assumption (owner directive 2026-11-05), not a sourced roster. Mostar Vranjevići,
+        // Nevesinje Hrušta and Kalinovik Sela (painted RS at every checkpoint) fall to the
+        // ARBiH's Operacija Odluka 2 (t164) and Krug 2 (t169-170) against the worn Nevesinje
+        // and Kalinovik brigades (cohesion about 20). The Trebinje brigade, idle at Trebinje
+        // Ivanica all war, moves up from t148 (five to six hops) and stands on Hrušta, which
+        // borders all three cells, to the October 1995 checkpoint; it attacks only on a decisive
+        // forecast. Outside the authored queue; as a live operation it fills the Herzegovina
+        // Corps' one commander slot. Ordinary operation: no control write.
+        corps: 'vrs_herzegovina',
+        faction: 'RS',
+        name: 'Nevesinje Line Hold (Model)',
+        staging_osid: 'op:nevesinje:hrusta_2',
+        outside_authored_queue: true,
+        prestage_from: 148,
+        available_from: 160,
+        planning_duration: 29, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 189,
+        axes: [
+            {
+                axis_id: 'nevesinje_hrusta_hold',
+                name: 'Hrušta',
+                brigades: ['rs_trebinje_brigade'],
+                objectives: ['op:konjic:bijela_2'],
+                staging_osid: 'op:nevesinje:hrusta_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 g1 (rulings §230.4a, §248): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Gojčin (painted RS) falls to the ARBiH's
         // Operacija Pravda at t86 at odds 1.20. The 1st Birac, idle at Zvornik Križevići,
