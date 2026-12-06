@@ -451,6 +451,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Main Staff artillery, engineering, and command concentration. This
         // modifies combat power only; every objective still requires a battle.
         execution_attack_power_mult: 3,
+        // calib2 apr1995-c (rulings §230.4a, §258): calibration assumption (owner directive
+        // 2026-11-05). With flag C Ustiprača falls early and the 802nd holds Slatina; the
+        // forecast without the multiplier finds no executable opening attack and the op ends
+        // zero_eligible_axis at t101, so Slatina (painted RS at April 1994) stays RBiH.
+        forecast_uses_execution_mult: true,
         // The two Main Staff assault formations are the irreducible attack
         // group. Local Drina Corps formations join when the live front and
         // route state permit, but their absence must not cancel the offensive.
@@ -2226,6 +2231,36 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-c (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the SRK forms Nasip (t41), Obruč (t53)
+        // and Krov (t61) and takes Podgora and Budoželje (painted RBiH at April 1994) from the
+        // 147th alone; Budoželje is the Vareš November Offensive's staging, so Vareš is never
+        // taken. The 131st, 147th and 164th stand on Podgora to the April 1994 checkpoint. The
+        // objective is two hops away, so the hold never attacks. Ordinary operation: no control
+        // write.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Breza Line Hold 1993 (Model)',
+        staging_osid: 'op:breza:podgora',
+        outside_authored_queue: true,
+        prestage_from: 40,
+        available_from: 41,
+        planning_duration: 63, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'breza_podgora_hold_1993',
+                name: 'Breza Podgora',
+                brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_164th_mountain'],
+                objectives: ['op:ilijas:visojevica'],
+                staging_osid: 'op:breza:podgora',
+            },
+        ],
+    },
+    {
         // Owner-authorized UNADOPTED model action. Timing, roster, and axis are
         // inference, not an attested 851st action or a historically named
         // operation; BB1 printed p. 151 / PDF p. 187 is regional context only.
@@ -2524,6 +2559,35 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 ],
                 objectives: ['op:bugojno:medini'],
                 staging_osid: 'op:bugojno:brizina',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-c (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the 1st Krajina forms Operacija Obala
+        // (t66) and takes Bugojno Kula (painted RBiH at April 1994) at t71 from militia, after
+        // the 705th leaves for the Battle of Bugojno. The 17th, idle after the Central Bosnia
+        // Counteroffensive, stands on Kula to the April 1994 checkpoint. The objective is two
+        // hops away, so the hold never attacks. Ordinary operation: no control write.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Kula Line Hold (Model)',
+        staging_osid: 'op:bugojno:kula_2',
+        outside_authored_queue: true,
+        prestage_from: 65,
+        available_from: 66,
+        planning_duration: 38, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'kula_hold',
+                name: 'Bugojno Kula',
+                brigades: ['arbih_17th_vitezka_mountain'],
+                objectives: ['op:donji_vakuf:pribraca_2'],
+                staging_osid: 'op:bugojno:kula_2',
             },
         ],
     },
