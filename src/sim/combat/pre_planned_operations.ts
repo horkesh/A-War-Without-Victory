@@ -43,7 +43,6 @@ import {
     buildCorpsOperation,
     derivePrimarySectorForBrigades,
     hasActiveOperation,
-    isSlot0AvailableForQueue,
 } from './corps_operation_helpers.js';
 import {
     ensureHistoricalOperationAuthorizationReview,
@@ -112,6 +111,15 @@ export interface PrePlannedOp {
      * purpose has a known end, so a borrowed brigade goes home.
      */
     stand_down_from?: number;
+    /**
+     * A defensive hold that stands outside the corps' authored-op queue (calib2 apr1994, §205.4;
+     * registered defect HOLD-OCCUPIES-AUTHORED-SLOT). It never enters `queued_operations`, it is
+     * injected on its own date by `injectOutsideAuthoredQueueHolds`, and while live it does not
+     * occupy the authored slot, so the corps' queued chain runs beside it. Use it only on a hold
+     * (`min_attack_outcome: 'decisive_victory'` plus `stand_down_from`). Opt-in: a plan without
+     * it keeps the legacy sequential slot-0 behaviour, so existing trajectories are unchanged.
+     */
+    outside_authored_queue?: boolean;
 }
 
 export interface PrePlannedOperationInjectionOptions {
@@ -1326,6 +1334,35 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1994 i2 (rulings §230.4a, §251.3, §205.4): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio (painted RS) falls to
+        // the ARBiH's Operacija Most at t71 (Put at t68 when the reserve forms). The Ilidža
+        // brigade and the late Ilidža reserve brigade stand on the cell from t61 through that
+        // window and stand down at t80. Outside the authored queue, so Lukavac 93 runs beside
+        // it; it attacks Novi Grad Sarajevo-dio only on a decisive forecast. Ordinary operation:
+        // no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Ilidža Line Hold (Model)',
+        staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
+        outside_authored_queue: true,
+        available_from: 61,
+        planning_duration: 19, // a hold stands in planning: execution with no decisive axis ends it (i2: t68)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 80,
+        axes: [
+            {
+                axis_id: 'ilidza_sarajevo_dio_hold',
+                name: 'Ilidža Sarajevo-dio',
+                brigades: ['rs_ilidza_brigade', 'rs_ilidza_reserve_brigade'],
+                objectives: ['op:novi_grad_sarajevo:sarajevo_dio_novi_grad_sarajevo'],
+                staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 g1 (rulings §230.4a, §248): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Gojčin (painted RS) falls to the ARBiH's
         // Operacija Pravda at t86 at odds 1.20. The 1st Birac, idle at Zvornik Križevići,
@@ -1335,10 +1372,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RS',
         name: 'Gojčin Line Hold (Model)',
         staging_osid: 'op:kalesija:gojcin_2',
-        enqueue_from: 76,
-        prestage_from: 76,
-        available_from: 79,
-        planning_duration: 2,
+        // calib2 apr1994 i2b (§205.4): outside the Drina authored queue, so the hold stands from
+        // t71, before the ARBiH Operacija Klas window (t73-t75), and plans until its t92 stand-down.
+        outside_authored_queue: true,
+        available_from: 71,
+        planning_duration: 21,
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -2217,6 +2255,27 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
 
 // v0.4.7: Mostar Hills axis removed from Op Jackal — vranjevici/kruzanj painted RS
 const ALL_PRE_PLANNED: PrePlannedOp[] = [...VRS_PRE_PLANNED, ...HRHB_PRE_PLANNED, ...ARBIH_PRE_PLANNED];
+
+/** Corps + name keys of the plans flagged `outside_authored_queue` (catalog data, never state). */
+const OUTSIDE_AUTHORED_QUEUE_KEYS: ReadonlySet<string> = new Set(
+    ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue === true)
+        .map((def) => `${def.corps}\u0000${def.name}`),
+);
+
+/** True when this live operation is a flagged outside-queue hold of `corpsId`. */
+export function isOutsideAuthoredQueueOperation(corpsId: string, operationName: string): boolean {
+    return OUTSIDE_AUTHORED_QUEUE_KEYS.has(`${corpsId}\u0000${operationName}`);
+}
+
+/**
+ * The authored slot-0 test with outside-queue holds left out: a flagged hold neither waits in nor
+ * occupies the corps' authored queue. With no flagged hold live this equals
+ * `isSlot0AvailableForQueue`.
+ */
+export function isAuthoredQueueSlotAvailable(cmd: CorpsCommandState, corpsId: string): boolean {
+    return !cmd.active_operations.some((op) =>
+        op.is_pre_planned && !isOutsideAuthoredQueueOperation(corpsId, op.name));
+}
 
 function hasInjectableBrigadeRoster(state: GameState): boolean {
     const formations = state.military.formations ?? {};
@@ -3173,7 +3232,7 @@ export function prestageDeferredPrePlannedElites(
 ): void {
     const turn = state.meta.turn;
     for (const def of ALL_PRE_PLANNED) {
-        if (def.enqueue_from != null) {
+        if (def.enqueue_from != null && !def.outside_authored_queue) {
             const command = state.military.corps_command?.[def.corps];
             if (turn >= def.enqueue_from && command
                 && !prePlannedOperationAlreadyResolved(state, def)
@@ -3249,6 +3308,7 @@ export function injectPrePlannedOperations(
     for (const def of ALL_PRE_PLANNED) {
         if (options?.faction && def.faction !== options.faction) continue;
         if (ceasefireBound(def)) continue;
+        if (def.outside_authored_queue) continue;
         if (def.available_from != null && turn < def.available_from) continue;
         if (prePlannedOperationAlreadyResolved(state, def)) continue;
         if (allPrePlannedObjectivesOwnedByFaction(state, def)) {
@@ -3273,6 +3333,7 @@ export function injectPrePlannedOperations(
     for (const def of ALL_PRE_PLANNED) {
         if (options?.faction && def.faction !== options.faction) continue;
         if (ceasefireBound(def)) continue;
+        if (def.outside_authored_queue) continue; // injectOutsideAuthoredQueueHolds owns it
         const cmd = corpsCommand[def.corps];
         const invocationKey = observe ? `direct_preplanned:${turn}:${def.corps}:${def.name}` : '';
         if (observe) emitPreplannedEligibilityRecord({
@@ -3428,6 +3489,7 @@ export function injectPrePlannedOperations(
     for (const def of ALL_PRE_PLANNED) {
         if (options?.faction && def.faction !== options.faction) continue;
         if (def.available_from == null) continue;
+        if (def.outside_authored_queue) continue; // injected on its own date, never queued
         if (def.enqueue_from != null && turn < def.enqueue_from) continue;
         if (prePlannedOperationAlreadyResolved(state, def)) continue;
         if (injectedCorps.has(def.corps)) continue; // already injected directly
@@ -3557,6 +3619,8 @@ export function injectQueuedOperation(
     adjacency?: Map<Osid, Osid[]>,
     /** Internal: the one retry after a PK5 head skip may not skip again. */
     allowHeadSkip = true,
+    /** Internal: an outside-queue hold (`outside_authored_queue`) is injected without the authored slot. */
+    ignoreAuthoredSlot = false,
 ): boolean {
     const observe = isReasonCodeTopicEnabled('preplanned_eligibility');
     const cmd = state.military.corps_command?.[corpsId];
@@ -3583,7 +3647,7 @@ export function injectQueuedOperation(
     if (corpsHoldForbidsNewPlans(state, corpsId, turn)) {
         return false;
     }
-    if (!isSlot0AvailableForQueue(cmd)) {
+    if (!ignoreAuthoredSlot && !isAuthoredQueueSlotAvailable(cmd, corpsId)) {
         if (observe) emitPreplannedEligibilityRecord({ kind: 'caller_terminal', caller: 'queued_injection', linkage: 'contiguous_unsequenced', invocation_key: invocationKey, turn, operation_name: observedOperationName, corps_id: corpsId, actual_exit: 'slot_unavailable', build_reached: false, ordinary_return: false });
         return false;
     }
@@ -3733,6 +3797,35 @@ export function injectQueuedOperation(
         stored_operation: { name: op.name, started_turn: op.started_turn, phase: op.phase },
     });
     return true;
+}
+
+/**
+ * Inject the plans flagged `outside_authored_queue` on their own dates (calib2 apr1994, §205.4).
+ * A flagged hold is never written to `queued_operations` and does not wait for the authored slot;
+ * it runs every queued-injection gate (ceasefire, President's hold, authorization, objectives,
+ * validation, roster floor) through `injectQueuedOperation` as a one-off head, and the corps'
+ * authored queue is restored exactly afterwards. Catalog order, so the pass is deterministic.
+ */
+export function injectOutsideAuthoredQueueHolds(
+    state: GameState,
+    adjacency?: Map<Osid, Osid[]>,
+): void {
+    if (OUTSIDE_AUTHORED_QUEUE_KEYS.size === 0) return;
+    const turn = state.meta?.turn ?? 0;
+    for (const def of ALL_PRE_PLANNED) {
+        if (def.outside_authored_queue !== true) continue;
+        if (turn < (def.enqueue_from ?? def.available_from ?? 0)) continue;
+        if (def.stand_down_from != null && turn >= def.stand_down_from) continue;
+        const cmd = state.military.corps_command?.[def.corps];
+        if (!cmd) continue;
+        if (cmd.active_operations.some((op) => op.name === def.name)) continue;
+        if (prePlannedOperationAlreadyResolved(state, def)) continue;
+        const authoredQueue = cmd.queued_operations ? [...cmd.queued_operations] : undefined;
+        cmd.queued_operations = [def.name, ...(authoredQueue ?? [])];
+        injectQueuedOperation(state, def.corps, adjacency, false, true);
+        if (authoredQueue) cmd.queued_operations = authoredQueue;
+        else delete cmd.queued_operations;
+    }
 }
 
 /**

@@ -3040,6 +3040,24 @@
     "initial_entrenchment_turns": 18
   },
   {
+    "id": "rs_ilidza_reserve_brigade",
+    "faction": "RS",
+    "name": "Ilidža Reserve Light Infantry Brigade",
+    "corps": "vrs_sarajevo_romanija",
+    "home_mun": "ilidza",
+    "home_osid": "op:ilidza:sarajevo_dio_ilidza_2",
+    "kind": "brigade",
+    "default_equipment_class": "light_infantry",
+    "available_from": 60,
+    "strict_available_from": true,
+    "available_from_note": "Calibration assumption (owner directive 2026-11-05), not a sourced roster (calib2 apr1994, rulings §230 and §251.3): a late SRK formation that thickens the Ilidža line from week 60, before the ARBiH bot ops on Sarajevo-dio (t71) and the ring cells (t93-t104). Strength at the RS light-infantry class cap.",
+    "mandatory": true,
+    "initial_personnel": 1800,
+    "initial_cohesion": 55,
+    "defense_terrain_bonus": 0.3,
+    "initial_entrenchment_turns": 10
+  },
+  {
     "id": "rs_ilijas_brigade",
     "faction": "RS",
     "name": "3rd Sarajevo Infantry Brigade (Ilijaš)",

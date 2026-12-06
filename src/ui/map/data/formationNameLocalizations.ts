@@ -69,6 +69,7 @@ const EXACT_BCS_NAMES: Record<string, string> = {
   rs_4th_sarajevo_light_infantry: '4. sarajevska laka pješadijska brigada',
   rs_1st_romanija_infantry: '1. romanijska pješadijska brigada',
   rs_ilidza_brigade: 'Ilidžanska brigada',
+  rs_ilidza_reserve_brigade: 'Ilidžanska rezervna laka pješadijska brigada',
   rs_ilijas_brigade: 'Ilijaška pješadijska brigada',
   rs_igman_brigade: 'Igmanska laka pješadijska brigada',
   rs_trnovo_brigade: 'Trnovska brigada',
