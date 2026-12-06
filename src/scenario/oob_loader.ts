@@ -63,6 +63,12 @@ export interface OobBrigade {
     elite_commander?: OobEliteCommander;
     /** Garrison unit — only defends, never attacks. */
     garrison?: boolean;
+    /**
+     * When true the brigade is not counted as unspawned manpower demand in the pool-surplus
+     * reroute before `available_from` (calib2 apr1994, §251.3). Opt-in: rows without it keep
+     * the legacy behaviour, so existing trajectories are unchanged.
+     */
+    strict_available_from?: boolean;
     /** Pre-assigned historical decorations (loaded from OOB data). */
     historical_decorations?: HistoricalDecoration[];
     /** Initial brigade officer quality [0,1]. When set, overrides faction default. Elite units get higher values. */
@@ -296,6 +302,7 @@ export async function loadOobBrigades(baseDir: string): Promise<OobBrigade[]> {
             ...(is_elite && { is_elite }),
             ...(elite_commander && { elite_commander }),
             ...(garrison && { garrison }),
+            ...(r.strict_available_from === true && { strict_available_from: true }),
             ...(historical_decorations && historical_decorations.length > 0 && { historical_decorations }),
             ...(initial_officer_quality != null && { initial_officer_quality }),
             ...(distinction_potential && { distinction_potential }),
@@ -391,4 +398,19 @@ export async function loadMunicipalityHqSettlement(baseDir: string): Promise<Rec
         result[k] = v;
     }
     return result;
+}
+
+/**
+ * Whether an unspawned catalog brigade counts as municipal pool demand this turn (the war step
+ * `reroute-pool-surplus`). A row already on the map never counts. A `strict_available_from` row
+ * is no demand before its `available_from` (calib2 apr1994, §251.3; registered defect
+ * AVAILABLE-FROM-POOL-DEMAND); every other row counts regardless of `available_from`, as before.
+ */
+export function countsAsUnspawnedPoolDemand(
+    brigade: Pick<OobBrigade, 'id' | 'available_from' | 'strict_available_from'>,
+    activeIds: ReadonlySet<string>,
+    turn: number,
+): boolean {
+    if (activeIds.has(brigade.id)) return false;
+    return !(brigade.strict_available_from === true && brigade.available_from > turn);
 }
