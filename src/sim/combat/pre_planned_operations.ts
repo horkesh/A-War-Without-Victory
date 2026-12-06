@@ -2000,6 +2000,38 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-d (§270.4, battle bar): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 4th Corps raid on Bijela (painted RS at April 1994)
+        // after Operacija Svjetlost (t91-98, read 0.66 and 0.49 there). The 4th Muslim at Džepi,
+        // about 1000 men after Svjetlost, attacks the Kalinovik brigade, which holds Bijela at
+        // 2000 from t90 to t137. With the clamped authored quality of 3.0 the forecast is about
+        // 0.6 (repulsed band 0.5-0.7); a flip needs about 1.2. Outside the queue and dated by
+        // enqueue_from with no available_from, so nothing is reserved before t98. Ordinary
+        // combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Bijela Raid 1994 (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 98,
+        prestage_from: 98,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'dzepi_bijela_raid',
+                name: 'Džepi–Bijela',
+                brigades: ['arbih_4th_muslim_light'],
+                objectives: ['op:konjic:bijela_2', 'op:konjic:bijela_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05), not a
         // sourced roster. Bijela and Ljuta are painted RBiH at April 1995. The 4th Corps' Konjic
         // September Offensive (opportunity, t127) ends zero_eligible_axis at t132 against a
