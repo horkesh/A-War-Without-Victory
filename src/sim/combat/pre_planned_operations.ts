@@ -1395,20 +1395,25 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RS',
         name: 'Gojčin Line Hold (Model)',
         staging_osid: 'op:kalesija:gojcin_2',
-        enqueue_from: 76,
-        prestage_from: 76,
-        available_from: 79,
-        planning_duration: 2,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). In the
+        // Drina queue the hold waited behind Zvezda 94 and injected at t97-102 or never; with flag
+        // C the ARBiH 2nd Corps' Zamah takes Gojčin at t79. Outside the queue it injects on its
+        // own dates; the 1st Birac, idle after Pracha River from t73, stands on Gojčin to the
+        // April 1994 checkpoint.
+        outside_authored_queue: true,
+        prestage_from: 73,
+        available_from: 75,
+        planning_duration: 29, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 92,
+        stand_down_from: 105,
         axes: [
             {
                 axis_id: 'gojcin_hold',
                 name: 'Gojčin',
                 brigades: ['rs_1st_birac'],
-                objectives: ['op:kalesija:kalesija_selo'],
+                objectives: ['op:kalesija:kikaci'], // apr1995-c: two hops out, so the hold never attacks
                 staging_osid: 'op:kalesija:gojcin_2',
             },
         ],
@@ -1469,6 +1474,35 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_1st_milii'],
                 objectives: ['op:kalesija:kalesija_selo'],
                 staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-c (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the ARBiH 2nd Corps' Operacija Svjetlost
+        // takes Kalesija Šeher (painted RS at April 1994) at t75 from the 1st Milići, which
+        // stands on Gojčin. The 3rd Semberija, idle at Ugljevik Donja Trnova from t60, stands on
+        // Šeher to the April 1994 checkpoint. The objective is two hops away, so the hold never
+        // attacks. Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Šeher Line Hold (Model)',
+        staging_osid: 'op:kalesija:seher_2',
+        outside_authored_queue: true,
+        prestage_from: 68,
+        available_from: 70,
+        planning_duration: 34, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'seher_hold',
+                name: 'Kalesija Šeher',
+                brigades: ['rs_3rd_semberija_light_infantry'],
+                objectives: ['op:zvornik:rastosnica_2'],
+                staging_osid: 'op:kalesija:seher_2',
             },
         ],
     },
@@ -2544,7 +2578,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'bugojno_southern_positions',
                 name: 'Bugojno Southern Positions',
                 brigades: [
-                    'arbih_705th_slavna_mountain',
+                    // calib2 apr1995-c (§270.4): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 17th replaces the 705th, which
+                    // holds Kula (Kula Line Hold (Model)).
+                    'arbih_17th_vitezka_mountain',
                     'arbih_707th_slavna_mountain',
                     'arbih_725th_light',
                     'arbih_7th_vitezka_muslim_liberation',
@@ -2573,17 +2610,18 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // calib2 apr1995-c (rulings §230.4a, §270.4): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. With flag C the 1st Krajina forms Operacija Obala
         // (t66) and takes Bugojno Kula (painted RBiH at April 1994) at t71 from militia, after
-        // the 705th leaves for the Battle of Bugojno. The 17th, idle after the Central Bosnia
-        // Counteroffensive, stands on Kula to the April 1994 checkpoint. The objective is two
-        // hops away, so the hold never attacks. Ordinary operation: no control write.
+        // the 705th leaves for the Battle of Bugojno. The 705th, already on Kula, stays there
+        // to the April 1994 checkpoint (the 17th takes its place in the Battle of Bugojno; Q1
+        // measured the 17th too far away to reach Kula before t71). The objective is two hops
+        // away, so the hold never attacks. Ordinary operation: no control write.
         corps: 'arbih_3rd_corps',
         faction: 'RBiH',
         name: 'Kula Line Hold (Model)',
         staging_osid: 'op:bugojno:kula_2',
         outside_authored_queue: true,
-        prestage_from: 65,
-        available_from: 66,
-        planning_duration: 38, // a hold stands in planning until its stand-down
+        prestage_from: 63,
+        available_from: 64,
+        planning_duration: 40, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -2592,7 +2630,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'kula_hold',
                 name: 'Bugojno Kula',
-                brigades: ['arbih_17th_vitezka_mountain'],
+                brigades: ['arbih_705th_slavna_mountain'],
                 objectives: ['op:donji_vakuf:pribraca_2'],
                 staging_osid: 'op:bugojno:kula_2',
             },
