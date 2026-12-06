@@ -168,7 +168,17 @@ const BIHAC_PETROVAC_APPROACH_OBJECTIVES = [
 // kljevci ✓, kljevci adj sanski_most_2 ✓, sanski_most_2 adj ostra_luka ✓). The 510th reached
 // Sanica at t187 and took Kljevci at t188 while the 506th stalled on Ilidza alone; the 517th
 // (Jelasinovci, adj kljevci) still has Kljevci next on its own axis.
+// Calibration 2026-12-06 (Oct 1995, §230): calibration assumption (owner directive
+// 2026-11-05), not a sourced roster. The 510th now leaves the Petrovac axis at Dobro Selo
+// and walks the Ključ tail itself (dobro_selo_2 adj jasenovac_2 ✓, jasenovac_2 adj hadzici ✓,
+// hadzici adj kljuc_2 ✓, kljuc_2 adj krasulje_2 ✓, krasulje_2 adj sanica_2 ✓) while the 501st
+// keeps Bosanski Petrovac. Before this, the Petrovac axis held both brigades and stood at
+// Jasenovac at the ceasefire, so the Kljuc gate never opened.
 const WEST_SANA_HANDOFF_OBJECTIVES = [
+    'op:bosanski_petrovac:jasenovac_2',
+    'op:kljuc:hadzici',
+    'op:kljuc:kljuc_2',
+    'op:kljuc:krasulje_2',
     'op:kljuc:sanica_2',
     'op:sanski_most:ilidza_2',
     'op:sanski_most:kljevci',
@@ -334,14 +344,15 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         corps: PRIMARY_CORPS,
         // Intentionally empty at launch: phase_gate.handoff transfers the already-admitted
         // 510th from the Petrovac/Ključ source axis only after that exact operation owns and
-        // still holds the Ključ capture. The 501st remains on the source axis.
+        // still holds the Dobro Selo capture (Kljuc until 2026-12-06, §230). The 501st remains
+        // on the source axis.
         brigades: [],
         objectives: WEST_SANA_HANDOFF_OBJECTIVES,
-        staging_osid: 'op:bosanski_petrovac:jasenovac_2',
+        staging_osid: 'op:bosanski_petrovac:dobro_selo_2',
         preserve_objective_sequence: true,
         phase_gate: {
             main_axis_id: 'sana_bihac_petrovac',
-            requires_operation_captures: ['op:kljuc:kljuc_2'],
+            requires_operation_captures: ['op:bosanski_petrovac:dobro_selo_2'],
             handoff: {
                 brigade_id: 'arbih_510th_bosnian_liberation' as FormationId,
                 source_axis_id: 'sana_bihac_petrovac',
@@ -541,6 +552,10 @@ export const SANA_95_OPPORTUNITY: OperationOpportunityDef = {
     staging_osid: STAGING_BIHAC,
     planning_duration: 5,
     min_attack_outcome: 'repulsed',
+    // Calibration 2026-12-06 (Oct 1995, §230): calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster. A decisive breach pulls one supporting brigade of the
+    // same axis into the taken cell, so followers stop trailing two turns per hop.
+    coordinated_advance: true,
     citations: [
         'BB1 pp.417, 419-420 — Sana 95 mission, operational groups, rapid Petrovac/Kljuc/Krupa gains',
         'docs/plans/late-war-5th-corps-opportunities-design.md §4.7 (Sana 95)',

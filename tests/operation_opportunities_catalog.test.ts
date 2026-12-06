@@ -1109,18 +1109,23 @@ describe('entry-specific: sana_95 family', () => {
         expect(westSana).toMatchObject({
             brigades: [],
             // Calibration 2026-11-06: Ilidza before Kljevci (the 517th takes Kljevci).
+            // Calibration 2026-12-06 (§230): the 510th leaves at Dobro Selo and walks Ključ.
             objectives: [
+                'op:bosanski_petrovac:jasenovac_2',
+                'op:kljuc:hadzici',
+                'op:kljuc:kljuc_2',
+                'op:kljuc:krasulje_2',
                 'op:kljuc:sanica_2',
                 'op:sanski_most:ilidza_2',
                 'op:sanski_most:kljevci',
                 'op:sanski_most:sanski_most_2',
                 'op:sanski_most:ostra_luka',
             ],
-            staging_osid: 'op:bosanski_petrovac:jasenovac_2',
+            staging_osid: 'op:bosanski_petrovac:dobro_selo_2',
             preserve_objective_sequence: true,
             phase_gate: {
                 main_axis_id: 'sana_bihac_petrovac',
-                requires_operation_captures: ['op:kljuc:kljuc_2'],
+                requires_operation_captures: ['op:bosanski_petrovac:dobro_selo_2'],
                 handoff: {
                     brigade_id: 'arbih_510th_bosnian_liberation',
                     source_axis_id: 'sana_bihac_petrovac',
