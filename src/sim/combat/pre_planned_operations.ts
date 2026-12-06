@@ -1979,14 +1979,15 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     },
     {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
-        // not a sourced roster. A low-odds 7th Corps attack toward Varošluk after Gornje Krčevine
-        // (the 1994-95 attrition offensives): the Paklarevo roster, no authored execution quality,
-        // expected repulsed. It holds the corps' operation slot to the COHA; otherwise the bot
-        // Ćuprija 2 took Varošluk (painted RS at April 1995) at t142, 1.74 (calib2 apr1995 P19).
-        // Ordinary combat; no control write. Injected at runtime.
+        // not a sourced roster. A low-odds 7th Corps attack toward Komar after Gornje Krčevine
+        // (the 1994-95 attrition offensives): the 712th alone from the Paklarevo roster, no
+        // authored execution quality, against the three 1st Krajina brigades on Komar; expected
+        // repulsed. It holds the corps' operation slot to the COHA; otherwise the bot Ćuprija 2
+        // took Varošluk (painted RS at April 1995) at t142, 1.74 (calib2 apr1995 P19), and the
+        // Paklarevo roster took it at 1.64 (P21). Ordinary combat; no control write. Injected at runtime.
         corps: 'arbih_7th_corps',
         faction: 'RBiH',
-        name: 'Varošluk Attack (Model)',
+        name: 'Komar Attack (Model)',
         staging_osid: 'op:travnik:gornje_krcevine',
         enqueue_from: 135,
         available_from: 137,
@@ -1996,10 +1997,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         minimum_assembled_participants: 1,
         axes: [
             {
-                axis_id: 'krcevine_varosluk',
-                name: 'Gornje Krčevine–Varošluk',
-                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
-                objectives: ['op:travnik:varosluk'],
+                axis_id: 'krcevine_komar',
+                name: 'Gornje Krčevine–Komar',
+                brigades: ['arbih_712th_mountain'],
+                objectives: ['op:donji_vakuf:komar_2'],
                 staging_osid: 'op:travnik:gornje_krcevine',
             },
         ],
