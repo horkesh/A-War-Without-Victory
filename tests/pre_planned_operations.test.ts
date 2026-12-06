@@ -847,7 +847,9 @@ describe('pre-planned operations', () => {
         // calib2 apr1994 (c332d6bac) added the Preočica Counterattack (Model): 36 -> 37.
         // calib2 apr1994 (6009cae10) added the Brka Attack (Model) and Gojčin Line Hold (Model): 37 -> 39.
         // calib2 apr1994 (432367e03) added the Konjic Line Hold (Model) and Osječani Counterattack (Model): 39 -> 41.
-        assert.equal(_ALL_PRE_PLANNED.length, 41);
+        // calib2 apr1994 Ilidža step added the Ilidža Line Hold (Model) and Kalesija Line Hold (Model),
+        // both outside the authored queue: 41 -> 43.
+        assert.equal(_ALL_PRE_PLANNED.length, 43);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -877,8 +879,10 @@ describe('pre-planned operations', () => {
                 'Operation Bosanski Novi',
                 'Brcko Corridor Counterpressure (Model)',
                 'Brka Attack (Model)',
+                'Ilidža Line Hold (Model)',
                 'Gojčin Line Hold (Model)',
                 'Konjic Line Hold (Model)',
+                'Kalesija Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
                 'Osječani Counterattack (Model)',
@@ -937,7 +941,9 @@ describe('pre-planned operations', () => {
             'rs_1st_bratunac',
         ]);
         const brka = _ALL_PRE_PLANNED.find((def) => def.name === 'Brka Attack (Model)')!;
-        assert.equal(brka.execution_attack_power_mult, 1.8);
+        // calib2 apr1994 Ilidža step: 2.8 with the §258 forecast flag (at 2.4 Brka fell at exactly 1.00).
+        assert.equal(brka.execution_attack_power_mult, 2.8);
+        assert.equal(brka.forecast_uses_execution_mult, true);
         assert.equal(new Set(roster).size, 6);
         assert.equal(
             roster.filter((brigadeId) => brigadeId === 'rs_1st_guards_motorized').length,
