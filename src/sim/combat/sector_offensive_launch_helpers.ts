@@ -28,6 +28,7 @@ import {
     rankDefendersByPower,
     STACKING_DEFENDER_SUPPORT,
     VICTORY_THRESHOLD_COSTLY,
+    classifyOutcome,
 } from './combat_math.js';
 import { predictAllAdjacentTargets, predictCombatOutcome, type PredictedOutcome } from './combat_predictor.js';
 import { estimateConcentratedOutcome, isOutcomeSufficientForAttack } from './bot_brigade_targeting.js';
@@ -51,7 +52,23 @@ import { ENABLE_TACTICAL_GROUPS, getAnchorBrigade } from './tactical_group_confi
 // ENGINE-HEALTH B3 (2026-09-19): the donation-readiness gate no longer runs here, so this
 // module no longer selects donors or resolves a TG anchor. Readiness is evaluated once, at
 // the site that actually forms a Tactical Group (`formTgsAtReadyTransition`).
-import { getSynchronizedOperationBrigadesAtObjective } from './corps_operation_helpers.js';
+import { clampExecutionAttackPowerMult, getSynchronizedOperationBrigadesAtObjective } from './corps_operation_helpers.js';
+import { isForecastExecutionMultOperation } from './pre_planned_operations.js';
+
+/**
+ * FORECAST-IGNORES-EXECUTION-MULT (§258, opt-in): the multiplier the readiness forecast
+ * applies to its predicted power ratio. 1 (today's forecast) unless the operation's
+ * authored plan sets `forecast_uses_execution_mult`; then the clamped execution multiplier
+ * the resolution itself uses.
+ */
+export function getForecastAttackMult(
+    corpsId: string,
+    op: Pick<CorpsOperation, 'name' | 'is_pre_planned' | 'execution_attack_power_mult'>,
+): number {
+    return isForecastExecutionMultOperation(corpsId, op)
+        ? clampExecutionAttackPowerMult(op.execution_attack_power_mult)
+        : 1;
+}
 
 // BATCH C: launch-readiness probes call `predictAllAdjacentTargets(...)` only
 // to query whether the brigade has a direct-objective adjacency entry; they do
@@ -849,6 +866,8 @@ export function axisHasExecutableOpeningAttack(
     // exactly as it does today.
     factsOut?: AxisRejectionFactsOut,
     predictionContext?: OpeningAttackPredictionContext,
+    // §258 opt-in: 1 (omitted) is today's forecast, byte for byte.
+    forecastAttackMult = 1,
 ): boolean {
     if (typeof objective !== 'string' || objective.length === 0) return false;
     // One array serves both consumers when both are active, so the stdout probe
@@ -947,24 +966,35 @@ export function axisHasExecutableOpeningAttack(
             debugFacts?.push({ id: brigadeId, considered: true, found_in_predictor: false });
             continue;
         }
+        // §258 opt-in: a flagged plan's forecast reads the attack its resolution will fight,
+        // scaled by the clamped execution multiplier. The predictor's morale downgrade only
+        // moves costly_victory to stalemate; re-classifying the scaled ratio skips it, which
+        // cannot cross the repulsed bar a flagged plan uses. Unflagged: the same object.
+        const forecastPrediction = forecastAttackMult === 1
+            ? directObjectiveAttack.prediction
+            : {
+                ...directObjectiveAttack.prediction,
+                power_ratio: directObjectiveAttack.prediction.power_ratio * forecastAttackMult,
+                predicted_outcome: classifyOutcome(directObjectiveAttack.prediction.power_ratio * forecastAttackMult),
+            };
 
         // The contextual predictor has already summed every physically staged
         // participant. The legacy band estimate remains only for callers that
         // do not provide the real combat context; applying both would count the
         // same concentration twice.
         const concentratedOutcome = !predictionContext && stagedAdjacent > 1
-            ? estimateConcentratedOutcome(directObjectiveAttack.prediction.power_ratio, stagedAdjacent - 1)
+            ? estimateConcentratedOutcome(forecastPrediction.power_ratio, stagedAdjacent - 1)
             : null;
         debugFacts?.push({
             id: brigadeId,
             considered: true,
             found_in_predictor: true,
-            predicted_outcome: directObjectiveAttack.prediction.predicted_outcome,
-            power_ratio: directObjectiveAttack.prediction.power_ratio,
+            predicted_outcome: forecastPrediction.predicted_outcome,
+            power_ratio: forecastPrediction.power_ratio,
             concentrated_outcome: concentratedOutcome,
         });
         if (
-            isOutcomeSufficientForAttack(directObjectiveAttack.prediction.predicted_outcome, threshold)
+            isOutcomeSufficientForAttack(forecastPrediction.predicted_outcome, threshold)
             || (concentratedOutcome != null && isOutcomeSufficientForAttack(concentratedOutcome, threshold))
         ) {
             if (debugCtx && debugFacts) {
@@ -1168,6 +1198,8 @@ function classifyAxisOpeningAttack(
     // PRIM-RAW-AXIS (rulings §31/§34): a planning caller passes the launch view's first
     // objective; absent (execution), the stored index is read.
     launchObjective?: string,
+    // §258 opt-in forecast multiplier; 1 (omitted) is today's forecast.
+    forecastAttackMult = 1,
 ): OpeningAttackReadinessResult {
     // REASON-CODE INSTRUMENTATION (topic `axis_reject`): clear any detail from a
     // PREVIOUS evaluation before this one decides anything.
@@ -1281,6 +1313,7 @@ function classifyAxisOpeningAttack(
         debugOpName === undefined ? undefined : { opName: debugOpName, axisId: axis.axis_id },
         rejectionFacts,
         predictionContext,
+        forecastAttackMult,
     );
     if (rejectionFacts) {
         const resultState = executable
@@ -1502,6 +1535,7 @@ export function evaluateOpeningAttackReadiness(
                 predictionContext,
                 convergingBrigades,
                 planning ? objective : undefined,
+                getForecastAttackMult(corpsId, op),
             );
             // TEMPORARY DIAGNOSTIC — see src/sim/combat/axis_readiness_debug.ts. Inert
             // unless AWWV_DEBUG_AXIS_READINESS is set; remove with that file.
@@ -1572,6 +1606,7 @@ export function evaluateOpeningAttackReadiness(
         undefined,
         singleAxisFacts,
         predictionContext,
+        getForecastAttackMult(corpsId, op),
     );
     const representedAxis = op.axes?.[0];
     if (representedAxis) {

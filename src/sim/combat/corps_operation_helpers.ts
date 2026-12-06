@@ -22,6 +22,8 @@
 
 import type { CorpsCommandState, CorpsFrontSector, CorpsOperation, FactionId, FormationId, FormationState, GameState, OperationAxis } from '../../state/game_state.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import { HOLD_FREES_COMMANDER } from './bot_constants.js';
+import { holdFreesCommander } from './hold_frees_commander.js';
 
 // ─── Minimal type for pre-planned op fields consumed by buildCorpsOperation ──
 interface PrePlannedOpDef {
@@ -78,9 +80,21 @@ function sharesExactPreparationParentSlot(
     return link.source_axes.every((source) => source.axis_id === undefined || parentAxisIds.has(source.axis_id));
 }
 
-export function getOperationSlotUsageForOperations(activeOperations: readonly CorpsOperation[]): number {
+/**
+ * Slots the live operations use. A preparation probe that shares its parent's slot uses none; with
+ * flag A (HOLD-FREES-COMMANDER) an outside-queue hold uses none either. Every slot check goes
+ * through here (getOperationSlotUsage, hasAvailableSlot, hasAvailableSlotIgnoringRecovery and the
+ * commander's emit checks).
+ */
+export function getOperationSlotUsageForOperations(
+    activeOperations: readonly CorpsOperation[],
+    holdFreesCommanderEnabled: boolean = HOLD_FREES_COMMANDER,
+): number {
     return activeOperations.reduce(
-        (count, op) => count + (sharesExactPreparationParentSlot(op, activeOperations) ? 0 : 1),
+        (count, op) => count + (
+            sharesExactPreparationParentSlot(op, activeOperations)
+            || holdFreesCommander(op, holdFreesCommanderEnabled) ? 0 : 1
+        ),
         0,
     );
 }

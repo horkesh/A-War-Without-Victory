@@ -60,6 +60,20 @@ export const MIN_BRIGADES_FOR_OPERATION = 3;
 /** Corps exhaustion above which no new operations can be launched. */
 export const MAX_EXHAUSTION_FOR_OPERATION = 30;
 
+/**
+ * HOLD-FREES-COMMANDER (calib2 apr1995, rulings §266-§267, opt-in flag A): an `outside_authored_queue`
+ * hold does not count as the corps' live major operation nor use an operation slot. See
+ * hold_frees_commander.ts. Off: behaviour unchanged.
+ */
+export const HOLD_FREES_COMMANDER = true;
+
+/**
+ * PROBE-FREE-WHILE-BLOCKED (calib2 apr1995, rulings §268-§269, opt-in flag C): a probe completing
+ * while its corps is above MAX_EXHAUSTION_FOR_OPERATION books no corps exhaustion. See
+ * probe_free_while_blocked.ts. Off: behaviour unchanged.
+ */
+export const PROBE_FREE_WHILE_BLOCKED = true;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

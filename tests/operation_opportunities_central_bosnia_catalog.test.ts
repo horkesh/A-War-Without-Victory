@@ -136,10 +136,26 @@ const KUPRES_BRIGADES = [
     'hv_7th_guards_varazdin',
 ];
 
+// Fixture roster: the two-proxy allocation the mechanism tests below were written for. Since
+// calib2 apr1995 P9 the catalog keeps the 164th on Župča, so the catalog roster is the 162nd alone
+// (below the two-brigade minimum; the Toljenak Attack (Model) takes the hill instead).
 const BEHAR_I_BRIGADES = [
     'arbih_162nd_mountain',
     'arbih_164th_mountain',
 ];
+const BEHAR_I_CATALOG_BRIGADES = ['arbih_162nd_mountain'];
+
+/** Run `fn` with the Behar-I catalog axis set to the two-proxy fixture roster, then restore it. */
+function withBeharIFixtureRoster(fn: () => void): void {
+    const axis = BEHAR_I_94_OPPORTUNITY.axes[0] as unknown as { brigades: readonly string[] };
+    const saved = axis.brigades;
+    axis.brigades = [...BEHAR_I_BRIGADES];
+    try {
+        fn();
+    } finally {
+        axis.brigades = saved;
+    }
+}
 const BEHAR_I_STAGING = 'op:vares:budozelje_2';
 const BEHAR_I_TARGET = 'op:vares:toljenak';
 const BEHAR_I_GRAPH = new Map<string, string[]>([
@@ -821,7 +837,7 @@ function buildKonjicState(opts: {
 }
 
 describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
-    it('authors BEHAR-I as a two-proxy Toljenak-only allocation in the bounded preparation window', () => {
+    it('authors BEHAR-I as a Toljenak-only allocation that the catalog roster no longer admits (calib2 apr1995 P9)', () => {
         expect(BEHAR_I_94_OPPORTUNITY).toMatchObject({
             opportunity_id: 'behar_i_94',
             name: 'Operation Behar-I',
@@ -834,10 +850,12 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         expect(BEHAR_I_94_OPPORTUNITY).not.toHaveProperty('coordinated_advance');
         expect(BEHAR_I_94_OPPORTUNITY.axes).toEqual([expect.objectContaining({
             axis_id: 'nisici_plateau',
-            brigades: BEHAR_I_BRIGADES,
+            brigades: BEHAR_I_CATALOG_BRIGADES,
             staging_osid: BEHAR_I_STAGING,
             objectives: [BEHAR_I_TARGET],
         })]);
+        expect(preflightOpportunityAdmission(buildBeharIState({ turn: 133 }), BEHAR_I_94_OPPORTUNITY))
+            .toMatchObject({ admitted: false, selected_participants: 1, required_participants: 2 });
         expect(BEHAR_I_94_OPPORTUNITY.citations.join('\n')).toContain(
             'docs/40_reports/implemented/20261023_BEHAR_I_TOLJENAK_CANDIDATE.md',
         );
@@ -847,21 +865,23 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         expect(CENTRAL_BOSNIA_VLASIC_OPPORTUNITIES).toContain(BEHAR_I_94_OPPORTUNITY);
         expect(OPERATION_OPPORTUNITY_CATALOG).toContain(BEHAR_I_94_OPPORTUNITY);
 
-        const eligible = buildBeharIState({ turn: 133 });
-        expect(isOpportunityEligible(
-            BEHAR_I_94_OPPORTUNITY,
-            evaluateAxes(eligible, 133, BEHAR_I_94_OPPORTUNITY),
-        )).toBe(true);
-        for (const turn of [132, 134]) {
-            const state = buildBeharIState({ turn });
+        withBeharIFixtureRoster(() => {
+            const eligible = buildBeharIState({ turn: 133 });
             expect(isOpportunityEligible(
                 BEHAR_I_94_OPPORTUNITY,
-                evaluateAxes(state, turn, BEHAR_I_94_OPPORTUNITY),
-            )).toBe(false);
-        }
+                evaluateAxes(eligible, 133, BEHAR_I_94_OPPORTUNITY),
+            )).toBe(true);
+            for (const turn of [132, 134]) {
+                const state = buildBeharIState({ turn });
+                expect(isOpportunityEligible(
+                    BEHAR_I_94_OPPORTUNITY,
+                    evaluateAxes(state, turn, BEHAR_I_94_OPPORTUNITY),
+                )).toBe(false);
+            }
+        });
     });
 
-    it('admits both live proxies deterministically and rejects an unavailable or committed proxy', () => {
+    it('admits both live proxies deterministically and rejects an unavailable or committed proxy (fixture roster)', () => withBeharIFixtureRoster(() => {
         const state = buildBeharIState({ turn: 133 });
         expect(preflightOpportunityAdmission(state, BEHAR_I_94_OPPORTUNITY))
             .toEqual({ admitted: true, selected_participants: 2, required_participants: 2, reason: null });
@@ -897,7 +917,7 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         } as never);
         expect(preflightOpportunityAdmission(committed, BEHAR_I_94_OPPORTUNITY))
             .toMatchObject({ admitted: false, selected_participants: 1, required_participants: 2 });
-    });
+    }));
 
     it('uses ordinary friendly routes to assemble both proxies within the three-turn assembly budget', () => {
         const state = buildBeharIState({ turn: 133 });
@@ -934,7 +954,7 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         )).toBe(false);
     });
 
-    it('uses the real planning clock, normal march, order emitter, and ordinary combat resolver', () => {
+    it('uses the real planning clock, normal march, order emitter, and ordinary combat resolver (fixture roster)', () => withBeharIFixtureRoster(() => {
         const state = buildBeharIState({ turn: 133 });
         state.factions!.push({ id: 'RS' } as never);
         // Constructed thin defender: proves ordinary defended-combat capability only.
@@ -1032,7 +1052,7 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         expect(report.battles[0]!.attacker_brigades).toEqual(BEHAR_I_BRIGADES);
         expect(report.battles[0]!.contributing_operation_ids)
             .toEqual(['arbih_1st_corps:Operation Behar-I:t133']);
-    });
+    }));
 
     it('exposes Central Bosnia opportunities through their family export and the canonical catalog', () => {
         expect(CENTRAL_BOSNIA_VLASIC_OPPORTUNITIES).toEqual([
@@ -1826,6 +1846,19 @@ describe('Konjic September 94 opportunity', () => {
         return def!;
     }
 
+    // Since calib2 apr1995 P4 the catalog leaves the 443rd off this axis. The three-unit and
+    // minimum-two tests below keep the three-unit fixture roster they were written for.
+    function withKonjicFixtureRoster(fn: () => void): void {
+        const axis = konjicDef().axes[0] as unknown as { brigades: readonly string[] };
+        const saved = axis.brigades;
+        axis.brigades = ['arbih_443rd_mountain', 'arbih_450th_light', 'arbih_4th_muslim_light'];
+        try {
+            fn();
+        } finally {
+            axis.brigades = saved;
+        }
+    }
+
     it('registers the stable opportunity in the canonical catalog', () => {
         const def = konjicDef();
         expect(def).toMatchObject({
@@ -1845,7 +1878,7 @@ describe('Konjic September 94 opportunity', () => {
         expect(def.coordinated_advance).toBe(true);
         expect(def.axes).toEqual([expect.objectContaining({
             axis_id: 'bijela_glavaticevo',
-            brigades: ['arbih_443rd_mountain', 'arbih_450th_light', 'arbih_4th_muslim_light'],
+            brigades: ['arbih_450th_light', 'arbih_4th_muslim_light'],
             objectives: ['op:konjic:bijela_2', 'op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
             staging_osid: 'op:konjic:konjic_2',
         })]);
@@ -1933,7 +1966,7 @@ describe('Konjic September 94 opportunity', () => {
             .find((entry) => entry.opportunity_id === 'konjic_september_94')).toBeUndefined();
     });
 
-    it('approves the exact three-unit operation without a preparation or attack override', () => {
+    it('approves the exact three-unit operation without a preparation or attack override (fixture roster)', () => withKonjicFixtureRoster(() => {
         const state = buildKonjicState({ turn: 127 });
         const def = konjicDef();
         runOpportunityEvaluationStep(state, 127);
@@ -1969,7 +2002,7 @@ describe('Konjic September 94 opportunity', () => {
         expect(op.min_attack_outcome).toBeUndefined();
         expect(op.preparation_probe_delivery).toBeUndefined();
         expect(op.coordinated_advance).toBe(true);
-    });
+    }));
 
     it('omits coordinated advance when the authored option is absent', () => {
         const { coordinated_advance: _ignored, ...unflagged } = konjicDef();
@@ -1988,7 +2021,7 @@ describe('Konjic September 94 opportunity', () => {
         expect(op.coordinated_advance).toBeUndefined();
     });
 
-    it('keeps the normal minimum two when the third brigade is unavailable', () => {
+    it('keeps the normal minimum two when the third brigade is unavailable (fixture roster)', () => withKonjicFixtureRoster(() => {
         const state = buildKonjicState({ turn: 127 });
         delete state.military.formations!['arbih_4th_muslim_light'];
         const def = konjicDef();
@@ -2009,9 +2042,9 @@ describe('Konjic September 94 opportunity', () => {
         expect(approved?.status).toBe('approved');
         const op = state.military.corps_command!.arbih_4th_corps.active_operations[0]!;
         expect(op.participating_brigades).toEqual(['arbih_443rd_mountain', 'arbih_450th_light']);
-    });
+    }));
 
-    it('keeps the normal minimum two and existing owner when the third brigade is legitimately committed', () => {
+    it('keeps the normal minimum two and existing owner when the third brigade is legitimately committed (fixture roster)', () => withKonjicFixtureRoster(() => {
         const state = buildKonjicState({ turn: 127 });
         const cmd = state.military.corps_command!.arbih_4th_corps;
         const existing = {
@@ -2048,7 +2081,7 @@ describe('Konjic September 94 opportunity', () => {
         expect(cmd.active_operations).toHaveLength(2);
         expect(cmd.active_operations[0]).toBe(existing);
         expect(existing.participating_brigades).toEqual(['arbih_4th_muslim_light']);
-    });
+    }));
 
     it('manual decline creates no operation or claim', () => {
         const state = buildKonjicState({ turn: 127 });
