@@ -1861,7 +1861,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 134,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
-        execution_attack_power_mult: 3.0, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001
+        execution_attack_power_mult: 4.5, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001; apr1995-d Q12: 3.0 read 1.06 (no flip) and 0.51
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -1964,6 +1964,44 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
                 objectives: ['op:brcko:brka_2'],
                 staging_osid: 'op:brcko:palanka',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. Bijela and Ljuta are painted RBiH at April 1995. The 4th Corps' Konjic
+        // September Offensive (opportunity, t127) ends zero_eligible_axis at t132 against a
+        // full-strength Kalinovik brigade on Bijela. The 4th Muslim at Džepi and the 443rd at
+        // Glavatičevo, each adjacent to its objective, attack with an authored execution quality.
+        // Outside the queue and dated by enqueue_from with no available_from, so nothing is
+        // reserved before t125. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Bijela Attack (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 125,
+        prestage_from: 125,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'dzepi_bijela',
+                name: 'Džepi–Bijela',
+                brigades: ['arbih_4th_muslim_light'],
+                objectives: ['op:konjic:bijela_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+            {
+                axis_id: 'glavaticevo_ljuta',
+                name: 'Glavatičevo–Ljuta',
+                brigades: ['arbih_443rd_mountain'],
+                objectives: ['op:konjic:ljuta'],
+                staging_osid: 'op:konjic:glavaticevo_2',
             },
         ],
     },
