@@ -2254,7 +2254,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 70,
         staging_osid: 'op:konjic:konjic_2',
         min_attack_outcome: 'repulsed',
-        execution_attack_power_mult: 1.2,
+        // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. With Ilidža held, Rama's t73 counterattack routs the 444th's
+        // Paros detachment and the Jablanica axis meets HVO Rama at 0.67/0.45/0.86 (t76-79).
+        execution_attack_power_mult: 1.6,
         // The operation was directed by the ARBiH General Staff. Marking that
         // command relationship opens the canonical faction-wide donor pool; it
         // does not grant control or bypass the opening-attack readiness check.
@@ -2353,6 +2356,35 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     //   (a) extending the existing triggered Operation Sana to include sanski_most axis, OR
     //   (b) a separate synthetic corps op, OR
     //   (c) an event-based control_change (triggered by RSK collapse 1995).
+    {
+        // calib2 apr1994 (rulings §230.4a, §205.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With Ilidža held, the SRK's Operacija Usjek (t100)
+        // takes Breza Podgora, which stands empty, at t101. The 146th, idle at Visoko from t94,
+        // stands on Podgora through that window; it attacks only on a decisive forecast and
+        // stands down at t105. Outside the 1st Corps authored queue. Ordinary operation: no
+        // control write.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Breza Podgora Line Hold (Model)',
+        staging_osid: 'op:breza:podgora',
+        outside_authored_queue: true,
+        prestage_from: 94,
+        available_from: 96,
+        planning_duration: 9, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'breza_podgora_hold',
+                name: 'Breza Podgora',
+                brigades: ['arbih_146th_light'],
+                objectives: ['op:ilijas:srednje'],
+                staging_osid: 'op:breza:podgora',
+            },
+        ],
+    },
 ];
 
 // v0.4.7: Mostar Hills axis removed from Op Jackal — vranjevici/kruzanj painted RS
