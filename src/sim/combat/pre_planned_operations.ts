@@ -2140,6 +2140,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // reserved before t134. apr1995-d Q15: dated t125 it took both by t128, but the 4th Corps
         // then wore down the Nevesinje brigade and took Sitnik (painted RS) at t139. Ordinary
         // combat; no control write. Injected at runtime.
+        // calib2 oct1995 (rulings §282.2, §283): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Moot by its date in both modes (Bijela falls t123 hist
+        // / t118 emer, Ljuta t129, before enqueue), so it never injects; the stand-down gives the
+        // plan a known end like the other outside-queue plans (§230 cleanup).
         corps: 'arbih_4th_corps',
         faction: 'RBiH',
         name: 'Bijela Attack (Model)',
@@ -2147,6 +2151,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 134,
         prestage_from: 134,
+        stand_down_from: 142,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
         execution_attack_power_mult: 3.0,
