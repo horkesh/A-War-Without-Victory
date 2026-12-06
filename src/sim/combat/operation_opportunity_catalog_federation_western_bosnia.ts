@@ -93,6 +93,22 @@ const MISTRAL_SIPOVO_OBJECTIVES: readonly string[] = [
     'op:sipovo:pribeljci_2',
 ];
 
+// Calibration 2026-12-06 (Oct 1995, bundle W1, §230): calibration assumption (owner directive
+// 2026-11-05), not a sourced roster. The live Mistral 2 Šipovo axis no longer walks the Jajce cells
+// the dedicated Jajce axis takes (jajce_3, lupnica, barevo_2, jezero_2, prisoje). It stepped through
+// them one turn each (t178-t183) and reached Vinac only as its t184 ceasefire-cap objective, with no
+// brigade adjacent. Walk: volari_2 adj bravnice ✓, adj vinac_2 ✓, adj pribeljci_2 ✓. The shared list
+// above still feeds MISTRAL_TARGETS and the player's Šipovo-only redirect variant (no Jajce axis).
+const MISTRAL_SIPOVO_LIVE_AXIS_OBJECTIVES: readonly string[] = [
+    'op:sipovo:brdjani',
+    'op:sipovo:gornji_mujdzici_2',
+    'op:sipovo:sipovo_2',
+    'op:sipovo:volari_2',
+    'op:jajce:bravnice',
+    'op:jajce:vinac_2',
+    'op:sipovo:pribeljci_2',
+];
+
 const SOUTHERN_MOVE_STAGING_ANCHORS: readonly string[] = [
     // Calibration 2026-11-06 (Oct95): Šipovo town only; Pribeljci is the last Mistral objective
     // (MISTRAL_SIPOVO_OBJECTIVES), not a staging anchor.
@@ -174,7 +190,7 @@ const MISTRAL_AXES: readonly OpportunityAxisDef[] = [
             // broke through Vitorog and then supported the advance into Sipovo.
             'hv_1st_hgz_1995' as FormationId,
         ],
-        objectives: MISTRAL_SIPOVO_OBJECTIVES,
+        objectives: MISTRAL_SIPOVO_LIVE_AXIS_OBJECTIVES,
         staging_osid: STAGING_LIVNO,
     },
     {
@@ -499,6 +515,10 @@ const SOUTHERN_MOVE_AXES: readonly OpportunityAxisDef[] = [
         corps: SECONDARY_CORPS,
         brigades: [],
         objectives: SOUTHERN_MOVE_MRKONJIC_OBJECTIVES.slice(4),
+        // Calibration 2026-12-06 (bundle W2, §230): keep the authored order. Without it the planning
+        // prune dropped bjelajce_2 (current t180, baljvine_2 from t181), and Baljvine is not adjacent
+        // to the hand-off brigade at Majdan; bjelajce_2 is (majdan_2 adj bjelajce_2 ✓ adj baljvine_2 ✓).
+        preserve_objective_sequence: true,
         phase_gate: {
             main_axis_id: 'southern_move_mrkonjic',
             requires_operation_captures: ['op:mrkonjic_grad:majdan_2'],
