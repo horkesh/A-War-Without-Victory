@@ -12,6 +12,7 @@ import { isBeatenHoldBrigade } from '../src/sim/combat/hold_defeat_rule.js';
 import { relieveBeatenHoldBrigades } from '../src/sim/combat/hold_defeat_relief.js';
 import {
     _ALL_PRE_PLANNED,
+    admitAuthoredPrePlannedReinforcements,
     findOutsideQueueHoldDef,
     isBeatenOnOutsideQueueHold,
 } from '../src/sim/combat/pre_planned_operations.js';
@@ -146,6 +147,33 @@ describe('HOLD-DEFEAT-RELIEF (calib2 oct1995, rulings §279)', () => {
         assert.deepEqual(op.axes![0]!.support_brigades, []);
         assert.equal(op.initial_strength, 1200);
         assert.deepEqual(relieveBeatenHoldBrigades(state, adjacency), []);
+    });
+
+    it('a relieved brigade is not taken back onto its staging cell once its window has emptied (§279 addition)', () => {
+        // Defeats t110-112; read at t156, long after the 8-turn window. The brigade has left the
+        // hold and stands on the staging cell again; the late-admission step would re-admit it.
+        const state = makeState([110, 111, 112]);
+        state.meta.turn = 156;
+        const op = state.military.corps_command!.vrs_1st_krajina!.active_operations[0]!;
+        state.military.formations!.rs_a!.location_osid = S;
+        op.participating_brigades = ['rs_a'];
+        op.axes![0]!.assigned_brigades = ['rs_a'];
+        op.axes![0]!.main_brigade = 'rs_a';
+        op.initial_strength = 1200;
+        const ozren = findOutsideQueueHoldDef('vrs_1st_krajina', HOLD)!;
+        assert.equal(isBeatenOnOutsideQueueHold(state, ozren, state.military.formations![BEATEN]!), true);
+
+        const admitted = admitAuthoredPrePlannedReinforcements(state);
+        if (HOLD_DEFEAT_RELIEF) {
+            assert.equal(admitted, 0);
+            assert.deepEqual(op.participating_brigades, ['rs_a']);
+        } else {
+            // Flag off: today's behaviour, the authored roster brigade on staging is admitted.
+            assert.equal(admitted, 1);
+            assert.deepEqual(op.participating_brigades, [BEATEN, 'rs_a']);
+        }
+        // The relief pass never re-adds it either way.
+        if (HOLD_DEFEAT_RELIEF) assert.deepEqual(relieveBeatenHoldBrigades(state, adjacency), []);
     });
 
     it('an unbeaten hold brigade is left alone; no relief without adjacency', () => {
