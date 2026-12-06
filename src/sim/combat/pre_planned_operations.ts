@@ -1825,7 +1825,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 136,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
-        execution_attack_power_mult: 2.0,
+        execution_attack_power_mult: 3.0, // P8: 2.0 read 0.81 / 0.62 / 0.21 (the 213th never joined)
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -1836,6 +1836,35 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
                 objectives: ['op:brcko:brka_2'],
                 staging_osid: 'op:brcko:palanka',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Breza Podgora (painted RBiH at April 1994 and April 1995) falls
+        // to the SRK at t109 (1.09 against the 164th); the 1st Corps' own retake fails at
+        // 0.71 / 0.55 / 0.26 (t117-119). The 146th and the 164th beside it retake it before the
+        // Toljenak attack, with an authored execution quality. Ordinary combat; no control
+        // write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Podgora Counterattack (Model)',
+        staging_osid: 'op:breza:koritnik',
+        enqueue_from: 122,
+        available_from: 124,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'koritnik_podgora',
+                name: 'Koritnik–Podgora',
+                brigades: ['arbih_146th_light', 'arbih_164th_mountain'],
+                objectives: ['op:breza:podgora'],
+                staging_osid: 'op:breza:koritnik',
             },
         ],
     },

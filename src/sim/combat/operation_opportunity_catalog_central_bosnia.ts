@@ -92,9 +92,11 @@ const BEHAR_I_AXES: readonly OpportunityAxisDef[] = [{
     // These are current-model allocations for the Vareš/Breza predecessor force
     // pool. Their displayed later formation names are not claims that a historical
     // 162nd, 164th, or 126th Brigade captured Toljenak in November 1994.
+    // Calibration assumption (owner directive 2026-11-05), not a sourced roster: the 164th
+    // stays on Župča (painted RBiH at April 1995); taking it onto this axis at t133 left
+    // Župča to the SRK at t136 (calib2 apr1995 P8). The Toljenak Attack (Model) takes the hill.
     brigades: [
         'arbih_162nd_mountain' as FormationId,
-        'arbih_164th_mountain' as FormationId,
     ],
     objectives: [BEHAR_I_OBJECTIVE_TOLJENAK],
     staging_osid: BEHAR_I_STAGING_BUDOZELJE,
