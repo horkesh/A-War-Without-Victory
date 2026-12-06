@@ -159,7 +159,7 @@ function parseAssignmentLog(assignmentLog, finalSave, bindingInput) {
       final_seals: {
         marker_count: 0, unresolved_sum: null, turns: [], turn_coverage_complete: false,
         turn_marker_count: 0, final_save_marker_count: 0,
-        exactly_one_turn_marker_per_turn: false, exactly_one_final_save_marker: false,
+        exactly_one_turn_marker_per_turn: false, exactly_one_final_save_marker: false, final_save_marker_valid: false,
         marker_protocol_valid: false, unknown_or_malformed_count: 0, warnings_reconciled: false,
       },
       warnings: [],
@@ -225,6 +225,10 @@ function parseAssignmentLog(assignmentLog, finalSave, bindingInput) {
     expectedTurns.every((turn) => markerCountsByTurn.get(turn) === 1);
   const exactlyOneFinalSaveMarker = expectedTurns.length > 0 && finalSaveSeals.length === 1 &&
     finalSaveSeals[0].turn === expectedTurns[expectedTurns.length - 1];
+  // Codex #940: SEAL-RETIRE (2026-11-30, ruling §144.3) removed the runner's final-save seal, so a fresh
+  // run prints no `kind=final_save` marker. Zero is the current protocol; exactly one at the last turn is
+  // a pre-SEAL-RETIRE run; any other count or turn is still invalid.
+  const finalSaveMarkerValid = expectedTurns.length > 0 && (finalSaveSeals.length === 0 || exactlyOneFinalSaveMarker);
   const unresolvedSum = knownSeals.reduce((sum, seal) => sum + seal.unresolved, 0);
   const warningsReconciled = knownSeals.length > 0 && unresolvedSum === warnings.length;
   return {
@@ -251,6 +255,7 @@ function parseAssignmentLog(assignmentLog, finalSave, bindingInput) {
       turn_coverage_complete: turnCoverageComplete,
       exactly_one_turn_marker_per_turn: exactlyOneTurnMarkerPerTurn,
       exactly_one_final_save_marker: exactlyOneFinalSaveMarker,
+      final_save_marker_valid: finalSaveMarkerValid,
       marker_protocol_valid: markerProtocolValid,
       unknown_or_malformed_count: unknownOrMalformedCount,
       warnings_reconciled: warningsReconciled,
@@ -428,10 +433,10 @@ function buildChecks(input, sections) {
     'combined stdout/stderr missing or outDir/final_state_hash binding NOT_ESTABLISHED/mismatched');
   const seal = sections.assignment_log.final_seals;
   const warningStreamValid = bindingValid && seal.marker_count > 0 && seal.turn_coverage_complete &&
-    seal.exactly_one_turn_marker_per_turn && seal.exactly_one_final_save_marker &&
+    seal.exactly_one_turn_marker_per_turn && seal.final_save_marker_valid &&
     seal.marker_protocol_valid && seal.warnings_reconciled;
   add('assignment_warning_stream', warningStreamValid, warningStreamValid ?
-    `${seal.turn_marker_count} turn seals plus 1 final-save seal; unresolved sum reconciles to warning emissions` :
+    `${seal.turn_marker_count} turn seals${seal.final_save_marker_count === 1 ? ' plus 1 final-save seal (pre-SEAL-RETIRE run)' : ''}; unresolved sum reconciles to warning emissions` :
     'turn/final-save seal missing, duplicate, malformed, unknown, misplaced, or unresolved sum does not reconcile');
   const assignmentHealthValid = warningStreamValid && sections.assignment_log.warning_count === 0;
   add('assignment_unresolved_health', assignmentHealthValid, !warningStreamValid ?

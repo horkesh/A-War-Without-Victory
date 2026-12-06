@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { withoutComments } from './helpers/sourceComments';
 
 // The calibration pass's step record (Fable consult 25 appendix B; ruling §176). The 188-week runs are not CI
 // tests: lane B s60 measured that on the frozen tree the four runs land on the pins below. These tests pin the
@@ -115,6 +116,11 @@ describe('step record reads on synthetic runs', () => {
         return d;
     };
     const capture = { turn: 15, settlement_id: CELL, from: 'RS', to: 'RBiH' };
+    // Codex #949 / #968: sidecars are never reused, so the checker is a stub fed from these fixtures.
+    const fixtures = new Map<string, string>();
+    const stub = (kind: string, _root: string, _run: string, at: { name: string; base: boolean }) => fixtures.get(`${at.base}|${at.name}|${kind}`) ?? 'no fixture\nexit 1\n';
+    const put = (sideDir: string, n: string, kind: string, _root: string, _runDir: string, text: string) =>
+        fixtures.set(`${/_base$/.test(sideDir)}|${n}|${kind}`, text);
 
     it('reads first divergence, the per-cell list and the target reads', () => {
         const base = mk('base', { events: [capture], bdeCell: 'op:lopare:priboj_2', opRoster: ['rs_1st_majevica', 'rs_3rd_majevica_infantry'] });
@@ -173,10 +179,10 @@ describe('step record reads on synthetic runs', () => {
         const verifyStep = ['  jan1993   688 / 712', '    t161 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', '    t170 op:teslic:novi_2 by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', 'RESULT: guard intact.', ''].join('\n');
         const verifyBase = ['  jan1993   688 / 712', '    t175 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', 'RESULT: guard intact.', ''].join('\n');
         for (const n of sr.RUNS) {
-            writeFileSync(join(side, `${n}.verify.txt`), `${verifyStep}\nexit 0\n`);
-            writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
-            writeFileSync(join(side, `${n}.health.txt`), n === 'k_bfsd_hist' || n === 'emer' ? healthFail : healthPass);
-            writeFileSync(join(side, '_base', `${n}.verify.txt`), `${verifyBase}\nexit 0\n`);
+            put(side, n, 'verify', root, step, `${verifyStep}\nexit 0\n`);
+            put(side, n, 'consistency', root, step, 'ok\nexit 0\n');
+            put(side, n, 'health', root, step, n === 'k_bfsd_hist' || n === 'emer' ? healthFail : healthPass);
+            put(join(side, '_base'), n, 'verify', root, base, `${verifyBase}\nexit 0\n`);
         }
         const fall = { kind: 'falls_in', cell: CELL, to: 'RBiH', window: [10, 20], source: 'test' };
         const protectedReads = [
@@ -187,7 +193,7 @@ describe('step record reads on synthetic runs', () => {
         const reg = { row: 't', title: 'synthetic', diff: '-', w_star: 1, front: 'lopare', target: [{ ...fall, label: 'recorded target', class: 'RECORDED' }] };
         const all = Object.fromEntries(sr.RUNS.map((n: string) => [n, step]));
         const bases = Object.fromEntries(sr.RUNS.map((n: string) => [n, base]));
-        const rec = sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads, root });
+        const rec = sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads, root, checker: stub });
 
         // 1. RECORDED: printed, marked, never a licence.
         expect(rec.licences.some((l: string) => /recorded/.test(l))).toBe(false);
@@ -213,7 +219,7 @@ describe('step record reads on synthetic runs', () => {
         expect(rec.text).toMatch(/\| emer \| 688 \| undefined \| undefined \| undefined \| FAIL idle 48 \(idle_execution_ops\) \| 48 \|/);
         expect(rec.text).toMatch(/\| hist \| 688 \| undefined \| undefined \| undefined \| PASS idle 43 \| 43 \|/);
         expect(rec.verdict).toBe('REVERT');
-        expect(() => sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads: [{ ...fall, label: 'bad', class: 'SOFT' }], root })).toThrow(/class must be HARD or RECORDED/);
+        expect(() => sr.buildRecord({ reg, step: all, sideDir: side, base: bases, protectedReads: [{ ...fall, label: 'bad', class: 'SOFT' }], root, checker: stub })).toThrow(/class must be HARD or RECORDED/);
     });
 
     it('§188.4: a SHAPE red already red elsewhere is RECORDED; the B floors get their own line; on the arms only the target gates', () => {
@@ -236,11 +242,12 @@ describe('step record reads on synthetic runs', () => {
         const green = ['  G1 eastern', '    all ** PASS **', '  G2 ownership', '    all ** PASS **', '  G4 western', '    all ** PASS **', 'EASTERN CAPTURE PROVENANCE', '    ** CLEAN **'];
         const stepVerify = (apr95: number, extra: string[]) => [...scores(apr95), ...green, ...extra, 'RESULT: guard intact.', ''].join('\n');
         const own: Record<string, string> = { hist: stepVerify(680, []), emer: stepVerify(683, [vit, nov]), k_rate_emer: stepVerify(682, []), k_bfsd_hist: stepVerify(672, []) };
+        const stepOf = (n: string) => (n === 'k_bfsd_hist' ? armStep : step);
         for (const n of sr.RUNS) {
-            writeFileSync(join(side, `${n}.verify.txt`), `${own[n]}\nexit 0\n`);
-            writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
-            writeFileSync(join(side, `${n}.health.txt`), pass);
-            writeFileSync(join(side, '_base', `${n}.verify.txt`), `${stepVerify(680, [])}\nexit 0\n`);
+            put(side, n, 'verify', root, stepOf(n), `${own[n]}\nexit 0\n`);
+            put(side, n, 'consistency', root, stepOf(n), 'ok\nexit 0\n');
+            put(side, n, 'health', root, stepOf(n), pass);
+            put(join(side, '_base'), n, 'verify', root, base, `${stepVerify(680, [])}\nexit 0\n`);
         }
         // The library: Vitkovci red at t175 on another run; novi_2 red only on a copy of this step's own emer output.
         const lib = join(dir, 'g_lib');
@@ -255,7 +262,7 @@ describe('step record reads on synthetic runs', () => {
         const reg = { row: 'g', title: 'synthetic §188', diff: '-', w_star: 1, front: 'lopare', target: [tgt] };
         const steps = { hist: step, emer: step, k_rate_emer: step, k_bfsd_hist: armStep };
         const bases = Object.fromEntries(sr.RUNS.map((n: string) => [n, base]));
-        const rec = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library });
+        const rec = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library, checker: stub });
 
         // (a) Vitkovci is RECORDED (red at t175 in the library); novi_2 is new: its only other red is the step's own copy.
         // A new SHAPE-tier red is RECORDED too (§191.2), on its own line.
@@ -279,21 +286,21 @@ describe('step record reads on synthetic runs', () => {
         // still licences.
         const sprecha = '    Spreča / north Ozren       -- SHAPE RED: no credited capture';
         const gate = '    Vozuća (13 Sep 1995)       not attacked by Farz/Uragan ** FAIL **';
-        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit, sprecha])}\nexit 0\n`);
-        const shapeOnly = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
+        put(side, 'emer', 'verify', root, step, `${stepVerify(683, [vit, sprecha])}\nexit 0\n`);
+        const shapeOnly = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]), checker: stub });
         expect(shapeOnly.recorded).toContain('new SHAPE-tier red on emer: Spreča / north Ozren -- SHAPE RED: no credited capture (Fable 26 §2.1; §191.2)');
         expect(shapeOnly.verdict).toBe('LAND');
-        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit, gate])}\nexit 0\n`);
-        const gated = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
+        put(side, 'emer', 'verify', root, step, `${stepVerify(683, [vit, gate])}\nexit 0\n`);
+        const gated = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]), checker: stub });
         expect(gated.licences).toEqual(['REVERT: a new GATE-tier red on emer: Vozuća (13 Sep 1995) not attacked by Farz/Uragan ** FAIL ** (§2.6, §5; a SHAPE-tier red is RECORDED, §191.2)']);
         expect(gated.verdict).toBe('REVERT');
 
         // Without novi_2 the step LANDS; a target that fails on an arm alone REVERTS it.
-        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit])}\nexit 0\n`);
-        const clean = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
+        put(side, 'emer', 'verify', root, step, `${stepVerify(683, [vit])}\nexit 0\n`);
+        const clean = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]), checker: stub });
         expect(clean.verdict).toBe('LAND');
         const armTarget = { ...tgt, label: 'arm-only target', min_weeks: 20 };
-        const failArm = sr.buildRecord({ reg: { ...reg, target: [armTarget] }, step: { ...steps, k_rate_emer: base }, sideDir: side, base: bases, protectedReads: [], root, library: [] });
+        const failArm = sr.buildRecord({ reg: { ...reg, target: [armTarget] }, step: { ...steps, k_rate_emer: base }, sideDir: side, base: bases, protectedReads: [], root, library: [], checker: stub });
         expect(failArm.licences.filter((l: string) => /target read fails/.test(l))).toEqual(['REVERT: the target read fails on k_rate_emer (§2.6; §188.1: the target gates all four)']);
         expect(failArm.verdict).toBe('REVERT');
     });
@@ -323,5 +330,64 @@ describe('step record reads on synthetic runs', () => {
         expect(v.g.G2).toBe('PASS');
         expect(v.g.G4).toBe('n/a');
         expect(v.guard_intact).toBe(true);
+    });
+});
+
+describe('Codex #949: sidecars always rescored, guard events per violation, run exit code', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'step-record-949-'));
+    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('never reuses a sidecar: every call rescores, so a changed lib module, checker or run is always seen', () => {
+        const root = join(dir, 'root');
+        mkdirSync(join(root, 'tools/lib'), { recursive: true });
+        // A stub checker that imports a lib module and prints it with the hash of the run it read.
+        writeFileSync(join(root, 'tools/lib/gate.cjs'), 'module.exports = 1;');
+        writeFileSync(join(root, 'tools/verify_checkpoints.cjs'),
+            "const fs=require('fs');const p=require('path');const g=require('./lib/gate.cjs');console.log('scored '+JSON.parse(fs.readFileSync(p.join(process.argv[2],'run_summary.json'),'utf8')).final_state_hash+' gate '+g);");
+        const run = join(dir, 'run');
+        mkdirSync(run);
+        writeFileSync(join(run, 'run_summary.json'), JSON.stringify({ final_state_hash: 'aaaa' }));
+        const side = join(dir, 'side');
+        mkdirSync(side);
+        const f = join(side, 'hist.verify.txt');
+
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored aaaa gate 1\n[\s\S]*exit 0\n$/);
+        expect(readFileSync(f, 'utf8')).toMatch(/^scored aaaa gate 1/);
+
+        // A sidecar left on disk is never read back: a hand-edited one is overwritten by a fresh score.
+        writeFileSync(f, 'cached body\nexit 0\n');
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored aaaa gate 1/);
+        expect(readFileSync(f, 'utf8')).toMatch(/^scored aaaa gate 1/);
+
+        // #968 review: a changed imported lib module is seen at once; the old result is not reused.
+        writeFileSync(join(root, 'tools/lib/gate.cjs'), 'module.exports = 2;');
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored aaaa gate 2/);
+
+        // A rerun into the same directory: rescored.
+        writeFileSync(join(run, 'run_summary.json'), JSON.stringify({ final_state_hash: 'bbbb' }));
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored bbbb gate 2/);
+
+        // The tool has no cache path left to read.
+        const src = withoutComments(readFileSync(join(process.cwd(), 'tools/calibration_arms/step_record.cjs'), 'utf8'));
+        expect(src).not.toMatch(/sidecar-key|existsSync\(f\)/);
+    });
+
+    it('counts guard events per violation: RED (n) is n, an uncounted red or a missing row is 1', () => {
+        expect(sr.guardEvents('PASS')).toBe(0);
+        expect(sr.guardEvents('RED (3)')).toBe(3);
+        expect(sr.guardEvents('RED')).toBe(1);
+        expect(sr.guardEvents('n/a')).toBe(1);
+    });
+
+    it('run exits nonzero when any simulation fails or prints no hash', () => {
+        expect(sr.runExitCode({ runs: { hist: { exit: 0, final_state_hash: 'abc' } } })).toBe(0);
+        expect(sr.runExitCode({ runs: { hist: { exit: 0, final_state_hash: 'abc' }, emer: { exit: 1, final_state_hash: null } } })).toBe(1);
+        expect(sr.runExitCode({ runs: { hist: { exit: 0, final_state_hash: null } } })).toBe(1);
+    });
+
+    it('the arm ledger counts G1 / G4 with guardEvents', () => {
+        const src = readFileSync(new URL('../tools/calibration_arms/step_record.cjs', import.meta.url), 'utf8');
+        expect(src).toMatch(/const evs = \(x\) => x\.l3\.length \+ guardEvents\(x\.g1\) \+ guardEvents\(x\.g4\) \+ x\.enclave\.length;/);
+        expect(src).toMatch(/return runExitCode\(meta\);/);
     });
 });

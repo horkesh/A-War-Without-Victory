@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -218,5 +218,78 @@ describe('engine health gate idle-execution ceiling (P3 mismatch rider)', () => 
         expect(names).not.toContain('paused_op_weeks');
         expect(names).not.toContain('planning_grace_op_weeks');
         expect(names).not.toContain('launch_demotions');
+    });
+});
+
+describe('engine health gate --update floor guard (Codex #921)', () => {
+    // A blessed band from a 712 run: floors 712 - CHECKPOINT_JITTER_TOLERANCE (3) = 709.
+    const BLESSED = {
+        zero_eligible_ops_max: 3, dead_ops_max: 3, ghost_destroyed_max: 3, stranded_brigades_max: 3,
+        consistency_failures_max: 99, matched_osids_min: 709,
+        checkpoint_matched_min: { jan1993: 709, oct1995: 709 }, kw_ratio_lo: 0, kw_ratio_hi: 99,
+    };
+
+    function update(jan: number, oct: number, extra: string[] = [], band: Record<string, unknown> = BLESSED) {
+        const runDir = mkdtempSync(join(tmpdir(), 'engine-health-update-'));
+        try {
+            writeFileSync(join(runDir, 'run_summary.json'), JSON.stringify({
+                weeks: 188,
+                combat_causality: {},
+                destroyed_brigades: [],
+                historical_fit: {
+                    osid_pair_match: { matched_osids: oct },
+                    checkpoints: [
+                        { reference_key: 'jan1993', osid_pair_match: { matched_osids: jan } },
+                        { reference_key: 'oct1995', osid_pair_match: { matched_osids: oct } },
+                    ],
+                },
+            }));
+            writeFileSync(join(runDir, 'final_save.json'), JSON.stringify({
+                meta: { turn: 188 },
+                military: { formations: {}, corps_command: {} },
+            }));
+            const thresholdsPath = join(runDir, 'thresholds.json');
+            writeFileSync(thresholdsPath, JSON.stringify({ '188w': band }));
+            const result = spawnSync(process.execPath, [
+                resolve('tools/engine_health_gate.cjs'), runDir, '--horizon', '188w',
+                '--thresholds', thresholdsPath, '--update', ...extra,
+            ], { cwd: process.cwd(), encoding: 'utf8' });
+            const written = JSON.parse(readFileSync(thresholdsPath, 'utf8'))['188w'];
+            return { status: result.status, out: result.stderr + result.stdout, written };
+        } finally {
+            rmSync(runDir, { recursive: true, force: true });
+        }
+    }
+
+    it('re-blessing a run equal to the one that set the floors keeps them', () => {
+        const r = update(712, 712);
+        expect(r.status, r.out).toBe(0);
+        expect(r.written.matched_osids_min).toBe(709);
+        expect(r.written.checkpoint_matched_min).toEqual({ jan1993: 709, oct1995: 709 });
+    });
+
+    it('a run within 3 of the floor no longer lowers it without --force (the old guard compared raw counts)', () => {
+        // jan1993 711 >= 709 passed the old raw guard and wrote 708.
+        const cp = update(711, 712);
+        expect(cp.status).toBe(2);
+        expect(cp.out).toMatch(/refusing to lower checkpoint floor\(s\) for 188w: jan1993 709 -> 708/);
+        expect(cp.written).toEqual(BLESSED);
+
+        const term = update(712, 709);
+        expect(term.status).toBe(2);
+        expect(term.out).toMatch(/refusing to lower matched_osids floor 709 -> 706/);
+        expect(term.written).toEqual(BLESSED);
+    });
+
+    it('--force still lowers deliberately', () => {
+        const r = update(711, 712, ['--force']);
+        expect(r.status, r.out).toBe(0);
+        expect(r.written.checkpoint_matched_min.jan1993).toBe(708);
+    });
+
+    it('a checkpoint floor the run does not measure counts as lowered', () => {
+        const r = update(712, 712, [], { ...BLESSED, checkpoint_matched_min: { ...BLESSED.checkpoint_matched_min, apr1994: 709 } });
+        expect(r.status).toBe(2);
+        expect(r.out).toMatch(/apr1994 709 -> removed/);
     });
 });

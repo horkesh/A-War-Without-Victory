@@ -148,6 +148,18 @@ function operationCorpsOf(operationIds) {
 }
 
 /**
+ * Codex #939: the `op_corps` a G1 row carries. No operation id: undefined (the row falls back to the
+ * attacker's corps). One corps: that corps. Operations of more than one corps: `mixed:<a>+<b>`, which
+ * matches no entry, so a mixed-corps capture never falls back to the attacker's corps and stays red.
+ */
+function opCorpsField(operationIds) {
+  if (!Array.isArray(operationIds)) return undefined;
+  const corps = [...new Set(operationIds.filter((id) => typeof id === 'string' && id.includes(':')).map((id) => id.split(':')[0]))].sort();
+  if (corps.length === 0) return undefined;
+  return corps.length === 1 ? corps[0] : `mixed:${corps.join('+')}`;
+}
+
+/**
  * Splits G1 rows ({ osid, turn, attacker, op_corps? }) against this mode's entries. A row matches on
  * cell and mode, and the operation's corps (row.op_corps when present, else the attacker's corps via
  * corpsOf) must be the entry's corps. Each entry takes one capture. A pre-t160 row is not a G1 row.
@@ -174,5 +186,5 @@ function splitG1Recorded(rows, { mode, corpsOf, entries = G1_RECORDED }) {
 module.exports = {
   G1_RECORDED, G1_RECORDED_MODES, G1_RECORDED_CORPS, G1_RECORDED_SCOPE_MUNICIPALITIES, G1_RECORDED_CAP_PER_PR_MODE,
   G1_RECORDED_LAUNCH_FLOOR, G1_RECORDED_STALL_REFUSED_AT,
-  assertG1Recordable, splitG1Recorded, operationCorpsOf,
+  assertG1Recordable, splitG1Recorded, operationCorpsOf, opCorpsField,
 };

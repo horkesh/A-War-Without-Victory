@@ -14,8 +14,8 @@
 //   node tools/calibration_arms/step_record.cjs record --reg <registration.json> --step <stepDir>
 //        --base <baseDir | hist=<dir>,emer=<dir>,k_rate_emer=<dir>,k_bfsd_hist=<dir>> --out <record.md>
 //        [--protected <protected_reads.json>] [--root <repo>] [--sidecars <dir>] [--library <dir>[,<dir>...]]
-//     --step takes the same two forms as --base. The checkers' outputs (verify, consistency, health) are cached
-//     as <run>.<kind>.txt in the step dir, or in --sidecars when --step is a list.
+//     --step takes the same two forms as --base. The checkers (verify, consistency, health) rerun on every record;
+//     their outputs are written as <run>.<kind>.txt in the step dir (or --sidecars when --step is a list), never reused.
 //     --library names the from-w0 library's roots: every *.verify.txt under them is read for SHAPE reds (below).
 //     Writes the record and exits 0 on LAND, 2 on REVERT, 3 on a usage or input error.
 //
@@ -289,14 +289,36 @@ function readClass(r) {
 }
 
 // ---------- the three repo checkers ----------
-function sidecar(stepDir, name, kind, root, runLeaf) {
-    const f = path.join(stepDir, `${name}.${kind}.txt`);
-    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8');
-    const tool = { verify: ['tools/verify_checkpoints.cjs', runLeaf], consistency: ['tools/validate_run_consistency.cjs', runLeaf], health: ['tools/engine_health_gate.cjs', runLeaf, '--horizon', '188w', '--strict'] }[kind];
-    const r = spawnSync(process.execPath, tool, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    const txt = `${r.stdout || ''}${r.stderr || ''}\nexit ${r.status}\n`;
-    fs.writeFileSync(f, txt, 'utf8');
+const CHECKER = Object.freeze({
+    verify: (runLeaf) => ['tools/verify_checkpoints.cjs', runLeaf],
+    consistency: (runLeaf) => ['tools/validate_run_consistency.cjs', runLeaf],
+    health: (runLeaf) => ['tools/engine_health_gate.cjs', runLeaf, '--horizon', '188w', '--strict'],
+});
+/** Runs one repo checker on a run leaf and returns its combined output with the exit line. */
+function runChecker(kind, root, runLeaf) {
+    const r = spawnSync(process.execPath, CHECKER[kind](runLeaf), { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    return `${r.stdout || ''}${r.stderr || ''}\nexit ${r.status}\n`;
+}
+/**
+ * Codex #949 (P1) and the #968 review: NO cache. A checker's verdict depends on its gate libraries,
+ * thresholds, painted references and every file of the run, so a cached sidecar can go stale in ways
+ * no key fully covers. Every record rescores (about 2 s a run: 4 runs x 3 checkers plus 4 baseline
+ * verifies, measured 2026-12-06). The sidecar file is still written, as the record's evidence, and is
+ * never read back. `checker(kind, root, runLeaf, { name, base })` is injectable for tests.
+ */
+function sidecar(stepDir, name, kind, root, runLeaf, checker = runChecker, isBase = false) {
+    const txt = checker(kind, root, runLeaf, { name, base: isBase });
+    fs.writeFileSync(path.join(stepDir, `${name}.${kind}.txt`), txt, 'utf8');
     return txt;
+}
+/**
+ * Codex #949 (:525): guard events per violation, not per red category. parseVerify gives a G row as
+ * 'PASS', 'RED (n)' (n red cells), 'RED' or 'n/a'; an uncounted red or a missing row counts once.
+ */
+function guardEvents(g) {
+    if (g === 'PASS') return 0;
+    const m = /^RED \((\d+)\)$/.exec(String(g));
+    return m ? Number(m[1]) : 1;
 }
 const exitOf = (txt) => Number((txt.match(/\nexit (\d+)\s*$/) || [])[1] ?? NaN);
 
@@ -391,7 +413,7 @@ function parseBase(spec) {
     return Object.fromEntries(spec.split(',').map((x) => x.split('=')));
 }
 
-function buildRecord({ reg, step, sideDir, base, protectedReads, root, library = [] }) {
+function buildRecord({ reg, step, sideDir, base, protectedReads, root, library = [], checker = runChecker }) {
     const oct = JSON.parse(fs.readFileSync(path.join(root, 'data/source/calibration/painted_control_oct1995.json'), 'utf8')).by_settlement_id;
     const runs = {};
     const bases = {};
@@ -399,14 +421,14 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root, library =
     for (const n of RUNS) {
         runs[n] = loadRun(step[n]);
         bases[n] = base[n] ? loadRun(base[n]) : null;
-        const v = sidecar(sideDir, n, 'verify', root, runs[n].dir);
-        const c = sidecar(sideDir, n, 'consistency', root, runs[n].dir);
-        const h = sidecar(sideDir, n, 'health', root, runs[n].dir);
+        const v = sidecar(sideDir, n, 'verify', root, runs[n].dir, checker);
+        const c = sidecar(sideDir, n, 'consistency', root, runs[n].dir, checker);
+        const h = sidecar(sideDir, n, 'health', root, runs[n].dir, checker);
         side[n] = { verify: parseVerify(v), verifyTxt: v, consistency: exitOf(c), health: parseHealth(h) };
         if (bases[n]) {
             const bd = path.join(sideDir, '_base');
             fs.mkdirSync(bd, { recursive: true });
-            side[n].baseVerifyTxt = sidecar(bd, n, 'verify', root, bases[n].dir);
+            side[n].baseVerifyTxt = sidecar(bd, n, 'verify', root, bases[n].dir, checker, true);
             side[n].baseVerify = parseVerify(side[n].baseVerifyTxt);
         }
     }
@@ -522,7 +544,7 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root, library =
         const ledger = (r, v) => ({ l3: r.ev.filter((e) => L3.includes(mun(e.settlement_id))).map((e) => `t${e.turn} ${e.settlement_id}>${e.to}`), g1: v.g.G1, g4: v.g.G4, enclave: v.enclave.filter((e) => !/ (HOLDS|FALLS ON SCHEDULE)$/.test(e)) });
         const s = ledger(runs[n], side[n].verify);
         const b = bases[n] ? ledger(bases[n], side[n].baseVerify) : null;
-        const evs = (x) => x.l3.length + (x.g1 === 'PASS' ? 0 : 1) + (x.g4 === 'PASS' ? 0 : 1) + x.enclave.length;
+        const evs = (x) => x.l3.length + guardEvents(x.g1) + guardEvents(x.g4) + x.enclave.length;
         const worse = b ? evs(s) > evs(b) : false;
         if (worse) armsWorse++;
         L.push(`- ${n} RECORDED ledger: L1-L3 ${JSON.stringify(s.l3)}; G1 ${s.g1}; G4 ${s.g4}; enclave ${s.enclave.length ? s.enclave.join('; ') : 'clean'}${b ? ` | baseline: L1-L3 ${JSON.stringify(b.l3)}; G1 ${b.g1}; G4 ${b.g4}; enclave ${b.enclave.length ? b.enclave.join('; ') : 'clean'}` : ''}${worse ? ' — MORE guard events than baseline' : ''}`);
@@ -633,6 +655,19 @@ function runStep({ root, out, emerScenario, only, hook, claimPin }) {
     return meta;
 }
 
+/**
+ * Codex #949 (:633): `run` fails when any simulation fails. A run that exits nonzero or prints no
+ * final_state_hash is a failed step (exit 1), so a wrapper never records stale or missing artifacts.
+ */
+function runExitCode(meta) {
+    const failed = Object.entries(meta.runs).filter(([, r]) => r.exit !== 0 || !r.final_state_hash).map(([n, r]) => `${n} (exit ${r.exit}, hash ${r.final_state_hash})`);
+    if (failed.length) {
+        console.error(`simulation failed: ${failed.join(', ')}`);
+        return 1;
+    }
+    return 0;
+}
+
 function arg(argv, k, d) {
     const i = argv.indexOf(k);
     return i >= 0 ? argv[i + 1] : d;
@@ -647,8 +682,8 @@ function main(argv) {
             if (!out || !emer) throw new Error('run needs --out and --emer-scenario');
             const only = (arg(argv, '--only', RUNS.join(',')) || '').split(',');
             for (const n of only) if (!RUN_DEF[n]) throw new Error(`unknown run ${n}`);
-            runStep({ root, out: path.resolve(out), emerScenario: path.resolve(emer), only, hook: arg(argv, '--hook'), claimPin: argv.includes('--claim-pin') });
-            return 0;
+            const meta = runStep({ root, out: path.resolve(out), emerScenario: path.resolve(emer), only, hook: arg(argv, '--hook'), claimPin: argv.includes('--claim-pin') });
+            return runExitCode(meta);
         }
         if (cmd === 'record') {
             const reg = JSON.parse(fs.readFileSync(arg(argv, '--reg'), 'utf8'));
@@ -675,6 +710,6 @@ function main(argv) {
     return 3;
 }
 
-module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, shapeKeys, readLibrary, knownShapeCells, ownersAt, buildRecord, parseBase };
+module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, sidecar, runChecker, guardEvents, runExitCode, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, shapeKeys, readLibrary, knownShapeCells, ownersAt, buildRecord, parseBase };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));

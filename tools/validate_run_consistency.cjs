@@ -1058,7 +1058,11 @@ function reliefRowIndex(rows) {
     let index = reliefRowIndexCache.get(rows);
     if (!index) {
         index = new Map();
-        for (const r of rows) index.set(`${r.brigade_id}|${r.turn}`, r);
+        index.turns = new Set();
+        for (const r of rows) {
+            index.set(`${r.brigade_id}|${r.turn}`, r);
+            index.turns.add(r.turn);
+        }
         reliefRowIndexCache.set(rows, index);
     }
     return index;
@@ -1066,9 +1070,12 @@ function reliefRowIndex(rows) {
 
 /**
  * The brigade's unbroken run of temporal-log rows headed into `targetOsids`, ending at `turn`:
- * { age, start_osid }, where age is how many turns before `turn` the run began (0 = ordered this
- * turn; at most RELIEF_EVIDENCE_HORIZON_TURNS) and start_osid is where the brigade stood on the
+ * { age, start_osid, gap }, where age is how many turns before `turn` the run began (0 = ordered
+ * this turn; at most RELIEF_EVIDENCE_HORIZON_TURNS) and start_osid is where the brigade stood on the
  * run's first turn (null when the row carries no location). Reads `evidence.recent_turn_rows`.
+ * Codex #928: `gap` is the turn before the run when the log holds NO row at all for it (a resumed
+ * run's log starts at the resume; a truncated log loses turns), so the march may predate the log
+ * and its age is unknown; otherwise null. A turn before 1 is the run's start, never a gap.
  * Returns null when the save turn's row does not show the march (no evidence).
  */
 function reliefOrderRun(evidence, brigadeId, targetOsids, turn) {
@@ -1079,7 +1086,9 @@ function reliefOrderRun(evidence, brigadeId, targetOsids, turn) {
     if (!heading(turn)) return null;
     let age = 0;
     while (age < RELIEF_EVIDENCE_HORIZON_TURNS && heading(turn - age - 1)) age += 1;
-    return { age, start_osid: index.get(`${brigadeId}|${turn - age}`)?.location_osid ?? null };
+    const before = turn - age - 1;
+    const gap = age < RELIEF_EVIDENCE_HORIZON_TURNS && before >= 1 && !index.turns.has(before) ? before : null;
+    return { age, start_osid: index.get(`${brigadeId}|${turn - age}`)?.location_osid ?? null, gap };
 }
 
 const reliefAdjacencyCache = new WeakMap();
@@ -1131,6 +1140,10 @@ function classifySameCorpsReliefForSector(state, sector, targetOsids, evidence) 
             ? transit.turns_remaining : null;
         if (run.age > window) {
             notCredited.push({ brigade_id: brigadeId, reason: `stale (ordered ${window + 1}+ turns before t${turn}${windowText ? `; ${windowText}` : ''})` });
+        } else if (run.gap != null) {
+            // Codex #928: the visible run fits the window, but the log has no rows before it, so the
+            // march may be older (a resume): never credit it as freshly issued.
+            notCredited.push({ brigade_id: brigadeId, reason: `order age unknown (no brigade_temporal_log.jsonl rows for t${run.gap}; the march may predate a resume)` });
         } else if (remaining != null && run.age + remaining > window + 1) {
             notCredited.push({ brigade_id: brigadeId, reason: `stalled in transit (ordered ${run.age} turns before t${turn}, ${remaining} turn(s) remaining; ${windowText || `window ${window}`})` });
         } else {
