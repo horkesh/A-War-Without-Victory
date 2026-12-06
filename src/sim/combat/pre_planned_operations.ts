@@ -1400,7 +1400,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
         outside_authored_queue: true,
         prestage_from: 168,
-        available_from: 170,
+        // Dated by enqueue_from with no available_from, so getReservedPrePlannedBrigadeIds does not
+        // hold the roster out of task-group donor selection from t0 (I2: play moved from t73).
+        enqueue_from: 170,
         planning_duration: 19, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
@@ -1432,7 +1434,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         staging_osid: 'op:nevesinje:hrusta_2',
         outside_authored_queue: true,
         prestage_from: 148,
-        available_from: 160,
+        // Dated by enqueue_from with no available_from, so getReservedPrePlannedBrigadeIds does not
+        // hold the roster out of task-group donor selection from t0 (I2: play moved from t73).
+        enqueue_from: 160,
         planning_duration: 29, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,

@@ -111,9 +111,12 @@ describe('outside_authored_queue (operation opt-in)', () => {
             .map((def) => def.name);
         // calib2 apr1995 (P40) added the Ozren, Ripac and Brekovica Line Holds; apr1995-c/d/e (§270.4,
         // §271, §272) the Lopare, Šekovići, Donji Vakuf, Breza 1993 and Kula Line Holds and four
-        // outside-queue attacks dated by enqueue_from (OUTSIDE_QUEUE_ATTACKS below).
+        // outside-queue attacks dated by enqueue_from (OUTSIDE_QUEUE_ATTACKS below); calib2 oct1995
+        // item 2 the Ilidža Line Hold 1995 and the Nevesinje Line Hold.
         assert.deepEqual(flagged, [
             HOLD,
+            'Ilidža Line Hold 1995 (Model)',
+            'Nevesinje Line Hold (Model)',
             'Kalesija Line Hold (Model)',
             'Lopare Line Hold (Model)',
             'Šekovići Line Hold (Model)',

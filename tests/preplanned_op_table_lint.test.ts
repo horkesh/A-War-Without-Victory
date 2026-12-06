@@ -43,6 +43,8 @@ const controllers: Record<string, string | null> =
 
 /** R2 allowlist, key `op name | cell`. */
 const STAGING_CELL_ALLOWLIST: Record<string, string> = {
+    'Ilidža Line Hold 1995 (Model) | op:ilidza:sarajevo_dio_ilidza_2':
+        '2026-12-06, RBiH at t0 only: RS holds the cell from t1 and the hold prestages at t168 (calib2 oct1995 item 2); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Lukavac 93 — TG Kalinovik | op:kalinovik:golubici_2':
         '2026-11-22, RBiH at t0 but measured benign: brigades arrive and hold at t60/t78 with no churn (lanec_b3 item 12b scan); kept as a known data row.',
     'Srednje Attack (Model) | op:vares:toljenak':
