@@ -195,13 +195,13 @@ export interface GrazExemptScope {
 }
 
 /**
- * Calibration assumption (owner directive 2026-11-05), not a sourced roster: Glamoč falls to the
- * HV/HVO only in Operation Summer '95 (July 1995), and Glamoč Vidimlije is painted RS at April 1995.
- * hvo_tomislavgrad's all-war exemption let its bot operations take Vidimlije at t126-132
- * (calib2 apr1995 P10-P18). Its exemption covers Glamoč from the opening of the Summer '95
- * catalog op (Operation Mistral 1, window t160: dateWindowMistral1 in
- * operation_opportunity_catalog_federation_western_bosnia.ts). Kupres (Cincar, Bučovača) and
- * Grahovo are untouched.
+ * Calibration assumption (owner directive 2026-11-05), not a sourced roster: Glamoč Vidimlije is
+ * painted RS at April 1995, and hvo_tomislavgrad's all-war exemption let its bot operations take
+ * Vidimlije at t126-132 (calib2 apr1995 P10-P18). Its exemption covers Glamoč from t160, the
+ * opening of the Operation Mistral 1 window (dateWindowMistral1 in
+ * operation_opportunity_catalog_federation_western_bosnia.ts); in the model Mistral 1 is the
+ * catalog op that takes Glamoč (t162-168, as in base). Kupres (Cincar, Bučovača) and Grahovo are
+ * untouched.
  */
 export const GRAZ_EXEMPT_SCOPE_UNTIL: Readonly<Record<string, readonly GrazExemptScope[]>> = {
     hvo_tomislavgrad: [{ mun: 'glamoc', until_turn: 160 }],
