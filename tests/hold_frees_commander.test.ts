@@ -8,7 +8,7 @@ import { describe, it } from 'vitest';
 
 import { HOLD_FREES_COMMANDER } from '../src/sim/combat/bot_constants.js';
 import { getOperationSlotUsageForOperations } from '../src/sim/combat/corps_operation_helpers.js';
-import { getOutsideQueueHoldNames, holdFreesCommander } from '../src/sim/combat/hold_frees_commander.js';
+import { getFreedHoldBrigadeIds, getOutsideQueueHoldNames, holdFreesCommander } from '../src/sim/combat/hold_frees_commander.js';
 import { _ALL_PRE_PLANNED } from '../src/sim/combat/pre_planned_operations.js';
 import type { CorpsOperation } from '../src/state/game_state.js';
 
@@ -38,6 +38,16 @@ describe('HOLD-FREES-COMMANDER (flag A)', () => {
         assert.equal(holdFreesCommander(op('Ozren Line Hold (Model)', false), true), false);
         assert.equal(holdFreesCommander(op('Operacija Bunar', false), true), false);
         assert.equal(holdFreesCommander(op('Brčko Town Attack (Model)', true), true), false);
+    });
+
+    it('A3: a live freed hold keeps its brigades out of the pool; recovery, non-holds and flag off give none', () => {
+        const hold = { ...op('Ozren Line Hold (Model)', true), participating_brigades: ['rs_2nd_armored', 'rs_1st_banja_luka_light_infantry'] } as CorpsOperation;
+        const other = { ...op('Operacija Bunar', false), participating_brigades: ['rs_1st_doboj_light_infantry'] } as CorpsOperation;
+        assert.deepEqual([...getFreedHoldBrigadeIds([hold, other], true)].sort(), ['rs_1st_banja_luka_light_infantry', 'rs_2nd_armored']);
+        assert.equal(getFreedHoldBrigadeIds([hold, other], false).size, 0);
+        assert.equal(getFreedHoldBrigadeIds([{ ...hold, phase: 'recovery' } as CorpsOperation], true).size, 0);
+        assert.equal(getFreedHoldBrigadeIds([other], true).size, 0);
+        assert.equal(getFreedHoldBrigadeIds([hold]).size, 0); // default = flag off
     });
 
     it('slot usage: flag off counts the hold, flag on does not; other operations always count', () => {
