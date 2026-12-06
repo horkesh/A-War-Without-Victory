@@ -1519,30 +1519,31 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
     },
     {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
-        // not a sourced roster. Bihać Ripac is painted RS at April 1995: the 5th Corps' Grmeč 94
-        // can take it at t136, and the VRS counter that retook the Grmeč gains goes to Brekovica
-        // instead. The 2nd Krajina's Ripac brigades retake it from Račić. If Ripac is still RS
-        // the objective is not hostile and the operation never runs. Ordinary combat; no control
-        // write. Injected at runtime.
+        // not a sourced roster. Bihać Ripac is painted RS at April 1995. The 5th Corps' Grmeč 94
+        // takes it whenever the 1st Drvar and the 15th Bihać leave it for Gornja Suvaja (t132-133),
+        // and then runs on through Račić, Orašac, Trubar, Vođenica and Prkosi (calib2 apr1995
+        // P14); a later counter cannot stage from a lost Račić. The three Ripac brigades stand on
+        // Ripac until the COHA and attack only on a decisive forecast. Ordinary operation: no
+        // control write.
         corps: 'vrs_2nd_krajina',
         faction: 'RS',
-        name: 'Ripac Counterattack (Model)',
-        staging_osid: 'op:bihac:racic',
-        enqueue_from: 135, // P10: 138/140 reached planning at t140 and the COHA (t143) froze it
-        available_from: 137,
-        planning_duration: 2,
-        min_attack_outcome: 'repulsed',
-        execution_attack_power_mult: 1.5,
-        forecast_uses_execution_mult: true,
+        name: 'Ripac Line Hold (Model)',
+        staging_osid: 'op:bihac:ripac',
+        outside_authored_queue: true,
+        prestage_from: 126,
+        available_from: 128,
+        planning_duration: 15, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
+        stand_down_from: 143,
         axes: [
             {
-                axis_id: 'racic_ripac',
-                name: 'Račić–Ripac',
+                axis_id: 'ripac_hold',
+                name: 'Ripac',
                 brigades: ['rs_1st_drvar_light_infantry', 'rs_9th_grahovo_light_infantry', 'rs_15th_biha_infantry'],
-                objectives: ['op:bihac:ripac'],
-                staging_osid: 'op:bihac:racic',
+                objectives: ['op:bihac:bihac_2'],
+                staging_osid: 'op:bihac:ripac',
             },
         ],
     },
@@ -1683,9 +1684,7 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
         enqueue_from: 122,
         available_from: 124,
         min_attack_outcome: 'repulsed',
-        // P10: a 2-week plan took Bučovača at t125, and the next bot operation took Vidimlije
-        // at t129 once the slot was free. A long plan keeps the slot until the attack at ~t140.
-        planning_duration: 16,
+        planning_duration: 2,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
         axes: [
@@ -1862,7 +1861,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'palanka_brka',
                 name: 'Palanka–Brka',
                 brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
-                objectives: ['op:brcko:brka_2'],
+                objectives: ['op:brcko:brka_2', 'op:brcko:brcko'], // then on to the town: further attacks, expected repulsed
                 staging_osid: 'op:brcko:palanka',
             },
         ],
