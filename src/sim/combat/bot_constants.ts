@@ -74,6 +74,14 @@ export const HOLD_FREES_COMMANDER = true;
  */
 export const PROBE_FREE_WHILE_BLOCKED = true;
 
+/**
+ * PLANNER-PRICES-TARGETS (calib2 oct1995, rulings §277, opt-in flag D1): a commander opportunity
+ * plan that is not a bilateral plan prices each candidate target with the launch gate's own
+ * estimate and drops cells below the operation's launch floor; the rest are ranked weakest defence
+ * first, as the bilateral path ranks. See planner_prices_targets.ts. Off: behaviour unchanged.
+ */
+export const PLANNER_PRICES_TARGETS = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

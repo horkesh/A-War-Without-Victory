@@ -57,8 +57,11 @@ import type {
 
 import { BESIEGED_SURPLUS_HOP_LIMIT } from './allocate.js';
 import { CRITICAL_MORALE_THRESHOLD, buildTerrainMultByOsid } from '../combat_math.js';
-import { estimateSectorDefensePower } from '../operation_preparation.js';
-import { MAX_EXHAUSTION_FOR_OPERATION } from '../bot_constants.js';
+import { estimateForceRatio, estimateSectorDefensePower } from '../operation_preparation.js';
+import { MAX_EXHAUSTION_FOR_OPERATION, PLANNER_PRICES_TARGETS } from '../bot_constants.js';
+import { buildCommanderOperation } from '../corps_operation_helpers.js';
+import { launchFloorForOp } from '../launch_floor.js';
+import { keepTargetsAtOrAboveLaunchFloor } from '../planner_prices_targets.js';
 import { getHeadQueuedPrePlannedBrigadeIds } from '../pre_planned_operations.js';
 import { holdFreesCommander } from '../hold_frees_commander.js';
 import { RECENT_RECAPTURE_WINDOW_TURNS } from '../contact_cells.js';
@@ -1467,8 +1470,22 @@ export function createOpportunityPlan(
         (briefing.failed_offensive_objectives?.[osid]?.cooldown_until_turn ?? 0) <= briefing.turn);
     if (lockoutFiltered.length === 0) return null;
 
+    // PLANNER-PRICES-TARGETS (flag D1, rulings §277). A non-bilateral plan prices each remaining
+    // candidate with the launch gate's own estimate (a commander operation of the assigned
+    // brigades on that one cell) and keeps the cells at or above that operation's launch floor.
+    // Like the lockout, no fallback: if no candidate can be launched, no plan forms this turn.
+    // Flag off: the list is the lockout list, unchanged, and nothing is priced.
+    const pricedCandidates = PLANNER_PRICES_TARGETS && !briefing.bilateral_offensive && briefing.state_ref?.military
+        ? keepTargetsAtOrAboveLaunchFloor(
+            lockoutFiltered,
+            estimatePlanTargetLaunchRatios(lockoutFiltered, assignedBrigades, briefing),
+            launchFloorForOp(buildCommanderOperation(briefing.corps_id, briefing.turn, [], undefined, [], 0)),
+        )
+        : lockoutFiltered;
+    if (pricedCandidates.length === 0) return null;
+
     // Wrap as a ZoneAssessment-like object with filtered enemy OSIDs for selectOpportunityTargets.
-    const filteredZone: ZoneAssessment = { ...stagingZone, enemy_adjacent_osids: lockoutFiltered };
+    const filteredZone: ZoneAssessment = { ...stagingZone, enemy_adjacent_osids: [...pricedCandidates] };
 
     const brigadesAlreadyAtStaging = countBrigadesInZone(assignedBrigades, surplusPool, stagingZone.zone_id);
     const brigadesToMove = Math.max(0, requiredBrigades - brigadesAlreadyAtStaging);
@@ -1709,7 +1726,9 @@ export function selectOpportunityTargets(
     //   plan is byte-identical.
     //   A briefing without a state (or a partial unit-fixture state with no `military`) has no
     //   estimate, so today's order holds.
-    const bilateralDefence = briefing.bilateral_offensive === true && briefing.state_ref?.military
+    // PLANNER-PRICES-TARGETS (flag D1, rulings §277): a priced non-bilateral plan ranks its
+    // candidates by the same defence estimate, weakest first. Flag off: bilateral plans only.
+    const bilateralDefence = (briefing.bilateral_offensive === true || PLANNER_PRICES_TARGETS) && briefing.state_ref?.military
         ? estimateBilateralObjectiveDefence(enemyOsids, requiredBrigades, briefing)
         : null;
     const defenceDiff = (a: string, b: string): number =>
@@ -1786,6 +1805,38 @@ function estimateBilateralObjectiveDefence(
         if (est) out.set(osid, est.power);
     }
     return out;
+}
+
+/**
+ * PLANNER-PRICES-TARGETS (flag D1, rulings §277): the launch gate's estimate for each candidate
+ * cell, as a price function for keepTargetsAtOrAboveLaunchFloor. Each cell is priced as the
+ * commander operation the emitter would build (`buildCommanderOperation`: the plan's assigned
+ * brigades, that one objective), through `estimateForceRatio` with the briefing's supply, the
+ * turn's terrain for the candidates and the spatial adjacency. Confidence 0: with no contributing
+ * defender the estimate reads 1.0 (cautious), which is above the floor. Pure: reads only.
+ */
+function estimatePlanTargetLaunchRatios(
+    candidates: readonly string[],
+    assignedBrigades: readonly FormationId[],
+    briefing: CommanderBriefing,
+): (osid: string) => number {
+    const state = briefing.state_ref!;
+    let terrain: Record<string, number> = {};
+    if (briefing.reverse_map && briefing.terrain_data) {
+        const candidateReverseMap = new Map<string, string[]>();
+        for (const osid of [...new Set(candidates)].sort(strictCompare)) {
+            const sids = briefing.reverse_map.get(osid as never);
+            if (sids) candidateReverseMap.set(osid, sids);
+        }
+        terrain = buildTerrainMultByOsid(candidateReverseMap as never, briefing.terrain_data);
+    }
+    const adjacency = (briefing.spatial?.adjacency ?? new Map<string, readonly string[]>()) as unknown as Map<string, string[]>;
+    return (osid: string): number => {
+        const op = buildCommanderOperation(briefing.corps_id, briefing.turn, [...assignedBrigades], undefined, [osid], 0);
+        return estimateForceRatio(
+            state, op, 0, 0, briefing.supply_by_osid, terrain, adjacency, briefing.corps_id as FormationId,
+        );
+    };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
