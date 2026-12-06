@@ -1514,6 +1514,48 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-e (rulings §264 lever 1, §272): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. The eastern hold family's Drina half. On the emergent
+        // arm the ARBiH 2nd Corps forms Operacija Lavina 3 right after the ceasefire (t162) and
+        // takes Šekovići at t166 (2.09 vs the 1st Birač) and Vlasenica Grabovica at t169 (2.16 vs
+        // the 1st Vlasenica), late captures in the eastern municipalities (gate G1). On the
+        // historical arm Šekovići has no brigade all war and Grabovica none from t45 to t179. The
+        // 1st Podrinje (stationary at Rogatica from t145 on both arms) stands on Šekovići and the
+        // 5th Podrinje (stationary at Goražde Podkozara Donja or Vlasenica Pomol) on Grabovica,
+        // from t158 to the end. The objective, Živinice Bašigovci, is three hops from both cells
+        // behind ARBiH-held ground, so the hold never attacks. Outside the Drina authored queue and
+        // dated by enqueue_from with no available_from, so nothing is reserved before it injects.
+        // Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Šekovići Line Hold (Model)',
+        staging_osid: 'op:sekovici:sekovici_2',
+        outside_authored_queue: true,
+        enqueue_from: 158,
+        prestage_from: 158,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 188,
+        axes: [
+            {
+                axis_id: 'sekovici_hold',
+                name: 'Šekovići',
+                brigades: ['rs_1st_podrinje'],
+                objectives: ['op:zivinice:basigovci_2'],
+                staging_osid: 'op:sekovici:sekovici_2',
+            },
+            {
+                axis_id: 'grabovica_hold',
+                name: 'Grabovica',
+                brigades: ['rs_5th_podrinje'],
+                objectives: ['op:zivinice:basigovci_2'],
+                staging_osid: 'op:vlasenica:grabovica',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-d (rulings §230.4a, §270.4): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. With flag C the 1KK forms Operacija Obala at t66
         // with the four Donji Vakuf front brigades and takes Bugojno Kula (painted RBiH at
