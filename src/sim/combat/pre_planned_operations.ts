@@ -1943,7 +1943,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'toljenak_srednje',
                 name: 'Toljenak–Srednje',
                 brigades: ['arbih_185th_light', 'arbih_147th_light', 'arbih_161st_slavna_olovo_mountain'],
-                objectives: ['op:ilijas:srednje'],
+                objectives: ['op:ilijas:srednje', 'op:ilijas:srednje'], // P40: a 4th try at t142 after 3 failures
                 staging_osid: 'op:vares:toljenak',
             },
         ],
