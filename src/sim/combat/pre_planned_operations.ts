@@ -1924,7 +1924,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RBiH',
         name: 'Brka Counterattack (Model)',
         staging_osid: 'op:brcko:palanka',
-        enqueue_from: 134,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). Outside the
+        // corps queue, so a bot operation formed first cannot take its slot (Q2: the 7th Corps'
+        // Naprijed 2 at t132 kept Paklarevo from forming); stands down before the COHA.
+        outside_authored_queue: true,
+        stand_down_from: 143,
         available_from: 136,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
@@ -2036,7 +2040,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RBiH',
         name: 'Paklarevo Attack (Model)',
         staging_osid: 'op:travnik:turbe_2',
-        enqueue_from: 130,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). Outside the
+        // corps queue, so a bot operation formed first cannot take its slot (Q2: the 7th Corps'
+        // Naprijed 2 at t132 kept Paklarevo from forming); stands down before the COHA.
+        outside_authored_queue: true,
+        stand_down_from: 143,
         available_from: 132,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
