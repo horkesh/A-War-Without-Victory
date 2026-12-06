@@ -2015,6 +2015,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 98,
         prestage_from: 98,
+        stand_down_from: 106, // apr1995-e Q26: ends the raid before it can flip Bijela (Q22: costly victories t104-107, flip t108 at 1.55, then Ćuprija 2 took Sitnik t139 and Vranjevići t142)
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
         execution_attack_power_mult: 3.0,
