@@ -1350,6 +1350,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 oct1995 item 3 (rulings §230; orchestrator order 2026-12-06): calibration
+        // assumption (owner directive 2026-11-05), not a sourced roster. Brka is painted RS at
+        // October 1995 and RBiH at April 1995; the Brka Counterattack (Model) retakes it t137 (t162
+        // improvising) and no RS operation names it after. The 2nd Semberija, on the adjacent
+        // Donji Rahić all 1995, attacks it again once the 213th has left for Iskra 2, with the
+        // 1994 Brka Attack's authored execution quality. Outside the queue and dated by
+        // enqueue_from with no available_from, so its roster is not reserved before t170. Ordinary
+        // combat; no control write. Injected at runtime.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Brka Attack 1995 (Model)',
+        staging_osid: 'op:brcko:donji_rahic',
+        outside_authored_queue: true,
+        enqueue_from: 170,
+        prestage_from: 170,
+        stand_down_from: 184,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.8,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'donji_rahic_brka_1995',
+                name: 'Donji Rahić–Brka',
+                brigades: ['rs_2nd_semberija_light_infantry'],
+                objectives: ['op:brcko:brka_2'],
+                staging_osid: 'op:brcko:donji_rahic',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 i2 (rulings §230.4a, §251.3, §205.4): calibration assumption (owner
         // directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio (painted RS) falls to
         // the ARBiH's Operacija Most at t71 (Put at t68 when the reserve forms). The Ilidža

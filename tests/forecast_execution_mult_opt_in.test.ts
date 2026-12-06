@@ -26,6 +26,8 @@ import type { FormationId, GameState } from '../src/state/game_state.js';
 // The plans that opt in. Pin it so a new flag is a deliberate, measured change.
 // calib2 apr1995 (P40) added five ARBiH plans with an authored execution quality.
 const FLAGGED_PLANS: readonly string[] = [
+    // calib2 oct1995 item 3: the Brka Attack 1995 reads the 1994 Brka Attack's authored quality.
+    'vrs_east_bosnian / Brka Attack 1995 (Model)',
     'arbih_1st_corps / Podgora Counterattack (Model)',
     'arbih_1st_corps / Toljenak Attack (Model)',
     // calib2 apr1995-d/e (§270.4): the Toljenak Raid, Brčko Town Attack, Bijela Attack and Bijela
