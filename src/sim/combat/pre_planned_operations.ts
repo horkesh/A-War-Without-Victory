@@ -1528,8 +1528,8 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RS',
         name: 'Ripac Counterattack (Model)',
         staging_osid: 'op:bihac:racic',
-        enqueue_from: 138,
-        available_from: 140,
+        enqueue_from: 135, // P10: 138/140 reached planning at t140 and the COHA (t143) froze it
+        available_from: 137,
         planning_duration: 2,
         min_attack_outcome: 'repulsed',
         execution_attack_power_mult: 1.5,
@@ -1693,6 +1693,34 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['F_HRHB_0002', 'hv_7th_guards_varazdin', 'hv_5th_guards_karlovac'],
                 objectives: ['op:kupres:bucovaca'],
                 staging_osid: 'op:duvno:tomislavgrad_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. After Bučovača the corps' next bot operation (t129) took Glamoč
+        // Vidimlije, painted RS at April 1995 (calib2 apr1995 P10). The Rama Brigade stands on
+        // Bučovača until the COHA and attacks only on a decisive forecast; the hold keeps the
+        // corps' single operation slot. Ordinary operation: no control write.
+        corps: 'hvo_tomislavgrad',
+        faction: 'HRHB',
+        name: 'Kupres Line Hold (Model)',
+        staging_osid: 'op:kupres:bucovaca',
+        outside_authored_queue: true,
+        prestage_from: 126,
+        available_from: 127,
+        planning_duration: 16, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 143,
+        axes: [
+            {
+                axis_id: 'kupres_bucovaca_hold',
+                name: 'Bučovača',
+                brigades: ['hvo_rama_brigade'],
+                objectives: ['op:kupres:donji_malovan'],
+                staging_osid: 'op:kupres:bucovaca',
             },
         ],
     },
