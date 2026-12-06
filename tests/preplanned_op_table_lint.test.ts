@@ -45,6 +45,10 @@ const controllers: Record<string, string | null> =
 const STAGING_CELL_ALLOWLIST: Record<string, string> = {
     'Lukavac 93 — TG Kalinovik | op:kalinovik:golubici_2':
         '2026-11-22, RBiH at t0 but measured benign: brigades arrive and hold at t60/t78 with no churn (lanec_b3 item 12b scan); kept as a known data row.',
+    'Kalinovik Sela Line Hold (Model) | op:kalinovik:sela_2':
+        '2026-12-06, RBiH in the apr1992 snapshot but RS in both 188w line runs until t167/t170, past the t152 prestage (calib2 oct1995 B, §291); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
+    'Vranjevići Line Hold (Model) | op:mostar:vranjevici_2':
+        '2026-12-06, RBiH in the apr1992 snapshot but RS in both 188w line runs until t142/t164, past the t128 prestage (calib2 oct1995 B, §291); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Srednje Attack (Model) | op:vares:toljenak':
         '2026-12-06, RS at t0 by design: the Toljenak Attack (Model) takes Toljenak at t136 and Srednje opens at t138 from it (calib2 apr1995 P40); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
 };

@@ -89,10 +89,17 @@ function makeMinimalState(): GameState {
 
     const politicalControllers: Record<string, string> = {};
     const enemyFaction: Record<string, string> = { RS: 'RBiH', RBiH: 'RS', HRHB: 'RBiH' };
+    // An outside-queue plan's staging cell does not overwrite a cell an earlier plan already set,
+    // so a late hold staged on an early plan's objective (calib2 oct1995 B: the Vranjevići Line
+    // Hold on Operation Herzegovina's vranjevici_2) does not make that objective look owned at t0.
+    const setStaging = (def: (typeof _ALL_PRE_PLANNED)[number], osid: string): void => {
+        if (def.outside_authored_queue && politicalControllers[osid] !== undefined) return;
+        politicalControllers[osid] = def.faction;
+    };
     for (const def of _ALL_PRE_PLANNED) {
-        politicalControllers[def.staging_osid] = def.faction;
+        setStaging(def, def.staging_osid);
         for (const axisDef of def.axes) {
-            if (axisDef.staging_osid) politicalControllers[axisDef.staging_osid] = def.faction;
+            if (axisDef.staging_osid) setStaging(def, axisDef.staging_osid);
             for (const osid of axisDef.objectives) {
                 politicalControllers[osid] = enemyFaction[def.faction] ?? 'RBiH';
             }
@@ -857,7 +864,9 @@ describe('pre-planned operations', () => {
         // calib2 oct1995 item 2 added the Ilidža Line Hold 1995 and Nevesinje Line Hold (Model),
         // both outside the authored queue: 64 -> 66. Item 3 added the Brka Attack 1995 (Model),
         // outside the authored queue: 66 -> 67. Ruling §290.1 dropped the Ilidža Line Hold 1995: 67 -> 66.
-        assert.equal(_ALL_PRE_PLANNED.length, 66);
+        // calib2 oct1995 B (§291) added the Kalinovik Sela and Vranjevići Line Holds (Model), both
+        // outside the authored queue: 66 -> 68.
+        assert.equal(_ALL_PRE_PLANNED.length, 68);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -890,6 +899,8 @@ describe('pre-planned operations', () => {
                 'Brka Attack 1995 (Model)',
                 'Ilidža Line Hold (Model)',
                 'Nevesinje Line Hold (Model)',
+                'Kalinovik Sela Line Hold (Model)',
+                'Vranjevići Line Hold (Model)',
                 'Gojčin Line Hold (Model)',
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',

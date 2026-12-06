@@ -1455,6 +1455,68 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 oct1995 B (rulings §291 B; successor brief 2026-12-06): calibration assumption
+        // (owner directive 2026-11-05), not a sourced roster. Kalinovik Sela (painted RS at every
+        // checkpoint) falls to the ARBiH's Krug 2 (history t168-170, improvising t165-167) against
+        // the worn Kalinovik brigade (about 950 men, cohesion 21-27). The Gacko brigade, idle at
+        // Pale Podgrab and never in an operation t130-188, moves up from t152 and stands on Sela
+        // to the October 1995 checkpoint; it attacks Ljuta only on a decisive forecast. Outside
+        // the authored queue (an outside-queue hold uses no corps slot). Dated by enqueue_from
+        // with no available_from (I2 trap). Ordinary operation: no control write.
+        corps: 'vrs_herzegovina',
+        faction: 'RS',
+        name: 'Kalinovik Sela Line Hold (Model)',
+        staging_osid: 'op:kalinovik:sela_2',
+        outside_authored_queue: true,
+        prestage_from: 152,
+        enqueue_from: 160,
+        planning_duration: 29, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 189,
+        axes: [
+            {
+                axis_id: 'kalinovik_sela_hold',
+                name: 'Sela',
+                brigades: ['rs_gacko_brigade'],
+                objectives: ['op:konjic:ljuta'],
+                staging_osid: 'op:kalinovik:sela_2',
+            },
+        ],
+    },
+    {
+        // calib2 oct1995 B (rulings §291 B; successor brief 2026-12-06): calibration assumption
+        // (owner directive 2026-11-05), not a sourced roster. Mostar Vranjevići (painted RS at
+        // every checkpoint) falls to the ARBiH's Odluka 2 (history t164) and Šahin 2 (improvising
+        // t142) with no RS brigade on the cell. The Čajniče brigade, idle on the Goražde ring,
+        // moves up from t128 and stands on Vranjevići to the October 1995 checkpoint; it attacks
+        // Blagaj only on a decisive forecast. Outside the authored queue (an outside-queue hold
+        // uses no corps slot). Dated by enqueue_from with no available_from (I2 trap). Ordinary
+        // operation: no control write.
+        corps: 'vrs_herzegovina',
+        faction: 'RS',
+        name: 'Vranjevići Line Hold (Model)',
+        staging_osid: 'op:mostar:vranjevici_2',
+        outside_authored_queue: true,
+        prestage_from: 128,
+        enqueue_from: 135,
+        planning_duration: 54, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 189,
+        axes: [
+            {
+                axis_id: 'mostar_vranjevici_hold',
+                name: 'Vranjevići',
+                brigades: ['rs_ajnie_brigade'],
+                objectives: ['op:mostar:blagaj_2'],
+                staging_osid: 'op:mostar:vranjevici_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 g1 (rulings §230.4a, §248): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Gojčin (painted RS) falls to the ARBiH's
         // Operacija Pravda at t86 at odds 1.20. The 1st Birac, idle at Zvornik Križevići,
