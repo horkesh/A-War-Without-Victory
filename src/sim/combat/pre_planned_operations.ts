@@ -1328,6 +1328,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // calib2 apr1994 (rulings §230.4a): calibration assumption, not sourced. The 2nd Semberija
         // alone was repulsed at 0.50-0.65 by the 215th (b3); authored execution quality 1.8.
         execution_attack_power_mult: 2.4,
+        // calib2 apr1994 §258 (FORECAST-IGNORES-EXECUTION-MULT): the readiness forecast reads
+        // the same 2.4 the resolution fights at; without it the forecast stayed under the
+        // repulsed bar (0.33-0.49) and the op went to recovery with 0 battles.
+        forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
         axes: [
