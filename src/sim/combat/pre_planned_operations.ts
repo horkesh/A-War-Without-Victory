@@ -1874,35 +1874,18 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 objectives: ['op:vares:toljenak', 'op:vares:toljenak'],
                 staging_osid: 'op:vares:budozelje_2',
             },
-        ],
-    },
-    {
-        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05), not a
-        // sourced roster. The 162nd, idle at Gornja Borovica, attacks Toljenak from Ravne beside the
-        // Toljenak Attack. execution_attack_power_mult is clamped to 3.0
-        // (corps_operation_helpers.ts), so a fourth brigade, not a higher mult, is the lever. It
-        // is a separate op dated by enqueue_from with no available_from: adding the 162nd to the
-        // Toljenak roster (available_from 134) would reserve it from t0. Ordinary combat; no
-        // control write. Injected at runtime.
-        corps: 'arbih_1st_corps',
-        faction: 'RBiH',
-        name: 'Toljenak Support (Model)',
-        staging_osid: 'op:vares:ravne',
-        outside_authored_queue: true,
-        enqueue_from: 130,
-        prestage_from: 130,
-        min_attack_outcome: 'repulsed',
-        planning_duration: 4,
-        execution_attack_power_mult: 3.0,
-        forecast_uses_execution_mult: true,
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        axes: [
             {
+                // calib2 apr1995-e Q31 (§270.4): calibration assumption (owner directive 2026-11-05),
+                // not a sourced roster. The 162nd (idle at Gornja Borovica) attacks Toljenak from Ravne
+                // as a second axis of this op. A separate Toljenak Support op never fought beside it: a
+                // queued op drops any objective a live op already claims
+                // (omitObjectivesClaimedByActiveOperations), so the two ran one after the other
+                // (Q26-Q29). Listing the 162nd here reserves it until available_from
+                // (getReservedPrePlannedBrigadeIds); checked to t104 on the probe.
                 axis_id: 'ravne_toljenak',
                 name: 'Ravne–Toljenak',
                 brigades: ['arbih_162nd_mountain'],
-                objectives: ['op:vares:toljenak'],
+                objectives: ['op:vares:toljenak', 'op:vares:toljenak'],
                 staging_osid: 'op:vares:ravne',
             },
         ],
