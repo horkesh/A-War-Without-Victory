@@ -183,6 +183,45 @@ export const GRAZ_EXEMPT_HRHB_CORPS = new Set([
 ]);
 
 /**
+ * GRAZ-EXEMPT-SCOPE (opt-in catalog table; calib2 apr1995, orchestrator ruling 2026-12-06, §205.4).
+ * One municipality where an exempt corps' Graz exemption does not yet apply, until a turn.
+ * Read-only data, never GameState: an empty table leaves shouldGrazBlockAttack unchanged.
+ */
+export interface GrazExemptScope {
+    /** Municipality key, the middle part of an OSID (`op:<mun>:<cell>`). */
+    readonly mun: string;
+    /** First turn the exemption applies there; before it the corps is Graz-blocked in that municipality. */
+    readonly until_turn: number;
+}
+
+/**
+ * Calibration assumption (owner directive 2026-11-05), not a sourced roster: Glamoč Vidimlije is
+ * painted RS at April 1995, and hvo_tomislavgrad's all-war exemption let its bot operations take
+ * Vidimlije at t126-132 (calib2 apr1995 P10-P18). Its exemption covers Glamoč from t160, the
+ * opening of the Operation Mistral 1 window (dateWindowMistral1 in
+ * operation_opportunity_catalog_federation_western_bosnia.ts); in the model Mistral 1 is the
+ * catalog op that takes Glamoč (t162-168, as in base). Kupres (Cincar, Bučovača) and Grahovo are
+ * untouched.
+ */
+export const GRAZ_EXEMPT_SCOPE_UNTIL: Readonly<Record<string, readonly GrazExemptScope[]>> = {
+    hvo_tomislavgrad: [{ mun: 'glamoc', until_turn: 160 }],
+};
+
+/** True when GRAZ-EXEMPT-SCOPE holds this corps off this OSID's municipality on this turn. */
+export function isGrazExemptScopeBlocked(
+    corpsId: string,
+    targetOsid: string,
+    turn: number,
+    table: Readonly<Record<string, readonly GrazExemptScope[]>> = GRAZ_EXEMPT_SCOPE_UNTIL,
+): boolean {
+    const scopes = table[corpsId];
+    if (!scopes || scopes.length === 0) return false;
+    const mun = targetOsid.split(':')[1];
+    if (!mun) return false;
+    return scopes.some((scope) => scope.mun === mun && turn < scope.until_turn);
+}
+
+/**
  * Should this corps skip offensive targeting against the given OSID's controller?
  * Combines faction-level RS→HRHB block + corps-pair truce check + Kiseljak exclusion.
  * Used by bot_corps_ai directive generation.
@@ -204,6 +243,12 @@ export function shouldGrazBlockAttack(
     const trucePartnerFaction = getTrucePartner(faction);
     if (!trucePartnerFaction) return false;
     if (targetController !== trucePartnerFaction) return false;
+
+    // GRAZ-EXEMPT-SCOPE: an exempt corps stays Graz-blocked in a listed municipality until its turn.
+    if (isHerzegovinaTruceActive(state)
+        && isGrazExemptScopeBlocked(corpsId, targetOsid, state.meta?.turn ?? 0)) {
+        return true;
+    }
 
     // Faction-level RS→HRHB block: any RS corps not explicitly exempt is blocked.
     // The Graz Accords covered the RS-HRHB ceasefire across all of Bosnia except
