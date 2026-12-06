@@ -21,6 +21,10 @@ const path = require('node:path');
 const E9 = ['sekovici', 'vlasenica', 'milici', 'zvornik', 'bratunac', 'lopare', 'ugljevik', 'kalesija', 'osmaci'];
 const L3 = ['lopare', 'sekovici', 'kalesija'];
 const mun = (o) => String(o || '').split(':')[1];
+/** A cell id in the `op:<mun>:<cell>` form, from either that form or `<mun>:<cell>`. */
+const opCell = (o) => (String(o || '').startsWith('op:') ? String(o) : `op:${o}`);
+/** src/state/formation_constants.ts MAX_BRIGADE_PERSONNEL: the cap for a formation without max_personnel. */
+const MAX_BRIGADE_PERSONNEL = 3000;
 const ld = (d, f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
 
 function readRun(d, base) {
@@ -75,14 +79,20 @@ function score({ unmodDir, cfgDir, baseWeek, cell, repoRoot }) {
     const diff = Object.keys(uEnd).filter((k) => uEnd[k] !== cEnd[k]);
     out.push(`INFO  w188 cells differing from unmod: ${diff.length} ${JSON.stringify(diff.map((k) => `${k} ${uEnd[k]}->${cEnd[k]} (oct ${oct[k]})`))}`);
     // T6: ARBiH operation battles at the fired cell; 2nd Corps launches
-    const opB = (r) => r.battles.filter((b) => b.target_osid === cell && b.attacker_faction === 'RBiH' && b.operation_id && !/^probe_/.test(b.operation_name || ''));
-    const allB = (r) => r.battles.filter((b) => b.target_osid === cell);
+    // Codex #948 (:79): battles carry `op:<mun>:<cell>`; the documented argument is `<mun>:<cell>`. Match either form.
+    const firedCell = opCell(cell);
+    const opB = (r) => r.battles.filter((b) => opCell(b.target_osid) === firedCell && b.attacker_faction === 'RBiH' && b.operation_id && !/^probe_/.test(b.operation_name || ''));
+    const allB = (r) => r.battles.filter((b) => opCell(b.target_osid) === firedCell);
     P('T6a ARBiH op battles at fired cell >= unmod', opB(c).length >= opB(u).length && opB(c).length > 0, `cfg ${opB(c).length} unmod ${opB(u).length}`);
     P('T6b 2nd Corps launches after base >= unmod-1', c.c2.length >= u.c2.length - 1, `cfg ${c.c2.length} unmod ${u.c2.length}; cfg ops ${JSON.stringify(c.c2.map((o) => `${o.operation_id} ${(o.objectives_targeted || []).join('+')} took ${(o.objectives_captured || []).join('+')}`))}`);
     // T7: pool / personnel invariants on the final save
     const F = c.fin.military.formations;
     const bad = [];
-    for (const f of Object.values(F)) if (f.personnel > f.max_personnel) bad.push(`${f.id} ${f.personnel}>${f.max_personnel}`);
+    // Codex #948 (:85): a formation with no max_personnel is capped at the engine's default, MAX_BRIGADE_PERSONNEL.
+    for (const f of Object.values(F)) {
+        const cap = typeof f.max_personnel === 'number' ? f.max_personnel : MAX_BRIGADE_PERSONNEL;
+        if (f.personnel > cap) bad.push(`${f.id} ${f.personnel}>${cap}${typeof f.max_personnel === 'number' ? '' : ' (default cap)'}`);
+    }
     for (const [k, p] of Object.entries(c.fin.military.militia_pools)) if (p.available < 0 || p.committed < 0) bad.push(`pool ${k} ${p.available}/${p.committed}`);
     P('T7 pool/personnel invariants', bad.length === 0, JSON.stringify(bad.slice(0, 10)));
     // T8: every battle at the fired cell
@@ -94,7 +104,7 @@ function score({ unmodDir, cfgDir, baseWeek, cell, repoRoot }) {
     return out;
 }
 
-module.exports = { score, E9, L3 };
+module.exports = { score, E9, L3, opCell, MAX_BRIGADE_PERSONNEL };
 
 if (require.main === module) {
     const [U, C, BASE, CELL, ROOT] = process.argv.slice(2);
