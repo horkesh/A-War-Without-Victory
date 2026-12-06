@@ -109,11 +109,38 @@ describe('outside_authored_queue (operation opt-in)', () => {
     it('flags only the plans that opt in; the Breza Line Hold stays in its queue', () => {
         const flagged = _ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue === true)
             .map((def) => def.name);
-        // calib2 apr1995 (P40) added the Ozren, Ripac and Brekovica Line Holds.
-        assert.deepEqual(flagged, [HOLD, 'Kalesija Line Hold (Model)', 'Ozren Line Hold (Model)', 'Ripac Line Hold (Model)', 'Brekovica Line Hold (Model)']);
+        // calib2 apr1995 (P40) added the Ozren, Ripac and Brekovica Line Holds; apr1995-c/d/e (§270.4,
+        // §271, §272) the Lopare, Šekovići, Donji Vakuf, Breza 1993 and Kula Line Holds and four
+        // outside-queue attacks dated by enqueue_from (OUTSIDE_QUEUE_ATTACKS below).
+        assert.deepEqual(flagged, [
+            HOLD,
+            'Kalesija Line Hold (Model)',
+            'Lopare Line Hold (Model)',
+            'Šekovići Line Hold (Model)',
+            'Donji Vakuf Line Hold (Model)',
+            'Ozren Line Hold (Model)',
+            'Ripac Line Hold (Model)',
+            'Brekovica Line Hold (Model)',
+            'Toljenak Raid (Model)',
+            'Brka Counterattack (Model)',
+            'Bijela Raid 1994 (Model)',
+            'Bijela Attack (Model)',
+            'Breza Line Hold 1993 (Model)',
+            'Kula Line Hold (Model)',
+        ]);
         assert.equal(isOutsideAuthoredQueueOperation(SRK, HOLD), true);
         assert.equal(isOutsideAuthoredQueueOperation('arbih_1st_corps', 'Breza Line Hold (Model)'), false);
+        // An outside-queue attack injects on its own date instead of waiting for the corps' queue
+        // (calib2 apr1995-d/e). Pinned so a new one is a deliberate, measured change; every other
+        // outside-queue plan is a hold.
+        const OUTSIDE_QUEUE_ATTACKS = new Set([
+            'Toljenak Raid (Model)',
+            'Brka Counterattack (Model)',
+            'Bijela Raid 1994 (Model)',
+            'Bijela Attack (Model)',
+        ]);
         for (const def of _ALL_PRE_PLANNED.filter((d) => d.outside_authored_queue === true)) {
+            if (OUTSIDE_QUEUE_ATTACKS.has(def.name)) continue;
             assert.equal(def.min_attack_outcome, 'decisive_victory', `${def.name} is a hold`);
             assert.ok(def.stand_down_from != null, `${def.name} has a stand-down turn`);
         }

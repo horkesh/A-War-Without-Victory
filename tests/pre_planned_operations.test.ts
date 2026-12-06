@@ -852,7 +852,9 @@ describe('pre-planned operations', () => {
         // calib2 apr1995 (P40) added the Ozren, Ripac, Brekovica Line Holds (outside the authored queue),
         // the Bučovača, Toljenak, Kružanj, Brčko Town, Srednje, Paklarevo and Komar Attacks, the Brka and
         // Podgora Counterattacks and the Gradačac Reserve Hold (Model): 43 -> 56.
-        assert.equal(_ALL_PRE_PLANNED.length, 56);
+        // calib2 apr1995-c/d/e (§270.4, §271, §272) added the Donji Vakuf, Kula, Breza 1993, Lopare and
+        // Šekovići Line Holds, the Bijela Raid 1994, Bijela Attack and Toljenak Raid (Model): 56 -> 64.
+        assert.equal(_ALL_PRE_PLANNED.length, 64);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -886,6 +888,9 @@ describe('pre-planned operations', () => {
                 'Gojčin Line Hold (Model)',
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',
+                'Lopare Line Hold (Model)',
+                'Šekovići Line Hold (Model)',
+                'Donji Vakuf Line Hold (Model)',
                 'Ozren Line Hold (Model)',
                 'Ripac Line Hold (Model)',
                 'Operation Jackal',
@@ -895,9 +900,12 @@ describe('pre-planned operations', () => {
                 'Preočica Counterattack (Model)',
                 'Brekovica Line Hold (Model)',
                 'Toljenak Attack (Model)',
+                'Toljenak Raid (Model)',
                 'Kružanj Attack (Model)',
                 'Gradačac Reserve Hold (Model)',
                 'Brka Counterattack (Model)',
+                'Bijela Raid 1994 (Model)',
+                'Bijela Attack (Model)',
                 'Brčko Town Attack (Model)',
                 'Srednje Attack (Model)',
                 'Podgora Counterattack (Model)',
@@ -907,12 +915,14 @@ describe('pre-planned operations', () => {
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
                 'Breza Line Hold (Model)',
+                'Breza Line Hold 1993 (Model)',
                 'Gorazde Local Counterattack (Model)',
                 'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
                 'Maglaj Local Counterattack',
                 'Central Bosnia Counteroffensive',
                 'Battle of Bugojno',
+                'Kula Line Hold (Model)',
                 'Vareš November Offensive',
                 // Catalog order is the 4th Corps' slot-0 queue order at scenario
                 // load, so the local Jablanica-Doljani plan must precede Neretva.

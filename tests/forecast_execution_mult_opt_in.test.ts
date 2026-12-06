@@ -28,9 +28,17 @@ import type { FormationId, GameState } from '../src/state/game_state.js';
 const FLAGGED_PLANS: readonly string[] = [
     'arbih_1st_corps / Podgora Counterattack (Model)',
     'arbih_1st_corps / Toljenak Attack (Model)',
+    // calib2 apr1995-d/e (§270.4): the Toljenak Raid, Brčko Town Attack, Bijela Attack and Bijela
+    // Raid 1994 read a low-odds forecast that would otherwise sit below REPULSED_FLOOR; Zvezda 94's
+    // flag came with an earlier calibration step.
+    'arbih_1st_corps / Toljenak Raid (Model)',
     'arbih_2nd_corps / Brka Counterattack (Model)',
+    'arbih_2nd_corps / Brčko Town Attack (Model)',
+    'arbih_4th_corps / Bijela Attack (Model)',
+    'arbih_4th_corps / Bijela Raid 1994 (Model)',
     'arbih_4th_corps / Kružanj Attack (Model)',
     'arbih_7th_corps / Paklarevo Attack (Model)',
+    'vrs_drina / Operation Zvezda 94',
     'vrs_east_bosnian / Brka Attack (Model)',
 ];
 
