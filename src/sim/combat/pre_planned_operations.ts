@@ -1418,39 +1418,8 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
-    {
-        // calib2 oct1995 item 2 (rulings §230; orchestrator order 2026-12-06): calibration
-        // assumption (owner directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio
-        // (painted RS at every checkpoint) falls to the ARBiH's Operacija Plamičak 2 at t176 at
-        // odds 1.25: no brigade stands on it, and its reactive defender sits at Hadžići Miševići.
-        // The Ilidža reserve brigade, idle one hop away at Ilidža Rudnik, stands on the cell to
-        // the October 1995 checkpoint and attacks only on a decisive forecast. Outside the
-        // authored queue; as a live operation it fills the SRK's one commander slot. Ordinary
-        // operation: no control write.
-        corps: 'vrs_sarajevo_romanija',
-        faction: 'RS',
-        name: 'Ilidža Line Hold 1995 (Model)',
-        staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
-        outside_authored_queue: true,
-        prestage_from: 168,
-        // Dated by enqueue_from with no available_from, so getReservedPrePlannedBrigadeIds does not
-        // hold the roster out of task-group donor selection from t0 (I2: play moved from t73).
-        enqueue_from: 170,
-        planning_duration: 19, // a hold stands in planning until its stand-down
-        min_attack_outcome: 'decisive_victory',
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        stand_down_from: 189,
-        axes: [
-            {
-                axis_id: 'ilidza_sarajevo_dio_hold_1995',
-                name: 'Ilidža Sarajevo-dio',
-                brigades: ['rs_ilidza_reserve_brigade'],
-                objectives: ['op:novi_grad_sarajevo:sarajevo_dio_novi_grad_sarajevo'],
-                staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
-            },
-        ],
-    },
+    // calib2 oct1995 (ruling §290.1): the Ilidža Line Hold 1995 (Model) is dropped; on 260327d0b
+    // Plamičak 2 still took Ilidža Sarajevo-dio (t177) and the hold bought no cell.
     {
         // calib2 oct1995 item 2 (rulings §230; orchestrator order 2026-12-06): calibration
         // assumption (owner directive 2026-11-05), not a sourced roster. Mostar Vranjevići,

@@ -856,8 +856,8 @@ describe('pre-planned operations', () => {
         // Šekovići Line Holds, the Bijela Raid 1994, Bijela Attack and Toljenak Raid (Model): 56 -> 64.
         // calib2 oct1995 item 2 added the Ilidža Line Hold 1995 and Nevesinje Line Hold (Model),
         // both outside the authored queue: 64 -> 66. Item 3 added the Brka Attack 1995 (Model),
-        // outside the authored queue: 66 -> 67.
-        assert.equal(_ALL_PRE_PLANNED.length, 67);
+        // outside the authored queue: 66 -> 67. Ruling §290.1 dropped the Ilidža Line Hold 1995: 67 -> 66.
+        assert.equal(_ALL_PRE_PLANNED.length, 66);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -889,7 +889,6 @@ describe('pre-planned operations', () => {
                 'Brka Attack (Model)',
                 'Brka Attack 1995 (Model)',
                 'Ilidža Line Hold (Model)',
-                'Ilidža Line Hold 1995 (Model)',
                 'Nevesinje Line Hold (Model)',
                 'Gojčin Line Hold (Model)',
                 'Konjic Line Hold (Model)',
