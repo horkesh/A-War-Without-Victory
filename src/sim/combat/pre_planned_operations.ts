@@ -1670,6 +1670,32 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Kupres Bučovača is painted HRHB at April 1995 and Glamoč
+        // Vidimlije RS (Glamoč falls only in the summer of 1995). The corps' own bot operation
+        // (t126) took both, Vidimlije first. This authored attack on Bučovača alone holds the
+        // corps' single operation slot from t124. Ordinary combat; no control write. Injected at runtime.
+        corps: 'hvo_tomislavgrad',
+        faction: 'HRHB',
+        name: 'Bučovača Attack (Model)',
+        staging_osid: 'op:duvno:tomislavgrad_2',
+        enqueue_from: 122,
+        available_from: 124,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'tomislavgrad_bucovaca',
+                name: 'Tomislavgrad–Bučovača',
+                brigades: ['F_HRHB_0002', 'hv_7th_guards_varazdin', 'hv_5th_guards_karlovac'],
+                objectives: ['op:kupres:bucovaca'],
+                staging_osid: 'op:duvno:tomislavgrad_2',
+            },
+        ],
+    },
 ];
 
 const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
