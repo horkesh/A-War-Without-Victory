@@ -439,10 +439,14 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // group. Local Drina Corps formations join when the live front and
         // route state permit, but their absence must not cancel the offensive.
         minimum_viable_participants: 2,
-        minimum_assembled_participants: 3,
+        // calib2 apr1994 b2 (rulings §230.4a, §250): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Only the 65th and 5th Podrinje join on this
+        // head, so a three-formation assembly bar holds the op in planning to w104; two
+        // assembled formations and a five-week preparation open it about w98.
+        minimum_assembled_participants: 2,
         // The formations pre-stage before the Drina command slot opens; the
         // preparation budget lets both converging columns assemble.
-        planning_duration: 10,
+        planning_duration: 5,
         // UNADOPTED calibrated modeling assumption: the still-open northern
         // shoulder and strong Ustiprača cutoff are reduced by the existing
         // Army-HQ pair before Slatina, while the local Drina brigades turn on
@@ -462,6 +466,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_65th_protection_motorized_regiment',
                     'rs_5th_podrinje',
                     'rs_1st_guards_motorized',
+                    // calib2 apr1994 z2 (§230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 1st Podrinje (idle at Stara
+                    // Gora) adds weight; probe z1 read 0.31 for the 65th + 5th Podrinje.
+                    'rs_1st_podrinje',
                 ],
                 // The northern shoulder presses south through Sopotnica, clears
                 // the still-enemy Brcigovo shoulder and Ustipraca cutoff, then
@@ -478,7 +486,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 // modeling inference, not an attested exact stage or date. Ordinary
                 // routes, elite-loan/authority, readiness, defensive obligations, and
                 // actual combat remain binding.
-                staging_osid: 'op:rogatica:varosiste_2',
+                // calib2 apr1994 b2 (§250): calibration assumption (owner directive 2026-11-05).
+                // Varošište touches Ustiprača only across a 0.039 gap, so it is never a
+                // front edge (FRONT_EDGE_MAX_GAP 0.0003) and the staged-brigade gate counted
+                // nobody. Sopotnica (RS from the Prača attack, t62) shares a border with both
+                // Ustiprača and Slatina.
+                staging_osid: 'op:gorazde:sopotnica',
                 minimum_staged_brigades: 1,
                 minimum_forward_brigades: 1,
             },
@@ -487,7 +500,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Visegrad Bridgehead',
                 brigades: [
                     'rs_1st_bratunac',
-                    'rs_1st_podrinje',
                     'rs_visegrad_brigade',
                 ],
                 // BB2 p.390 supports reducing the earlier Visegrad bridgehead;
@@ -1285,6 +1297,59 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_2nd_posavina_light_infantry'],
                 objectives: ['op:brcko:potocari_2'],
                 staging_osid: 'op:brcko:donji_rahic',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 b3 (rulings §230.4a, §245): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Brka (painted RS) stays RBiH from t0 and no
+        // operation names it. The 2nd Semberija, on the adjacent Donji Rahić, attacks it
+        // before April 1994. Ordinary combat; no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Brka Attack (Model)',
+        staging_osid: 'op:brcko:donji_rahic',
+        enqueue_from: 84,
+        available_from: 85,
+        planning_duration: 2,
+        min_attack_outcome: 'repulsed',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'donji_rahic_brka',
+                name: 'Donji Rahić–Brka',
+                brigades: ['rs_2nd_semberija_light_infantry'],
+                objectives: ['op:brcko:brka_2'],
+                staging_osid: 'op:brcko:donji_rahic',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 g1 (rulings §230.4a, §248): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Gojčin (painted RS) falls to the ARBiH's
+        // Operacija Pravda at t86 at odds 1.20. The 1st Birac, idle at Zvornik Križevići,
+        // stands on Gojčin through that window; it attacks only on a decisive forecast and
+        // stands down at t92, before Zvezda 94 opens. Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Gojčin Line Hold (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        enqueue_from: 76,
+        prestage_from: 76,
+        available_from: 79,
+        planning_duration: 2,
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 92,
+        axes: [
+            {
+                axis_id: 'gojcin_hold',
+                name: 'Gojčin',
+                brigades: ['rs_1st_birac'],
+                objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:gojcin_2',
             },
         ],
     },
