@@ -47,6 +47,7 @@ function makeState(beatenTurns: number[]): GameState {
             formations: {
                 [BEATEN]: brigade(BEATEN, S, 1500, beatenTurns.map((t) => defeat(t))),
                 rs_a: brigade('rs_a', R1, 1200),
+                rs_a2: brigade('rs_a2', R1, 900), // keeps R1 held when rs_a leaves (§281)
                 rs_b: brigade('rs_b', R2, 2500),
                 rs_c: brigade('rs_c', C, 3000),
             },
@@ -123,9 +124,9 @@ describe('HOLD-DEFEAT-RELIEF (calib2 oct1995, rulings §279)', () => {
         const op = state.military.corps_command!.vrs_1st_krajina!.active_operations[0]!;
 
         const first = relieveBeatenHoldBrigades(state, adjacency);
-        // rs_a (1 hop) before rs_b (2 hops, stronger); rs_c stands on a contact cell.
-        assert.deepEqual(first.map((r) => [r.action, r.brigade, r.other, r.from_osid, r.hops]), [
-            ['relief_attached', 'rs_a', BEATEN, R1, 1],
+        // rs_a (1 hop, R1 shared with rs_a2) before rs_a2 (weaker); rs_b and rs_c stand alone.
+        assert.deepEqual(first.map((r) => [r.action, r.brigade, r.other, r.from_osid, r.hops, r.left_on_donor_cell]), [
+            ['relief_attached', 'rs_a', BEATEN, R1, 1, ['rs_a2']],
         ]);
         assert.deepEqual(op.participating_brigades, [BEATEN, 'rs_a']);
         assert.deepEqual(op.axes![0]!.assigned_brigades, [BEATEN, 'rs_a']);
@@ -174,6 +175,29 @@ describe('HOLD-DEFEAT-RELIEF (calib2 oct1995, rulings §279)', () => {
         }
         // The relief pass never re-adds it either way.
         if (HOLD_DEFEAT_RELIEF) assert.deepEqual(relieveBeatenHoldBrigades(state, adjacency), []);
+    });
+
+    it('Variant B\' (§281): a lone brigade is refused, on a contact cell or not; a doubled cell may give one', () => {
+        const state = makeState([120, 122, 125]);
+        delete state.military.formations!.rs_a2;
+        // rs_a (R1), rs_b (R2) and rs_c (C, a contact cell) each stand alone: no relief.
+        assert.deepEqual(relieveBeatenHoldBrigades(state, adjacency), []);
+
+        // A second brigade on the contact cell C: rs_c may leave, rs_c2 holds C.
+        state.military.formations!.rs_c2 = brigade('rs_c2', C, 1000);
+        const records = relieveBeatenHoldBrigades(state, adjacency);
+        assert.deepEqual(records.map((r) => [r.brigade, r.from_osid, r.hops, r.left_on_donor_cell]), [
+            ['rs_c', C, 3, ['rs_c2']],
+        ]);
+    });
+
+    it('Variant B\' (§281): a companion that is moving or ordered away does not count', () => {
+        const state = makeState([120, 122, 125]);
+        (state.military as { brigade_movement_orders?: Record<string, unknown> }).brigade_movement_orders = {
+            rs_a2: { destination_sids: [R2] },
+        };
+        // rs_a2 is ordered away, so rs_a would leave R1 empty; rs_a2 itself is moving: no relief.
+        assert.deepEqual(relieveBeatenHoldBrigades(state, adjacency), []);
     });
 
     it('an unbeaten hold brigade is left alone; no relief without adjacency', () => {

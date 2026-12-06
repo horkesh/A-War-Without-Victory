@@ -10,9 +10,12 @@
  * - else, if the axis has no other unbeaten participant, one relief brigade joins the axis: same
  *   corps and faction, an eligible active brigade with at least MIN_ATTACK_PERSONNEL, in no live
  *   operation, not on loan, not disrupted, with no movement order or transit, not held by a dated
- *   prestage, not on a contact cell (no hostile neighbour), and reachable from the staging cell
- *   through friendly cells within MAX_RELIEF_HOPS. Nearest first, then personnel desc, then id
- *   (strictCompare). The bot AI marches a participant to its staging cell, as for a late admission;
+ *   prestage, standing on a cell that still holds at least one other eligible brigade of its
+ *   faction, not moving or ordered away, after it leaves (Variant B', rulings §281; Variant B's
+ *   "not on a contact cell" found no candidate: the 1st Krajina Corps had no rear brigade), and
+ *   reachable from the staging cell through friendly cells within MAX_RELIEF_HOPS. Nearest first,
+ *   then personnel desc, then id (strictCompare). The bot AI marches a participant to its staging
+ *   cell, as for a late admission;
  * - else (a relief is on its way) nothing.
  * No new state: "relief en route" is an axis with another unbeaten participant. One rule for every
  * faction and corps; no names, no turn windows.
@@ -49,6 +52,8 @@ export interface HoldReliefRecord {
     /** relief_attached: where the relief came from; beaten_released: the staging cell. */
     from_osid: string;
     hops?: number;
+    /** relief_attached: the brigades of its faction left on the donor cell (strictCompare order). */
+    left_on_donor_cell?: FormationId[];
 }
 
 function isMoving(state: GameState, brigadeId: FormationId): boolean {
@@ -79,17 +84,27 @@ function friendlyHops(
     return dist;
 }
 
-function onContactCell(
+/**
+ * Variant B' (rulings §281): the other eligible brigades of `faction` on `osid` that stay there this
+ * turn (no movement order or transit), excluding `leaving`. strictCompare order.
+ */
+export function brigadesStayingOnCell(
     state: GameState,
     faction: string,
     osid: string,
-    adjacency: ReadonlyMap<string, readonly string[]>,
-): boolean {
-    for (const n of adjacency.get(osid) ?? []) {
-        const controller = getPoliticalControllerOSID(state, n);
-        if (controller && !isFriendlyFaction(controller, faction, state)) return true;
+    leaving: FormationId,
+): FormationId[] {
+    const formations = state.military.formations ?? {};
+    const staying: FormationId[] = [];
+    for (const id of Object.keys(formations).sort(strictCompare)) {
+        if (id === leaving) continue;
+        const f = formations[id]!;
+        if (f.faction !== faction || f.location_osid !== osid) continue;
+        if (!isEligibleOperationFormation(f)) continue;
+        if (isMoving(state, id)) continue;
+        staying.push(id);
     }
-    return false;
+    return staying;
 }
 
 /** Run the relief pass. Returns what it did, in order (for reports and tests). */
@@ -153,6 +168,9 @@ export function relieveBeatenHoldBrigades(
                         turn, corps: corpsId, operation: op.name, axis_id: axis.axis_id,
                         action: 'relief_attached', brigade: relief.id, other: beatenId,
                         from_osid: reliefFormation.location_osid ?? '', hops: relief.hops,
+                        left_on_donor_cell: brigadesStayingOnCell(
+                            state, reliefFormation.faction, reliefFormation.location_osid ?? '', relief.id,
+                        ),
                     });
                 }
             }
@@ -212,7 +230,7 @@ function pickRelief(
         if (!at || at === staging) continue;
         const d = hops.get(at);
         if (d == null) continue;
-        if (onContactCell(state, faction, at, adjacency)) continue;
+        if (brigadesStayingOnCell(state, faction, at, id).length === 0) continue;
         candidates.push({ id, hops: d, personnel: f.personnel ?? 0 });
     }
     candidates.sort((a, b) => a.hops - b.hops || b.personnel - a.personnel || strictCompare(a.id, b.id));
