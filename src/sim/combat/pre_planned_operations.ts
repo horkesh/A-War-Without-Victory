@@ -1895,6 +1895,36 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. The November design takes Paklarevo before the COHA so that
+        // Operation Vlasic Ridge, admitted at receipt 155 only, stages into it and takes
+        // Gornje Krčevine (catalog Paklarevo Local Concentration (Model) notes). That catalog
+        // op now fails at 0.69 / 0.58 (t140-141, the 770th never joins). The 727th at Turbe and
+        // the 712th attack first, with an authored execution quality. Ordinary combat; no
+        // control write. Injected at runtime.
+        corps: 'arbih_7th_corps',
+        faction: 'RBiH',
+        name: 'Paklarevo Attack (Model)',
+        staging_osid: 'op:travnik:turbe_2',
+        enqueue_from: 134,
+        available_from: 137,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'turbe_paklarevo',
+                name: 'Turbe–Paklarevo',
+                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
+                objectives: ['op:travnik:paklarevo'],
+                staging_osid: 'op:travnik:turbe_2',
+            },
+        ],
+    },
+    {
         // Local 1st Corps perimeter action. Gornja Vratnica is an exposed RS-held
         // micro-salient between Visoko and Breza at war start and is painted RBiH
         // by January 1993. This remains ordinary battle-owned control: the operation
