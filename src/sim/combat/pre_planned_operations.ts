@@ -1858,7 +1858,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // (available_from 134) is unchanged.
         enqueue_from: 126,
         prestage_from: 126,
-        available_from: 134,
+        available_from: 130, // apr1995-e Q29: was 134; in Q26 the Attack planned only from w137 (after Šahin 2 and the Support); tests whether the date binds
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
         execution_attack_power_mult: 3.0, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001; Q12: 3.0 read 1.06 (no flip) and 0.51; clamped to 3.0, so 4.5 and 6.0 (Q15, Q18) ran as 3.0
