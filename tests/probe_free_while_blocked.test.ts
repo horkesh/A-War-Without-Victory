@@ -12,8 +12,8 @@ import { probeCompletionExhaustionCost } from '../src/sim/combat/probe_free_whil
 const T = MAX_EXHAUSTION_FOR_OPERATION;
 
 describe('PROBE-FREE-WHILE-BLOCKED (flag C)', () => {
-    it('is off by default', () => {
-        assert.equal(PROBE_FREE_WHILE_BLOCKED, false);
+    it('is on in this candidate (calib2 apr1995 flag C)', () => {
+        assert.equal(PROBE_FREE_WHILE_BLOCKED, true);
     });
 
     it('flag on: a probe above the threshold is free; at or under it costs the base', () => {
@@ -30,7 +30,7 @@ describe('PROBE-FREE-WHILE-BLOCKED (flag C)', () => {
 
     it('flag off: every cost is the base, and the default follows the flag', () => {
         assert.equal(probeCompletionExhaustionCost('probe', T + 10, 5, false), 5);
-        assert.equal(probeCompletionExhaustionCost('probe', T + 10, 5), 5);
+        assert.equal(probeCompletionExhaustionCost('probe', T + 10, 5), 0); // default = flag (on)
         assert.equal(probeCompletionExhaustionCost('probe', T + 10, 0, true), 0); // ceasefire/preparation stay 0
     });
 });

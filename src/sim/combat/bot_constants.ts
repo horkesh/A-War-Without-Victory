@@ -65,14 +65,14 @@ export const MAX_EXHAUSTION_FOR_OPERATION = 30;
  * hold does not count as the corps' live major operation nor use an operation slot. See
  * hold_frees_commander.ts. Off: behaviour unchanged.
  */
-export const HOLD_FREES_COMMANDER = false;
+export const HOLD_FREES_COMMANDER = true;
 
 /**
  * PROBE-FREE-WHILE-BLOCKED (calib2 apr1995, rulings §268-§269, opt-in flag C): a probe completing
  * while its corps is above MAX_EXHAUSTION_FOR_OPERATION books no corps exhaustion. See
  * probe_free_while_blocked.ts. Off: behaviour unchanged.
  */
-export const PROBE_FREE_WHILE_BLOCKED = false;
+export const PROBE_FREE_WHILE_BLOCKED = true;
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
