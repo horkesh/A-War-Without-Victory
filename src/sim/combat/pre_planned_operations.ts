@@ -1889,8 +1889,8 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Toljenak Support (Model)',
         staging_osid: 'op:vares:ravne',
         outside_authored_queue: true,
-        enqueue_from: 130,
-        prestage_from: 130,
+        enqueue_from: 138, // apr1995-e Q28: was 130; Q26 Support fought alone t132-135 (1.07 / 0.98 / 0.85 / 0.58), the Attack t138-140
+        prestage_from: 138,
         min_attack_outcome: 'repulsed',
         planning_duration: 4,
         execution_attack_power_mult: 3.0,
