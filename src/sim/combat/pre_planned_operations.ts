@@ -3704,6 +3704,12 @@ function openDatedPrestageGate(
     turn: number,
 ): { liveOperation: CorpsOperation | undefined } | null {
     if (def.prestage_from == null || turn < def.prestage_from) return null;
+    // PRESTAGE-STAND-DOWN-GUARD (calib2 oct1995, rulings §282.1, §287.1): an outside-queue hold's
+    // dated prestage holds nothing from its stand_down_from turn, as `injectOutsideAuthoredQueueHolds`
+    // injects nothing then. The prestage, `getDatedPrestageHeldBrigadeIds` and the borrowed-held
+    // reader all pass here. Outside-queue plans only: a queued plan injects from the corps queue,
+    // and the Gojčin Line Hold's queued injection (t96, stand-down 92) still rests on its prestage.
+    if (def.outside_authored_queue && def.stand_down_from != null && turn >= def.stand_down_from) return null;
     if (!selectStaffControlledFactions(state).includes(def.faction)) return null;
     const command = state.military.corps_command?.[def.corps];
     const liveOperation = command?.active_operations?.find((operation) => operation.name === def.name);
