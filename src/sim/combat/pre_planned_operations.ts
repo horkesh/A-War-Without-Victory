@@ -470,6 +470,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     // 2026-11-05), not a sourced roster. The 1st Podrinje (idle at Stara
                     // Gora) adds weight; probe z1 read 0.31 for the 65th + 5th Podrinje.
                     'rs_1st_podrinje',
+                    // calib2 apr1994 z3 (rulings §230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The Višegrad bridgehead axis has no enemy
+                    // objective left by t93, so its two brigades were dropped; here they add weight
+                    // (z2 read 0.42 against Ustiprača without them).
+                    'rs_visegrad_brigade',
+                    'rs_1st_bratunac',
                 ],
                 // The northern shoulder presses south through Sopotnica, clears
                 // the still-enemy Brcigovo shoulder and Ustipraca cutoff, then
@@ -480,6 +486,8 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:rogatica:brcigovo',   // still enemy after failed Pracha
                     'op:gorazde:ustipraca_2', // strong cut-off position
                     'op:gorazde:slatina_2',   // RBiH-painted; adj gorazde_2 — chokepoint
+                    'op:visegrad:medjedja_2', // z3: the former Visegrad Bridgehead objectives,
+                    'op:visegrad:drinsko',    // last; RS before t93 on the historical path
                 ],
                 // The current failed Pracha leaves Brcigovo enemy. This UNADOPTED
                 // calibration staging on the existing friendly Rogatica shoulder is
@@ -495,23 +503,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 minimum_staged_brigades: 1,
                 minimum_forward_brigades: 1,
             },
-            {
-                axis_id: 'ustipraca_cutoff',
-                name: 'Visegrad Bridgehead',
-                brigades: [
-                    'rs_1st_bratunac',
-                    'rs_visegrad_brigade',
-                ],
-                // BB2 p.390 supports reducing the earlier Visegrad bridgehead;
-                // this exact dated roster and route are a calibrated inference.
-                objectives: [
-                    'op:visegrad:medjedja_2',
-                    'op:visegrad:drinsko',
-                ],
-                staging_osid: 'op:rogatica:stara_gora',
-                minimum_staged_brigades: 1,
-                minimum_forward_brigades: 1,
-            },
+            // calib2 apr1994 z3: the Visegrad Bridgehead axis (the 1st Bratunac and the Višegrad
+            // brigade from Stara Gora on Međeđa and Drinsko; BB2 p.390 supports reducing the
+            // earlier bridgehead, the dated roster and route were a calibrated inference) is
+            // merged into the encirclement axis: both objectives are RS before t93, so the axis
+            // never formed, and a brigade listed on two live axes would be counted twice.
             // No Foča axis (ruling §79). BB2 p0478-0480 (Annex 49) gives Zvezda's
             // Foča/Čajniče side to the Herzegovina Corps (Lakićević's group), and
             // BB2 p0494/p0496 keep the 1st Birač and 1st Milići on home ground in 1994.
@@ -1313,6 +1309,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 85,
         planning_duration: 2,
         min_attack_outcome: 'repulsed',
+        // calib2 apr1994 (rulings §230.4a): calibration assumption, not sourced. The 2nd Semberija
+        // alone was repulsed at 0.50-0.65 by the 215th (b3); authored execution quality 1.8.
+        execution_attack_power_mult: 1.8,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
         axes: [
