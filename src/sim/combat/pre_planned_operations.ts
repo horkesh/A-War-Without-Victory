@@ -2578,10 +2578,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'bugojno_southern_positions',
                 name: 'Bugojno Southern Positions',
                 brigades: [
-                    // calib2 apr1995-c (§270.4): calibration assumption (owner directive
-                    // 2026-11-05), not a sourced roster. The 17th replaces the 705th, which
-                    // holds Kula (Kula Line Hold (Model)).
-                    'arbih_17th_vitezka_mountain',
+                    'arbih_705th_slavna_mountain',
                     'arbih_707th_slavna_mountain',
                     'arbih_725th_light',
                     'arbih_7th_vitezka_muslim_liberation',
@@ -2611,7 +2608,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // 2026-11-05), not a sourced roster. With flag C the 1st Krajina forms Operacija Obala
         // (t66) and takes Bugojno Kula (painted RBiH at April 1994) at t71 from militia, after
         // the 705th leaves for the Battle of Bugojno. The 705th, already on Kula, stays there
-        // to the April 1994 checkpoint (the 17th takes its place in the Battle of Bugojno; Q1
+        // to the April 1994 checkpoint and so is not free for the Battle of Bugojno (Q1
         // measured the 17th too far away to reach Kula before t71). The objective is two hops
         // away, so the hold never attacks. Ordinary operation: no control write.
         corps: 'arbih_3rd_corps',
