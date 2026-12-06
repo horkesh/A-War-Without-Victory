@@ -1497,7 +1497,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'ozren_bocinja_hold',
                 name: 'Donja Bočinja',
-                brigades: ['rs_3rd_banja_luka_light_infantry'],
+                brigades: ['rs_3rd_banja_luka_light_infantry', 'rs_11th_dubica_infantry'],
                 objectives: ['op:maglaj:lijesnica'],
                 staging_osid: 'op:maglaj:donja_bocinja_2',
             },
@@ -1514,6 +1514,35 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_2nd_krajina_infantry'],
                 objectives: ['op:lukavac:bikodze'],
                 staging_osid: 'op:lukavac:brijesnica_donja_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Bihać Ripac is painted RS at April 1995: the 5th Corps' Grmeč 94
+        // can take it at t136, and the VRS counter that retook the Grmeč gains goes to Brekovica
+        // instead. The 2nd Krajina's Ripac brigades retake it from Račić. If Ripac is still RS
+        // the objective is not hostile and the operation never runs. Ordinary combat; no control
+        // write. Injected at runtime.
+        corps: 'vrs_2nd_krajina',
+        faction: 'RS',
+        name: 'Ripac Counterattack (Model)',
+        staging_osid: 'op:bihac:racic',
+        enqueue_from: 138,
+        available_from: 140,
+        planning_duration: 2,
+        min_attack_outcome: 'repulsed',
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'racic_ripac',
+                name: 'Račić–Ripac',
+                brigades: ['rs_1st_drvar_light_infantry', 'rs_9th_grahovo_light_infantry', 'rs_15th_biha_infantry'],
+                objectives: ['op:bihac:ripac'],
+                staging_osid: 'op:bihac:racic',
             },
         ],
     },
@@ -1694,6 +1723,35 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['arbih_706th_muslim_mountain'],
                 objectives: ['op:vitez:preocica_3'],
                 staging_osid: 'op:travnik:cukle_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Bihać Brekovica (painted RBiH at April 1995) rests on the HVO
+        // 101st alone (720 men) when the 2nd Krajina's Operacija Straža takes it at t117. The
+        // 517th, beside it in Bihać, stands on Brekovica from t110 and stands down at t130,
+        // before Grmeč 94 opens. It attacks only on a decisive forecast. Ordinary operation:
+        // no control write.
+        corps: 'arbih_5th_corps',
+        faction: 'RBiH',
+        name: 'Brekovica Line Hold (Model)',
+        staging_osid: 'op:bihac:brekovica_2',
+        outside_authored_queue: true,
+        prestage_from: 108,
+        available_from: 110,
+        planning_duration: 20, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 130,
+        axes: [
+            {
+                axis_id: 'brekovica_hold',
+                name: 'Brekovica',
+                brigades: ['arbih_517th_light'],
+                objectives: ['op:bihac:ripac'],
+                staging_osid: 'op:bihac:brekovica_2',
             },
         ],
     },
