@@ -67,6 +67,13 @@ export const MAX_EXHAUSTION_FOR_OPERATION = 30;
  */
 export const HOLD_FREES_COMMANDER = false;
 
+/**
+ * PROBE-FREE-WHILE-BLOCKED (calib2 apr1995, rulings §268-§269, opt-in flag C): a probe completing
+ * while its corps is above MAX_EXHAUSTION_FOR_OPERATION books no corps exhaustion. See
+ * probe_free_while_blocked.ts. Off: behaviour unchanged.
+ */
+export const PROBE_FREE_WHILE_BLOCKED = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;
