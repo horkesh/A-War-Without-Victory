@@ -1473,6 +1473,47 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-e (rulings §264 lever 1, §271): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flags A and C the ARBiH 2nd Corps forms Operacija
+        // Val 2 beside Uragan 95 at t180 and takes Lopare Selo at t182 (6.51: 116th, 1st Cerska,
+        // 1st Kamenica, 1st Olovo), a late capture in the eastern municipalities (gate G1); no RS
+        // brigade stood on the cell. The 1st Semberija (stationary at Lopare Koraj from t160, two
+        // hops) stands on Lopare Selo and the 3rd Semberija (stationary at Ugljevik Donja Trnova,
+        // three hops) on Kalesija Gojčin, the other §264 cell, from t170 to the end. The
+        // objective, Tuzla Husino, is three hops from Lopare Selo and four from Gojčin behind
+        // ARBiH-held ground, so the hold never attacks. Outside the East Bosnian authored queue
+        // and dated by enqueue_from with no available_from, so nothing is reserved before it
+        // injects. Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Lopare Line Hold (Model)',
+        staging_osid: 'op:lopare:lopare_selo_2',
+        outside_authored_queue: true,
+        enqueue_from: 170,
+        prestage_from: 170,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 188,
+        axes: [
+            {
+                axis_id: 'lopare_selo_hold',
+                name: 'Lopare Selo',
+                brigades: ['rs_1st_semberija_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:lopare_selo_2',
+            },
+            {
+                axis_id: 'gojcin_hold',
+                name: 'Gojčin',
+                brigades: ['rs_3rd_semberija_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-d (rulings §230.4a, §270.4): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. With flag C the 1KK forms Operacija Obala at t66
         // with the four Donji Vakuf front brigades and takes Bugojno Kula (painted RBiH at
