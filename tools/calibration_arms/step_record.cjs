@@ -297,20 +297,45 @@ const CHECKER = Object.freeze({
 });
 const KEY_RE = /^# sidecar-key ([0-9a-f]{64})\r?\n/;
 /**
- * Codex #949 (P1): a cached sidecar is bound to what it scored. The key hashes the checker kind, the
- * checker's entry source (when present under root) and the run's run_summary.json and final_save.json
- * bytes. A rerun into the same directory, or a changed checker, gives a new key, so the old scores
- * are never reused.
+ * What a checker's verdict depends on, under the repo root (#968 Codex review): the three checker
+ * entries (health spawns consistency), every gate library they import, and the scoring inputs they
+ * read (painted references, health thresholds, operational geometry, the anchor list in src).
+ */
+const CHECKER_INPUTS = Object.freeze([
+    'tools/verify_checkpoints.cjs',
+    'tools/validate_run_consistency.cjs',
+    'tools/engine_health_gate.cjs',
+    'tools/lib',
+    'data/source/calibration',
+    'data/calibration',
+    'data/derived/operational',
+    'src/scenario/historical_anchors.ts',
+]);
+/** Every file under `p` (a file or a directory), relative to `base`, sorted. */
+function filesUnder(base, p) {
+    const full = path.join(base, p);
+    if (!fs.existsSync(full)) return [];
+    if (!fs.statSync(full).isDirectory()) return [p];
+    return fs.readdirSync(full).sort().flatMap((x) => filesUnder(base, path.posix.join(p, x)));
+}
+/** sha256 of a file's bytes. Not memoised: a file rewritten within one process must rehash. */
+const fileHash = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+/**
+ * Codex #949 (P1), widened on the #968 review: a cached sidecar is bound to everything it scored.
+ * The key hashes the checker kind; each file of CHECKER_INPUTS under root (path and bytes); the root's
+ * git HEAD when it is a repo (a commit touching anything else the checkers load rescores too); and every
+ * top-level artifact of the run (path and bytes). A rerun into the same directory, a changed gate
+ * library or threshold, or a new commit gives a new key, so old scores are never reused.
  */
 function sidecarKey(kind, root, runLeaf) {
     const h = crypto.createHash('sha256');
     h.update(`kind ${kind}\n`);
-    const src = path.join(root, CHECKER[kind]('')[0]);
-    h.update(fs.existsSync(src) ? fs.readFileSync(src) : 'checker absent');
-    for (const f of ['run_summary.json', 'final_save.json']) {
+    for (const rel of CHECKER_INPUTS.flatMap((p) => filesUnder(root, p))) h.update(`input ${rel} ${fileHash(path.join(root, rel))}\n`);
+    const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
+    h.update(`head ${head.status === 0 ? head.stdout.trim() : 'not a repo'}\n`);
+    for (const f of fs.readdirSync(runLeaf).sort()) {
         const p = path.join(runLeaf, f);
-        h.update(`\n${f}\n`);
-        h.update(fs.existsSync(p) ? fs.readFileSync(p) : 'absent');
+        if (fs.statSync(p).isFile()) h.update(`run ${f} ${fileHash(p)}\n`);
     }
     return h.digest('hex');
 }

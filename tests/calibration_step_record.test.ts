@@ -368,6 +368,22 @@ describe('Codex #949: sidecars bound to their run, guard events per violation, r
         writeFileSync(f, 'old unkeyed\nexit 0\n');
         expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored by v2/);
         expect(sr.stripKey(readFileSync(f, 'utf8'))).toMatch(/^scored by v2/);
+
+        // #968 review: a changed gate library, health threshold or run log the checkers read rescores too.
+        const rescoredAfter = (change: () => void) => {
+            writeFileSync(f, readFileSync(f, 'utf8').replace(/^(# sidecar-key [0-9a-f]{64}\n)[\s\S]*$/, '$1cached body\nexit 0\n'));
+            expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^cached body/);
+            change();
+            return sr.sidecar(side, 'hist', 'verify', root, run);
+        };
+        mkdirSync(join(root, 'tools/lib'), { recursive: true });
+        mkdirSync(join(root, 'data/calibration'), { recursive: true });
+        writeFileSync(join(root, 'tools/lib/farz_objective_gate.cjs'), 'module.exports = 1;');
+        writeFileSync(join(root, 'data/calibration/engine_health_thresholds.json'), '{"188w":{"matched_osids_min":600}}');
+        sr.sidecar(side, 'hist', 'verify', root, run);
+        expect(rescoredAfter(() => writeFileSync(join(root, 'tools/lib/farz_objective_gate.cjs'), 'module.exports = 2;'))).toMatch(/^scored by v2/);
+        expect(rescoredAfter(() => writeFileSync(join(root, 'data/calibration/engine_health_thresholds.json'), '{"188w":{"matched_osids_min":700}}'))).toMatch(/^scored by v2/);
+        expect(rescoredAfter(() => writeFileSync(join(run, 'brigade_temporal_log.jsonl'), '{"turn":1}\n'))).toMatch(/^scored by v2/);
     });
 
     it('counts guard events per violation: RED (n) is n, an uncounted red or a missing row is 1', () => {
