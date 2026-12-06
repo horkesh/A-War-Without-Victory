@@ -2875,6 +2875,18 @@
       "disposition": "supported",
       "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
     },
+    "brigade:rs_ilidza_reserve_brigade": {
+      "source": null,
+      "source_url": null,
+      "citation": null,
+      "source_tier": "unverified",
+      "confidence": "unverified",
+      "identity_relation": null,
+      "court_record_citation": null,
+      "conflict_note": "MODELLED FORMATION, NOT A RESEARCH GAP. A calibration assumption (owner directive 2026-11-05; calib2 apr1994, rulings §230 and §251.3): a late SRK formation that thickens the Ilidža line from week 60. No historical identity is claimed.",
+      "disposition": "unsupported_pending_research",
+      "notes": "Kept unsupported on purpose and listed on the NEEDS-EVIDENCE allowlist in tests/officer_oob_provenance.test.ts. Never attach a citation to it; remove the row with the calibration lever if it is retired."
+    },
     "brigade:rs_ilijas_brigade": {
       "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
       "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",

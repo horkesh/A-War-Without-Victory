@@ -9,7 +9,12 @@ import { getBrigadeAxis } from './operation_approach_osids.js';
  */
 const VLASIC_OPERATION_NAME = 'Operation Vlasic Ridge';
 const VLASIC_CORPS_ID = 'arbih_7th_corps';
-const VLASIC_STAGING_OSID = VLASIC_RIDGE_95_OPPORTUNITY.staging_osid;
+// Read at call time, not at module load: the catalog sits on an import cycle (catalog ->
+// corps_operation_helpers -> hold_frees_commander -> pre_planned_operations -> army_reserve_system
+// -> here), so its exports may not be initialised yet while this module is evaluated.
+function vlasicStagingOsid(): string | undefined {
+    return VLASIC_RIDGE_95_OPPORTUNITY.staging_osid;
+}
 const VLASIC_OBJECTIVES = new Set([
     'op:travnik:paklarevo',
     'op:travnik:varosluk',
@@ -51,7 +56,7 @@ function isAuthoredVlasicOperation(state: GameState, corpsId: string, op: CorpsO
     if (corpsId !== VLASIC_CORPS_ID
         || op.name !== VLASIC_OPERATION_NAME
         || op.type !== 'sector_attack'
-        || op.staging_osid !== VLASIC_STAGING_OSID
+        || op.staging_osid !== vlasicStagingOsid()
         || state.military.formations?.[corpsId]?.faction !== 'RBiH') {
         return false;
     }
