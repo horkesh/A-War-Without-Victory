@@ -1904,6 +1904,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         enqueue_from: 136,
         available_from: 138,
         min_attack_outcome: 'repulsed',
+        execution_attack_power_mult: 1.5, // P39: keeps the later attacks out of the catastrophic band (0.49, 0.38 at 1.0)
         planning_duration: 1,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
