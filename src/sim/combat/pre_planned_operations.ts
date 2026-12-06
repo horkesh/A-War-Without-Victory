@@ -1840,31 +1840,31 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     },
     {
         // calib2 apr1995 G1c (rulings §230.4a, §264 lever 2): calibration assumption (owner
-        // directive 2026-11-05), not a sourced roster. A 2nd Corps reserve stands at Tuzla in the
+        // directive 2026-11-05), not a sourced roster. A 2nd Corps reserve stands at Gradačac in the
         // weeks before Operation Uragan 95 (enqueued t177, available t179). It fills the corps'
         // authored slot from t174 and stands down at t179, so the bot op that formed at t177-178
         // (Most 2 / Naprijed 2: Gojčin t181, Lopare Selo t184, a late ARBiH capture in the eastern
         // municipalities) does not form, and Uragan 95 opens on its own date. Its objective is not
-        // adjacent to Tuzla, so it fights no battle. Ordinary operation: no control write.
+        // adjacent to Gradačac, so it fights no battle. Ordinary operation: no control write.
         corps: 'arbih_2nd_corps',
         faction: 'RBiH',
-        name: 'Tuzla Reserve Hold (Model)',
-        staging_osid: 'op:tuzla:tuzla_2',
+        name: 'Gradačac Reserve Hold (Model)',
+        staging_osid: 'op:gradacac:gradacac_2',
         enqueue_from: 174,
         prestage_from: 174,
         available_from: 176,
-        planning_duration: 3, // a hold stands in planning until its stand-down
+        planning_duration: 4, // a hold stands in planning until its stand-down (t179), before execution (t180)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
         stand_down_from: 179,
         axes: [
             {
-                axis_id: 'tuzla_reserve_hold',
-                name: 'Tuzla reserve',
-                brigades: ['arbih_280th_east_bosnian_light'],
+                axis_id: 'gradacac_reserve_hold',
+                name: 'Gradačac reserve',
+                brigades: ['arbih_217th_vitezka_mountain'],
                 objectives: ['op:bijeljina:bijeljina_2'],
-                staging_osid: 'op:tuzla:tuzla_2',
+                staging_osid: 'op:gradacac:gradacac_2',
             },
         ],
     },
