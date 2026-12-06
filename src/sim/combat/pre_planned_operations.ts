@@ -1861,8 +1861,59 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'palanka_brka',
                 name: 'Palanka–Brka',
                 brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
-                objectives: ['op:brcko:brka_2', 'op:brcko:brcko'], // then on to the town: further attacks, expected repulsed
+                objectives: ['op:brcko:brka_2'],
                 staging_osid: 'op:brcko:palanka',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 2nd Corps attack on Brčko town after Brka (the 1994-95
+        // attrition offensives, arbih_1994_attrition_strategy): the Brka roster, no authored
+        // execution quality, expected repulsed. With an authored quality of 3.0 the town fell
+        // at 2.2 (calib2 apr1995 P15). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Brčko Town Attack (Model)',
+        staging_osid: 'op:brcko:brka_2',
+        enqueue_from: 138,
+        available_from: 140,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'brka_brcko',
+                name: 'Brka–Brčko',
+                brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
+                objectives: ['op:brcko:brcko'],
+                staging_osid: 'op:brcko:brka_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 1st Corps attack toward Ilijaš Srednje after Toljenak
+        // (the 1994-95 attrition offensives): the Toljenak roster, no authored execution quality,
+        // expected repulsed. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Srednje Attack (Model)',
+        staging_osid: 'op:vares:toljenak',
+        enqueue_from: 138,
+        available_from: 140,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'toljenak_srednje',
+                name: 'Toljenak–Srednje',
+                brigades: ['arbih_185th_light', 'arbih_147th_light', 'arbih_161st_slavna_olovo_mountain'],
+                objectives: ['op:ilijas:srednje'],
+                staging_osid: 'op:vares:toljenak',
             },
         ],
     },
