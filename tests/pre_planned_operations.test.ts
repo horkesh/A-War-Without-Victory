@@ -842,7 +842,9 @@ describe('pre-planned operations', () => {
     });
 
     it('defines the current pre-planned operation catalog', () => {
-        assert.equal(_ALL_PRE_PLANNED.length, 34);
+        // calib2 p2b (a0b79aeec) added the Bukvik Operation (Model): 34 -> 35.
+        // calib2 p2b/p4 (be00ff913) added the Breza Line Hold (Model): 35 -> 36.
+        assert.equal(_ALL_PRE_PLANNED.length, 36);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -876,7 +878,9 @@ describe('pre-planned operations', () => {
                 'Visoko–Breza Line Clearing',
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
+                'Breza Line Hold (Model)',
                 'Gorazde Local Counterattack (Model)',
+                'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
                 'Maglaj Local Counterattack',
                 'Central Bosnia Counteroffensive',
@@ -1389,6 +1393,8 @@ describe('pre-planned operations', () => {
             state.military.formations![brigadeId]!.personnel = 100;
         }
         state.military.formations!.arbih_1st_cerska!.personnel = 1000;
+        // calib2 p2b (a0b79aeec): the Bukvik op queues ahead of the link-up in the 2nd Corps; mark it done.
+        state.operation_history = [{ corps_id: 'arbih_2nd_corps', operation_name: 'Bukvik Operation (Model)', ended_turn: 3, outcome: 'success' } as any];
 
         injectPrePlannedOperations(state);
 
@@ -1408,6 +1414,8 @@ describe('pre-planned operations', () => {
         const state = makeMinimalState();
         state.meta.turn = 4;
         delete state.military.formations!.arbih_1st_cerska;
+        // calib2 p2b (a0b79aeec): the Bukvik op queues ahead of the link-up in the 2nd Corps; mark it done.
+        state.operation_history = [{ corps_id: 'arbih_2nd_corps', operation_name: 'Bukvik Operation (Model)', ended_turn: 3, outcome: 'success' } as any];
         injectPrePlannedOperations(state);
 
         const operation = state.military.corps_command!.arbih_2nd_corps!.active_operations
@@ -1631,6 +1639,8 @@ describe('pre-planned operations', () => {
         state.military.formations!.arbih_1st_kamenica!.personnel = 0;
         state.military.formations!.arbih_283rd_east_bosnian_light!.status = 'destroyed' as any;
         state.military.formations!.arbih_284th_east_bosnian_light!.disrupted_turns = 1;
+        // calib2 p2b (a0b79aeec): the Bukvik op queues ahead of the link-up in the 2nd Corps; mark it done.
+        state.operation_history = [{ corps_id: 'arbih_2nd_corps', operation_name: 'Bukvik Operation (Model)', ended_turn: 3, outcome: 'success' } as any];
 
         injectPrePlannedOperations(state);
         const operation = state.military.corps_command!.arbih_2nd_corps!.active_operations
@@ -1683,7 +1693,7 @@ describe('pre-planned operations', () => {
             'rs_16th_krajina_motorized',
             'rs_1st_trebava_infantry',
             'rs_1st_krnjin_light_infantry',
-            'rs_3rd_ozren_light_infantry',
+            // calib2 p3 (§230): the 3rd Ozren stays on its Maglaj-face home ground (Donja Bočinja).
             'rs_1st_prnjavor_light_infantry',
         ]);
         assert.deepEqual(pocketAxis.brigades, ['rs_27th_derventa_motorized']);
@@ -1907,8 +1917,8 @@ describe('pre-planned operations', () => {
         // Jemanlići follows Korenići as the final sweep objective (contact edge verified).
         assert.equal(sweep.objectives.at(-1), 'op:donji_vakuf:jemanlici');
         assert.equal(sweep.objectives.at(-2), 'op:donji_vakuf:korenici');
+        // calib2 p1 (59dc6fae7) moved the 22nd Krajina to the vlasic_pocket axis.
         assert.deepEqual(sweep.brigades, [
-            'rs_22nd_krajina_infantry',
             'rs_5th_kozara_light_infantry',
             'rs_16th_krajina_motorized',
         ]);
@@ -1946,9 +1956,11 @@ describe('pre-planned operations', () => {
 
         assert.deepEqual(axis.objectives, ['op:travnik:gornje_krcevine']);
         assert.equal(axis.staging_osid, 'op:travnik:varosluk');
+        // calib2 p1 (59dc6fae7) moved the 22nd Krajina here from the donji_vakuf_sweep axis.
         assert.deepEqual(axis.brigades, [
             'rs_1st_banja_luka_light_infantry',
             'rs_43rd_prijedor_motorized',
+            'rs_22nd_krajina_infantry',
         ]);
         assert.equal(axis.minimum_forward_brigades, 2);
 
@@ -2442,6 +2454,7 @@ describe('pre-planned operations', () => {
                 'op:cajnice:batotici',
                 'op:foca:brusna_2',
                 'op:cajnice:miljeno_2',
+                'op:cajnice:todorovici',
                 'op:gorazde:podkozara_donja_2',
                 'op:kalinovik:vlaholje',
                 'op:kalinovik:golubici_2',
@@ -2654,7 +2667,8 @@ describe('pre-planned operations', () => {
         );
         assert.deepEqual(
             [...operation!.participating_brigades].sort(),
-            jajce.axes.find((axis) => axis.axis_id === 'vrbas_west')!.brigades,
+            // calib2 p1 (a94c6b412) added the 17th Kljuc; the authored order is no longer sorted.
+            [...jajce.axes.find((axis) => axis.axis_id === 'vrbas_west')!.brigades].sort(),
         );
         assert.deepEqual(state.military.brigade_movement_state?.[southBrigade], transit);
         assert.deepEqual(state.military.brigade_movement_orders?.[southBrigade], order);
@@ -3403,6 +3417,7 @@ describe('pre-planned operations', () => {
                     objectives: [
                         'op:cajnice:batotici',
                         'op:cajnice:miljeno_2',
+                        'op:cajnice:todorovici',
                         'op:foca:brusna_2',
                         'op:gorazde:kolovarice',
                     ],
@@ -3411,15 +3426,21 @@ describe('pre-planned operations', () => {
         );
         const drina = _ALL_PRE_PLANNED.find((def) => def.name === 'Operation Drina');
         assert.ok(drina);
-        assert.deepEqual(
+        // §217 (2026-12-05): the unsourced Višegrad Brigade axis on Miljeno is
+        // dropped; Miljeno stays only on Operation Foca's cajnice_south.
+        assert.equal(
             drina!.axes.find((axis) => axis.axis_id === 'upper_drina_approaches'),
-            {
-                axis_id: 'upper_drina_approaches',
-                name: 'Upper Drina Approaches',
-                brigades: ['rs_visegrad_brigade'],
-                objectives: ['op:cajnice:miljeno_2', 'op:gorazde:podkozara_donja_2'],
-                staging_osid: 'op:cajnice:zaborak',
-            },
+            undefined,
+        );
+        assert.deepEqual(
+            drina!.axes.map((axis) => axis.axis_id),
+            ['zvornik_sweep', 'bratunac_vlasenica'],
+        );
+        assert.deepEqual(
+            _ALL_PRE_PLANNED.flatMap((def) => def.axes)
+                .filter((axis) => axis.objectives.includes('op:cajnice:miljeno_2'))
+                .map((axis) => axis.axis_id),
+            ['cajnice_south'],
         );
     });
 });
@@ -3895,8 +3916,8 @@ describe('Operation Uragan 95 model', () => {
 
 describe('Trnovo Eastern Counterattack (Model)', () => {
     const name = 'Trnovo Eastern Counterattack (Model)';
-    const brigadeId = 'arbih_831st_drina_lineage';
-    const supportBrigadeId = 'arbih_102nd_motorized';
+    const brigadeId = 'arbih_102nd_motorized';
+    const supportBrigadeId = 'arbih_831st_drina_lineage';
     const stagingOsid = 'op:trnovo:delijas';
     const objectiveOsid = 'op:trnovo:tosici';
     const supportStagingOsid = 'op:pale:podgrab';
@@ -3905,15 +3926,15 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
     const supportApproachOsid = 'op:trnovo:kijevo_2';
 
     /**
-     * makeMinimalState derives formations from the authored catalog. Until this
-     * experiment names the existing 102nd, the RED fixture must supply that
-     * formation explicitly instead of dereferencing missing fixture data. This
-     * is test setup for an existing in-game unit, not a new production formation.
+     * makeMinimalState derives formations from the authored catalog. The support
+     * axis brigade (the 31st Drina lineage since the calib2 s6 axis swap) is
+     * positioned explicitly here. This is test setup for an existing in-game
+     * unit, not a new production formation.
      */
     function positionExisting102nd(state: GameState): FormationState {
         const formation = {
             id: supportBrigadeId,
-            name: '102nd Motorized Brigade',
+            name: '31st Drina Lineage',
             faction: 'RBiH' as FactionId,
             kind: 'brigade',
             status: 'active',
@@ -4216,7 +4237,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
         for (const circleBrigade of [
             'arbih_801st_light',
             'arbih_802nd_light',
-            brigadeId,
+            supportBrigadeId,
         ]) {
             state.military.formations![circleBrigade]!.location_osid = 'op:gorazde:osjecani_2';
         }
@@ -4225,7 +4246,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
         assert.equal(injectQueuedOperation(state, 'arbih_1st_corps'), true);
         const circle = command.active_operations.find((active) => active.name === 'Operation Circle');
         assert.ok(circle);
-        assert.ok(circle!.participating_brigades.includes(brigadeId));
+        assert.ok(circle!.participating_brigades.includes(supportBrigadeId));
 
         command.queued_operations = [name];
         assert.equal(injectQueuedOperation(state, 'arbih_1st_corps'), false);
@@ -4234,7 +4255,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
             command.active_operations
                 .find((active) => active.name === 'Operation Circle')!
                 .participating_brigades
-                .includes(brigadeId),
+                .includes(supportBrigadeId),
             'Operation Circle must retain the 831st',
         );
     });
@@ -4380,13 +4401,13 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
     it('lets an active queued head Operation Circle order its own 831st to Osjecani at its prestage date', () => {
         const { state, main } = makeQueuedHeadFixture(['Operation Circle', name], stagingOsid);
 
-        assert.ok(getQueuedDatedPrestageBrigadeIds(state).has(brigadeId));
+        assert.ok(getQueuedDatedPrestageBrigadeIds(state).has(supportBrigadeId));
 
         prestageDeferredPrePlannedElites(state);
 
         assert.equal(main.location_osid, stagingOsid);
         assert.deepEqual(
-            state.military.brigade_movement_orders?.[brigadeId],
+            state.military.brigade_movement_orders?.[supportBrigadeId],
             {
                 destination_sids: [osjecaniOsid],
                 stance: 'column',
@@ -4429,7 +4450,7 @@ describe('Trnovo Eastern Counterattack (Model)', () => {
 
         assert.equal(main.location_osid, stagingOsid);
         assert.deepEqual(
-            state.military.brigade_movement_orders?.[brigadeId],
+            state.military.brigade_movement_orders?.[supportBrigadeId],
             {
                 destination_sids: [osjecaniOsid],
                 stance: 'column',

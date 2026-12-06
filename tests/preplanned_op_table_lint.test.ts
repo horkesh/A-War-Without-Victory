@@ -53,6 +53,9 @@ const ASSEMBLED_ABOVE_VIABLE_ALLOWLIST: Record<string, string> = {
         '2026-11-22, by design: viable 1 / assembled 6 (lanec_b3 item 12a).',
     'Operation Zvezda 94':
         '2026-11-22, calibration-pass data row: viable 2 / assembled 3 today; the pass sets the floor to 2 (lanec_b3 item 12a).',
+    // calib2 p2b (a0b79aeec, roster 1fdf6c129) authored this row.
+    'Bukvik Operation (Model)':
+        '2026-12-05, calibration assumption (owner directive 2026-11-05), not a sourced roster: viable 1 / assembled 2 (215th + 108th both assemble).',
 };
 
 const opLabel = (op: PrePlannedOp): string => `${op.name} [${op.corps}]`;

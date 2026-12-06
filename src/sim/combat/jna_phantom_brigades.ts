@@ -123,9 +123,16 @@ const JNA_PHANTOM_DEFS: PhantomDef[] = [
         id: 'jna_mostar_east_garrison' as FormationId,
         name: 'JNA East Mostar Garrison',
         corps_id: 'vrs_herzegovina' as FormationId,
-        location_osid: 'op:mostar:mostar_istok_2',
+        // calib2 s9: was op:mostar:mostar_istok_2 (east Mostar, RBiH-held at t0), so the
+        // garrison was lost at t0 (inactive, destruction_turn 0) and only its capture_osids
+        // ran. The JNA held the high hills overlooking the city from the east (BB1 printed
+        // p.156); Serb-held Nevesinje anchors that front (BB1 p.157). Placed on the Mostar
+        // Heights axis staging cell instead. Equipment returns with it on withdrawal (as for
+        // every Operation Herzegovina phantom), so VRS equipment is unchanged from before.
+        location_osid: 'op:nevesinje:sopilja',
         withdrawal_turn: 6,
         tanks: 12, artillery: 10, apcs: 6,
+        no_equipment_handoff: true,
         // JNA controlled positions from Stolac down to Čapljina.
         // On withdrawal, VRS inherits → Op Jackal target.
         // vranjevići/kružanj REMOVED: painted RS in Jan 1993 (VRS held these Mostar hills

@@ -120,6 +120,13 @@ export interface BrigadeEvaluationContext {
      */
     processedBrigadeIds?: readonly FormationId[];
     /**
+     * Brigades of this faction-order pass that were already evaluated before the current
+     * one (COHORT-MISMATCH, calib-p2 2026-12-05). A decided peer counts as a joint
+     * supporter only if it holds an attack order on the same target in this pass, the
+     * set the final consistency veto counts. A peer that declined is never counted.
+     */
+    decidedBrigadeIds?: ReadonlySet<FormationId>;
+    /**
      * Prior authored attack orders that win the upcoming merge for this pass (merge mode
      * only). Absent when replacement mode invalidates prior processed-faction orders.
      */

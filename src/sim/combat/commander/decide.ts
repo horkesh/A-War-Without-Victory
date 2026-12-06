@@ -37,7 +37,7 @@ import { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } from '../brigade_assignment.js'
 import { stableSectorKey } from '../sector_intel.js';
 import { munFromOsid } from '../osid_adjacency.js';
 import { homeRecallTargetOsidsFromSectors } from '../brigade_routine_scope.js';
-import { getDatedPrestageHeldBrigadeIds } from '../pre_planned_operations.js';
+import { getCrossCorpsAuthoredHeldBrigadeIds, getDatedPrestageHeldBrigadeIds } from '../pre_planned_operations.js';
 import type {
     CommanderBeliefState,
     CommanderBriefing,
@@ -226,6 +226,11 @@ function buildActiveOperationParticipantSet(briefing: CommanderBriefing): Set<Fo
         for (const operation of commands[corpsId]?.active_operations ?? []) {
             for (const brigadeId of operation.participating_brigades ?? []) participants.add(brigadeId);
         }
+    }
+    // A borrowed brigade still marching to another corps' authored plan is that plan's too
+    // (CROSS-CORPS-ROSTER, rulings §240): relief never draws it back home.
+    if (briefing.state_ref) {
+        for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(briefing.state_ref)) participants.add(brigadeId);
     }
     return participants;
 }

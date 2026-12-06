@@ -1091,10 +1091,17 @@ export function getAttackerFirepowerDeficitMult(
     state: Pick<GameState, 'meta'>,
     attackerFormations: readonly FormationState[],
     defenderFormations: readonly FormationState[],
+    defenderHops?: ReadonlyMap<string, number> | null,
 ): number {
     if (!state.meta?.firepower_deficit_penalty_enabled) return 1.0;
     if (state.meta.operation_storm_triggered === true) return 1.0;
-    const defenderHeavy = sumRawHeavyFirepower(defenderFormations);
+    // calib2 s10 (§211b, FIREPOWER-DISTANCE-WEIGHT): a roster brigade's guns count by the
+    // same friendly-route distance weight as its reactive power (getReactiveDistanceWeight;
+    // on the cell = 1; a brigade with no hop entry = 1). Before, every roster brigade's guns
+    // counted in full however far away, so one heavy brigade three or four hops off set the
+    // deficit for a cell it does not hold (Obadi: the Skelani battalion, 4 hops; the
+    // link-up: the 1st Vlasenica, 3 hops). Resolver, predictor and preparation pass the same hops.
+    const defenderHeavy = sumRawHeavyFirepower(defenderFormations, defenderHops);
     if (defenderHeavy < FIREPOWER_DEFICIT_DEFENDER_FLOOR) return 1.0;
     const attackerHeavy = sumRawHeavyFirepower(attackerFormations);
     const ratio = attackerHeavy / defenderHeavy;
@@ -1106,13 +1113,18 @@ export function getAttackerFirepowerDeficitMult(
 /** Raw (terrain-independent) heavy firepower — same tank/artillery weighting
  *  as `getHeavyWeaponsOffensiveMult`, summed across a formation list, used
  *  only for the attacker/defender firepower-deficit COMPARISON. */
-function sumRawHeavyFirepower(formations: readonly FormationState[]): number {
+function sumRawHeavyFirepower(
+    formations: readonly FormationState[],
+    hops?: ReadonlyMap<string, number> | null,
+): number {
     let total = 0;
     for (const f of formations) {
         const comp = readCombatComposition(f);
         const artEff = comp.artillery * (comp.artillery_condition?.operational ?? 0.5);
         const tankEff = comp.tanks * (comp.tank_condition?.operational ?? 0.5);
-        total += tankEff * 10 + artEff * 8;
+        const h = hops?.get(f.id);
+        const weight = h === undefined ? 1 : getReactiveDistanceWeight(h);
+        total += (tankEff * 10 + artEff * 8) * weight;
     }
     return total;
 }

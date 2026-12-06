@@ -41,7 +41,8 @@ function absorb(defFaction: FactionId, atkFaction: FactionId, morale: number, ou
     // in anyway, so the test shows a co-ethnic majority no longer changes the outcome.
     const params = {
         ethnicComposition: coEthnic(defFaction, target),
-        defenderFormation: makeFormation({ id: 'def_1', faction: defFaction, morale }),
+        // OFF-CELL-ABSORPTION (§211a, §214): only a defender standing on the target absorbs.
+        defenderFormation: makeFormation({ id: 'def_1', faction: defFaction, morale, location_osid: target }),
         attackerFormations: [makeFormation({ id: 'atk_1', faction: atkFaction })],
         targetOsid: target,
         outcome,

@@ -843,7 +843,12 @@ function executeFactionDirectivesImpl(
         }
     }
 
+    // COHORT-MISMATCH: brigades evaluated before the current one in this pass.
+    const decidedBrigadeIds = new Set<FormationId>();
+    let previousBrigadeId: FormationId | null = null;
     for (const brigade of brigades) {
+        if (previousBrigadeId !== null) decidedBrigadeIds.add(previousBrigadeId);
+        previousBrigadeId = brigade.id;
         const loc = brigade.location_osid!;
         // Loaned elites use their target corps for command lookups —
         // their corps_id is still the main staff (which has no operations).
@@ -930,6 +935,7 @@ function executeFactionDirectivesImpl(
             officerCombatLookup,
             getOfficerCombatLookup,
             processedBrigadeIds,
+            decidedBrigadeIds,
             ...(authoritativePriorAttackOrders === undefined ? {} : {
                 authoritativePriorAttackOrders,
             }),

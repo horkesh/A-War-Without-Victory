@@ -6,14 +6,35 @@
     "description": "Painted control state",
     "total_osids": 712,
     "counts": {
-      "RS": 375,
-      "RBiH": 251,
-      "HRHB": 86
+      "RS": 376,
+      "RBiH": 249,
+      "HRHB": 87
     },
     "source": "painted_control_targets",
     "painted_at": "2026-03-17T10:04:59.555Z",
-    "revision": 7,
+    "revision": 9,
     "changelog": [
+      {
+        "date": "2026-12-05",
+        "osid": "op:mostar:kruzanj_2",
+        "from": "RBiH",
+        "to": "RS",
+        "rationale": "Owner determination, 2026-12-05 (in chat): \"let's say Kruzanj and Ostra Luka can be repainted.\" Applied at jan1993 and apr1994; apr1995 and oct1995 unchanged (the sources found reach only through 1994). The sources support the VRS capture of the plateau in May 1992 at area level and show no RBiH recovery; Podvelezje and Rabina stayed VRS through 1994 (historian read, calib2 p1, 2026-12-05). This supersedes the owner-authored RBiH paint of 2026-08-24 for this reference only; the city-fringe constituent may have been RBiH, so this is the owner's reference determination for a mixed cell."
+      },
+      {
+        "date": "2026-12-05",
+        "osid": "op:orasje:ostra_luka",
+        "from": "RS",
+        "to": "HRHB",
+        "rationale": "Owner determination, 2026-12-05 (in chat): \"let's say Kruzanj and Ostra Luka can be repainted.\" Applied at jan1993, apr1994 and apr1995; oct1995 unchanged. No dated VRS capture of Ostra Luka or Bok was found in any source; the one large VRS push on Orasje (November 1992) failed (BB1 printed p.146), and the HVO 106th was in the vicinity of Ostra Luka in May 1995 (BB1 printed p.400). The cell is mixed (Ostra Luka and Bok about 3,600 Croats; Donji Zabar, Loncari and Brvnik about 2,350 Serbs), so this is the owner's reference determination for a split cell. Not op:sanski_most:ostra_luka, a different cell that is unchanged."
+      },
+      {
+        "date": "2026-12-05",
+        "osid": "op:maglaj:jablanica",
+        "from": "RBiH",
+        "to": "RS",
+        "rationale": "Owner determination, 2026-12-05 (in chat): \"Yes, you can repaint Maglaj Jablanica to RS.\" Applied at jan1993, apr1994 and apr1995; oct1995 unchanged. The seat village and east bank (about 72% of the population) were Serb-held from June 1992 to the September 1995 Maglaj breakout (BB1 printed pp.387-388); west-bank Ošve was probably ARBiH-held, so the cell is mixed and this is the owner's reference determination for a split cell. Not Jablanica S151041 (Tešanj), a different cell that stays RBiH."
+      },
       {
         "date": "2026-09-29",
         "osid": "op:donji_vakuf:prusac_2",
@@ -550,7 +571,7 @@
     "op:maglaj:cobe_2": "RBiH",
     "op:maglaj:donja_bocinja_2": "RS",
     "op:maglaj:gornja_bocinja": "RS",
-    "op:maglaj:jablanica": "RBiH",
+    "op:maglaj:jablanica": "RS",
     "op:maglaj:kosova_2": "RBiH",
     "op:maglaj:lijesnica": "RBiH",
     "op:maglaj:maglaj_2": "RBiH",
@@ -564,7 +585,7 @@
     "op:mostar:gornja_dreznica": "RBiH",
     "op:mostar:hodbina_2": "HRHB",
     "op:mostar:jasenica": "HRHB",
-    "op:mostar:kruzanj_2": "RBiH",
+    "op:mostar:kruzanj_2": "RS",
     "op:mostar:mostar_istok_2": "RBiH",
     "op:mostar:mostar_zapad_2": "HRHB",
     "op:mostar:potoci": "RBiH",
@@ -604,7 +625,7 @@
     "op:olovo:slivnje": "RS",
     "op:orasje:donja_mahala": "HRHB",
     "op:orasje:orasje": "HRHB",
-    "op:orasje:ostra_luka": "RS",
+    "op:orasje:ostra_luka": "HRHB",
     "op:pale:bulozi": "RS",
     "op:pale:gornje_pale": "RS",
     "op:pale:hotocina": "RS",

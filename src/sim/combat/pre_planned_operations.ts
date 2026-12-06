@@ -106,6 +106,12 @@ export interface PrePlannedOp {
     sync_operation_name?: string;
     /** Optional faction-wide Army HQ donor pool for a historically HQ-directed operation. */
     army_hq_op_id?: string;
+    /**
+     * Turn from which a live operation of this plan stands down: the lifecycle ends it
+     * (`manual_termination`) and its roster returns to its corps. Used by a hold whose
+     * purpose has a known end, so a borrowed brigade goes home.
+     */
+    stand_down_from?: number;
 }
 
 export interface PrePlannedOperationInjectionOptions {
@@ -268,19 +274,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 ],
                 staging_osid: 'op:bratunac:slapasnica',
             },
-            {
-                // This is the Višegrad Brigade's own Drina Corps column. Running it
-                // in the opening approach fighting places the Čajniče road seizures
-                // before the late-July ARBiH counteroffensive.
-                axis_id: 'upper_drina_approaches',
-                name: 'Upper Drina Approaches',
-                brigades: ['rs_visegrad_brigade'],
-                objectives: [
-                    'op:cajnice:miljeno_2',
-                    'op:gorazde:podkozara_donja_2',
-                ],
-                staging_osid: 'op:cajnice:zaborak',
-            },
+            // The `upper_drina_approaches` axis (rs_visegrad_brigade -> Miljeno,
+            // Podkozara Donja) was DROPPED by the 2026-12-05 broader bright-line
+            // panel (8/8; orchestrator ruling §217; record in the §6 table of
+            // SENSITIVE_HISTORY_DESIGN_GATE.md). No source puts the Višegrad
+            // Brigade in Čajniče. Miljeno stays only on Operation Foca's
+            // `cajnice_south`. The axis returns only with a source and a new panel.
         ],
     },
     {
@@ -727,6 +726,8 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Mostar Heights',
                 brigades: [
                     'jna_nevesinje_garrison',
+                    // calib2 s9: the East Mostar garrison, alive on the eastern heights (BB1 p.156).
+                    'jna_mostar_east_garrison',
                 ],
                 objectives: [
                     'op:mostar:vranjevici_2',
@@ -783,6 +784,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // 1 turn before brigades arrive → zero_eligible_axis. Extending to 6 shifts anti-paralysis
         // to elapsed=6 (t11=w10) when kalinovik_brigade is already at vlaholje. n93 regression.
         planning_duration: 6,
+        // §216 (calib2 s12, after the Čajniče §6 panel): like the other ops of its group, the axes
+        // attack at forecasts down to `repulsed` instead of the costly-victory default, so one
+        // stalled attack no longer ends the Čajniče axis. Attack threshold only: no change to
+        // combat power, defence estimates or resolution.
+        min_attack_outcome: 'repulsed',
         axes: [
             {
                 axis_id: 'foca_valley',
@@ -819,12 +825,24 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 staging_osid: 'op:gacko:izgori',
             },
             {
+                // §6 RECORD (SENSITIVE_HISTORY_DESIGN_GATE.md §6, Čajniče panel 2026-12-05, ruling
+                // §216): a calibrated model, not attested at hamlet level. ICTY Krajišnik TJ ¶619/¶621:
+                // in early May 1992 local Čajniče Serb forces, with paramilitaries, occupied the
+                // municipality's Muslim villages by force; ¶1014 places the Čajniče Brigade on this
+                // front. The brigade stands in for the local armed forces only; no source names these
+                // hamlets. Batotići, Miljeno and Todorovići are Bosniak-majority: each capture must
+                // book takeover displacement to RS. Brusna and Todorovići are NOT planned to fall by
+                // a sweep; only ordinary combat, or the unchanged pocket sweep firing on its own.
                 axis_id: 'cajnice_south',
                 name: 'Čajniče Southern Approach',
                 brigades: ['rs_ajnie_brigade'],
                 objectives: [
                     'op:cajnice:batotici',
                     'op:cajnice:miljeno_2',
+                    // calib2 p3: calibration assumption (owner directive 2026-11-05), not a
+                    // sourced roster (ruling §230). Todorovići is an axis objective after
+                    // Miljeno (its only RBiH neighbour): ordinary combat, not left to a sweep.
+                    'op:cajnice:todorovici',
                     'op:foca:brusna_2',
                     'op:gorazde:kolovarice',
                 ],
@@ -1006,7 +1024,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_16th_krajina_motorized',     // redeployed from Op Prijedor (Sanski Most axis) — historically at Derventa
                     'rs_1st_trebava_infantry',       // homed at Modriča — local knowledge, natural staging
                     'rs_1st_krnjin_light_infantry',  // local — home: Doboj area
-                    'rs_3rd_ozren_light_infantry',   // local — home: Doboj area
+                    // calib2 p3: rs_3rd_ozren_light_infantry removed. Calibration assumption (owner
+                    // directive 2026-11-05), not a sourced roster (ruling §230). Its HQ is in Doboj,
+                    // but its home ground is the Maglaj face of the Ozren, Donja Bočinja (ruling D on
+                    // #774). After Corridor it parked at Doboj and left that cell empty to a late
+                    // ARBiH 3rd Corps attack. It now stays on its home ground.
                     'rs_1st_prnjavor_light_infantry', // retained on the main east axis while 27th Derventa clears its home pocket
                 ],
                 objectives: [
@@ -1054,14 +1076,21 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'vrbas_west',
                 name: 'Vrbas West',
+                // calib2 p1: Tactical Group 2 on the western/northern axes. TG-2 roster sourced
+                // (BB2 printed pp.330, 333: the reinforced 17th Ključ LIB, 2,000-2,500 men, the
+                // main advance on the western and northern axes; p.331: on 27 Oct it reached the
+                // Jajce 2 dam, ~5 km north). Settlement-level capture of Lupnica unsourced (the
+                // cell straddles that northern axis; no source names it).
                 brigades: [
                     'rs_11th_mrkonji_light_infantry',
                     'rs_22nd_krajina_infantry',
+                    'rs_17th_klju_light_infantry',
                 ],
                 objectives: [
                     'op:jajce:divicani_2',
                     'op:jajce:barevo_2',
                     'op:jajce:jajce_3',
+                    'op:jajce:lupnica',
                 ],
                 staging_osid: 'op:mrkonjic_grad:bjelajce_2',
             },
@@ -1072,6 +1101,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_1st_sipovo_light_infantry',
                 ],
                 objectives: [
+                    // calib2 p3: calibration assumption (owner directive 2026-11-05), not a
+                    // sourced roster (ruling §230). Volari and Jezero, the RBiH-held pocket
+                    // between Šipovo and Jajce (militia only), are cleared first by the local
+                    // Šipovo brigade; before, only a late 1KK bot operation took them.
+                    'op:sipovo:volari_2',
+                    'op:jajce:jezero_2',
                     'op:jajce:kruscica',
                     'op:jajce:vinac_2',
                 ],
@@ -1151,8 +1186,8 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'donji_vakuf_sweep',
                 name: 'Donji Vakuf Sweep',
+                // calib2 p1: the 22nd Krajina moved to the Vlašić Pocket axis (below).
                 brigades: [
-                    'rs_22nd_krajina_infantry' as FormationId,
                     'rs_5th_kozara_light_infantry' as FormationId,
                     'rs_16th_krajina_motorized' as FormationId,
                 ],
@@ -1177,9 +1212,15 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 // retreat path for its isolated defender.
                 axis_id: 'vlasic_pocket',
                 name: 'Vlašić Pocket',
+                // calib2 p1: the 22nd Krajina (ex-122nd Partisan, Skender Vakuf) joins this axis.
+                // In the Jajce campaign (July-November 1992) it had "2 battalions facing Travnik"
+                // (BB2 printed p.333, VRS OOB table); Gornje Krčevine is the Travnik-side pocket.
+                // Before, it stood idle on the Donji Vakuf Sweep at Barevo. Roster sourced at
+                // area level; the settlement-level capture is not.
                 brigades: [
                     'rs_1st_banja_luka_light_infantry' as FormationId,
                     'rs_43rd_prijedor_motorized' as FormationId,
+                    'rs_22nd_krajina_infantry' as FormationId,
                 ],
                 objectives: ['op:travnik:gornje_krcevine'],
                 staging_osid: 'op:travnik:varosluk',
@@ -1446,17 +1487,28 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             // brigade is the ordinary main of its own axis. This moves no unit and
             // invents no brigade. Ordinary launch, authority, admission, manual and
             // retreat rules are unchanged, and capture is not guaranteed.
+            //
+            // calib2 s6 (2026-12-05), Jan 1993 calibration, UNVERIFIED model assumption,
+            // not a historical claim: the two brigades swap axes. The Sarajevo-side 102nd
+            // takes the Delijas -> Tosici axis (its ordinary route from Tarcin runs through
+            // Trnovo), and the Gorazde 31st Drina lineage takes the Podgrab -> Donje Zesce
+            // axis (its ordinary route runs Osjecani -> Podgrab inside the Gorazde pocket).
+            // Measured reason: the 31st's ordinary shortest route to Delijas ran
+            // Kolovarice > Ustikolina > Patkovina > Izbisno > Mazlina, across the VRS Foca
+            // drive's objectives, so the march was cancelled when those cells fell and the
+            // operation formed two weeks late. No unit moved, no brigade added, objectives,
+            // staging cells and every gate unchanged; capture is not guaranteed.
             {
                 axis_id: 'trnovo_eastern_counterattack',
                 name: 'Eastern Trnovo Counterattack',
-                brigades: ['arbih_831st_drina_lineage'],
+                brigades: ['arbih_102nd_motorized'],
                 objectives: ['op:trnovo:tosici'],
                 staging_osid: 'op:trnovo:delijas',
             },
             {
                 axis_id: 'trnovo_donje_concentration',
                 name: 'Donje Zesce Concentration',
-                brigades: ['arbih_102nd_motorized'],
+                brigades: ['arbih_831st_drina_lineage'],
                 objectives: ['op:foca:donje_zesce'],
                 // Bounded model assumption: stage the 102nd at friendly Podgrab
                 // instead of Mazlina to test whether avoiding the opening
@@ -1514,6 +1566,45 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 p2b (rulings §230.4a): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Breza Podgora is painted RBiH for
+        // January 1993 but stands empty when the SRK's bot Operacija Kamen takes it
+        // at t25. This plan walks a garrison onto Podgora from t14
+        // (non-dated prestage, held at staging while queued behind Operation
+        // Circle) so the cell is garrisoned before Kamen forms. The window, roster,
+        // staging and the high launch bar are calibration data; it attacks
+        // Podlugovi only on a decisive forecast. Listed after Circle on purpose so
+        // the deferred 1st Corps queue keeps VB, Trnovo, Circle ahead of it.
+        // Ordinary operation: no control write, capture not guaranteed.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Breza Line Hold (Model)',
+        staging_osid: 'op:breza:podgora',
+        prestage_from: 14,
+        available_from: 21,
+        planning_duration: 4,
+        min_attack_outcome: 'decisive_victory',
+        // calib2 p4 (§240): calibration assumption (owner directive 2026-11-05), not a sourced
+        // date. The hold stands down at t33, after the SRK's t25-t29 window on Podgora, so the
+        // borrowed 303rd returns to the 3rd Corps.
+        stand_down_from: 33,
+        axes: [
+            {
+                axis_id: 'breza_podgora_hold',
+                name: 'Breza Podgora',
+                // calib2 p2b: calibration assumption (owner directive 2026-11-05). The 146th
+                // and 123rd come from Rajčići (Visoko), three hops; forecast with them on the
+                // cell holds Kamen's pair to a stalemate (probe, t22 save).
+                // calib2 p3 V-B1 (§235): calibration assumption (owner directive 2026-11-05), not a
+                // sourced roster. The 303rd (3rd Corps, Zenica Gornja Vraća, an interior cell five
+                // friendly hops away) adds weight from outside the 1st Corps' contact cells.
+                brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_146th_light', 'arbih_123rd_light', 'arbih_303rd_vitezka_mountain'],
+                objectives: ['op:ilijas:podlugovi'],
+                staging_osid: 'op:breza:podgora',
+            },
+        ],
+    },
+    {
         // Owner-authorized UNADOPTED model action. Timing, roster, and axis are
         // inference, not an attested 851st action or a historically named
         // operation; BB1 printed p. 151 / PDF p. 187 is regional context only.
@@ -1537,6 +1628,41 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['arbih_851st_vitezka_liberation', 'arbih_802nd_light'],
                 objectives: ['op:gorazde:kamen'],
                 staging_osid: 'op:gorazde:bacci',
+            },
+        ],
+    },
+    {
+        // calib2 p2b (rulings §230.4a): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Bukvik Gornji is RS at t0 and painted
+        // RBiH for January 1993. Its only RS neighbour is Skakava Donja, which stays
+        // RBiH until Operation Koridor takes it (t5); from then the Panthers stand
+        // there one hop away and feed the reactive defence (s8 reads), so an attack
+        // in the later window fails. Before t5 the cell has no RS reserve beside it.
+        // The window (t1), the roster (the 215th at Bijela and the 108th from Boče,
+        // both 2nd Corps, within two hops) and the staging are
+        // calibration data. The sourced 108th attack was 14-15 Sept 1992 (Court of
+        // BiH); the earlier date is the calibration assumption. Listed BEFORE the
+        // Cerska link-up on purpose: the deferred queue at t0 follows this list, so
+        // the 2nd Corps queue is [Bukvik, Cerska] and Cerska still enters after it.
+        // Ordinary attack: no control write, capture not guaranteed.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Bukvik Operation (Model)',
+        staging_osid: 'op:brcko:bijela_2',
+        available_from: 1,
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 2,
+        axes: [
+            {
+                axis_id: 'brcko_bukvik',
+                name: 'Bukvik',
+                brigades: [
+                    'arbih_215th_vitezka_mountain',
+                    'hrhb_108th_brko_brigade',
+                ],
+                objectives: ['op:brcko:bukvik_gornji_2'],
+                staging_osid: 'op:brcko:bijela_2',
             },
         ],
     },
@@ -2732,6 +2858,104 @@ export function isHeldByLiveDatedPrestage(
     return getDatedPrestageHeldBrigadeIds(state, turn).has(brigadeId);
 }
 
+/**
+ * CROSS-CORPS-ROSTER (rulings §240; register 2026-12-05): brigades that another corps'
+ * operation owns, so their home corps must not re-task them. Faction-blind. A brigade is
+ * held when its home corps differs from the operation's corps and either
+ *  - it is a participant of that corps' live (planning or execution) operation, of any
+ *    kind: a home-corps operation that took it double-commits it, and the post-turn
+ *    invariant `operation.participant_double_committed` aborts the run; or
+ *  - it is on the roster of that corps' authored plan and not yet admitted: the plan's
+ *    dated prestage is marshaling it (the prestage's own gates and skips, any queue
+ *    position), or the plan is executing and the brigade stands at its axis staging cell,
+ *    where `admitAuthoredPrePlannedReinforcements` admits it. Without this, the home
+ *    corps pulls it away from the march (p3 V-B1: the 303rd, t18-t20 and t27).
+ * Same-corps rosters are not read here: the queue-head reservations already cover them.
+ *
+ * Read-only. Deterministic: corps in `strictCompare` order, definitions in authored order;
+ * the Set is membership only.
+ */
+export function getCrossCorpsAuthoredHeldBrigadeIds(
+    state: GameState,
+    turn: number = state.meta?.turn ?? 0,
+): Set<FormationId> {
+    const held = new Set<FormationId>();
+    const formations = state.military?.formations ?? {};
+    const commands = state.military?.corps_command ?? {};
+    const homeCorpsDiffers = (brigadeId: FormationId, hostCorpsId: string): boolean => {
+        const formation = formations[brigadeId];
+        if (!formation) return false;
+        const homeCorpsId = getFormationCorpsId(formation);
+        return homeCorpsId != null && homeCorpsId !== hostCorpsId;
+    };
+
+    for (const corpsId of Object.keys(commands).sort(strictCompare)) {
+        for (const operation of commands[corpsId]?.active_operations ?? []) {
+            if (operation.phase !== 'planning' && operation.phase !== 'execution') continue;
+            for (const brigadeId of operation.participating_brigades ?? []) {
+                if (homeCorpsDiffers(brigadeId, corpsId)) held.add(brigadeId);
+            }
+        }
+    }
+
+    for (const def of ALL_PRE_PLANNED) {
+        const command = commands[def.corps];
+        if (!command) continue;
+        // Cheap first: most plans borrow nobody, and the gates below read control.
+        const borrowed: Array<{ brigadeId: FormationId; formation: FormationState; staging?: string }> = [];
+        for (const axis of def.axes) {
+            for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
+                const resolved = resolveOperationFormation(formations, authoredFormationId);
+                if (!resolved.formation_id || !resolved.formation) continue;
+                if (!homeCorpsDiffers(resolved.formation_id, def.corps)) continue;
+                borrowed.push({
+                    brigadeId: resolved.formation_id,
+                    formation: resolved.formation,
+                    staging: axis.staging_osid ?? def.staging_osid,
+                });
+            }
+        }
+        if (borrowed.length === 0) continue;
+
+        const liveOperation = (command.active_operations ?? []).find((operation) => (
+            operation.is_pre_planned === true && operation.name === def.name
+        ));
+        if (liveOperation?.phase === 'execution') {
+            for (const entry of borrowed) {
+                if (entry.formation.location_osid !== entry.staging) continue;
+                if (hasConflictingOperationCommitment(state, entry.brigadeId, def.name)) continue;
+                held.add(entry.brigadeId);
+            }
+            continue;
+        }
+        if (!datedPrestageQueueOpen(state, def, turn)) continue;
+        if (!openDatedPrestageGate(state, def, turn)) continue;
+        const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
+        for (const entry of borrowed) {
+            if (prestageSkipsBrigade(state, def, entry.brigadeId, entry.formation, headHeldBrigadeIds)) continue;
+            held.add(entry.brigadeId);
+        }
+    }
+    return held;
+}
+
+/**
+ * True when a live authored operation has reached its plan's `stand_down_from` turn. The
+ * operation lifecycle (sector_offensive) then ends it with `manual_termination`, so the
+ * roster, including brigades borrowed from another corps, returns to its corps.
+ */
+export function isPrePlannedOperationPastStandDown(
+    corpsId: string,
+    operation: Pick<CorpsOperation, 'name' | 'is_pre_planned'>,
+    turn: number,
+): boolean {
+    if (operation.is_pre_planned !== true) return false;
+    const def = ALL_PRE_PLANNED.find((candidate) => (
+        candidate.corps === corpsId && candidate.name === operation.name
+    ));
+    return def?.stand_down_from != null && turn >= def.stand_down_from;
+}
+
 function prestageReservedPrePlannedElites(
     state: GameState,
     def: PrePlannedOp,
@@ -3434,7 +3658,9 @@ export function injectQueuedOperation(
  * t28→t29 Donji Vakuf window): the plan then still holds authored ownership of that
  * brigade and must claim it before a generic operation does. Recovery and completion
  * close the window; execution is the only later phase and every other gate below
- * (exact authored staging OSID, no competing commitment, same corps) still binds.
+ * (exact authored staging OSID, no competing commitment) still binds. The member's
+ * corps is not a gate: an authored member from another corps is admitted at the
+ * staging cell, as initial injection admits it (CROSS-CORPS-ROSTER, rulings §240).
  */
 export function admitAuthoredPrePlannedReinforcements(state: GameState): number {
     const formations = state.military.formations ?? {};
@@ -3485,7 +3711,10 @@ export function admitAuthoredPrePlannedReinforcements(state: GameState): number 
 
                     const isArmyHqElite = isSectorAssignmentExemptCorpsId(formation.corps_id)
                         && formation.elite_loan_state != null;
-                    if (!isArmyHqElite && getFormationCorpsId(formation) !== corpsId) continue;
+                    // CROSS-CORPS-ROSTER (rulings §240): an authored member from another
+                    // corps that reaches the exact staging cell is admitted like a home
+                    // brigade. Initial injection never checked the corps; this check alone
+                    // left it outside the plan, where its home corps took it back.
                     if (isArmyHqElite) {
                         if (formation.elite_loan_state?.on_loan) continue;
                         if (!isEliteAvailableForLoan(formation, state.meta.turn)) continue;

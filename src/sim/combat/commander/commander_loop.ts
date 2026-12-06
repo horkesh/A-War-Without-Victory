@@ -41,6 +41,7 @@ import { assignOperationCommander } from '../officer_system.js';
 import { selectLivePlayerFaction } from '../../player_override.js';
 import { clearCorpsHoldsForPresidentialOperation } from '../stance_matters.js';
 import { isCorpsBoundByOct1995Ceasefire, isOffensiveOperationType } from '../oct1995_ceasefire.js';
+import { getCrossCorpsAuthoredHeldBrigadeIds } from '../pre_planned_operations.js';
 
 function operationsConflict(
     left: Pick<CorpsOperation, 'name' | 'sector_id' | 'objectives' | 'participating_brigades'>,
@@ -95,10 +96,16 @@ export class BotCorpsCommander implements ICorpsCommander {
             () => assessSituation(briefing),
         );
 
-        // 2. ALLOCATE — garrison first, surplus for ops
+        // 2. ALLOCATE — garrison first, surplus for ops. A brigade another corps' operation
+        //    or authored plan owns is not this corps' to use (CROSS-CORPS-ROSTER, rulings §240).
         const allocation = botOrdersPerfTime(
             'commander.runCommanderForCorps.decide.allocateBrigades',
-            () => allocateBrigades(zones, forces, briefing.officer_personality),
+            () => allocateBrigades(
+                zones,
+                forces,
+                briefing.officer_personality,
+                briefing.state_ref ? getCrossCorpsAuthoredHeldBrigadeIds(briefing.state_ref) : undefined,
+            ),
         );
 
         // 3. PLAN — multi-turn intentions

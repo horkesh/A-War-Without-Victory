@@ -348,6 +348,7 @@ export function predictCombatOutcome(
     let defenderDisrupted = false;
     let defenderCohesion = 60;
     let sectorDefBrigades: FormationState[] | null = null;
+    let sectorDefHops: Map<string, number> | null = null;
     // Positive-contributor membership for the engaged personnel base and
     // primary metadata. Nominal full-roster power remains unchanged.
     let sectorEligibleBrigadeIds: Set<string> | null = null;
@@ -497,6 +498,7 @@ export function predictCombatOutcome(
             defenderHasBrigade = contributingBrigadeCount > 0;
             defenderFormation = defenderHasBrigade ? (eligiblePrimary ?? primary) : null;
             sectorDefBrigades = defenderHasBrigade ? sectorBrigades : null;
+            sectorDefHops = defenderHasBrigade ? hopsById : null;
             defenderDisrupted = defenderFormation != null && ((defenderFormation.disrupted_turns ?? 0) > 0 || defenderFormation.disrupted === true);
             defenderCohesion = defenderFormation?.cohesion ?? 60;
         } else {
@@ -544,7 +546,7 @@ export function predictCombatOutcome(
 
     // Enclave garrison: organized civilian defense (same as resolver)
     const garrisonPower = getEnclaveGarrisonPower(
-        state, targetOsid, osidPopulationMap?.get(targetOsid) ?? 0
+        state, targetOsid, osidPopulationMap?.get(targetOsid) ?? 0, attackerFaction
     );
     // The owner extended the existing confidence rule to this enemy estimate.
     // Apply it once to the full garrison estimate; actual battle power is unchanged.
@@ -570,6 +572,7 @@ export function predictCombatOutcome(
     const firepowerDeficitMult = getAttackerFirepowerDeficitMult(
         state, attackerFormations,
         sectorDefBrigades ?? (defenderFormation ? [defenderFormation] : []),
+        sectorDefBrigades ? sectorDefHops : null,
     );
     const attackerPower = predictorPerfTime(
         profilePrefix,
@@ -586,10 +589,15 @@ export function predictCombatOutcome(
     const powerRatio = defenderPower <= 0 ? 10 : attackerPower / defenderPower;
     let predicted = classifyOutcome(powerRatio);
 
-    // Morale resistance: downgrade costly_victory to stalemate if defender morale is high
+    // Morale resistance: downgrade costly_victory to stalemate if defender morale is high.
+    // calib2 s10 (§213, OFF-CELL-ABSORPTION consistency): the resolver lets only a defender
+    // standing ON the target absorb (attack_morale_absorption.ts ~121), so the forecast reads
+    // the same condition. Off-cell, the downgrade refused orders for battles the resolver
+    // would flip (Čajniče brigade at Batotići t7-10; the link-up's 280th-283rd at t20).
     const defenderMorale = defenderFormation?.morale ?? 60;
     const defenderFactionId = defenderFormation?.faction as string ?? '';
-    if (defenderFormation && predicted === 'costly_victory' && defenderMorale >= getMoraleResistFloor(defenderFactionId)) {
+    if (defenderFormation && defenderFormation.location_osid === targetOsid
+        && predicted === 'costly_victory' && defenderMorale >= getMoraleResistFloor(defenderFactionId)) {
         predicted = 'stalemate';
     }
 

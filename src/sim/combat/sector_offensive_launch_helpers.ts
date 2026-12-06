@@ -24,6 +24,7 @@ import {
     computeAttackerPower,
     type DefenderPowerBreakdown,
     getArtillerySuppression,
+    getReactiveDistanceWeight,
     rankDefendersByPower,
     STACKING_DEFENDER_SUPPORT,
     VICTORY_THRESHOLD_COSTLY,
@@ -109,6 +110,22 @@ export function resolveEquipmentClass(f: { equipment_class?: string; tags?: stri
     return tag ? tag.slice(6) : undefined;
 }
 
+/**
+ * The defence the battle will meet at one objective (calib2 s11, TRIGGERED-GATE-DEFENCE):
+ * physical defenders at full power, the task-group roster reacting by friendly-route
+ * distance, the reactive cap and the floor. Triggered ops wire this to
+ * `estimateSectorDefensePower` (operation_preparation.ts, the P3-EST estimate), so the
+ * build gate, the preparation estimate and the resolver read one defence model. Returns
+ * null when no organized defender contributes (militia-only: feasible, as before).
+ */
+export type LaunchDefenceEstimator = (
+    objectiveOsid: string,
+    attackerCount: number,
+    artSuppression: number,
+    terrainMultByOsid: Record<string, number>,
+    supplyByOsid: SupplyStateByOsidReport | null | undefined,
+) => { power: number; roster: FormationState[]; hopsById: ReadonlyMap<string, number> } | null;
+
 export function evaluateLaunchFeasibility(
     state: GameState,
     attackerBrigadeIds: FormationId[],
@@ -116,6 +133,7 @@ export function evaluateLaunchFeasibility(
     faction: FactionId,
     supplyByOsid?: SupplyStateByOsidReport | null,
     terrainMultByOsid?: Record<string, number>,
+    defenceEstimator?: LaunchDefenceEstimator,
 ): LaunchFeasibilityResult {
     const formations = state.military.formations ?? {};
     const attackerIds = [...attackerBrigadeIds].sort(strictCompare);
@@ -172,6 +190,55 @@ export function evaluateLaunchFeasibility(
                 blocker: 'no_attacker_power',
             };
             if (!best || candidate.ratio > best.ratio) best = candidate;
+            continue;
+        }
+
+        if (defenceEstimator) {
+            // calib2 s11 (TRIGGERED-GATE-DEFENCE; ops + task-group seats, both DEFECT): the
+            // legacy block below stacks every task-group brigade on the objective at full power
+            // (no distance weight, cap, floor or availability filter), the model P3-EST retired
+            // from the preparation estimate (ADR-0007). Obadi: the 1st Bratunac, reserved by a
+            // queued op and 2 hops away, counted 233 of 256 while the battle counts it 0.
+            const artSuppression = getArtillerySuppression(attackers, faction, state);
+            const estimate = defenceEstimator(obj, attackers.length, artSuppression, terrainCache, supplyByOsid);
+            if (!estimate || estimate.power <= 0) {
+                return {
+                    feasible: true,
+                    ratio: Number.POSITIVE_INFINITY,
+                    attackerPower,
+                    defenderPower: estimate?.power ?? 0,
+                };
+            }
+            const ratio = attackerPower / estimate.power;
+            const { rankedDefenders } = rankDefendersByPower(
+                estimate.roster,
+                state,
+                obj,
+                terrainCache,
+                artSuppression,
+                supplyByOsid,
+                (_defender: FormationState) => 0,
+            );
+            const weightOf = (id: string): number => {
+                const hops = estimate.hopsById.get(id);
+                return hops == null ? 1 : getReactiveDistanceWeight(hops);
+            };
+            const defenderContext = {
+                objectiveOsid: obj,
+                primaryDefenderId: rankedDefenders[0]?.id,
+                defenderIds: rankedDefenders.map((defender) => defender.id),
+                defenderPowerById: rankedDefenders.map((defender) => ({
+                    formationId: defender.id,
+                    power: defender.power,
+                    stackedPower: defender.power * weightOf(defender.id),
+                    breakdown: defender.breakdown,
+                })),
+            };
+            const candidate: LaunchFeasibilityResult = ratio >= VICTORY_THRESHOLD_COSTLY
+                ? { feasible: true, ratio, attackerPower, defenderPower: estimate.power, ...defenderContext }
+                : { feasible: false, ratio, attackerPower, defenderPower: estimate.power, blocker: 'defender_power_too_high', ...defenderContext };
+            if (!best || candidate.ratio > best.ratio) best = candidate;
+            if (candidate.feasible) return candidate;
             continue;
         }
 
