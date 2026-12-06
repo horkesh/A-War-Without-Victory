@@ -1352,6 +1352,35 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Konjic Bijela, Glavatičevo and Mostar Kružanj (painted RS) rest
+        // on the Nevesinje brigade alone, and the ARBiH 4th Corps takes them in late-1994 runs
+        // (Val t95, Slap t102-103). The Kalinovik brigade, idle at Pale Podgrab after Lukavac 93,
+        // goes back south and stands on Bijela; it attacks only on a decisive forecast.
+        // Ordinary operation: no control write.
+        corps: 'vrs_herzegovina',
+        faction: 'RS',
+        name: 'Konjic Line Hold (Model)',
+        staging_osid: 'op:konjic:bijela_2',
+        enqueue_from: 84,
+        prestage_from: 84,
+        available_from: 90,
+        planning_duration: 2,
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 104,
+        axes: [
+            {
+                axis_id: 'konjic_bijela_hold',
+                name: 'Konjic Bijela',
+                brigades: ['rs_kalinovik_brigade'],
+                objectives: ['op:konjic:dzepi_2'],
+                staging_osid: 'op:konjic:bijela_2',
+            },
+        ],
+    },
 ];
 
 const HRHB_PRE_PLANNED: PrePlannedOp[] = [
@@ -1479,6 +1508,33 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
 ];
 
 const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
+    {
+        // calib2 apr1994 (rulings §230.4a, §250): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Osječani (painted RBiH) falls to an SRK
+        // commander op at t49 and then stands empty once that brigade leaves (t61); the
+        // 851st, on the adjacent Čitluk, retakes it by ordinary combat after the SRK's
+        // Operacija Krov window (t61-t72). Injected at runtime (enqueue_from), so the
+        // startup queue is unchanged.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Osječani Counterattack (Model)',
+        staging_osid: 'op:gorazde:citluk_2',
+        available_from: 74,
+        enqueue_from: 72,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'citluk_osjecani',
+                name: 'Čitluk–Osječani',
+                brigades: ['arbih_851st_vitezka_liberation'],
+                objectives: ['op:gorazde:osjecani_2'],
+                staging_osid: 'op:gorazde:citluk_2',
+            },
+        ],
+    },
     {
         // calib2 apr1994 (rulings §230.4a, §245): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Preočica (painted RBiH) falls to the HVO's
