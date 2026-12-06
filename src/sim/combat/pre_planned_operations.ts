@@ -1978,6 +1978,33 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 7th Corps attack toward Varošluk after Gornje Krčevine
+        // (the 1994-95 attrition offensives): the Paklarevo roster, no authored execution quality,
+        // expected repulsed. It holds the corps' operation slot to the COHA; otherwise the bot
+        // Ćuprija 2 took Varošluk (painted RS at April 1995) at t142, 1.74 (calib2 apr1995 P19).
+        // Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_7th_corps',
+        faction: 'RBiH',
+        name: 'Varošluk Attack (Model)',
+        staging_osid: 'op:travnik:gornje_krcevine',
+        enqueue_from: 135,
+        available_from: 137,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'krcevine_varosluk',
+                name: 'Gornje Krčevine–Varošluk',
+                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
+                objectives: ['op:travnik:varosluk'],
+                staging_osid: 'op:travnik:gornje_krcevine',
+            },
+        ],
+    },
+    {
         // Local 1st Corps perimeter action. Gornja Vratnica is an exposed RS-held
         // micro-salient between Visoko and Breza at war start and is painted RBiH
         // by January 1993. This remains ordinary battle-owned control: the operation
