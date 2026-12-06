@@ -71,6 +71,14 @@ const NEEDS_EVIDENCE_ALLOWLIST = [
             + 'Federal Secretary Veljko Kadijević (Volume II, PDF p. 204 / printed 185). Different man, '
             + 'different army. Do not cite BB on this record.',
     },
+    {
+        id: 'brigade:rs_ilidza_reserve_brigade',
+        basis:
+            'NOT A RESEARCH GAP: a modelled formation. The row is a calibration assumption (owner directive '
+            + '2026-11-05; calib2 apr1994, rulings §230 and §251.3; its available_from_note says so): a late SRK '
+            + 'formation that thickens the Ilidža line from week 60. No historical identity is claimed, so no '
+            + 'source is being looked for. Leave it unsupported; never attach a citation to it.',
+    },
 ] as const;
 
 const needsEvidenceAllowlistedIds = NEEDS_EVIDENCE_ALLOWLIST
@@ -228,12 +236,14 @@ describe('officer/OOB provenance inventory', () => {
         // Officers 68 -> 90, elite commanders 3 -> 5, brigades 244 -> 247,
         // omitted candidates 40 -> 14.
         // RF-1 Phase B adds corps:arbih_7th_corps (BB1 App. H; BB2 pp.468, 493): corps 19 -> 20, total 361 -> 362.
-        expect(report.summary.total_records).toBe(362);
+        // calib2 apr1994 adds brigade:rs_ilidza_reserve_brigade, a modelled calibration formation
+        // (NEEDS-EVIDENCE allowlist below): brigades 247 -> 248, total 362 -> 363.
+        expect(report.summary.total_records).toBe(363);
         expect(report.records.filter((record) => record.record_kind === 'officer')).toHaveLength(90);
         expect(report.records.filter((record) => record.record_kind === 'corps')).toHaveLength(20);
-        expect(report.records.filter((record) => record.record_kind === 'brigade')).toHaveLength(247);
+        expect(report.records.filter((record) => record.record_kind === 'brigade')).toHaveLength(248);
         expect(report.records.filter((record) => record.record_kind === 'elite_commander')).toHaveLength(5);
-        expect(report.summary.manifest_records).toBe(362);
+        expect(report.summary.manifest_records).toBe(363);
         expect(report.summary.omitted_candidate_records).toBe(14);
         expect(violationCodes(report)).not.toContain('missing_provenance');
 

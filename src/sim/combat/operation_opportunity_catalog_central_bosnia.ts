@@ -74,8 +74,10 @@ const KONJIC_AXES: readonly OpportunityAxisDef[] = [{
     // reinforced by corps-level reserves including at least the 4th Muslimski.
     // This supports likely reinforcement, not proved exact brigade participation
     // or an exclusive roster.
+    // Calibration assumption (owner directive 2026-11-05), not a sourced roster: the 443rd is
+    // left off this axis. In the model it stands at Goražde Faočići in September 1994 and, once
+    // assigned, fights its way west through Foča and Kalinovik cells painted RS at April 1995.
     brigades: [
-        'arbih_443rd_mountain' as FormationId,
         'arbih_450th_light' as FormationId,
         'arbih_4th_muslim_light' as FormationId,
     ],
@@ -90,9 +92,11 @@ const BEHAR_I_AXES: readonly OpportunityAxisDef[] = [{
     // These are current-model allocations for the Vareš/Breza predecessor force
     // pool. Their displayed later formation names are not claims that a historical
     // 162nd, 164th, or 126th Brigade captured Toljenak in November 1994.
+    // Calibration assumption (owner directive 2026-11-05), not a sourced roster: the 164th
+    // stays on Župča (painted RBiH at April 1995); taking it onto this axis at t133 left
+    // Župča to the SRK at t136 (calib2 apr1995 P8). The Toljenak Attack (Model) takes the hill.
     brigades: [
         'arbih_162nd_mountain' as FormationId,
-        'arbih_164th_mountain' as FormationId,
     ],
     objectives: [BEHAR_I_OBJECTIVE_TOLJENAK],
     staging_osid: BEHAR_I_STAGING_BUDOZELJE,

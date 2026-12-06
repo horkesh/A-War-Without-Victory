@@ -5,6 +5,8 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+    GRAZ_EXEMPT_SCOPE_UNTIL,
+    isGrazExemptScopeBlocked,
     shouldGrazBlockAttack,
 } from '../src/sim/local_truces.js';
 import { isColdFront } from '../src/sim/combat/frontline_attrition.js';
@@ -213,5 +215,46 @@ describe('Graz brigade-level attack order filter', () => {
     it('does not remove RS→RBiH attack orders (not covered by Graz)', () => {
         const state = makeActiveState();
         expect(shouldGrazBlockAttack(state, 'vrs_2nd_krajina', 'RS', 'op:bugojno:bugojno_2', 'RBiH')).toBe(false);
+    });
+});
+
+describe('GRAZ-EXEMPT-SCOPE (hvo_tomislavgrad held off Glamoč until the Summer \'95 window)', () => {
+    const N = 160;
+
+    it('the catalog table scopes hvo_tomislavgrad to Glamoč until t160', () => {
+        expect(GRAZ_EXEMPT_SCOPE_UNTIL).toEqual({ hvo_tomislavgrad: [{ mun: 'glamoc', until_turn: N }] });
+    });
+
+    it('blocks hvo_tomislavgrad on Glamoč Vidimlije the turn before N', () => {
+        const state = makeActiveState(N - 1);
+        expect(shouldGrazBlockAttack(state, 'hvo_tomislavgrad', 'HRHB', 'op:glamoc:vidimlije_2', 'RS')).toBe(true);
+    });
+
+    it('does not block hvo_tomislavgrad on Glamoč from N on', () => {
+        expect(shouldGrazBlockAttack(makeActiveState(N), 'hvo_tomislavgrad', 'HRHB', 'op:glamoc:vidimlije_2', 'RS')).toBe(false);
+        expect(shouldGrazBlockAttack(makeActiveState(N + 1), 'hvo_tomislavgrad', 'HRHB', 'op:glamoc:glamoc_2', 'RS')).toBe(false);
+    });
+
+    it('leaves Kupres Bučovača open to hvo_tomislavgrad before N', () => {
+        const state = makeActiveState(N - 36);
+        expect(shouldGrazBlockAttack(state, 'hvo_tomislavgrad', 'HRHB', 'op:kupres:bucovaca', 'RS')).toBe(false);
+    });
+
+    it('lifts with the Herzegovina truce', () => {
+        const state = makeActiveState(N - 1);
+        state.political.vienna_herzegovina_broken_by = 'RS';
+        expect(shouldGrazBlockAttack(state, 'hvo_tomislavgrad', 'HRHB', 'op:glamoc:vidimlije_2', 'RS')).toBe(false);
+    });
+
+    it('an empty table blocks nothing on either side of N', () => {
+        for (const turn of [N - 1, N]) {
+            expect(isGrazExemptScopeBlocked('hvo_tomislavgrad', 'op:glamoc:vidimlije_2', turn, {})).toBe(false);
+        }
+    });
+
+    it('scopes by corps and municipality only', () => {
+        expect(isGrazExemptScopeBlocked('hvo_tomislavgrad', 'op:glamoc:vidimlije_2', N - 1)).toBe(true);
+        expect(isGrazExemptScopeBlocked('hvo_northwest_bosnia', 'op:glamoc:vidimlije_2', N - 1)).toBe(false);
+        expect(isGrazExemptScopeBlocked('hvo_tomislavgrad', 'op:bosansko_grahovo:bosansko_grahovo_2', N - 1)).toBe(false);
     });
 });

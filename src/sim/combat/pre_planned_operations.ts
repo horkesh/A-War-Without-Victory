@@ -43,7 +43,6 @@ import {
     buildCorpsOperation,
     derivePrimarySectorForBrigades,
     hasActiveOperation,
-    isSlot0AvailableForQueue,
 } from './corps_operation_helpers.js';
 import {
     ensureHistoricalOperationAuthorizationReview,
@@ -112,6 +111,23 @@ export interface PrePlannedOp {
      * purpose has a known end, so a borrowed brigade goes home.
      */
     stand_down_from?: number;
+    /**
+     * A defensive hold that stands outside the corps' authored-op queue (calib2 apr1994, §205.4;
+     * registered defect HOLD-OCCUPIES-AUTHORED-SLOT). It never enters `queued_operations`, it is
+     * injected on its own date by `injectOutsideAuthoredQueueHolds`, and while live it does not
+     * occupy the authored slot, so the corps' queued chain runs beside it. Use it only on a hold
+     * (`min_attack_outcome: 'decisive_victory'` plus `stand_down_from`). Opt-in: a plan without
+     * it keeps the legacy sequential slot-0 behaviour, so existing trajectories are unchanged.
+     */
+    outside_authored_queue?: boolean;
+    /**
+     * FORECAST-IGNORES-EXECUTION-MULT (§258, opt-in): when true, the planning readiness
+     * forecast (`axisHasExecutableOpeningAttack`) scales the predicted power ratio by this
+     * plan's clamped `execution_attack_power_mult`, so the forecast and the resolution read
+     * the same attack. Read from the catalog only, never written to state. Unflagged plans
+     * keep today's forecast exactly.
+     */
+    forecast_uses_execution_mult?: boolean;
 }
 
 export interface PrePlannedOperationInjectionOptions {
@@ -435,14 +451,23 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Main Staff artillery, engineering, and command concentration. This
         // modifies combat power only; every objective still requires a battle.
         execution_attack_power_mult: 3,
+        // calib2 apr1995-c (rulings §230.4a, §258): calibration assumption (owner directive
+        // 2026-11-05). With flag C Ustiprača falls early and the 802nd holds Slatina; the
+        // forecast without the multiplier finds no executable opening attack and the op ends
+        // zero_eligible_axis at t101, so Slatina (painted RS at April 1994) stays RBiH.
+        forecast_uses_execution_mult: true,
         // The two Main Staff assault formations are the irreducible attack
         // group. Local Drina Corps formations join when the live front and
         // route state permit, but their absence must not cancel the offensive.
         minimum_viable_participants: 2,
-        minimum_assembled_participants: 3,
+        // calib2 apr1994 b2 (rulings §230.4a, §250): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Only the 65th and 5th Podrinje join on this
+        // head, so a three-formation assembly bar holds the op in planning to w104; two
+        // assembled formations and a five-week preparation open it about w98.
+        minimum_assembled_participants: 2,
         // The formations pre-stage before the Drina command slot opens; the
         // preparation budget lets both converging columns assemble.
-        planning_duration: 10,
+        planning_duration: 5,
         // UNADOPTED calibrated modeling assumption: the still-open northern
         // shoulder and strong Ustiprača cutoff are reduced by the existing
         // Army-HQ pair before Slatina, while the local Drina brigades turn on
@@ -462,6 +487,16 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'rs_65th_protection_motorized_regiment',
                     'rs_5th_podrinje',
                     'rs_1st_guards_motorized',
+                    // calib2 apr1994 z2 (§230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 1st Podrinje (idle at Stara
+                    // Gora) adds weight; probe z1 read 0.31 for the 65th + 5th Podrinje.
+                    'rs_1st_podrinje',
+                    // calib2 apr1994 z3 (rulings §230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The Višegrad bridgehead axis has no enemy
+                    // objective left by t93, so its two brigades were dropped; here they add weight
+                    // (z2 read 0.42 against Ustiprača without them).
+                    'rs_visegrad_brigade',
+                    'rs_1st_bratunac',
                 ],
                 // The northern shoulder presses south through Sopotnica, clears
                 // the still-enemy Brcigovo shoulder and Ustipraca cutoff, then
@@ -472,34 +507,28 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                     'op:rogatica:brcigovo',   // still enemy after failed Pracha
                     'op:gorazde:ustipraca_2', // strong cut-off position
                     'op:gorazde:slatina_2',   // RBiH-painted; adj gorazde_2 — chokepoint
+                    'op:visegrad:medjedja_2', // z3: the former Visegrad Bridgehead objectives,
+                    'op:visegrad:drinsko',    // last; RS before t93 on the historical path
                 ],
                 // The current failed Pracha leaves Brcigovo enemy. This UNADOPTED
                 // calibration staging on the existing friendly Rogatica shoulder is
                 // modeling inference, not an attested exact stage or date. Ordinary
                 // routes, elite-loan/authority, readiness, defensive obligations, and
                 // actual combat remain binding.
-                staging_osid: 'op:rogatica:varosiste_2',
+                // calib2 apr1994 b2 (§250): calibration assumption (owner directive 2026-11-05).
+                // Varošište touches Ustiprača only across a 0.039 gap, so it is never a
+                // front edge (FRONT_EDGE_MAX_GAP 0.0003) and the staged-brigade gate counted
+                // nobody. Sopotnica (RS from the Prača attack, t62) shares a border with both
+                // Ustiprača and Slatina.
+                staging_osid: 'op:gorazde:sopotnica',
                 minimum_staged_brigades: 1,
                 minimum_forward_brigades: 1,
             },
-            {
-                axis_id: 'ustipraca_cutoff',
-                name: 'Visegrad Bridgehead',
-                brigades: [
-                    'rs_1st_bratunac',
-                    'rs_1st_podrinje',
-                    'rs_visegrad_brigade',
-                ],
-                // BB2 p.390 supports reducing the earlier Visegrad bridgehead;
-                // this exact dated roster and route are a calibrated inference.
-                objectives: [
-                    'op:visegrad:medjedja_2',
-                    'op:visegrad:drinsko',
-                ],
-                staging_osid: 'op:rogatica:stara_gora',
-                minimum_staged_brigades: 1,
-                minimum_forward_brigades: 1,
-            },
+            // calib2 apr1994 z3: the Visegrad Bridgehead axis (the 1st Bratunac and the Višegrad
+            // brigade from Stara Gora on Međeđa and Drinsko; BB2 p.390 supports reducing the
+            // earlier bridgehead, the dated roster and route were a calibrated inference) is
+            // merged into the encirclement axis: both objectives are RS before t93, so the axis
+            // never formed, and a brigade listed on two live axes would be counted twice.
             // No Foča axis (ruling §79). BB2 p0478-0480 (Annex 49) gives Zvezda's
             // Foča/Čajniče side to the Herzegovina Corps (Lakićević's group), and
             // BB2 p0494/p0496 keep the 1st Birač and 1st Milići on home ground in 1994.
@@ -1288,6 +1317,379 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 apr1994 b3 (rulings §230.4a, §245): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Brka (painted RS) stays RBiH from t0 and no
+        // operation names it. The 2nd Semberija, on the adjacent Donji Rahić, attacks it
+        // before April 1994. Ordinary combat; no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Brka Attack (Model)',
+        staging_osid: 'op:brcko:donji_rahic',
+        enqueue_from: 84,
+        available_from: 85,
+        planning_duration: 2,
+        min_attack_outcome: 'repulsed',
+        // calib2 apr1994 (rulings §230.4a): calibration assumption, not sourced. The 2nd Semberija
+        // alone was repulsed at 0.50-0.65 by the 215th (b3); authored execution quality 1.8.
+        execution_attack_power_mult: 2.8,
+        // calib2 apr1994 §258 (FORECAST-IGNORES-EXECUTION-MULT): the readiness forecast reads
+        // the same 2.8 the resolution fights at; without it the forecast stayed under the
+        // repulsed bar (0.33-0.49) and the op went to recovery with 0 battles.
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'donji_rahic_brka',
+                name: 'Donji Rahić–Brka',
+                brigades: ['rs_2nd_semberija_light_infantry'],
+                objectives: ['op:brcko:brka_2'],
+                staging_osid: 'op:brcko:donji_rahic',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 i2 (rulings §230.4a, §251.3, §205.4): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio (painted RS) falls to
+        // the ARBiH's Operacija Most at t71 (Put at t68 when the reserve forms). The Ilidža
+        // brigade and the late Ilidža reserve brigade stand on the cell from t61 through that
+        // window and stand down at t80. Outside the authored queue, so Lukavac 93 runs beside
+        // it; it attacks Novi Grad Sarajevo-dio only on a decisive forecast. Ordinary operation:
+        // no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Ilidža Line Hold (Model)',
+        staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
+        outside_authored_queue: true,
+        // i4: from t62, so the SRK commander's own t61 op (Operacija Krov) forms first; at t61 the
+        // hold took the corps' one op slot and Krov never ran (i2b).
+        available_from: 62,
+        // calib2 apr1994 y (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced date. With Sarajevo-dio held, the SRK's 4th Sarajevo stays at Ilijaš
+        // Podlugovi beside the 3rd at Srednje instead of moving to Kasindo, and the commander's
+        // t100 Operacija Usjek takes the empty Breza Podgora. The hold stands through April 1994;
+        // as a live operation it fills the SRK's one commander slot (getMaxOperationSlots).
+        planning_duration: 43, // a hold stands in planning: execution with no decisive axis ends it (i2: t68)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'ilidza_sarajevo_dio_hold',
+                name: 'Ilidža Sarajevo-dio',
+                brigades: ['rs_ilidza_brigade', 'rs_ilidza_reserve_brigade'],
+                objectives: ['op:novi_grad_sarajevo:sarajevo_dio_novi_grad_sarajevo'],
+                staging_osid: 'op:ilidza:sarajevo_dio_ilidza_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 g1 (rulings §230.4a, §248): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Gojčin (painted RS) falls to the ARBiH's
+        // Operacija Pravda at t86 at odds 1.20. The 1st Birac, idle at Zvornik Križevići,
+        // stands on Gojčin through that window; it attacks only on a decisive forecast and
+        // stands down at t92, before Zvezda 94 opens. Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Gojčin Line Hold (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        enqueue_from: 76,
+        prestage_from: 76,
+        available_from: 79,
+        planning_duration: 2,
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 92,
+        axes: [
+            {
+                axis_id: 'gojcin_hold',
+                name: 'Gojčin',
+                brigades: ['rs_1st_birac'],
+                objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Konjic Bijela, Glavatičevo and Mostar Kružanj (painted RS) rest
+        // on the Nevesinje brigade alone, and the ARBiH 4th Corps takes them in late-1994 runs
+        // (Val t95, Slap t102-103). The Kalinovik brigade, idle at Pale Podgrab after Lukavac 93,
+        // goes back south and stands on Bijela; it attacks only on a decisive forecast.
+        // Ordinary operation: no control write.
+        corps: 'vrs_herzegovina',
+        faction: 'RS',
+        name: 'Konjic Line Hold (Model)',
+        staging_osid: 'op:konjic:bijela_2',
+        enqueue_from: 84,
+        prestage_from: 84,
+        available_from: 90,
+        planning_duration: 2,
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 104,
+        axes: [
+            {
+                axis_id: 'konjic_bijela_hold',
+                name: 'Konjic Bijela',
+                brigades: ['rs_kalinovik_brigade'],
+                objectives: ['op:konjic:dzepi_2'],
+                staging_osid: 'op:konjic:bijela_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 i4 (rulings §230.4a, §205.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With Ilidža Sarajevo-dio held, the ARBiH 2nd Corps'
+        // Operacija Klas (t73-t75) turns onto Gojčin and Šeher. The 1st Milići, idle at Zvornik
+        // Križevići from t57 to t82, stands on Gojčin from t66 until the 1st Birac's Gojčin hold
+        // takes over; it attacks only on a decisive forecast and stands down at t92. Outside the
+        // Drina authored queue, so Zvezda 94 and the Gojčin hold queue as before. Ordinary
+        // operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Kalesija Line Hold (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        outside_authored_queue: true,
+        prestage_from: 64, // i5: straight onto Gojčin (at t66 it stopped on Šeher)
+        available_from: 66,
+        planning_duration: 26, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 92,
+        axes: [
+            {
+                axis_id: 'kalesija_hold',
+                name: 'Gojčin (Kalesija)',
+                brigades: ['rs_1st_milii'],
+                objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-e (rulings §264 lever 1, §271): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flags A and C the ARBiH 2nd Corps forms Operacija
+        // Val 2 beside Uragan 95 at t180 and takes Lopare Selo at t182 (6.51: 116th, 1st Cerska,
+        // 1st Kamenica, 1st Olovo), a late capture in the eastern municipalities (gate G1); no RS
+        // brigade stood on the cell. The 1st Semberija (stationary at Lopare Koraj from t160, two
+        // hops) stands on Lopare Selo and the 3rd Semberija (stationary at Ugljevik Donja Trnova,
+        // three hops) on Kalesija Gojčin, the other §264 cell, from t170 to the end. The
+        // objective, Tuzla Husino, is three hops from Lopare Selo and four from Gojčin behind
+        // ARBiH-held ground, so the hold never attacks. Outside the East Bosnian authored queue
+        // and dated by enqueue_from with no available_from, so nothing is reserved before it
+        // injects. Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Lopare Line Hold (Model)',
+        staging_osid: 'op:lopare:lopare_selo_2',
+        outside_authored_queue: true,
+        enqueue_from: 170,
+        prestage_from: 170,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 188,
+        axes: [
+            {
+                axis_id: 'lopare_selo_hold',
+                name: 'Lopare Selo',
+                brigades: ['rs_1st_semberija_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:lopare_selo_2',
+            },
+            {
+                axis_id: 'gojcin_hold',
+                name: 'Gojčin',
+                brigades: ['rs_3rd_semberija_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-e (rulings §264 lever 1, §272): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. The eastern hold family's Drina half. On the emergent
+        // arm the ARBiH 2nd Corps forms Operacija Lavina 3 right after the ceasefire (t162) and
+        // takes Šekovići at t166 (2.09 vs the 1st Birač) and Vlasenica Grabovica at t169 (2.16 vs
+        // the 1st Vlasenica), late captures in the eastern municipalities (gate G1). On the
+        // historical arm Šekovići has no brigade all war and Grabovica none from t45 to t179. The
+        // 1st Podrinje (stationary at Rogatica from t145 on both arms) stands on Šekovići and the
+        // 5th Podrinje (stationary at Goražde Podkozara Donja or Vlasenica Pomol) on Grabovica,
+        // from t158 to the end. The objective, Živinice Bašigovci, is three hops from both cells
+        // behind ARBiH-held ground, so the hold never attacks. Outside the Drina authored queue and
+        // dated by enqueue_from with no available_from, so nothing is reserved before it injects.
+        // Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Šekovići Line Hold (Model)',
+        staging_osid: 'op:sekovici:sekovici_2',
+        outside_authored_queue: true,
+        enqueue_from: 158,
+        prestage_from: 158,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 188,
+        axes: [
+            {
+                axis_id: 'sekovici_hold',
+                name: 'Šekovići',
+                brigades: ['rs_1st_podrinje'],
+                objectives: ['op:zivinice:basigovci_2'],
+                staging_osid: 'op:sekovici:sekovici_2',
+            },
+            {
+                axis_id: 'grabovica_hold',
+                name: 'Grabovica',
+                brigades: ['rs_5th_podrinje'],
+                objectives: ['op:zivinice:basigovci_2'],
+                staging_osid: 'op:vlasenica:grabovica',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-d (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the 1KK forms Operacija Obala at t66
+        // with the four Donji Vakuf front brigades and takes Bugojno Kula (painted RBiH at
+        // April 1994) at t71 from the local defence. The 1KK holds the Donji Vakuf line instead:
+        // the brigades stand on Jemanlići, Komar and Pribrača to the April 1994 checkpoint.
+        // Injected at t63, when the Šipovo, Novigrad and 2nd Banja Luka brigades are all
+        // stationary on Jemanlići (they shuttle Korenići-Jemanlići, and a brigade in transit is
+        // refused at injection). The objective, Bugojno Rovna, is three hops from every staging
+        // cell behind ARBiH-held ground, so the hold never attacks (Gračanica, two hops, was
+        // taken at t75 once Kula fell). Dated by enqueue_from with no available_from, so no
+        // brigade is reserved before the hold injects. Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Donji Vakuf Line Hold (Model)',
+        staging_osid: 'op:donji_vakuf:jemanlici',
+        outside_authored_queue: true,
+        enqueue_from: 63,
+        prestage_from: 63,
+        planning_duration: 42, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'dv_jemanlici_hold',
+                name: 'Jemanlići',
+                brigades: ['rs_1st_sipovo_light_infantry', 'rs_1st_novigrad_infantry', 'rs_2nd_banja_luka_light_infantry'],
+                objectives: ['op:bugojno:rovna'],
+                staging_osid: 'op:donji_vakuf:jemanlici',
+            },
+            {
+                axis_id: 'dv_komar_hold',
+                name: 'Komar',
+                brigades: ['rs_12th_kotorsko_light_infantry'],
+                objectives: ['op:bugojno:rovna'],
+                staging_osid: 'op:donji_vakuf:komar_2',
+            },
+            {
+                axis_id: 'dv_pribraca_hold',
+                name: 'Pribrača',
+                brigades: ['rs_16th_krajina_motorized'],
+                objectives: ['op:bugojno:rovna'],
+                staging_osid: 'op:donji_vakuf:pribraca_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. The Ozren cells (painted RS at April 1995) rest on worn Ozren
+        // brigades, and the 1st Gradiška leaves Petrovo for Operacija Bunar at t110; the ARBiH
+        // takes Petrovo, Briješnica, both Bočinjas and Maglaj Jablanica at t113-124. Brigades idle
+        // at Teslić and Doboj stand on those cells through April 1995 and attack only on a
+        // decisive forecast. Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Ozren Line Hold (Model)',
+        staging_osid: 'op:gracanica:petrovo_2',
+        outside_authored_queue: true,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). From 103
+        // the Bočinja and Briješnica brigades arrive before injection; at 105 they were still in
+        // transit at t107, so both axes were dropped. Each axis objective is two hops from its
+        // staging cell, so the hold never attacks (A+C took Mišurići at t120 and ended).
+        prestage_from: 103,
+        available_from: 107,
+        planning_duration: 49, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 157,
+        axes: [
+            {
+                axis_id: 'ozren_petrovo_hold',
+                name: 'Petrovo',
+                brigades: ['rs_2nd_armored'],
+                objectives: ['op:gracanica:malesici'],
+                staging_osid: 'op:gracanica:petrovo_2',
+            },
+            {
+                axis_id: 'ozren_bocinja_hold',
+                name: 'Donja Bočinja',
+                brigades: ['rs_3rd_banja_luka_light_infantry', 'rs_11th_dubica_infantry'],
+                objectives: ['op:zavidovici:zavidovici_2'],
+                staging_osid: 'op:maglaj:donja_bocinja_2',
+            },
+            {
+                axis_id: 'ozren_jablanica_hold',
+                name: 'Maglaj Jablanica',
+                brigades: ['rs_1st_banja_luka_light_infantry'],
+                objectives: ['op:tesanj:novo_selo'],
+                staging_osid: 'op:maglaj:jablanica',
+            },
+            {
+                axis_id: 'ozren_brijesnica_hold',
+                name: 'Briješnica',
+                brigades: ['rs_2nd_krajina_infantry'],
+                objectives: ['op:lukavac:poljice_2'],
+                staging_osid: 'op:lukavac:brijesnica_donja_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Bihać Ripac is painted RS at April 1995. The 5th Corps' Grmeč 94
+        // takes it whenever the 1st Drvar and the 15th Bihać leave it for Gornja Suvaja (t132-133),
+        // and then runs on through Račić, Orašac, Trubar, Vođenica and Prkosi (calib2 apr1995
+        // P14); a later counter cannot stage from a lost Račić. The three Ripac brigades stand on
+        // Ripac until the COHA and attack only on a decisive forecast. Ordinary operation: no
+        // control write.
+        corps: 'vrs_2nd_krajina',
+        faction: 'RS',
+        name: 'Ripac Line Hold (Model)',
+        staging_osid: 'op:bihac:ripac',
+        outside_authored_queue: true,
+        prestage_from: 126,
+        available_from: 128,
+        planning_duration: 14, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). The COHA
+        // (t143-161) skips the operation lifecycle, so a stand-down at 143 never fires (register
+        // COHA-SKIPS-STAND-DOWN); 142 ends the hold before the ceasefire.
+        stand_down_from: 142,
+        axes: [
+            {
+                axis_id: 'ripac_hold',
+                name: 'Ripac',
+                brigades: ['rs_1st_drvar_light_infantry', 'rs_9th_grahovo_light_infantry', 'rs_15th_biha_infantry'],
+                objectives: ['op:bihac:bihac_2'],
+                staging_osid: 'op:bihac:ripac',
+            },
+        ],
+    },
 ];
 
 const HRHB_PRE_PLANNED: PrePlannedOp[] = [
@@ -1412,9 +1814,496 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Kupres Bučovača is painted HRHB at April 1995 and Glamoč
+        // Vidimlije RS (Glamoč falls only in the summer of 1995). The corps' own bot operation
+        // (t126) took both, Vidimlije first. This authored attack on Bučovača alone holds the
+        // corps' single operation slot from t124. Ordinary combat; no control write. Injected at runtime.
+        corps: 'hvo_tomislavgrad',
+        faction: 'HRHB',
+        name: 'Bučovača Attack (Model)',
+        staging_osid: 'op:duvno:tomislavgrad_2',
+        enqueue_from: 122,
+        available_from: 124,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'tomislavgrad_bucovaca',
+                name: 'Tomislavgrad–Bučovača',
+                brigades: ['F_HRHB_0002', 'hv_7th_guards_varazdin', 'hv_5th_guards_karlovac'],
+                objectives: ['op:kupres:bucovaca'],
+                staging_osid: 'op:duvno:tomislavgrad_2',
+            },
+        ],
+    },
 ];
 
 const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
+    {
+        // calib2 apr1994 (rulings §230.4a, §250): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Osječani (painted RBiH) falls to an SRK
+        // commander op at t49 and then stands empty once that brigade leaves (t61); the
+        // 851st, on the adjacent Čitluk, retakes it by ordinary combat after the SRK's
+        // Operacija Krov window (t61-t72). Injected at runtime (enqueue_from), so the
+        // startup queue is unchanged.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Osječani Counterattack (Model)',
+        staging_osid: 'op:gorazde:citluk_2',
+        available_from: 74,
+        enqueue_from: 72,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'citluk_osjecani',
+                name: 'Čitluk–Osječani',
+                brigades: ['arbih_851st_vitezka_liberation'],
+                objectives: ['op:gorazde:osjecani_2'],
+                staging_osid: 'op:gorazde:citluk_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1994 (rulings §230.4a, §245): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Preočica (painted RBiH) falls to the HVO's
+        // own commander op at t71; the 706th, idle at Travnik Gluha Bukovica, retakes it
+        // from the adjacent Čukle before the t87 bilateral ceasefire. Ordinary combat; no
+        // control write. Injected at runtime (enqueue_from), so the startup queue is unchanged.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Preočica Counterattack (Model)',
+        staging_osid: 'op:travnik:cukle_2',
+        available_from: 73,
+        enqueue_from: 72,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'cukle_preocica',
+                name: 'Čukle–Preočica',
+                brigades: ['arbih_706th_muslim_mountain'],
+                objectives: ['op:vitez:preocica_3'],
+                staging_osid: 'op:travnik:cukle_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Bihać Brekovica (painted RBiH at April 1995) rests on the HVO
+        // 101st alone (720 men) when the 2nd Krajina's Operacija Straža takes it at t117. The
+        // 517th, beside it in Bihać, stands on Brekovica from t110 and stands down at t130,
+        // before Grmeč 94 opens. It attacks only on a decisive forecast. Ordinary operation:
+        // no control write.
+        corps: 'arbih_5th_corps',
+        faction: 'RBiH',
+        name: 'Brekovica Line Hold (Model)',
+        staging_osid: 'op:bihac:brekovica_2',
+        outside_authored_queue: true,
+        prestage_from: 108,
+        available_from: 110,
+        planning_duration: 20, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 130,
+        axes: [
+            {
+                axis_id: 'brekovica_hold',
+                name: 'Brekovica',
+                brigades: ['arbih_517th_light'],
+                objectives: ['op:bihac:ripac'],
+                staging_osid: 'op:bihac:brekovica_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Toljenak (painted RBiH at April 1995) stays RS: the catalog
+        // Behar-I never forms or ends on defender_too_strong. The 185th, on the Budoželje
+        // staging cell, and the 147th beside it attack in November 1994 with an authored
+        // execution quality. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Toljenak Attack (Model)',
+        staging_osid: 'op:vares:budozelje_2',
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05). With
+        // flags A and C only the 185th reached Budoželje at t134 (0.33-0.52); the 147th and the
+        // 161st were still at Visoko and Olovo. Queued and marched from t126; the attack date
+        // (available_from 134) is unchanged.
+        enqueue_from: 126,
+        prestage_from: 126,
+        available_from: 130, // apr1995-e Q32: was 134; Q29 (three brigades from t131) read 0.84 / 1.14 / 0.60 vs the 1st Sarajevo Mech, before the 3rd Sarajevo arrived
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 3.0, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001; Q12: 3.0 read 1.06 (no flip) and 0.51; clamped to 3.0, so 4.5 and 6.0 (Q15, Q18) ran as 3.0
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'budozelje_toljenak',
+                name: 'Budoželje–Toljenak',
+                // calib2 apr1995-e Q30 (§270.4): calibration assumption (owner directive 2026-11-05),
+                // not a sourced roster. The 162nd (idle at Gornja Borovica) joins this axis as a fourth
+                // brigade. A separate Toljenak Support op never fought beside this one: a queued op
+                // drops any objective a live op already claims (omitObjectivesClaimedByActiveOperations),
+                // so the two ran one after the other (Q26-Q29). Listing the 162nd here reserves it
+                // until available_from (getReservedPrePlannedBrigadeIds); checked to t104 on the probe.
+                brigades: ['arbih_185th_light', 'arbih_147th_light', 'arbih_161st_slavna_olovo_mountain', 'arbih_162nd_mountain'],
+                // apr1995-d Q21: a second try (Q18 read 1.06 costly_victory without a flip, then 0.51)
+                objectives: ['op:vares:toljenak', 'op:vares:toljenak'],
+                staging_osid: 'op:vares:budozelje_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-e Q33 (§270.4, battle bar): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. The 131st, idle at Gornja Borovica, raids Toljenak from
+        // Ravne in the weeks before the Toljenak Attack (about 0.7 with the clamped authored quality
+        // of 3.0). It stands down before t130 so the Attack is not held back by its claim on the
+        // objective (omitObjectivesClaimedByActiveOperations). Outside the queue and dated by
+        // enqueue_from with no available_from, so nothing is reserved before t124. Ordinary combat;
+        // no control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Toljenak Raid (Model)',
+        staging_osid: 'op:vares:ravne',
+        outside_authored_queue: true,
+        enqueue_from: 124,
+        prestage_from: 124,
+        stand_down_from: 130,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'ravne_toljenak_raid',
+                name: 'Ravne–Toljenak',
+                brigades: ['arbih_131st_light'],
+                objectives: ['op:vares:toljenak', 'op:vares:toljenak'],
+                staging_osid: 'op:vares:ravne',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Mostar Kružanj (painted RBiH at April 1995) stays RS from t2;
+        // the 4th Corps' own Kiša 2 fails at 0.3-0.4 against the Nevesinje brigade (t121-123).
+        // Four 4th Corps brigades at Mostar Istok and Potoci attack after the Konjic offensive,
+        // with an authored execution quality. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Kružanj Attack (Model)',
+        staging_osid: 'op:mostar:mostar_istok_2',
+        enqueue_from: 136,
+        available_from: 138,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'mostar_istok_kruzanj',
+                name: 'Mostar Istok–Kružanj',
+                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain'],
+                objectives: ['op:mostar:kruzanj_2'],
+                staging_osid: 'op:mostar:mostar_istok_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 G1c (rulings §230.4a, §264 lever 2): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. A 2nd Corps reserve stands at Gradačac in the
+        // weeks before Operation Uragan 95 (enqueued t177, available t179). It fills the corps'
+        // authored slot from t174 and stands down at t179, so the bot op that formed at t177-178
+        // (Most 2 / Naprijed 2: Gojčin t181, Lopare Selo t184, a late ARBiH capture in the eastern
+        // municipalities) does not form, and Uragan 95 opens on its own date. Its objective is not
+        // adjacent to Gradačac, so it fights no battle. Ordinary operation: no control write.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Gradačac Reserve Hold (Model)',
+        staging_osid: 'op:gradacac:gradacac_2',
+        enqueue_from: 174,
+        prestage_from: 174,
+        available_from: 176,
+        planning_duration: 4, // a hold stands in planning until its stand-down (t179), before execution (t180)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 179,
+        axes: [
+            {
+                axis_id: 'gradacac_reserve_hold',
+                name: 'Gradačac reserve',
+                brigades: ['arbih_217th_vitezka_mountain'],
+                objectives: ['op:bijeljina:bijeljina_2'],
+                staging_osid: 'op:gradacac:gradacac_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Brka is painted RS at April 1994 (taken t93 by the Brka Attack
+        // (Model)) and RBiH at April 1995. The 215th, on the adjacent Palanka, and the 213th
+        // retake it before the COHA (combat suspended t143-161) with an authored execution
+        // quality. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Brka Counterattack (Model)',
+        staging_osid: 'op:brcko:palanka',
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05). With
+        // flag C the 2nd Corps' own operations keep its authored queue from injecting this one.
+        // Outside the queue it injects on its own date; the roster marches from t128 (the 215th
+        // is at Kladanj after Izlaz 2). The attack date (available_from 136) is unchanged.
+        outside_authored_queue: true,
+        enqueue_from: 128,
+        prestage_from: 128,
+        available_from: 136,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 3.0, // P8: 2.0 read 0.81 / 0.62 / 0.21 (the 213th never joined)
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'palanka_brka',
+                name: 'Palanka–Brka',
+                brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
+                objectives: ['op:brcko:brka_2'],
+                staging_osid: 'op:brcko:palanka',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-d (§270.4, battle bar): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 4th Corps raid on Bijela (painted RS at April 1994)
+        // after Operacija Svjetlost (t91-98, read 0.66 and 0.49 there). The 4th Muslim at Džepi,
+        // about 1000 men after Svjetlost, attacks the Kalinovik brigade, which holds Bijela at
+        // 2000 from t90 to t137. With the clamped authored quality of 3.0 the forecast is about
+        // 0.6 (repulsed band 0.5-0.7); a flip needs about 1.2. Outside the queue and dated by
+        // enqueue_from with no available_from, so nothing is reserved before t98. Ordinary
+        // combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Bijela Raid 1994 (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 98,
+        prestage_from: 98,
+        stand_down_from: 106, // apr1995-e Q26: ends the raid before it can flip Bijela (Q22: costly victories t104-107, flip t108 at 1.55, then Ćuprija 2 took Sitnik t139 and Vranjevići t142)
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'dzepi_bijela_raid',
+                name: 'Džepi–Bijela',
+                brigades: ['arbih_4th_muslim_light'],
+                objectives: ['op:konjic:bijela_2', 'op:konjic:bijela_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. Bijela and Ljuta are painted RBiH at April 1995. The 4th Corps' Konjic
+        // September Offensive (opportunity, t127) ends zero_eligible_axis at t132 against a
+        // full-strength Kalinovik brigade on Bijela. The 4th Muslim at Džepi and the 443rd at
+        // Glavatičevo, each adjacent to its objective, attack with an authored execution quality.
+        // Outside the queue and dated by enqueue_from with no available_from, so nothing is
+        // reserved before t134. apr1995-d Q15: dated t125 it took both by t128, but the 4th Corps
+        // then wore down the Nevesinje brigade and took Sitnik (painted RS) at t139. Ordinary
+        // combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Bijela Attack (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 134,
+        prestage_from: 134,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'dzepi_bijela',
+                name: 'Džepi–Bijela',
+                brigades: ['arbih_4th_muslim_light'],
+                objectives: ['op:konjic:bijela_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+            {
+                axis_id: 'glavaticevo_ljuta',
+                name: 'Glavatičevo–Ljuta',
+                brigades: ['arbih_443rd_mountain'],
+                objectives: ['op:konjic:ljuta'],
+                staging_osid: 'op:konjic:glavaticevo_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 2nd Corps attack on Brčko town after Brka (the 1994-95
+        // attrition offensives, arbih_1994_attrition_strategy): the Brka roster, no authored
+        // execution quality, expected repulsed. With an authored quality of 3.0 the town fell
+        // at 2.2 (calib2 apr1995 P15). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Brčko Town Attack (Model)',
+        staging_osid: 'op:brcko:brka_2',
+        enqueue_from: 136,
+        available_from: 138,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 2.0, // apr1995-e Q34 (battle bar): read 0.28 / 0.32 unscaled and ended consecutive_catastrophic after two battles; about 0.6 lets the three tries fight without a flip
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'brka_brcko',
+                name: 'Brka–Brčko',
+                brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
+                objectives: ['op:brcko:brcko', 'op:brcko:brcko', 'op:brcko:brcko'], // calib2 apr1995 P31: a second try at the town after three failures (one more attack before COHA); apr1995-d Q21: a third (battle bar; read 0.29-0.34)
+                staging_osid: 'op:brcko:brka_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 1st Corps attack toward Ilijaš Srednje after Toljenak
+        // (the 1994-95 attrition offensives): the Toljenak roster, no authored execution quality,
+        // expected repulsed. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Srednje Attack (Model)',
+        staging_osid: 'op:vares:toljenak',
+        enqueue_from: 136,
+        available_from: 138,
+        min_attack_outcome: 'repulsed',
+        execution_attack_power_mult: 1.5, // P39: keeps the later attacks out of the catastrophic band (0.49, 0.38 at 1.0)
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'toljenak_srednje',
+                name: 'Toljenak–Srednje',
+                brigades: ['arbih_185th_light', 'arbih_147th_light', 'arbih_161st_slavna_olovo_mountain'],
+                objectives: ['op:ilijas:srednje', 'op:ilijas:srednje'], // P40: a 4th try at t142 after 3 failures
+                staging_osid: 'op:vares:toljenak',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Breza Podgora (painted RBiH at April 1994 and April 1995) falls
+        // to the SRK at t109 (1.09 against the 164th); the 1st Corps' own retake fails at
+        // 0.71 / 0.55 / 0.26 (t117-119). The 146th and the 164th beside it retake it before the
+        // Toljenak attack, with an authored execution quality. Ordinary combat; no control
+        // write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Podgora Counterattack (Model)',
+        staging_osid: 'op:breza:koritnik',
+        enqueue_from: 122,
+        available_from: 124,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'koritnik_podgora',
+                name: 'Koritnik–Podgora',
+                brigades: ['arbih_146th_light', 'arbih_164th_mountain'],
+                objectives: ['op:breza:podgora'],
+                staging_osid: 'op:breza:koritnik',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Paklarevo and Gornje Krčevine are painted RBiH at April 1995.
+        // The catalog Paklarevo Local Concentration (Model) now fails at 0.69 / 0.58 (t140-141,
+        // the 770th never joins), and once Paklarevo falls a 7th Corps bot operation (t142)
+        // holds the Vlašić brigades through the COHA, so Operation Vlasic Ridge (admitted at
+        // receipt 155 only) forms empty (calib2 apr1995 P12). The 727th at Turbe and the 712th
+        // take both cells before the COHA (t143), with an authored execution quality.
+        // Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_7th_corps',
+        faction: 'RBiH',
+        name: 'Paklarevo Attack (Model)',
+        staging_osid: 'op:travnik:turbe_2',
+        enqueue_from: 130,
+        available_from: 132,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'turbe_paklarevo',
+                name: 'Turbe–Paklarevo',
+                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
+                objectives: ['op:travnik:paklarevo', 'op:travnik:gornje_krcevine'],
+                staging_osid: 'op:travnik:turbe_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A low-odds 7th Corps attack toward Komar after Gornje Krčevine
+        // (the 1994-95 attrition offensives): the 712th alone from the Paklarevo roster, no
+        // authored execution quality, against the three 1st Krajina brigades on Komar; expected
+        // repulsed. It holds the corps' operation slot to the COHA; otherwise the bot Ćuprija 2
+        // took Varošluk (painted RS at April 1995) at t142, 1.74 (calib2 apr1995 P19), and the
+        // Paklarevo roster took it at 1.64 (P21). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_7th_corps',
+        faction: 'RBiH',
+        name: 'Komar Attack (Model)',
+        staging_osid: 'op:travnik:gornje_krcevine',
+        enqueue_from: 135,
+        available_from: 137,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'krcevine_komar',
+                name: 'Gornje Krčevine–Komar',
+                brigades: ['arbih_712th_mountain'],
+                objectives: ['op:donji_vakuf:komar_2'],
+                staging_osid: 'op:travnik:gornje_krcevine',
+            },
+        ],
+    },
     {
         // Local 1st Corps perimeter action. Gornja Vratnica is an exposed RS-held
         // micro-salient between Visoko and Breza at war start and is painted RBiH
@@ -1600,6 +2489,36 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 // friendly hops away) adds weight from outside the 1st Corps' contact cells.
                 brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_146th_light', 'arbih_123rd_light', 'arbih_303rd_vitezka_mountain'],
                 objectives: ['op:ilijas:podlugovi'],
+                staging_osid: 'op:breza:podgora',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-c (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the SRK forms Nasip (t41), Obruč (t53)
+        // and Krov (t61) and takes Podgora and Budoželje (painted RBiH at April 1994) from the
+        // 147th alone; Budoželje is the Vareš November Offensive's staging, so Vareš is never
+        // taken. The 131st, 147th and 164th stand on Podgora to the April 1994 checkpoint. The
+        // objective is two hops away, so the hold never attacks. Ordinary operation: no control
+        // write.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Breza Line Hold 1993 (Model)',
+        staging_osid: 'op:breza:podgora',
+        outside_authored_queue: true,
+        prestage_from: 40,
+        available_from: 41,
+        planning_duration: 63, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'breza_podgora_hold_1993',
+                name: 'Breza Podgora',
+                brigades: ['arbih_131st_light', 'arbih_147th_light', 'arbih_164th_mountain'],
+                objectives: ['op:ilijas:visojevica'],
                 staging_osid: 'op:breza:podgora',
             },
         ],
@@ -1907,6 +2826,35 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-c (rulings §230.4a, §270.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With flag C the 1st Krajina forms Operacija Obala
+        // (t66) and takes Bugojno Kula (painted RBiH at April 1994) at t71 from militia, after
+        // the 705th leaves for the Battle of Bugojno. The 17th, idle after the Central Bosnia
+        // Counteroffensive, stands on Kula to the April 1994 checkpoint. The objective is two
+        // hops away, so the hold never attacks. Ordinary operation: no control write.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Kula Line Hold (Model)',
+        staging_osid: 'op:bugojno:kula_2',
+        outside_authored_queue: true,
+        prestage_from: 65,
+        available_from: 66,
+        planning_duration: 38, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'kula_hold',
+                name: 'Bugojno Kula',
+                brigades: ['arbih_17th_vitezka_mountain'],
+                objectives: ['op:donji_vakuf:pribraca_2'],
+                staging_osid: 'op:bugojno:kula_2',
+            },
+        ],
+    },
+    {
         // The HVO held Vareš through the 23 October Stupni Do massacre. The
         // subsequent ARBiH advance into Vareš belongs to its own November
         // operation rather than the summer Central Bosnia counteroffensive.
@@ -2051,7 +2999,9 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Konjic Western Approach',
                 brigades: [
                     'arbih_442nd_mountain',
-                    'arbih_448th_liberation',
+                    // calib2 apr1994 y (rulings §230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 448th serves the Jablanica axis only:
+                    // here it went from Ostrožac onto an empty Buturović Polje the 442nd takes alone.
                     'arbih_4th_muslim_light',
                 ],
                 objectives: ['op:konjic:buturovic_polje_2'],
@@ -2064,6 +3014,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                     'arbih_444th_mountain',
                     'arbih_447th_liberation',
                     'arbih_448th_liberation',
+                    // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 446th (idle at Bradina) adds weight;
+                    // the 444th alone stalemated at 0.80-0.83 against the HVO Rama brigade.
+                    'arbih_446th_light',
                 ],
                 objectives: ['op:jablanica:doljani_2'],
                 staging_osid: 'op:jablanica:jablanica_2',
@@ -2126,6 +3080,27 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
 
 // v0.4.7: Mostar Hills axis removed from Op Jackal — vranjevici/kruzanj painted RS
 const ALL_PRE_PLANNED: PrePlannedOp[] = [...VRS_PRE_PLANNED, ...HRHB_PRE_PLANNED, ...ARBIH_PRE_PLANNED];
+
+/** Corps + name keys of the plans flagged `outside_authored_queue` (catalog data, never state). */
+const OUTSIDE_AUTHORED_QUEUE_KEYS: ReadonlySet<string> = new Set(
+    ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue === true)
+        .map((def) => `${def.corps}\u0000${def.name}`),
+);
+
+/** True when this live operation is a flagged outside-queue hold of `corpsId`. */
+export function isOutsideAuthoredQueueOperation(corpsId: string, operationName: string): boolean {
+    return OUTSIDE_AUTHORED_QUEUE_KEYS.has(`${corpsId}\u0000${operationName}`);
+}
+
+/**
+ * The authored slot-0 test with outside-queue holds left out: a flagged hold neither waits in nor
+ * occupies the corps' authored queue. With no flagged hold live this equals
+ * `isSlot0AvailableForQueue`.
+ */
+export function isAuthoredQueueSlotAvailable(cmd: CorpsCommandState, corpsId: string): boolean {
+    return !cmd.active_operations.some((op) =>
+        op.is_pre_planned && !isOutsideAuthoredQueueOperation(corpsId, op.name));
+}
 
 function hasInjectableBrigadeRoster(state: GameState): boolean {
     const formations = state.military.formations ?? {};
@@ -3082,7 +4057,7 @@ export function prestageDeferredPrePlannedElites(
 ): void {
     const turn = state.meta.turn;
     for (const def of ALL_PRE_PLANNED) {
-        if (def.enqueue_from != null) {
+        if (def.enqueue_from != null && !def.outside_authored_queue) {
             const command = state.military.corps_command?.[def.corps];
             if (turn >= def.enqueue_from && command
                 && !prePlannedOperationAlreadyResolved(state, def)
@@ -3158,6 +4133,7 @@ export function injectPrePlannedOperations(
     for (const def of ALL_PRE_PLANNED) {
         if (options?.faction && def.faction !== options.faction) continue;
         if (ceasefireBound(def)) continue;
+        if (def.outside_authored_queue) continue;
         if (def.available_from != null && turn < def.available_from) continue;
         if (prePlannedOperationAlreadyResolved(state, def)) continue;
         if (allPrePlannedObjectivesOwnedByFaction(state, def)) {
@@ -3182,6 +4158,7 @@ export function injectPrePlannedOperations(
     for (const def of ALL_PRE_PLANNED) {
         if (options?.faction && def.faction !== options.faction) continue;
         if (ceasefireBound(def)) continue;
+        if (def.outside_authored_queue) continue; // injectOutsideAuthoredQueueHolds owns it
         const cmd = corpsCommand[def.corps];
         const invocationKey = observe ? `direct_preplanned:${turn}:${def.corps}:${def.name}` : '';
         if (observe) emitPreplannedEligibilityRecord({
@@ -3337,6 +4314,7 @@ export function injectPrePlannedOperations(
     for (const def of ALL_PRE_PLANNED) {
         if (options?.faction && def.faction !== options.faction) continue;
         if (def.available_from == null) continue;
+        if (def.outside_authored_queue) continue; // injected on its own date, never queued
         if (def.enqueue_from != null && turn < def.enqueue_from) continue;
         if (prePlannedOperationAlreadyResolved(state, def)) continue;
         if (injectedCorps.has(def.corps)) continue; // already injected directly
@@ -3466,6 +4444,8 @@ export function injectQueuedOperation(
     adjacency?: Map<Osid, Osid[]>,
     /** Internal: the one retry after a PK5 head skip may not skip again. */
     allowHeadSkip = true,
+    /** Internal: an outside-queue hold (`outside_authored_queue`) is injected without the authored slot. */
+    ignoreAuthoredSlot = false,
 ): boolean {
     const observe = isReasonCodeTopicEnabled('preplanned_eligibility');
     const cmd = state.military.corps_command?.[corpsId];
@@ -3492,7 +4472,7 @@ export function injectQueuedOperation(
     if (corpsHoldForbidsNewPlans(state, corpsId, turn)) {
         return false;
     }
-    if (!isSlot0AvailableForQueue(cmd)) {
+    if (!ignoreAuthoredSlot && !isAuthoredQueueSlotAvailable(cmd, corpsId)) {
         if (observe) emitPreplannedEligibilityRecord({ kind: 'caller_terminal', caller: 'queued_injection', linkage: 'contiguous_unsequenced', invocation_key: invocationKey, turn, operation_name: observedOperationName, corps_id: corpsId, actual_exit: 'slot_unavailable', build_reached: false, ordinary_return: false });
         return false;
     }
@@ -3642,6 +4622,35 @@ export function injectQueuedOperation(
         stored_operation: { name: op.name, started_turn: op.started_turn, phase: op.phase },
     });
     return true;
+}
+
+/**
+ * Inject the plans flagged `outside_authored_queue` on their own dates (calib2 apr1994, §205.4).
+ * A flagged hold is never written to `queued_operations` and does not wait for the authored slot;
+ * it runs every queued-injection gate (ceasefire, President's hold, authorization, objectives,
+ * validation, roster floor) through `injectQueuedOperation` as a one-off head, and the corps'
+ * authored queue is restored exactly afterwards. Catalog order, so the pass is deterministic.
+ */
+export function injectOutsideAuthoredQueueHolds(
+    state: GameState,
+    adjacency?: Map<Osid, Osid[]>,
+): void {
+    if (OUTSIDE_AUTHORED_QUEUE_KEYS.size === 0) return;
+    const turn = state.meta?.turn ?? 0;
+    for (const def of ALL_PRE_PLANNED) {
+        if (def.outside_authored_queue !== true) continue;
+        if (turn < (def.enqueue_from ?? def.available_from ?? 0)) continue;
+        if (def.stand_down_from != null && turn >= def.stand_down_from) continue;
+        const cmd = state.military.corps_command?.[def.corps];
+        if (!cmd) continue;
+        if (cmd.active_operations.some((op) => op.name === def.name)) continue;
+        if (prePlannedOperationAlreadyResolved(state, def)) continue;
+        const authoredQueue = cmd.queued_operations ? [...cmd.queued_operations] : undefined;
+        cmd.queued_operations = [def.name, ...(authoredQueue ?? [])];
+        injectQueuedOperation(state, def.corps, adjacency, false, true);
+        if (authoredQueue) cmd.queued_operations = authoredQueue;
+        else delete cmd.queued_operations;
+    }
 }
 
 /**
@@ -3805,6 +4814,25 @@ export function getActiveAuthoredAssemblyOsid(
 }
 
 export const _ALL_PRE_PLANNED = ALL_PRE_PLANNED;
+
+/** Catalog-derived (corps, name) keys of plans flagged `forecast_uses_execution_mult` (§258). */
+const FORECAST_EXECUTION_MULT_KEYS: ReadonlySet<string> = new Set(
+    ALL_PRE_PLANNED
+        .filter((def) => def.forecast_uses_execution_mult === true)
+        .map((def) => `${def.corps}\u0000${def.name}`),
+);
+
+/**
+ * True when the authored plan for this live operation opts its readiness forecast into its
+ * execution multiplier (§258). Catalog lookup only; nothing is read from or written to state.
+ */
+export function isForecastExecutionMultOperation(
+    corpsId: string,
+    operation: Pick<CorpsOperation, 'name' | 'is_pre_planned'>,
+): boolean {
+    if (operation.is_pre_planned !== true) return false;
+    return FORECAST_EXECUTION_MULT_KEYS.has(`${corpsId}\u0000${operation.name}`);
+}
 
 /**
  * Formation identities owned by queued historical operations.

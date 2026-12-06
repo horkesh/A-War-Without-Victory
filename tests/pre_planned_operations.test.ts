@@ -549,7 +549,7 @@ describe('pre-planned operations', () => {
 
         assert.equal(state.military.brigade_movement_state[brigadeId], undefined);
         assert.deepEqual(state.military.brigade_movement_orders[brigadeId], {
-            destination_sids: ['op:rogatica:varosiste_2'],
+            destination_sids: ['op:gorazde:sopotnica'],
             stance: 'column',
             owner: 'authored_preplanned',
         });
@@ -844,7 +844,17 @@ describe('pre-planned operations', () => {
     it('defines the current pre-planned operation catalog', () => {
         // calib2 p2b (a0b79aeec) added the Bukvik Operation (Model): 34 -> 35.
         // calib2 p2b/p4 (be00ff913) added the Breza Line Hold (Model): 35 -> 36.
-        assert.equal(_ALL_PRE_PLANNED.length, 36);
+        // calib2 apr1994 (c332d6bac) added the Preočica Counterattack (Model): 36 -> 37.
+        // calib2 apr1994 (6009cae10) added the Brka Attack (Model) and Gojčin Line Hold (Model): 37 -> 39.
+        // calib2 apr1994 (432367e03) added the Konjic Line Hold (Model) and Osječani Counterattack (Model): 39 -> 41.
+        // calib2 apr1994 Ilidža step added the Ilidža Line Hold (Model) and Kalesija Line Hold (Model),
+        // both outside the authored queue: 41 -> 43.
+        // calib2 apr1995 (P40) added the Ozren, Ripac, Brekovica Line Holds (outside the authored queue),
+        // the Bučovača, Toljenak, Kružanj, Brčko Town, Srednje, Paklarevo and Komar Attacks, the Brka and
+        // Podgora Counterattacks and the Gradačac Reserve Hold (Model): 43 -> 56.
+        // calib2 apr1995-c/d/e (§270.4, §271, §272) added the Donji Vakuf, Kula, Breza 1993, Lopare and
+        // Šekovići Line Holds, the Bijela Raid 1994, Bijela Attack and Toljenak Raid (Model): 56 -> 64.
+        assert.equal(_ALL_PRE_PLANNED.length, 64);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -873,18 +883,46 @@ describe('pre-planned operations', () => {
                 'Operation Donji Vakuf',
                 'Operation Bosanski Novi',
                 'Brcko Corridor Counterpressure (Model)',
+                'Brka Attack (Model)',
+                'Ilidža Line Hold (Model)',
+                'Gojčin Line Hold (Model)',
+                'Konjic Line Hold (Model)',
+                'Kalesija Line Hold (Model)',
+                'Lopare Line Hold (Model)',
+                'Šekovići Line Hold (Model)',
+                'Donji Vakuf Line Hold (Model)',
+                'Ozren Line Hold (Model)',
+                'Ripac Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
+                'Bučovača Attack (Model)',
+                'Osječani Counterattack (Model)',
+                'Preočica Counterattack (Model)',
+                'Brekovica Line Hold (Model)',
+                'Toljenak Attack (Model)',
+                'Toljenak Raid (Model)',
+                'Kružanj Attack (Model)',
+                'Gradačac Reserve Hold (Model)',
+                'Brka Counterattack (Model)',
+                'Bijela Raid 1994 (Model)',
+                'Bijela Attack (Model)',
+                'Brčko Town Attack (Model)',
+                'Srednje Attack (Model)',
+                'Podgora Counterattack (Model)',
+                'Paklarevo Attack (Model)',
+                'Komar Attack (Model)',
                 'Visoko–Breza Line Clearing',
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
                 'Breza Line Hold (Model)',
+                'Breza Line Hold 1993 (Model)',
                 'Gorazde Local Counterattack (Model)',
                 'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
                 'Maglaj Local Counterattack',
                 'Central Bosnia Counteroffensive',
                 'Battle of Bugojno',
+                'Kula Line Hold (Model)',
                 'Vareš November Offensive',
                 // Catalog order is the 4th Corps' slot-0 queue order at scenario
                 // load, so the local Jablanica-Doljani plan must precede Neretva.
@@ -900,36 +938,38 @@ describe('pre-planned operations', () => {
         assert.equal(zvezda.prestage_from, 79);
         assert.equal(zvezda.execution_attack_power_mult, 3);
         assert.equal(zvezda.minimum_viable_participants, 2);
-        assert.equal(zvezda.minimum_assembled_participants, 3);
-        assert.equal(zvezda.planning_duration, 10);
+        // calib2 apr1994 (6009cae10): assembled minimum 3 -> 2, planning 10 -> 5.
+        assert.equal(zvezda.minimum_assembled_participants, 2);
+        assert.equal(zvezda.planning_duration, 5);
         assert.ok(roster.includes('rs_1st_guards_motorized'));
         assert.ok(roster.includes('rs_65th_protection_motorized_regiment'));
         assert.equal(zvezda.axes[0]?.minimum_staged_brigades, 1);
         assert.equal(zvezda.axes[0]?.minimum_forward_brigades, 1);
-        assert.equal(zvezda.axes[0]?.staging_osid, 'op:rogatica:varosiste_2');
+        // calib2 apr1994 (6009cae10): encirclement staging Varošište -> Sopotnica.
+        assert.equal(zvezda.axes[0]?.staging_osid, 'op:gorazde:sopotnica');
         assert.deepEqual(zvezda.axes[0]?.objectives, [
             'op:gorazde:sopotnica',
             'op:rogatica:brcigovo',
             'op:gorazde:ustipraca_2',
             'op:gorazde:slatina_2',
-        ]);
-        assert.equal(zvezda.axes.length, 2);
-        assert.equal(zvezda.axes[1]?.name, 'Visegrad Bridgehead');
-        assert.deepEqual(zvezda.axes[1]?.objectives, [
             'op:visegrad:medjedja_2',
             'op:visegrad:drinsko',
         ]);
-        assert.deepEqual(zvezda.axes[1]?.brigades, [
-            'rs_1st_bratunac',
-            'rs_1st_podrinje',
-            'rs_visegrad_brigade',
-        ]);
-        assert.equal(zvezda.axes[1]?.staging_osid, 'op:rogatica:stara_gora');
+        // calib2 apr1994 (a8b37e53e): the Visegrad Bridgehead axis merged into the encirclement axis.
+        assert.equal(zvezda.axes.length, 1);
+        assert.equal(zvezda.axes[0]?.axis_id, 'gorazde_encirclement');
         assert.deepEqual(zvezda.axes[0]?.brigades, [
             'rs_65th_protection_motorized_regiment',
             'rs_5th_podrinje',
             'rs_1st_guards_motorized',
+            'rs_1st_podrinje',
+            'rs_visegrad_brigade',
+            'rs_1st_bratunac',
         ]);
+        const brka = _ALL_PRE_PLANNED.find((def) => def.name === 'Brka Attack (Model)')!;
+        // calib2 apr1994 Ilidža step: 2.8 with the §258 forecast flag (at 2.4 Brka fell at exactly 1.00).
+        assert.equal(brka.execution_attack_power_mult, 2.8);
+        assert.equal(brka.forecast_uses_execution_mult, true);
         assert.equal(new Set(roster).size, 6);
         assert.equal(
             roster.filter((brigadeId) => brigadeId === 'rs_1st_guards_motorized').length,
@@ -937,7 +977,7 @@ describe('pre-planned operations', () => {
         );
     });
 
-    it('queues Zvezda at the friendly Rogatica shoulder and admits both northern axes without moving anyone', () => {
+    it('queues Zvezda at the friendly Sopotnica staging and admits the merged encirclement axis without moving anyone', () => {
         const state = makeMinimalState();
         state.meta.turn = 93;
         delete state.meta.player_faction;
@@ -945,17 +985,17 @@ describe('pre-planned operations', () => {
         command.active_operations = [];
         command.queued_operations = ['Operation Zvezda 94'];
 
-        const varosiste = 'op:rogatica:varosiste_2';
+        // calib2 apr1994 (6009cae10): the encirclement axis stages at friendly Sopotnica.
+        const sopotnica = 'op:gorazde:sopotnica';
         const brcigovo = 'op:rogatica:brcigovo';
         const staraGora = 'op:rogatica:stara_gora';
         const izbisno = 'op:foca:izbisno';
         for (const [osid, controller] of [
-            [varosiste, 'RS'],
+            [sopotnica, 'RS'],
             ['op:rogatica:rogatica_2', 'RS'],
             [staraGora, 'RS'],
             [izbisno, 'RS'],
             [brcigovo, 'RBiH'],
-            ['op:gorazde:sopotnica', 'RBiH'],
             ['op:gorazde:slatina_2', 'RBiH'],
             ['op:gorazde:ustipraca_2', 'RBiH'],
             ['op:gorazde:kolovarice', 'RBiH'],
@@ -966,14 +1006,14 @@ describe('pre-planned operations', () => {
             state.political.political_controllers![osid] = controller;
         }
 
-        const varosisteBrigades = [
+        const sopotnicaBrigades = [
             'rs_65th_protection_motorized_regiment',
             'rs_5th_podrinje',
             'rs_1st_guards_motorized',
+            'rs_1st_podrinje',
         ];
         const staraGoraBrigades = [
             'rs_1st_bratunac',
-            'rs_1st_podrinje',
             'rs_visegrad_brigade',
         ];
         const southernBrigades = [
@@ -981,8 +1021,8 @@ describe('pre-planned operations', () => {
             'rs_1st_zvornik',
             'rs_1st_milii',
         ];
-        for (const brigadeId of varosisteBrigades) {
-            state.military.formations![brigadeId]!.location_osid = varosiste;
+        for (const brigadeId of sopotnicaBrigades) {
+            state.military.formations![brigadeId]!.location_osid = sopotnica;
         }
         for (const brigadeId of staraGoraBrigades) {
             state.military.formations![brigadeId]!.location_osid = staraGora;
@@ -995,10 +1035,7 @@ describe('pre-planned operations', () => {
             formation.personnel = brigadeId === 'rs_5th_podrinje' ? 585 : 2000;
             assert.equal(formation.corps_id, 'vrs_drina');
             assert.ok((formation.personnel ?? 0) >= 500);
-            assert.equal(
-                formation.location_osid,
-                brigadeId === 'rs_5th_podrinje' ? varosiste : staraGora,
-            );
+            assert.equal(formation.location_osid, sopotnica);
         }
 
         const positionsBefore = Object.fromEntries(
@@ -1008,11 +1045,10 @@ describe('pre-planned operations', () => {
         const controllersBefore = structuredClone(state.political.political_controllers);
 
         const adjacency = new Map<string, string[]>([
-            [varosiste, ['op:gorazde:sopotnica', 'op:gorazde:ustipraca_2', brcigovo]],
-            ['op:gorazde:sopotnica', [varosiste, 'op:gorazde:slatina_2', brcigovo]],
-            ['op:gorazde:slatina_2', ['op:gorazde:sopotnica']],
-            ['op:gorazde:ustipraca_2', [varosiste]],
-            [brcigovo, [varosiste, 'op:gorazde:sopotnica']],
+            [sopotnica, ['op:gorazde:ustipraca_2', 'op:gorazde:slatina_2', brcigovo]],
+            ['op:gorazde:slatina_2', [sopotnica]],
+            ['op:gorazde:ustipraca_2', [sopotnica]],
+            [brcigovo, [sopotnica]],
             [staraGora, ['op:visegrad:medjedja_2', 'op:visegrad:drinsko']],
             ['op:visegrad:medjedja_2', [staraGora, 'op:visegrad:drinsko']],
             ['op:visegrad:drinsko', [staraGora, 'op:visegrad:medjedja_2']],
@@ -1029,21 +1065,17 @@ describe('pre-planned operations', () => {
         const operation = command.active_operations.find((active) => active.name === 'Operation Zvezda 94');
         assert.ok(operation);
         const encirclement = operation!.axes?.find((axis) => axis.axis_id === 'gorazde_encirclement');
-        const cutoff = operation!.axes?.find((axis) => axis.axis_id === 'ustipraca_cutoff');
         assert.ok(encirclement);
-        assert.ok(cutoff);
-        assert.equal(operation!.axes?.length, 2);
+        assert.equal(operation!.axes?.find((axis) => axis.axis_id === 'ustipraca_cutoff'), undefined);
+        assert.equal(operation!.axes?.length, 1);
         assert.equal(operation!.axes?.find((axis) => axis.axis_id === 'foca_southern_flank'), undefined);
-        assert.equal(encirclement!.staging_osid, varosiste);
-        assert.equal(cutoff!.staging_osid, staraGora);
-        assert.equal(cutoff!.name, 'Visegrad Bridgehead');
+        assert.equal(encirclement!.staging_osid, sopotnica);
+        // Sopotnica is the staging and the first objective; the fixture holds it as RS,
+        // so the already-owned objective is skipped.
         assert.deepEqual(encirclement!.objectives, [
-            'op:gorazde:sopotnica',
             'op:rogatica:brcigovo',
             'op:gorazde:ustipraca_2',
             'op:gorazde:slatina_2',
-        ]);
-        assert.deepEqual(cutoff!.objectives, [
             'op:visegrad:medjedja_2',
             'op:visegrad:drinsko',
         ]);
@@ -1051,11 +1083,9 @@ describe('pre-planned operations', () => {
             'rs_65th_protection_motorized_regiment',
             'rs_5th_podrinje',
             'rs_1st_guards_motorized',
-        ]);
-        assert.deepEqual(cutoff!.assigned_brigades, [
-            'rs_1st_bratunac',
             'rs_1st_podrinje',
             'rs_visegrad_brigade',
+            'rs_1st_bratunac',
         ]);
         for (const homeBrigade of southernBrigades) {
             assert.ok(!operation!.axes!.some((axis) => axis.assigned_brigades.includes(homeBrigade)), homeBrigade);
@@ -1529,7 +1559,7 @@ describe('pre-planned operations', () => {
             kind: 'brigade',
             status: 'active',
             personnel: 800,
-            location_osid: 'op:rogatica:varosiste_2',
+            location_osid: 'op:gorazde:sopotnica',
             elite_loan_state: {
                 on_loan: false,
                 loaned_to_corps: null,

@@ -45,14 +45,15 @@ const controllers: Record<string, string | null> =
 const STAGING_CELL_ALLOWLIST: Record<string, string> = {
     'Lukavac 93 — TG Kalinovik | op:kalinovik:golubici_2':
         '2026-11-22, RBiH at t0 but measured benign: brigades arrive and hold at t60/t78 with no churn (lanec_b3 item 12b scan); kept as a known data row.',
+    'Srednje Attack (Model) | op:vares:toljenak':
+        '2026-12-06, RS at t0 by design: the Toljenak Attack (Model) takes Toljenak at t136 and Srednje opens at t138 from it (calib2 apr1995 P40); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
 };
 
 /** R1c allowlist: ops authored with assembled > viable. */
 const ASSEMBLED_ABOVE_VIABLE_ALLOWLIST: Record<string, string> = {
     'Srebrenica–Cerska Link-Up':
         '2026-11-22, by design: viable 1 / assembled 6 (lanec_b3 item 12a).',
-    'Operation Zvezda 94':
-        '2026-11-22, calibration-pass data row: viable 2 / assembled 3 today; the pass sets the floor to 2 (lanec_b3 item 12a).',
+    // Operation Zvezda 94 removed: the calibration pass set its floors to 2/2, so the row no longer violates.
     // calib2 p2b (a0b79aeec, roster 1fdf6c129) authored this row.
     'Bukvik Operation (Model)':
         '2026-12-05, calibration assumption (owner directive 2026-11-05), not a sourced roster: viable 1 / assembled 2 (215th + 108th both assemble).',

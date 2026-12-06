@@ -182,11 +182,13 @@ import { processJnaWithdrawals, spawnJnaPhantomBrigades } from '../combat/jna_ph
 import { runJNATransition } from '../early_war/jna_transition.js';
 import {
     admitAuthoredPrePlannedReinforcements,
+    injectOutsideAuthoredQueueHolds,
     injectPrePlannedOperations,
     injectQueuedOperation,
+    isAuthoredQueueSlotAvailable,
     prestageDeferredPrePlannedElites,
 } from '../combat/pre_planned_operations.js';
-import { isSlot0AvailableForQueue, hasAvailableSlot, getAvailableBrigades, buildCorpsOperation, findBrigadeOperationAnywhere, removeOperation } from '../combat/corps_operation_helpers.js';
+import { hasAvailableSlot, getAvailableBrigades, buildCorpsOperation, findBrigadeOperationAnywhere, removeOperation } from '../combat/corps_operation_helpers.js';
 import { validateOpAtInjection, hasBlockingOpInjectionWarnings } from '../combat/operation_validation.js';
 import { createSingleAxis } from '../combat/sector_offensive_axis_helpers.js';
 import { getCorpsSubordinates } from '../combat/bot_corps_helpers.js';
@@ -262,6 +264,7 @@ import {
     missingSettlementEdges
 } from '../turn_pipeline_types.js';
 import { computeSpatialContext } from '../spatial_context.js';
+import { countsAsUnspawnedPoolDemand } from '../../scenario/oob_loader.js';
 import type { EffectivePostureState } from '../../state/front_posture_commitment.js';
 import type { EffectivePressureEdge } from '../pressure/phase3a_pressure_eligibility.js';
 
@@ -2133,10 +2136,14 @@ export const warPhases: NamedPhase[] = [
                 const cmd = cc[corpsId];
                 // Queued pre-planned ops are sequential and occupy slot 0.
                 // Bot AI ops in other slots do NOT block queue injection.
-                if (cmd?.queued_operations?.length && isSlot0AvailableForQueue(cmd)) {
+                // A flagged outside-queue hold does not occupy that slot (calib2 apr1994, §205.4).
+                if (cmd?.queued_operations?.length && isAuthoredQueueSlotAvailable(cmd, corpsId)) {
                     injectQueuedOperation(context.state, corpsId, adjacency);
                 }
             }
+            // Outside-queue holds go after the authored chains, so a queued plan keeps first claim
+            // on a shared roster. No-op unless a plan sets `outside_authored_queue`.
+            injectOutsideAuthoredQueueHolds(context.state, adjacency);
         }
     },
     {
@@ -3651,7 +3658,8 @@ export const warPhases: NamedPhase[] = [
                 const unspawnedByMun: Record<string, { faction: string; initial_personnel: number }[]> = {};
                 for (const b of catalog.brigades) {
                     if (b.faction !== faction) continue;
-                    if (activeIds.has(b.id)) continue;
+                    // A strict row is no demand before it can form (§251.3, opt-in).
+                    if (!countsAsUnspawnedPoolDemand(b, activeIds, context.state.meta.turn)) continue;
                     const mun = b.home_mun;
                     if (!unspawnedByMun[mun]) unspawnedByMun[mun] = [];
                     unspawnedByMun[mun].push({ faction: b.faction, initial_personnel: b.initial_personnel ?? b.manpower_cost ?? 500 });
