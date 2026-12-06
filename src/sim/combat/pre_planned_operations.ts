@@ -120,6 +120,14 @@ export interface PrePlannedOp {
      * it keeps the legacy sequential slot-0 behaviour, so existing trajectories are unchanged.
      */
     outside_authored_queue?: boolean;
+    /**
+     * FORECAST-IGNORES-EXECUTION-MULT (§258, opt-in): when true, the planning readiness
+     * forecast (`axisHasExecutableOpeningAttack`) scales the predicted power ratio by this
+     * plan's clamped `execution_attack_power_mult`, so the forecast and the resolution read
+     * the same attack. Read from the catalog only, never written to state. Unflagged plans
+     * keep today's forecast exactly.
+     */
+    forecast_uses_execution_mult?: boolean;
 }
 
 export interface PrePlannedOperationInjectionOptions {
@@ -4079,6 +4087,25 @@ export function getActiveAuthoredAssemblyOsid(
 }
 
 export const _ALL_PRE_PLANNED = ALL_PRE_PLANNED;
+
+/** Catalog-derived (corps, name) keys of plans flagged `forecast_uses_execution_mult` (§258). */
+const FORECAST_EXECUTION_MULT_KEYS: ReadonlySet<string> = new Set(
+    ALL_PRE_PLANNED
+        .filter((def) => def.forecast_uses_execution_mult === true)
+        .map((def) => `${def.corps}\u0000${def.name}`),
+);
+
+/**
+ * True when the authored plan for this live operation opts its readiness forecast into its
+ * execution multiplier (§258). Catalog lookup only; nothing is read from or written to state.
+ */
+export function isForecastExecutionMultOperation(
+    corpsId: string,
+    operation: Pick<CorpsOperation, 'name' | 'is_pre_planned'>,
+): boolean {
+    if (operation.is_pre_planned !== true) return false;
+    return FORECAST_EXECUTION_MULT_KEYS.has(`${corpsId}\u0000${operation.name}`);
+}
 
 /**
  * Formation identities owned by queued historical operations.
