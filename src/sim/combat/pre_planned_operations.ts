@@ -1484,7 +1484,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Ozren Line Hold (Model)',
         staging_osid: 'op:gracanica:petrovo_2',
         outside_authored_queue: true,
-        prestage_from: 105,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). From 103
+        // the Bočinja and Briješnica brigades arrive before injection; at 105 they were still in
+        // transit at t107, so both axes were dropped. Each axis objective is two hops from its
+        // staging cell, so the hold never attacks (A+C took Mišurići at t120 and ended).
+        prestage_from: 103,
         available_from: 107,
         planning_duration: 49, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
@@ -1496,28 +1500,28 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'ozren_petrovo_hold',
                 name: 'Petrovo',
                 brigades: ['rs_2nd_armored'],
-                objectives: ['op:gracanica:miricina_2'],
+                objectives: ['op:gracanica:malesici'],
                 staging_osid: 'op:gracanica:petrovo_2',
             },
             {
                 axis_id: 'ozren_bocinja_hold',
                 name: 'Donja Bočinja',
                 brigades: ['rs_3rd_banja_luka_light_infantry', 'rs_11th_dubica_infantry'],
-                objectives: ['op:maglaj:lijesnica'],
+                objectives: ['op:zavidovici:zavidovici_2'],
                 staging_osid: 'op:maglaj:donja_bocinja_2',
             },
             {
                 axis_id: 'ozren_jablanica_hold',
                 name: 'Maglaj Jablanica',
                 brigades: ['rs_1st_banja_luka_light_infantry'],
-                objectives: ['op:maglaj:misurici_2'],
+                objectives: ['op:tesanj:novo_selo'],
                 staging_osid: 'op:maglaj:jablanica',
             },
             {
                 axis_id: 'ozren_brijesnica_hold',
                 name: 'Briješnica',
                 brigades: ['rs_2nd_krajina_infantry'],
-                objectives: ['op:lukavac:bikodze'],
+                objectives: ['op:lukavac:poljice_2'],
                 staging_osid: 'op:lukavac:brijesnica_donja_2',
             },
         ],
@@ -1537,11 +1541,14 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         prestage_from: 126,
         available_from: 128,
-        planning_duration: 15, // a hold stands in planning until its stand-down
+        planning_duration: 14, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 143,
+        // calib2 apr1995-c (§270.4): calibration assumption (owner directive 2026-11-05). The COHA
+        // (t143-161) skips the operation lifecycle, so a stand-down at 143 never fires (register
+        // COHA-SKIPS-STAND-DOWN); 142 ends the hold before the ceasefire.
+        stand_down_from: 142,
         axes: [
             {
                 axis_id: 'ripac_hold',
