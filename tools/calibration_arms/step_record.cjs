@@ -46,6 +46,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 
 const RUNS = Object.freeze(['hist', 'emer', 'k_rate_emer', 'k_bfsd_hist']);
 const PAIR = Object.freeze(['hist', 'emer']);
@@ -289,14 +290,54 @@ function readClass(r) {
 }
 
 // ---------- the three repo checkers ----------
+const CHECKER = Object.freeze({
+    verify: (runLeaf) => ['tools/verify_checkpoints.cjs', runLeaf],
+    consistency: (runLeaf) => ['tools/validate_run_consistency.cjs', runLeaf],
+    health: (runLeaf) => ['tools/engine_health_gate.cjs', runLeaf, '--horizon', '188w', '--strict'],
+});
+const KEY_RE = /^# sidecar-key ([0-9a-f]{64})\r?\n/;
+/**
+ * Codex #949 (P1): a cached sidecar is bound to what it scored. The key hashes the checker kind, the
+ * checker's entry source (when present under root) and the run's run_summary.json and final_save.json
+ * bytes. A rerun into the same directory, or a changed checker, gives a new key, so the old scores
+ * are never reused.
+ */
+function sidecarKey(kind, root, runLeaf) {
+    const h = crypto.createHash('sha256');
+    h.update(`kind ${kind}\n`);
+    const src = path.join(root, CHECKER[kind]('')[0]);
+    h.update(fs.existsSync(src) ? fs.readFileSync(src) : 'checker absent');
+    for (const f of ['run_summary.json', 'final_save.json']) {
+        const p = path.join(runLeaf, f);
+        h.update(`\n${f}\n`);
+        h.update(fs.existsSync(p) ? fs.readFileSync(p) : 'absent');
+    }
+    return h.digest('hex');
+}
+/** A sidecar's text without its key line. */
+const stripKey = (txt) => txt.replace(KEY_RE, '');
 function sidecar(stepDir, name, kind, root, runLeaf) {
     const f = path.join(stepDir, `${name}.${kind}.txt`);
-    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8');
-    const tool = { verify: ['tools/verify_checkpoints.cjs', runLeaf], consistency: ['tools/validate_run_consistency.cjs', runLeaf], health: ['tools/engine_health_gate.cjs', runLeaf, '--horizon', '188w', '--strict'] }[kind];
-    const r = spawnSync(process.execPath, tool, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const key = sidecarKey(kind, root, runLeaf);
+    if (fs.existsSync(f)) {
+        const old = fs.readFileSync(f, 'utf8');
+        const m = KEY_RE.exec(old);
+        if (m && m[1] === key) return stripKey(old);
+        // Unkeyed (pre-#949) or bound to other artifacts: rescore.
+    }
+    const r = spawnSync(process.execPath, CHECKER[kind](runLeaf), { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const txt = `${r.stdout || ''}${r.stderr || ''}\nexit ${r.status}\n`;
-    fs.writeFileSync(f, txt, 'utf8');
+    fs.writeFileSync(f, `# sidecar-key ${key}\n${txt}`, 'utf8');
     return txt;
+}
+/**
+ * Codex #949 (:525): guard events per violation, not per red category. parseVerify gives a G row as
+ * 'PASS', 'RED (n)' (n red cells), 'RED' or 'n/a'; an uncounted red or a missing row counts once.
+ */
+function guardEvents(g) {
+    if (g === 'PASS') return 0;
+    const m = /^RED \((\d+)\)$/.exec(String(g));
+    return m ? Number(m[1]) : 1;
 }
 const exitOf = (txt) => Number((txt.match(/\nexit (\d+)\s*$/) || [])[1] ?? NaN);
 
@@ -361,7 +402,7 @@ function readLibrary(roots) {
             const p = path.join(d, x.name);
             if (x.isDirectory()) {
                 if (x.name !== 'node_modules' && x.name !== 'state') walk(p);
-            } else if (x.name.endsWith('.verify.txt')) out.push({ file: p, text: fs.readFileSync(p, 'utf8') });
+            } else if (x.name.endsWith('.verify.txt')) out.push({ file: p, text: stripKey(fs.readFileSync(p, 'utf8')) });
         }
     };
     for (const r of roots) walk(r);
@@ -522,7 +563,7 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root, library =
         const ledger = (r, v) => ({ l3: r.ev.filter((e) => L3.includes(mun(e.settlement_id))).map((e) => `t${e.turn} ${e.settlement_id}>${e.to}`), g1: v.g.G1, g4: v.g.G4, enclave: v.enclave.filter((e) => !/ (HOLDS|FALLS ON SCHEDULE)$/.test(e)) });
         const s = ledger(runs[n], side[n].verify);
         const b = bases[n] ? ledger(bases[n], side[n].baseVerify) : null;
-        const evs = (x) => x.l3.length + (x.g1 === 'PASS' ? 0 : 1) + (x.g4 === 'PASS' ? 0 : 1) + x.enclave.length;
+        const evs = (x) => x.l3.length + guardEvents(x.g1) + guardEvents(x.g4) + x.enclave.length;
         const worse = b ? evs(s) > evs(b) : false;
         if (worse) armsWorse++;
         L.push(`- ${n} RECORDED ledger: L1-L3 ${JSON.stringify(s.l3)}; G1 ${s.g1}; G4 ${s.g4}; enclave ${s.enclave.length ? s.enclave.join('; ') : 'clean'}${b ? ` | baseline: L1-L3 ${JSON.stringify(b.l3)}; G1 ${b.g1}; G4 ${b.g4}; enclave ${b.enclave.length ? b.enclave.join('; ') : 'clean'}` : ''}${worse ? ' — MORE guard events than baseline' : ''}`);
@@ -633,6 +674,19 @@ function runStep({ root, out, emerScenario, only, hook, claimPin }) {
     return meta;
 }
 
+/**
+ * Codex #949 (:633): `run` fails when any simulation fails. A run that exits nonzero or prints no
+ * final_state_hash is a failed step (exit 1), so a wrapper never records stale or missing artifacts.
+ */
+function runExitCode(meta) {
+    const failed = Object.entries(meta.runs).filter(([, r]) => r.exit !== 0 || !r.final_state_hash).map(([n, r]) => `${n} (exit ${r.exit}, hash ${r.final_state_hash})`);
+    if (failed.length) {
+        console.error(`simulation failed: ${failed.join(', ')}`);
+        return 1;
+    }
+    return 0;
+}
+
 function arg(argv, k, d) {
     const i = argv.indexOf(k);
     return i >= 0 ? argv[i + 1] : d;
@@ -647,8 +701,8 @@ function main(argv) {
             if (!out || !emer) throw new Error('run needs --out and --emer-scenario');
             const only = (arg(argv, '--only', RUNS.join(',')) || '').split(',');
             for (const n of only) if (!RUN_DEF[n]) throw new Error(`unknown run ${n}`);
-            runStep({ root, out: path.resolve(out), emerScenario: path.resolve(emer), only, hook: arg(argv, '--hook'), claimPin: argv.includes('--claim-pin') });
-            return 0;
+            const meta = runStep({ root, out: path.resolve(out), emerScenario: path.resolve(emer), only, hook: arg(argv, '--hook'), claimPin: argv.includes('--claim-pin') });
+            return runExitCode(meta);
         }
         if (cmd === 'record') {
             const reg = JSON.parse(fs.readFileSync(arg(argv, '--reg'), 'utf8'));
@@ -675,6 +729,6 @@ function main(argv) {
     return 3;
 }
 
-module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, shapeKeys, readLibrary, knownShapeCells, ownersAt, buildRecord, parseBase };
+module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, sidecar, sidecarKey, stripKey, guardEvents, runExitCode, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, shapeKeys, readLibrary, knownShapeCells, ownersAt, buildRecord, parseBase };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));

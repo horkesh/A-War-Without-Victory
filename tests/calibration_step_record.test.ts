@@ -115,6 +115,9 @@ describe('step record reads on synthetic runs', () => {
         return d;
     };
     const capture = { turn: 15, settlement_id: CELL, from: 'RS', to: 'RBiH' };
+    // Codex #949: a cached sidecar is reused only under the key of the run it scored.
+    const put = (sideDir: string, n: string, kind: string, root: string, runDir: string, text: string) =>
+        writeFileSync(join(sideDir, `${n}.${kind}.txt`), `# sidecar-key ${sr.sidecarKey(kind, root, runDir)}\n${text}`);
 
     it('reads first divergence, the per-cell list and the target reads', () => {
         const base = mk('base', { events: [capture], bdeCell: 'op:lopare:priboj_2', opRoster: ['rs_1st_majevica', 'rs_3rd_majevica_infantry'] });
@@ -173,10 +176,10 @@ describe('step record reads on synthetic runs', () => {
         const verifyStep = ['  jan1993   688 / 712', '    t161 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', '    t170 op:teslic:novi_2 by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', 'RESULT: guard intact.', ''].join('\n');
         const verifyBase = ['  jan1993   688 / 712', '    t175 op:teslic:vitkovci by arbih_303rd (arbih_3rd_corps)  -- SHAPE RED', 'RESULT: guard intact.', ''].join('\n');
         for (const n of sr.RUNS) {
-            writeFileSync(join(side, `${n}.verify.txt`), `${verifyStep}\nexit 0\n`);
-            writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
-            writeFileSync(join(side, `${n}.health.txt`), n === 'k_bfsd_hist' || n === 'emer' ? healthFail : healthPass);
-            writeFileSync(join(side, '_base', `${n}.verify.txt`), `${verifyBase}\nexit 0\n`);
+            put(side, n, 'verify', root, step, `${verifyStep}\nexit 0\n`);
+            put(side, n, 'consistency', root, step, 'ok\nexit 0\n');
+            put(side, n, 'health', root, step, n === 'k_bfsd_hist' || n === 'emer' ? healthFail : healthPass);
+            put(join(side, '_base'), n, 'verify', root, base, `${verifyBase}\nexit 0\n`);
         }
         const fall = { kind: 'falls_in', cell: CELL, to: 'RBiH', window: [10, 20], source: 'test' };
         const protectedReads = [
@@ -236,11 +239,12 @@ describe('step record reads on synthetic runs', () => {
         const green = ['  G1 eastern', '    all ** PASS **', '  G2 ownership', '    all ** PASS **', '  G4 western', '    all ** PASS **', 'EASTERN CAPTURE PROVENANCE', '    ** CLEAN **'];
         const stepVerify = (apr95: number, extra: string[]) => [...scores(apr95), ...green, ...extra, 'RESULT: guard intact.', ''].join('\n');
         const own: Record<string, string> = { hist: stepVerify(680, []), emer: stepVerify(683, [vit, nov]), k_rate_emer: stepVerify(682, []), k_bfsd_hist: stepVerify(672, []) };
+        const stepOf = (n: string) => (n === 'k_bfsd_hist' ? armStep : step);
         for (const n of sr.RUNS) {
-            writeFileSync(join(side, `${n}.verify.txt`), `${own[n]}\nexit 0\n`);
-            writeFileSync(join(side, `${n}.consistency.txt`), 'ok\nexit 0\n');
-            writeFileSync(join(side, `${n}.health.txt`), pass);
-            writeFileSync(join(side, '_base', `${n}.verify.txt`), `${stepVerify(680, [])}\nexit 0\n`);
+            put(side, n, 'verify', root, stepOf(n), `${own[n]}\nexit 0\n`);
+            put(side, n, 'consistency', root, stepOf(n), 'ok\nexit 0\n');
+            put(side, n, 'health', root, stepOf(n), pass);
+            put(join(side, '_base'), n, 'verify', root, base, `${stepVerify(680, [])}\nexit 0\n`);
         }
         // The library: Vitkovci red at t175 on another run; novi_2 red only on a copy of this step's own emer output.
         const lib = join(dir, 'g_lib');
@@ -279,17 +283,17 @@ describe('step record reads on synthetic runs', () => {
         // still licences.
         const sprecha = '    Spreča / north Ozren       -- SHAPE RED: no credited capture';
         const gate = '    Vozuća (13 Sep 1995)       not attacked by Farz/Uragan ** FAIL **';
-        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit, sprecha])}\nexit 0\n`);
+        put(side, 'emer', 'verify', root, step, `${stepVerify(683, [vit, sprecha])}\nexit 0\n`);
         const shapeOnly = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
         expect(shapeOnly.recorded).toContain('new SHAPE-tier red on emer: Spreča / north Ozren -- SHAPE RED: no credited capture (Fable 26 §2.1; §191.2)');
         expect(shapeOnly.verdict).toBe('LAND');
-        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit, gate])}\nexit 0\n`);
+        put(side, 'emer', 'verify', root, step, `${stepVerify(683, [vit, gate])}\nexit 0\n`);
         const gated = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
         expect(gated.licences).toEqual(['REVERT: a new GATE-tier red on emer: Vozuća (13 Sep 1995) not attacked by Farz/Uragan ** FAIL ** (§2.6, §5; a SHAPE-tier red is RECORDED, §191.2)']);
         expect(gated.verdict).toBe('REVERT');
 
         // Without novi_2 the step LANDS; a target that fails on an arm alone REVERTS it.
-        writeFileSync(join(side, 'emer.verify.txt'), `${stepVerify(683, [vit])}\nexit 0\n`);
+        put(side, 'emer', 'verify', root, step, `${stepVerify(683, [vit])}\nexit 0\n`);
         const clean = sr.buildRecord({ reg, step: steps, sideDir: side, base: bases, protectedReads: [], root, library: sr.readLibrary([lib]) });
         expect(clean.verdict).toBe('LAND');
         const armTarget = { ...tgt, label: 'arm-only target', min_weeks: 20 };
@@ -323,5 +327,65 @@ describe('step record reads on synthetic runs', () => {
         expect(v.g.G2).toBe('PASS');
         expect(v.g.G4).toBe('n/a');
         expect(v.guard_intact).toBe(true);
+    });
+});
+
+describe('Codex #949: sidecars bound to their run, guard events per violation, run exit code', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'step-record-949-'));
+    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('reuses a sidecar only for the artifacts it scored; a rerun or an unkeyed sidecar is rescored', () => {
+        const root = join(dir, 'root');
+        mkdirSync(join(root, 'tools'), { recursive: true });
+        // A stub checker that prints the hash of the run it read.
+        writeFileSync(join(root, 'tools/verify_checkpoints.cjs'),
+            "const fs=require('fs');const p=require('path');console.log('scored '+JSON.parse(fs.readFileSync(p.join(process.argv[2],'run_summary.json'),'utf8')).final_state_hash);");
+        const run = join(dir, 'run');
+        mkdirSync(run);
+        writeFileSync(join(run, 'run_summary.json'), JSON.stringify({ final_state_hash: 'aaaa' }));
+        writeFileSync(join(run, 'final_save.json'), '{}');
+        const side = join(dir, 'side');
+        mkdirSync(side);
+        const f = join(side, 'hist.verify.txt');
+
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored aaaa\n[\s\S]*exit 0\n$/);
+        expect(readFileSync(f, 'utf8')).toMatch(/^# sidecar-key [0-9a-f]{64}\nscored aaaa/);
+
+        // Same artifacts: the cached body is reused (edit it under its key to prove no rescoring).
+        writeFileSync(f, readFileSync(f, 'utf8').replace('scored aaaa', 'cached body'));
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^cached body/);
+
+        // A rerun into the same directory (new artifacts): rescored, never the old scores.
+        writeFileSync(join(run, 'run_summary.json'), JSON.stringify({ final_state_hash: 'bbbb' }));
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored bbbb/);
+
+        // A changed checker: rescored.
+        writeFileSync(f, readFileSync(f, 'utf8').replace('scored bbbb', 'cached body'));
+        writeFileSync(join(root, 'tools/verify_checkpoints.cjs'), "console.log('scored by v2');");
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored by v2/);
+
+        // A pre-#949 sidecar with no key: rescored.
+        writeFileSync(f, 'old unkeyed\nexit 0\n');
+        expect(sr.sidecar(side, 'hist', 'verify', root, run)).toMatch(/^scored by v2/);
+        expect(sr.stripKey(readFileSync(f, 'utf8'))).toMatch(/^scored by v2/);
+    });
+
+    it('counts guard events per violation: RED (n) is n, an uncounted red or a missing row is 1', () => {
+        expect(sr.guardEvents('PASS')).toBe(0);
+        expect(sr.guardEvents('RED (3)')).toBe(3);
+        expect(sr.guardEvents('RED')).toBe(1);
+        expect(sr.guardEvents('n/a')).toBe(1);
+    });
+
+    it('run exits nonzero when any simulation fails or prints no hash', () => {
+        expect(sr.runExitCode({ runs: { hist: { exit: 0, final_state_hash: 'abc' } } })).toBe(0);
+        expect(sr.runExitCode({ runs: { hist: { exit: 0, final_state_hash: 'abc' }, emer: { exit: 1, final_state_hash: null } } })).toBe(1);
+        expect(sr.runExitCode({ runs: { hist: { exit: 0, final_state_hash: null } } })).toBe(1);
+    });
+
+    it('the arm ledger counts G1 / G4 with guardEvents', () => {
+        const src = readFileSync(new URL('../tools/calibration_arms/step_record.cjs', import.meta.url), 'utf8');
+        expect(src).toMatch(/const evs = \(x\) => x\.l3\.length \+ guardEvents\(x\.g1\) \+ guardEvents\(x\.g4\) \+ x\.enclave\.length;/);
+        expect(src).toMatch(/return runExitCode\(meta\);/);
     });
 });
