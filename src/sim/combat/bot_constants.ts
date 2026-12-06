@@ -82,7 +82,7 @@ export const PROBE_FREE_WHILE_BLOCKED = true;
  * Registered defect: one brigade assigned to two axes of one operation. See
  * operation_opportunities.ts selectEligibleOpportunityParticipants. Off: behaviour unchanged.
  */
-export const EXCLUSIVE_AXIS_ROSTERS = false;
+export const EXCLUSIVE_AXIS_ROSTERS = true;
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
