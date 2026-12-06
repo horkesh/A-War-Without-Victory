@@ -1360,11 +1360,16 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // i4: from t62, so the SRK commander's own t61 op (Operacija Krov) forms first; at t61 the
         // hold took the corps' one op slot and Krov never ran (i2b).
         available_from: 62,
-        planning_duration: 18, // a hold stands in planning: execution with no decisive axis ends it (i2: t68)
+        // calib2 apr1994 y (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced date. With Sarajevo-dio held, the SRK's 4th Sarajevo stays at Ilijaš
+        // Podlugovi beside the 3rd at Srednje instead of moving to Kasindo, and the commander's
+        // t100 Operacija Usjek takes the empty Breza Podgora. The hold stands through April 1994;
+        // as a live operation it fills the SRK's one commander slot (getMaxOperationSlots).
+        planning_duration: 43, // a hold stands in planning: execution with no decisive axis ends it (i2: t68)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 80,
+        stand_down_from: 105,
         axes: [
             {
                 axis_id: 'ilidza_sarajevo_dio_hold',
@@ -2278,7 +2283,9 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Konjic Western Approach',
                 brigades: [
                     'arbih_442nd_mountain',
-                    'arbih_448th_liberation',
+                    // calib2 apr1994 y (rulings §230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 448th serves the Jablanica axis only:
+                    // here it went from Ostrožac onto an empty Buturović Polje the 442nd takes alone.
                     'arbih_4th_muslim_light',
                 ],
                 objectives: ['op:konjic:buturovic_polje_2'],
