@@ -1756,6 +1756,90 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Toljenak (painted RBiH at April 1995) stays RS: the catalog
+        // Behar-I never forms or ends on defender_too_strong. The 185th, on the Budoželje
+        // staging cell, and the 147th beside it attack in November 1994 with an authored
+        // execution quality. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Toljenak Attack (Model)',
+        staging_osid: 'op:vares:budozelje_2',
+        enqueue_from: 132,
+        available_from: 134,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'budozelje_toljenak',
+                name: 'Budoželje–Toljenak',
+                brigades: ['arbih_185th_light', 'arbih_147th_light'],
+                objectives: ['op:vares:toljenak'],
+                staging_osid: 'op:vares:budozelje_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Mostar Kružanj (painted RBiH at April 1995) stays RS from t2;
+        // the 4th Corps' own Kiša 2 fails at 0.3-0.4 against the Nevesinje brigade (t121-123).
+        // Four 4th Corps brigades at Mostar Istok and Potoci attack after the Konjic offensive,
+        // with an authored execution quality. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Kružanj Attack (Model)',
+        staging_osid: 'op:mostar:mostar_istok_2',
+        enqueue_from: 136,
+        available_from: 138,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'mostar_istok_kruzanj',
+                name: 'Mostar Istok–Kružanj',
+                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain'],
+                objectives: ['op:mostar:kruzanj_2'],
+                staging_osid: 'op:mostar:mostar_istok_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Brka is painted RS at April 1994 (taken t93 by the Brka Attack
+        // (Model)) and RBiH at April 1995. The 215th, on the adjacent Palanka, and the 213th
+        // retake it in early 1995 with an authored execution quality. Ordinary combat; no
+        // control write. Injected at runtime.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Brka Counterattack (Model)',
+        staging_osid: 'op:brcko:palanka',
+        enqueue_from: 140,
+        available_from: 142,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 2.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'palanka_brka',
+                name: 'Palanka–Brka',
+                brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
+                objectives: ['op:brcko:brka_2'],
+                staging_osid: 'op:brcko:palanka',
+            },
+        ],
+    },
+    {
         // Local 1st Corps perimeter action. Gornja Vratnica is an exposed RS-held
         // micro-salient between Visoko and Breza at war start and is painted RBiH
         // by January 1993. This remains ordinary battle-owned control: the operation
