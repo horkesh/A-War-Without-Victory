@@ -1883,6 +1883,38 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995-e Q33 (§270.4, battle bar): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. The 131st, idle at Gornja Borovica, raids Toljenak from
+        // Ravne in the weeks before the Toljenak Attack (about 0.7 with the clamped authored quality
+        // of 3.0). It stands down before t130 so the Attack is not held back by its claim on the
+        // objective (omitObjectivesClaimedByActiveOperations). Outside the queue and dated by
+        // enqueue_from with no available_from, so nothing is reserved before t124. Ordinary combat;
+        // no control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Toljenak Raid (Model)',
+        staging_osid: 'op:vares:ravne',
+        outside_authored_queue: true,
+        enqueue_from: 124,
+        prestage_from: 124,
+        stand_down_from: 130,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'ravne_toljenak_raid',
+                name: 'Ravne–Toljenak',
+                brigades: ['arbih_131st_light'],
+                objectives: ['op:vares:toljenak', 'op:vares:toljenak'],
+                staging_osid: 'op:vares:ravne',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Mostar Kružanj (painted RBiH at April 1995) stays RS from t2;
         // the 4th Corps' own Kiša 2 fails at 0.3-0.4 against the Nevesinje brigade (t121-123).
