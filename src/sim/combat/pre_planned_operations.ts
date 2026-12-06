@@ -1839,6 +1839,36 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 apr1995 G1c (rulings §230.4a, §264 lever 2): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. A 2nd Corps reserve stands at Tuzla in the
+        // weeks before Operation Uragan 95 (enqueued t177, available t179). It fills the corps'
+        // authored slot from t174 and stands down at t179, so the bot op that formed at t177-178
+        // (Most 2 / Naprijed 2: Gojčin t181, Lopare Selo t184, a late ARBiH capture in the eastern
+        // municipalities) does not form, and Uragan 95 opens on its own date. Its objective is not
+        // adjacent to Tuzla, so it fights no battle. Ordinary operation: no control write.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Tuzla Reserve Hold (Model)',
+        staging_osid: 'op:tuzla:tuzla_2',
+        enqueue_from: 174,
+        prestage_from: 174,
+        available_from: 176,
+        planning_duration: 3, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 179,
+        axes: [
+            {
+                axis_id: 'tuzla_reserve_hold',
+                name: 'Tuzla reserve',
+                brigades: ['arbih_280th_east_bosnian_light'],
+                objectives: ['op:bijeljina:bijeljina_2'],
+                staging_osid: 'op:tuzla:tuzla_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Brka is painted RS at April 1994 (taken t93 by the Brka Attack
         // (Model)) and RBiH at April 1995. The 215th, on the adjacent Palanka, and the 213th
