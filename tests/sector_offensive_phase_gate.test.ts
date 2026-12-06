@@ -1080,7 +1080,8 @@ describe('canonical Mistral 2 spawn propagates the opt-in to exactly the intende
         const sipovo = op.axes!.find((a) => a.axis_id === 'mistral_sipovo')!;
         expect(drvar.late_phase).toMatchObject({
             phase: 'holding', main_axis_id: 'mistral_sipovo', receipts: [],
-            requires: ['op:sipovo:sipovo_2', 'op:jajce:jajce_3'],
+            // calib2 oct1995 option (2) (§287.4): Drvar follows Šipovo town only.
+            requires: ['op:sipovo:sipovo_2'],
         });
         expect(drvar.late_phase!.gated_objectives).toEqual(drvar.objectives);
         expect(drvar.late_phase!.gated_objectives).toContain('op:titov_drvar:drvar_2');

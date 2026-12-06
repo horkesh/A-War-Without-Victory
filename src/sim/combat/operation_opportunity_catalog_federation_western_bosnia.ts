@@ -149,9 +149,13 @@ const MISTRAL_AXES: readonly OpportunityAxisDef[] = [
         // (S230138, mun1990 sipovo); `op:jajce:jajce_3` likewise includes Jajce town (S121851).
         // Receipt: logs/claude-channel-20261004/163-sipovo-identity.*. The cell is a multi-settlement
         // aggregate, so "town cell" means the cell containing the town, not the town alone.
+        // calib2 oct1995 option (2) (rulings §278, §287.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Drvar capture authority follows Šipovo town only:
+        // the base Šipovo axis took Šipovo at t182 and reached Jajce only after the October
+        // ceasefire (in force t184), so the Drvar axis never attacked drvar_2.
         phase_gate: {
             main_axis_id: 'mistral_sipovo',
-            requires_operation_captures: ['op:sipovo:sipovo_2', 'op:jajce:jajce_3'],
+            requires_operation_captures: ['op:sipovo:sipovo_2'],
         },
     },
     {
