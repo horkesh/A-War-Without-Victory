@@ -1389,8 +1389,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // calib2 apr1994 g1 (rulings §230.4a, §248): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Gojčin (painted RS) falls to the ARBiH's
         // Operacija Pravda at t86 at odds 1.20. The 1st Birac, idle at Zvornik Križevići,
-        // stands on Gojčin through that window; it attacks only on a decisive forecast and
-        // stands down at t92, before Zvezda 94 opens. Ordinary operation: no control write.
+        // stands on Gojčin through that window; it attacks only on a decisive forecast. Ordinary
+        // operation: no control write.
+        // calib2 oct1995 (rulings §287.2): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. The plan queues behind Zvezda 94 (t93-96) and injects at t96 in
+        // both modes, so its stand-down is t96, its real injection turn (was t92: the prestage
+        // held the 1st Birač on Gojčin t92-95 past the stand-down, and the live op ended at t98).
         corps: 'vrs_drina',
         faction: 'RS',
         name: 'Gojčin Line Hold (Model)',
@@ -1402,7 +1406,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 92,
+        stand_down_from: 96,
         axes: [
             {
                 axis_id: 'gojcin_hold',
