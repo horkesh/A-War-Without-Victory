@@ -28,8 +28,8 @@ const price = (osid: string): number => prices[osid]!;
 const candidates = ['op:d:fortress', 'op:a:weak_defence', 'op:c:just_below', 'op:b:on_the_floor', 'op:e:no_defender'];
 
 describe('PLANNER-PRICES-TARGETS (flag D1)', () => {
-    it('is off by default (calib2 oct1995 flag D1, opt-in)', () => {
-        assert.equal(PLANNER_PRICES_TARGETS, false);
+    it('is on in this candidate (calib2 oct1995 flag D1)', () => {
+        assert.equal(PLANNER_PRICES_TARGETS, true);
     });
 
     it('the commander operation launches at the standard floor; repulsed ops at the lower one', () => {

@@ -80,7 +80,7 @@ export const PROBE_FREE_WHILE_BLOCKED = true;
  * estimate and drops cells below the operation's launch floor; the rest are ranked weakest defence
  * first, as the bilateral path ranks. See planner_prices_targets.ts. Off: behaviour unchanged.
  */
-export const PLANNER_PRICES_TARGETS = false;
+export const PLANNER_PRICES_TARGETS = true;
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
