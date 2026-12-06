@@ -846,7 +846,8 @@ describe('pre-planned operations', () => {
         // calib2 p2b/p4 (be00ff913) added the Breza Line Hold (Model): 35 -> 36.
         // calib2 apr1994 (c332d6bac) added the Preočica Counterattack (Model): 36 -> 37.
         // calib2 apr1994 (6009cae10) added the Brka Attack (Model) and Gojčin Line Hold (Model): 37 -> 39.
-        assert.equal(_ALL_PRE_PLANNED.length, 39);
+        // calib2 apr1994 (432367e03) added the Konjic Line Hold (Model) and Osječani Counterattack (Model): 39 -> 41.
+        assert.equal(_ALL_PRE_PLANNED.length, 41);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -877,8 +878,10 @@ describe('pre-planned operations', () => {
                 'Brcko Corridor Counterpressure (Model)',
                 'Brka Attack (Model)',
                 'Gojčin Line Hold (Model)',
+                'Konjic Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
+                'Osječani Counterattack (Model)',
                 'Preočica Counterattack (Model)',
                 'Visoko–Breza Line Clearing',
                 'Trnovo Eastern Counterattack (Model)',
