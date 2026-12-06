@@ -60,6 +60,13 @@ export const MIN_BRIGADES_FOR_OPERATION = 3;
 /** Corps exhaustion above which no new operations can be launched. */
 export const MAX_EXHAUSTION_FOR_OPERATION = 30;
 
+/**
+ * HOLD-FREES-COMMANDER (calib2 apr1995, rulings §266-§267, opt-in flag A): an `outside_authored_queue`
+ * hold does not count as the corps' live major operation nor use an operation slot. See
+ * hold_frees_commander.ts. Off: behaviour unchanged.
+ */
+export const HOLD_FREES_COMMANDER = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

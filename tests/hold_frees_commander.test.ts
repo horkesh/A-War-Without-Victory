@@ -1,0 +1,50 @@
+/**
+ * calib2 apr1995 (rulings §266-§267): opt-in flag A, HOLD-FREES-COMMANDER.
+ * An `outside_authored_queue` hold uses no operation slot and is not the corps' major operation when
+ * the flag is on; with the flag off slot usage is unchanged.
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'vitest';
+
+import { HOLD_FREES_COMMANDER } from '../src/sim/combat/bot_constants.js';
+import { getOperationSlotUsageForOperations } from '../src/sim/combat/corps_operation_helpers.js';
+import { getOutsideQueueHoldNames, holdFreesCommander } from '../src/sim/combat/hold_frees_commander.js';
+import { _ALL_PRE_PLANNED } from '../src/sim/combat/pre_planned_operations.js';
+import type { CorpsOperation } from '../src/state/game_state.js';
+
+function op(name: string, isPrePlanned: boolean, type: CorpsOperation['type'] = 'sector_attack'): CorpsOperation {
+    return { name, is_pre_planned: isPrePlanned, type, phase: 'planning', participating_brigades: [] } as unknown as CorpsOperation;
+}
+
+describe('HOLD-FREES-COMMANDER (flag A)', () => {
+    it('is off by default', () => {
+        assert.equal(HOLD_FREES_COMMANDER, false);
+    });
+
+    it('names exactly the catalog plans flagged outside_authored_queue, each name unique in the catalog', () => {
+        const names = getOutsideQueueHoldNames();
+        for (const hold of ['Ilidža Line Hold (Model)', 'Kalesija Line Hold (Model)', 'Ozren Line Hold (Model)', 'Ripac Line Hold (Model)']) {
+            assert.ok(names.has(hold), hold);
+        }
+        for (const name of names) {
+            assert.equal(_ALL_PRE_PLANNED.filter((def) => def.name === name).length, 1, name);
+        }
+        assert.equal(names.size, _ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue === true).length);
+    });
+
+    it('frees only a pre-planned flagged hold, and only when enabled', () => {
+        assert.equal(holdFreesCommander(op('Ozren Line Hold (Model)', true), true), true);
+        assert.equal(holdFreesCommander(op('Ozren Line Hold (Model)', true), false), false);
+        assert.equal(holdFreesCommander(op('Ozren Line Hold (Model)', false), true), false);
+        assert.equal(holdFreesCommander(op('Operacija Bunar', false), true), false);
+        assert.equal(holdFreesCommander(op('Brčko Town Attack (Model)', true), true), false);
+    });
+
+    it('slot usage: flag off counts the hold, flag on does not; other operations always count', () => {
+        const live = [op('Ripac Line Hold (Model)', true), op('Operacija Klin', false)];
+        assert.equal(getOperationSlotUsageForOperations(live, false), 2);
+        assert.equal(getOperationSlotUsageForOperations(live, true), 1);
+        assert.equal(getOperationSlotUsageForOperations([op('Operacija Klin', false)], true), 1);
+        assert.equal(getOperationSlotUsageForOperations(live), 2); // default = flag off
+    });
+});
