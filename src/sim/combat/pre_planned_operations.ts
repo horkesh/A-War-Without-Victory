@@ -1927,15 +1927,15 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // not a sourced roster. The November design takes Paklarevo before the COHA so that
         // Operation Vlasic Ridge, admitted at receipt 155 only, stages into it and takes
         // Gornje Krčevine (catalog Paklarevo Local Concentration (Model) notes). That catalog
-        // op now fails at 0.69 / 0.58 (t140-141, the 770th never joins). The 727th at Turbe and
-        // the 712th attack first, with an authored execution quality. Ordinary combat; no
+        // op now fails at 0.69 / 0.58 (t140-141, the 770th never joins). The 727th at Turbe,
+        // the 737th at Ovčarevo and the 712th attack first (P11 t140-142, two brigades: 0.79 / 0.69 / 0.51), with an authored execution quality. Ordinary combat; no
         // control write. Injected at runtime.
         corps: 'arbih_7th_corps',
         faction: 'RBiH',
         name: 'Paklarevo Attack (Model)',
         staging_osid: 'op:travnik:turbe_2',
-        enqueue_from: 134,
-        available_from: 137,
+        enqueue_from: 130,
+        available_from: 132,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
         execution_attack_power_mult: 3.0,
@@ -1946,7 +1946,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'turbe_paklarevo',
                 name: 'Turbe–Paklarevo',
-                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
+                brigades: ['arbih_727th_slavna', 'arbih_737th_muslim_light', 'arbih_712th_mountain'],
                 objectives: ['op:travnik:paklarevo'],
                 staging_osid: 'op:travnik:turbe_2',
             },
