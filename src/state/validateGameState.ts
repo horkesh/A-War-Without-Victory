@@ -2737,6 +2737,8 @@ function validateOperationOpportunityTrace(value: unknown, path: string, errors:
                 'below_min_attack_personnel',
                 'disrupted',
                 'in_transit',
+                // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298).
+                'selected_on_earlier_axis',
             ]);
             value.participant_evaluations.forEach((entry, i) => {
                 const entryPath = `${path}.participant_evaluations[${i}]`;

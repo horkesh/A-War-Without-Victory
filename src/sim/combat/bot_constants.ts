@@ -74,6 +74,16 @@ export const HOLD_FREES_COMMANDER = true;
  */
 export const PROBE_FREE_WHILE_BLOCKED = true;
 
+/**
+ * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
+ * opportunity spawns, a brigade an earlier axis of the same spawn has already selected is
+ * skipped on later axes, and the sole-defender floor never re-admits a brigade that another
+ * axis already holds. A later roster naming the same brigade then acts as a fallback.
+ * Registered defect: one brigade assigned to two axes of one operation. See
+ * operation_opportunities.ts selectEligibleOpportunityParticipants. Off: behaviour unchanged.
+ */
+export const EXCLUSIVE_AXIS_ROSTERS = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

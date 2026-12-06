@@ -88,6 +88,7 @@ import {
     isEliteReservedForHistoricalOperation,
 } from './historical_elite_reservations.js';
 import { isReasonCodeTopicEnabled, whenReasonCodeTopic } from './reason_code_debug.js';
+import { isHeldByAnyAxisRow, isSelectedOnEarlierAxis } from './exclusive_axis_rosters.js';
 import { resolveOperationFormation } from './operation_formation_resolver.js';
 import type { Osid } from './osid_adjacency.js';
 import {
@@ -466,7 +467,9 @@ export type OperationParticipantEvaluationReason =
     /** ANCHOR-GARRISON: the strongest brigade of its corps on one of the operation's own survival cells. */
     | 'anchor_garrison_of_survival_cell'
     /** SOLE-DEFENDER-STRIP soft gate: re-admitted because the axis or operation floor needs it. */
-    | 'eligible_sole_defender_floor';
+    | 'eligible_sole_defender_floor'
+    /** EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298): an earlier axis of this spawn already holds it. */
+    | 'selected_on_earlier_axis';
 
 export interface OperationParticipantEvaluation {
     readonly axis_id: string;
@@ -1883,6 +1886,11 @@ function selectEligibleOpportunityParticipants(
             record('rejected', 'missing_formation');
             continue;
         }
+        // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298): one brigade, one axis per spawn.
+        if (isSelectedOnEarlierAxis(soleDefender?.drawn, brigadeId)) {
+            record('rejected', 'selected_on_earlier_axis');
+            continue;
+        }
 
         // Sector-exempt reserves (main staff / general staff) never carry the
         // host corps' id, so this predicate alone makes every main-staff brigade
@@ -2103,7 +2111,9 @@ function admitSoleDefendersToFloor(
     letGo: Map<FormationId, string>,
 ): void {
     const admit = (row: SoleDefenderFloorRow): FormationId | null => {
-        const deferred = row.deferred.shift();
+        let deferred = row.deferred.shift();
+        // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298): never re-admit a brigade another axis holds.
+        while (deferred && isHeldByAnyAxisRow(rows, deferred.brigadeId)) deferred = row.deferred.shift();
         if (!deferred) return null;
         row.participants.push(deferred.brigadeId);
         letGo.set(deferred.brigadeId, deferred.cell);
