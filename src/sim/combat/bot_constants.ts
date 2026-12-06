@@ -65,7 +65,7 @@ export const MAX_EXHAUSTION_FOR_OPERATION = 30;
  * hold does not count as the corps' live major operation nor use an operation slot. See
  * hold_frees_commander.ts. Off: behaviour unchanged.
  */
-export const HOLD_FREES_COMMANDER = false;
+export const HOLD_FREES_COMMANDER = true;
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;

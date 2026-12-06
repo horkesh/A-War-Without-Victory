@@ -17,8 +17,8 @@ function op(name: string, isPrePlanned: boolean, type: CorpsOperation['type'] = 
 }
 
 describe('HOLD-FREES-COMMANDER (flag A)', () => {
-    it('is off by default', () => {
-        assert.equal(HOLD_FREES_COMMANDER, false);
+    it('is on in this candidate (calib2 apr1995 flag A)', () => {
+        assert.equal(HOLD_FREES_COMMANDER, true);
     });
 
     it('names exactly the catalog plans flagged outside_authored_queue, each name unique in the catalog', () => {
@@ -45,6 +45,6 @@ describe('HOLD-FREES-COMMANDER (flag A)', () => {
         assert.equal(getOperationSlotUsageForOperations(live, false), 2);
         assert.equal(getOperationSlotUsageForOperations(live, true), 1);
         assert.equal(getOperationSlotUsageForOperations([op('Operacija Klin', false)], true), 1);
-        assert.equal(getOperationSlotUsageForOperations(live), 2); // default = flag off
+        assert.equal(getOperationSlotUsageForOperations(live), 1); // default = flag (on)
     });
 });
