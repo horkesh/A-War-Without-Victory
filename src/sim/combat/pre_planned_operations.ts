@@ -1887,7 +1887,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'brka_brcko',
                 name: 'Brka–Brčko',
                 brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
-                objectives: ['op:brcko:brcko'],
+                objectives: ['op:brcko:brcko', 'op:brcko:brcko'], // calib2 apr1995 P31: a second try at the town after three failures (one more attack before COHA)
                 staging_osid: 'op:brcko:brka_2',
             },
         ],
