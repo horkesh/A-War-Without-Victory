@@ -1214,10 +1214,11 @@ describe('entry-specific: sana_95 family', () => {
         const approach = SANA_95_OPPORTUNITY.axes.find(
             a => a.axis_id === 'sana_bihac_petrovac_approach')!;
         expect(approach.brigades).toHaveLength(3);
+        // calib2 oct1995 A (§291 A): Vrtoče, Prkosi and Vođenica before Orašac (contiguous walk).
         expect(approach.objectives).toEqual([
-            'op:bihac:ripac', 'op:bihac:racic', 'op:bihac:orasac_2',
+            'op:bihac:ripac', 'op:bihac:racic',
             'op:bosanski_petrovac:vrtoce', 'op:bosanski_petrovac:prkosi',
-            'op:bosanski_petrovac:vodjenica', 'op:bihac:trubar',
+            'op:bosanski_petrovac:vodjenica', 'op:bihac:trubar', 'op:bihac:orasac_2',
         ]);
         // 2026-06-07 (lever (b) launch-timing fix): the Sanski Most + Ključ
         // interior is now folded into the INITIAL Sana op as a third axis so it

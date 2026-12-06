@@ -61,6 +61,8 @@ const MISTRAL_BRIGADES = [
     'hv_1st_hgz_1995',
     'hvo_3rd_guard_jastrebovi',
     'hvo_rama_brigade',
+    // calib2 oct1995 A (§291 A): the Ante Starčević brigade on the Jajce axis.
+    'F_HRHB_0002',
 ];
 
 const SOUTHERN_MOVE_STAGING_ANCHORS = [
@@ -576,7 +578,8 @@ describe('Federation / Western Bosnia operation opportunity catalog', () => {
 
     it('blocks Mistral 2 before/after window, before Storm, without Cincar dependency, or without enemy targets', () => {
         const cases = [
-            buildMistralState({ turn: 174 }),
+            // calib2 oct1995 A (§291 A): the window opens at t174, the Storm turn.
+            buildMistralState({ turn: 173 }),
             buildMistralState({ turn: 191 }),
             buildMistralState({ turn: 180, stormFired: false }),
             buildMistralState({ turn: 180, dependencyHeld: false }),
@@ -617,8 +620,10 @@ describe('Federation / Western Bosnia operation opportunity catalog', () => {
         expect(approved?.status).toBe('approved');
         const op = state.military.corps_command!.hvo_tomislavgrad.active_operations[0];
         expect(op.name).toBe('Operation Mistral 2');
-        expect(op.axes).toHaveLength(2);
-        expect(op.axes!.map(axis => axis.axis_id).sort()).toEqual(['mistral_drvar_grahovo', 'mistral_sipovo']);
+        // calib2 oct1995 A (§291 A): the dedicated Jajce axis is the third.
+        expect(op.axes).toHaveLength(3);
+        expect(op.axes!.map(axis => axis.axis_id).sort())
+            .toEqual(['mistral_drvar_grahovo', 'mistral_jajce', 'mistral_sipovo']);
         expect(op.axes!.find(axis => axis.axis_id === 'mistral_sipovo')!.assigned_brigades)
             .toContain('hv_1st_hgz_1995');
         expect(MISTRAL_2_95_OPPORTUNITY.variants

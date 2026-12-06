@@ -88,7 +88,8 @@ function makeTailOrderState(): GameState {
             name: approachAxis.name,
             assigned_brigades: ['arbih_504th_cazin_light'],
             objectives: [...approachAxis.objectives],
-            current_objective_index: approachAxis.objectives.length - 1,
+            // calib2 oct1995 A: Trubar is the cleanup tail before Orašac (approach reorder).
+            current_objective_index: approachAxis.objectives.indexOf(trubar),
             staging_osid: approachAxis.staging_osid,
             status: 'executing',
             failure_count: 0,
@@ -348,14 +349,15 @@ describe('Operation Sana bounded pocket cleanup tails', () => {
             (axis) => axis.axis_id === 'sana_veliki_badic_505th',
         );
 
+        // calib2 oct1995 A (§291 A): Vrtoče, Prkosi and Vođenica before Orašac (contiguous walk).
         expect(approach.objectives).toEqual([
             'op:bihac:ripac',
             'op:bihac:racic',
-            'op:bihac:orasac_2',
             'op:bosanski_petrovac:vrtoce',
             'op:bosanski_petrovac:prkosi',
             vodjenica,
             trubar,
+            'op:bihac:orasac_2',
         ]);
         expect(krupa.objectives).toEqual([
             'op:bosanska_krupa:ivanjska_2',

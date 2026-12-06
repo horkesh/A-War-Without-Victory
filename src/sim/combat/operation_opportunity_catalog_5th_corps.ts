@@ -145,16 +145,20 @@ const BIHAC_PETROVAC_OBJECTIVES = [
     'op:kljuc:krasulje_2',
 ];
 
+// calib2 oct1995 A (ruling §291 A): calibration assumption (owner directive 2026-11-05), not a
+// sourced roster. Vrtoče, Prkosi and Vođenica come before Orašac: on the line Prkosi became
+// current only at t184 with Orašac ahead of it. Contiguous walk (all adjacent in the operational
+// contact graph): racic → vrtoce → prkosi → vodjenica → trubar → orasac_2.
 const BIHAC_PETROVAC_APPROACH_OBJECTIVES = [
     'op:bihac:ripac',
     'op:bihac:racic',
-    'op:bihac:orasac_2',
     'op:bosanski_petrovac:vrtoce',
     'op:bosanski_petrovac:prkosi',
     'op:bosanski_petrovac:vodjenica',
     // Bounded cleanup tail. This is a model objective, not a claim that these
     // axis brigades historically captured the represented settlement.
     'op:bihac:trubar', // adj vodjenica ✓
+    'op:bihac:orasac_2', // adj trubar ✓
 ];
 
 // Owner-approved 510th-only post-Ključ handoff. This is a model of the sourced west-Sana

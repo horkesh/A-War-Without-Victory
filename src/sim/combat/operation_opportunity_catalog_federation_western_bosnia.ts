@@ -177,6 +177,31 @@ const MISTRAL_AXES: readonly OpportunityAxisDef[] = [
         objectives: MISTRAL_SIPOVO_OBJECTIVES,
         staging_osid: STAGING_LIVNO,
     },
+    {
+        // calib2 oct1995 A (ruling §291 A): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. A dedicated Jajce axis from Kupres Novo Selo: the Šipovo axis
+        // reached Jajce town (objective #6) one cell short of the ceasefire, while the Ante
+        // Starčević brigade stood idle next to Pribeljci t172-184. Shortest walk, all adjacent:
+        // pribeljci_2 → bravnice → jajce_3 → lupnica → barevo_2 → jezero_2 → prisoje (painted HRHB
+        // at October 1995). Vinac stays on the Šipovo axis only (not adjacent to Lupnica).
+        // Last in the axis list, so the Mistral 2 probe (axes[0]) is unchanged.
+        axis_id: 'mistral_jajce',
+        name: 'Jajce Axis',
+        corps: SECONDARY_CORPS,
+        brigades: [
+            'F_HRHB_0002' as FormationId,
+        ],
+        objectives: [
+            'op:sipovo:pribeljci_2',
+            'op:jajce:bravnice',
+            'op:jajce:jajce_3',
+            'op:jajce:lupnica',
+            'op:jajce:barevo_2',
+            'op:jajce:jezero_2',
+            'op:jajce:prisoje',
+        ],
+        staging_osid: 'op:kupres:novo_selo_2',
+    },
 ];
 
 const MISTRAL_DRVAR_GRAHOVO_AXIS: readonly OpportunityAxisDef[] = [
@@ -221,8 +246,11 @@ const MISTRAL_SIPOVO_AXIS: readonly OpportunityAxisDef[] = [
     },
 ];
 
+// calib2 oct1995 A (ruling §291 A): calibration assumption (owner directive 2026-11-05), not a
+// sourced date. The window opens at t174, the Storm turn (the Storm event runs before the
+// opportunity step), so the five-turn preparation ends about t179 instead of t180.
 const dateWindowMistral: AxisPredicate = (_state, turn) => {
-    if (turn < 175) return { green: false, reason: 'Mistral 2 western Bosnia window not yet open' };
+    if (turn < 174) return { green: false, reason: 'Mistral 2 western Bosnia window not yet open' };
     if (turn > 190) return { green: false, reason: 'Mistral 2 western Bosnia window has closed' };
     return { green: true, reason: 'within Mistral 2 western Bosnia operation window' };
 };
