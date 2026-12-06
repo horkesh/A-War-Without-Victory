@@ -133,6 +133,7 @@ describe('planning objective reconciliation', () => {
                 'sana_veliki_badic_505th',
                 'sana_veliki_badic_503rd_late',
                 'sana_west_sana_510th',
+                'sana_petrovac_east_krupa_line',
                 'sana_sanski_most_kljuc',
                 'sana_jelasinovci_517th',
             ]);

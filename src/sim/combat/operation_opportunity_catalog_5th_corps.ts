@@ -372,6 +372,36 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         staging_osid: STAGING_BIHAC,
     },
     {
+        // Calibration 2026-12-06 (Oct 1995, §230/§297): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. A second, eastern road to Petrovac
+        // for brigades standing on the Krupa line at the t175 spawn. There the sole-defender
+        // gate turns them away from the Bihać-staged axes (otoka_2 and jezerski_2 are not
+        // their staging or approach cells); on this axis otoka_2 is the staging cell and
+        // jezerski_2 touches veliki_badic, so they are admitted. Placed after the approach
+        // axis so brigades the earlier axes draw stay there. Walk: veliki_badic adj
+        // gornja_suvaja ✓, adj krnjeusa ✓, adj vrtoce ✓, adj dobro_selo_2 ✓, adj
+        // bosanski_petrovac_2 ✓, adj kolonic_2 ✓. Cells other axes take first are skipped.
+        axis_id: 'sana_petrovac_east_krupa_line',
+        name: 'Petrovac East Road (Krupa line)',
+        corps: PRIMARY_CORPS,
+        brigades: [
+            'arbih_501st_slavna_mountain' as FormationId,
+            'arbih_504th_cazin_light' as FormationId,
+            'arbih_502nd_vitezka_mountain' as FormationId,
+        ],
+        objectives: [
+            'op:bosanska_krupa:veliki_badic',
+            'op:bosanska_krupa:gornja_suvaja',
+            'op:bosanski_petrovac:krnjeusa',
+            'op:bosanski_petrovac:vrtoce',
+            'op:bosanski_petrovac:dobro_selo_2',
+            'op:bosanski_petrovac:bosanski_petrovac_2',
+            'op:bosanski_petrovac:kolonic_2',
+        ],
+        staging_osid: STAGING_KRUPA_OTOKA,
+        preserve_objective_sequence: true,
+    },
+    {
         // 2026-06-07 (Sana follow-on timing fix — lever (b)): the Sanski Most +
         // Ključ interior is folded into the INITIAL Sana op as a third axis so it
         // launches with the op at w175 instead of being corridor-gated into a
