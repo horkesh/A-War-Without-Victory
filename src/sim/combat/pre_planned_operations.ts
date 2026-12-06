@@ -1852,7 +1852,12 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RBiH',
         name: 'Toljenak Attack (Model)',
         staging_osid: 'op:vares:budozelje_2',
-        enqueue_from: 132,
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05). With
+        // flags A and C only the 185th reached Budoželje at t134 (0.33-0.52); the 147th and the
+        // 161st were still at Visoko and Olovo. Queued and marched from t126; the attack date
+        // (available_from 134) is unchanged.
+        enqueue_from: 126,
+        prestage_from: 126,
         available_from: 134,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
@@ -1938,7 +1943,13 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RBiH',
         name: 'Brka Counterattack (Model)',
         staging_osid: 'op:brcko:palanka',
-        enqueue_from: 134,
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05). With
+        // flag C the 2nd Corps' own operations keep its authored queue from injecting this one.
+        // Outside the queue it injects on its own date; the roster marches from t128 (the 215th
+        // is at Kladanj after Izlaz 2). The attack date (available_from 136) is unchanged.
+        outside_authored_queue: true,
+        enqueue_from: 128,
+        prestage_from: 128,
         available_from: 136,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
