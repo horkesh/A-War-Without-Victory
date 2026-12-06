@@ -1467,6 +1467,56 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. The Ozren cells (painted RS at April 1995) rest on worn Ozren
+        // brigades, and the 1st Gradiška leaves Petrovo for Operacija Bunar at t110; the ARBiH
+        // takes Petrovo, Briješnica, both Bočinjas and Maglaj Jablanica at t113-124. Brigades idle
+        // at Teslić and Doboj stand on those cells through April 1995 and attack only on a
+        // decisive forecast. Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Ozren Line Hold (Model)',
+        staging_osid: 'op:gracanica:petrovo_2',
+        outside_authored_queue: true,
+        prestage_from: 105,
+        available_from: 107,
+        planning_duration: 49, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 157,
+        axes: [
+            {
+                axis_id: 'ozren_petrovo_hold',
+                name: 'Petrovo',
+                brigades: ['rs_2nd_armored'],
+                objectives: ['op:gracanica:miricina_2'],
+                staging_osid: 'op:gracanica:petrovo_2',
+            },
+            {
+                axis_id: 'ozren_bocinja_hold',
+                name: 'Donja Bočinja',
+                brigades: ['rs_3rd_banja_luka_light_infantry'],
+                objectives: ['op:maglaj:lijesnica'],
+                staging_osid: 'op:maglaj:donja_bocinja_2',
+            },
+            {
+                axis_id: 'ozren_jablanica_hold',
+                name: 'Maglaj Jablanica',
+                brigades: ['rs_1st_banja_luka_light_infantry'],
+                objectives: ['op:maglaj:misurici_2'],
+                staging_osid: 'op:maglaj:jablanica',
+            },
+            {
+                axis_id: 'ozren_brijesnica_hold',
+                name: 'Briješnica',
+                brigades: ['rs_2nd_krajina_infantry'],
+                objectives: ['op:lukavac:bikodze'],
+                staging_osid: 'op:lukavac:brijesnica_donja_2',
+            },
+        ],
+    },
 ];
 
 const HRHB_PRE_PLANNED: PrePlannedOp[] = [
