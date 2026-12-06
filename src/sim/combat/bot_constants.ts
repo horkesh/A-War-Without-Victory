@@ -80,7 +80,7 @@ export const PROBE_FREE_WHILE_BLOCKED = true;
  * relieved: a same-corps brigade joins the axis, and once it stands on staging the beaten brigade
  * leaves the hold. See hold_defeat_rule.ts and hold_defeat_relief.ts. Off: behaviour unchanged.
  */
-export const HOLD_DEFEAT_RELIEF = false;
+export const HOLD_DEFEAT_RELIEF = true;
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;

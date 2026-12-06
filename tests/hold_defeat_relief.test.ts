@@ -80,7 +80,7 @@ const adjacency = new Map<string, string[]>([
 
 describe('HOLD-DEFEAT-RELIEF (calib2 oct1995, rulings §279)', () => {
     it('is off by default (opt-in)', () => {
-        assert.equal(HOLD_DEFEAT_RELIEF, false);
+        assert.equal(HOLD_DEFEAT_RELIEF, true);
     });
 
     it('beaten: 3 defensive defeats at a staging cell within 8 turns, since the hold began', () => {
