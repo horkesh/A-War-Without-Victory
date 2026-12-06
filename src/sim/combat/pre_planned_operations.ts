@@ -2256,8 +2256,8 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         min_attack_outcome: 'repulsed',
         // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. With Ilidža held, Rama's t73 counterattack routs the 444th's
-        // Paros detachment and the Jablanica axis meets HVO Rama at 0.67/0.45/0.86 (t76-79).
-        execution_attack_power_mult: 1.6,
+        // Paros detachment and the Jablanica axis meets HVO Rama at 0.67/0.45/0.86 (t76-79); at 1.6 still 0.44/0.75/0.62 (b2).
+        execution_attack_power_mult: 2.4,
         // The operation was directed by the ARBiH General Staff. Marking that
         // command relationship opens the canonical faction-wide donor pool; it
         // does not grant control or bypass the opening-attack readiness check.
