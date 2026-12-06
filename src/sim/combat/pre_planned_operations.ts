@@ -1526,6 +1526,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // behind ARBiH-held ground, so the hold never attacks. Outside the Drina authored queue and
         // dated by enqueue_from with no available_from, so nothing is reserved before it injects.
         // Ordinary operation: no control write.
+        // calib2 oct1995 (d) (rulings §274.4, §278): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. The Šekovići axis takes the 1st Milići instead of the
+        // 1st Podrinje, which stays on the Žepa front (SEKOVICI-HOLD-TAKES-ZEPA-BRIGADE). The 1st
+        // Birač was measured first and broke G1 in both modes (Gojčin empty; worn at Šekovići).
         corps: 'vrs_drina',
         faction: 'RS',
         name: 'Šekovići Line Hold (Model)',
@@ -1542,7 +1546,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'sekovici_hold',
                 name: 'Šekovići',
-                brigades: ['rs_1st_podrinje'],
+                brigades: ['rs_1st_milii'],
                 objectives: ['op:zivinice:basigovci_2'],
                 staging_osid: 'op:sekovici:sekovici_2',
             },
