@@ -2279,6 +2279,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                     'arbih_444th_mountain',
                     'arbih_447th_liberation',
                     'arbih_448th_liberation',
+                    // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive
+                    // 2026-11-05), not a sourced roster. The 446th (idle at Bradina) adds weight;
+                    // the 444th alone stalemated at 0.80-0.83 against the HVO Rama brigade.
+                    'arbih_446th_light',
                 ],
                 objectives: ['op:jablanica:doljani_2'],
                 staging_osid: 'op:jablanica:jablanica_2',
