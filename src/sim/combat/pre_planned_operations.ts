@@ -1683,7 +1683,9 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
         enqueue_from: 122,
         available_from: 124,
         min_attack_outcome: 'repulsed',
-        planning_duration: 2,
+        // P10: a 2-week plan took Bučovača at t125, and the next bot operation took Vidimlije
+        // at t129 once the slot was free. A long plan keeps the slot until the attack at ~t140.
+        planning_duration: 16,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
         axes: [
@@ -1693,34 +1695,6 @@ const HRHB_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['F_HRHB_0002', 'hv_7th_guards_varazdin', 'hv_5th_guards_karlovac'],
                 objectives: ['op:kupres:bucovaca'],
                 staging_osid: 'op:duvno:tomislavgrad_2',
-            },
-        ],
-    },
-    {
-        // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
-        // not a sourced roster. After Bučovača the corps' next bot operation (t129) took Glamoč
-        // Vidimlije, painted RS at April 1995 (calib2 apr1995 P10). The Rama Brigade stands on
-        // Bučovača until the COHA and attacks only on a decisive forecast; the hold keeps the
-        // corps' single operation slot. Ordinary operation: no control write.
-        corps: 'hvo_tomislavgrad',
-        faction: 'HRHB',
-        name: 'Kupres Line Hold (Model)',
-        staging_osid: 'op:kupres:bucovaca',
-        outside_authored_queue: true,
-        prestage_from: 126,
-        available_from: 127,
-        planning_duration: 16, // a hold stands in planning until its stand-down
-        min_attack_outcome: 'decisive_victory',
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        stand_down_from: 143,
-        axes: [
-            {
-                axis_id: 'kupres_bucovaca_hold',
-                name: 'Bučovača',
-                brigades: ['hvo_rama_brigade'],
-                objectives: ['op:kupres:donji_malovan'],
-                staging_osid: 'op:kupres:bucovaca',
             },
         ],
     },
@@ -1924,12 +1898,13 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     },
     {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
-        // not a sourced roster. The November design takes Paklarevo before the COHA so that
-        // Operation Vlasic Ridge, admitted at receipt 155 only, stages into it and takes
-        // Gornje Krčevine (catalog Paklarevo Local Concentration (Model) notes). That catalog
-        // op now fails at 0.69 / 0.58 (t140-141, the 770th never joins). The 727th at Turbe,
-        // the 737th at Ovčarevo and the 712th attack first (P11 t140-142, two brigades: 0.79 / 0.69 / 0.51), with an authored execution quality. Ordinary combat; no
-        // control write. Injected at runtime.
+        // not a sourced roster. Paklarevo and Gornje Krčevine are painted RBiH at April 1995.
+        // The catalog Paklarevo Local Concentration (Model) now fails at 0.69 / 0.58 (t140-141,
+        // the 770th never joins), and once Paklarevo falls a 7th Corps bot operation (t142)
+        // holds the Vlašić brigades through the COHA, so Operation Vlasic Ridge (admitted at
+        // receipt 155 only) forms empty (calib2 apr1995 P12). The 727th at Turbe and the 712th
+        // take both cells before the COHA (t143), with an authored execution quality.
+        // Ordinary combat; no control write. Injected at runtime.
         corps: 'arbih_7th_corps',
         faction: 'RBiH',
         name: 'Paklarevo Attack (Model)',
@@ -1946,8 +1921,8 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'turbe_paklarevo',
                 name: 'Turbe–Paklarevo',
-                brigades: ['arbih_727th_slavna', 'arbih_737th_muslim_light', 'arbih_712th_mountain'],
-                objectives: ['op:travnik:paklarevo'],
+                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
+                objectives: ['op:travnik:paklarevo', 'op:travnik:gornje_krcevine'],
                 staging_osid: 'op:travnik:turbe_2',
             },
         ],
