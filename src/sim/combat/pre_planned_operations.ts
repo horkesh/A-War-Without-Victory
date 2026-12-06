@@ -1861,7 +1861,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 134,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
-        execution_attack_power_mult: 6.0, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001; apr1995-d Q12: 3.0 read 1.06 (no flip) and 0.51; Q15: 4.5 read 0.91 / 0.99 / 0.73
+        execution_attack_power_mult: 3.0, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001; Q12: 3.0 read 1.06 (no flip) and 0.51; clamped to 3.0, so 4.5 and 6.0 (Q15, Q18) ran as 3.0
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -1870,8 +1870,40 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'budozelje_toljenak',
                 name: 'Budoželje–Toljenak',
                 brigades: ['arbih_185th_light', 'arbih_147th_light', 'arbih_161st_slavna_olovo_mountain'],
-                objectives: ['op:vares:toljenak'],
+                // apr1995-d Q21: a second try (Q18 read 1.06 costly_victory without a flip, then 0.51)
+                objectives: ['op:vares:toljenak', 'op:vares:toljenak'],
                 staging_osid: 'op:vares:budozelje_2',
+            },
+        ],
+    },
+    {
+        // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. The 162nd, idle at Gornja Borovica, attacks Toljenak from Ravne beside the
+        // Toljenak Attack. execution_attack_power_mult is clamped to 3.0
+        // (corps_operation_helpers.ts), so a fourth brigade, not a higher mult, is the lever. It
+        // is a separate op dated by enqueue_from with no available_from: adding the 162nd to the
+        // Toljenak roster (available_from 134) would reserve it from t0. Ordinary combat; no
+        // control write. Injected at runtime.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Toljenak Support (Model)',
+        staging_osid: 'op:vares:ravne',
+        outside_authored_queue: true,
+        enqueue_from: 130,
+        prestage_from: 130,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 4,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'ravne_toljenak',
+                name: 'Ravne–Toljenak',
+                brigades: ['arbih_162nd_mountain'],
+                objectives: ['op:vares:toljenak'],
+                staging_osid: 'op:vares:ravne',
             },
         ],
     },
@@ -2028,7 +2060,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'brka_brcko',
                 name: 'Brka–Brčko',
                 brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
-                objectives: ['op:brcko:brcko', 'op:brcko:brcko'], // calib2 apr1995 P31: a second try at the town after three failures (one more attack before COHA)
+                objectives: ['op:brcko:brcko', 'op:brcko:brcko', 'op:brcko:brcko'], // calib2 apr1995 P31: a second try at the town after three failures (one more attack before COHA); apr1995-d Q21: a third (battle bar; read 0.29-0.34)
                 staging_osid: 'op:brcko:brka_2',
             },
         ],
