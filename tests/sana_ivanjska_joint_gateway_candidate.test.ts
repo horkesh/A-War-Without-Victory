@@ -41,7 +41,8 @@ describe('Sana Ivanjska joint gateway candidate', () => {
         expect(sanskiAxis.staging_osid).toBe(otoka);
         expect(krupaAxis.objectives[0]).toBe(ivanjska);
         expect(sanskiAxis.objectives[0]).toBe(krupaAxis.objectives[0]);
-        expect(sanskiAxis.objectives.slice(0, 2)).toEqual([ivanjska, donjiDubovik]);
+        // Bundle T (§230): after the shared gateway the Sanski axis takes its own road.
+        expect(sanskiAxis.objectives.slice(0, 2)).toEqual([ivanjska, 'op:bosanska_krupa:vranjska_2']);
         expect(SANA_95_OPPORTUNITY.planning_duration).toBe(5);
         expect(hasGraphEdge(otoka, ivanjska)).toBe(true);
         expect(hasGraphEdge(ivanjska, donjiDubovik)).toBe(true);

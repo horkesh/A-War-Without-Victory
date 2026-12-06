@@ -1244,9 +1244,10 @@ describe('entry-specific: sana_95 family', () => {
         // 2026-08-11: the Ključ interior was restored additively as a second,
         // faster path after the Petrovac axis proved saturated in the 188w trace.
         // Friendly-controlled objectives are filtered when the operation spawns.
-        expect(skParent.objectives).toHaveLength(13);
+        // Bundle T (2026-12-06, §230): the axis has its own road off the Krupa cells.
+        expect(skParent.objectives).toHaveLength(12);
         expect(skParent.objectives[0]).toBe('op:bosanska_krupa:ivanjska_2');
-        expect(skParent.objectives[1]).toBe('op:bosanska_krupa:donji_dubovik_2');
+        expect(skParent.objectives[1]).toBe('op:bosanska_krupa:vranjska_2');
         expect(skParent.objectives).toContain('op:kljuc:hadzici');
         expect(skParent.objectives).toContain('op:kljuc:kljuc_2');
         expect(skParent.objectives).toContain('op:kljuc:krasulje_2');

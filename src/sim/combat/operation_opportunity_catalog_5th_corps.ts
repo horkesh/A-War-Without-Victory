@@ -217,18 +217,22 @@ const WEST_SANA_HANDOFF_OBJECTIVES = [
 // touching the historically-cited axis at all — whichever axis's combat
 // tempo actually reaches it first captures it; the other's copy is filtered
 // as friendly-controlled once taken (spawnCorpsOperationFromOpportunity).
+// Calibration 2026-12-06 (Oct 1995, bundle T, §230): calibration assumption (owner directive
+// 2026-11-05), not a sourced roster. The Sanski Most axis gets its own road. Before this it walked
+// the Krupa axis's cells (ivanjska_2, donji_dubovik_2, budimlic_japra_2, stari_majdan, sanski_most_2).
+// The Krupa lead took each cell and moved in, while this axis attacked from the cell behind and
+// spent two turns moving after each capture, one cell per three turns. At the t184 ceasefire cap it
+// stood on lusci_palanka_2. The Krupa axis keeps those cells. Walk (contact graph): bosanska_krupa adj
+// vranjska_2 ✓, adj jasenica_2 ✓, adj lusci_palanka_2 ✓, adj skucani_vakuf_2 ✓, adj sanski_most_2 ✓,
+// adj ilidza_2 ✓, adj kljevci ✓, adj sanica_2 ✓, adj hadzici ✓, adj kljuc_2 ✓, adj krasulje_2 ✓.
+// Staging otoka_2 is adjacent to the gateway. Cells another axis takes first are skipped.
 const SANSKI_KLJUC_OBJECTIVES = [
     'op:bosanska_krupa:ivanjska_2',
-    'op:bosanska_krupa:donji_dubovik_2',
-    'op:sanski_most:budimlic_japra_2',
+    'op:bosanska_krupa:vranjska_2',
+    'op:bosanska_krupa:jasenica_2',
     'op:sanski_most:lusci_palanka_2',
     'op:sanski_most:skucani_vakuf_2',
-    'op:sanski_most:stari_majdan',
     'op:sanski_most:sanski_most_2',
-    // Calibration (oct1995): Ostra Luka removed from this walk. It is painted RS at every
-    // checkpoint; with the 517th split the 506th reaches the town at t187, and taking
-    // Ostra Luka next cost a cell while Ilidža (painted RBiH) stayed RS. Ilidža now follows
-    // the town directly (Sanski Most - Ilidža - Kljevci is a contiguous graph walk).
     'op:sanski_most:ilidza_2',
     'op:sanski_most:kljevci',
     'op:kljuc:sanica_2',
@@ -448,7 +452,11 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         corps: PRIMARY_CORPS,
         brigades: [],
         objectives: [
+            // Bundle T (§230, calibration assumption): the split turns to Sanica first, so it does
+            // not walk the main axis's next cells (ilidza_2, kljevci). jelasinovci adj sanica_2 ✓,
+            // adj kljevci ✓ (kljevci adj ilidza_2 ✓).
             'op:sanski_most:jelasinovci',
+            'op:kljuc:sanica_2',
             'op:sanski_most:kljevci',
             'op:sanski_most:ilidza_2',
         ],
