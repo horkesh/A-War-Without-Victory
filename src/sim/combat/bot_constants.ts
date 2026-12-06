@@ -84,6 +84,17 @@ export const PROBE_FREE_WHILE_BLOCKED = true;
  */
 export const EXCLUSIVE_AXIS_ROSTERS = true;
 
+/**
+ * ALLIED-CELL-NO-FORCED-RETREAT (calib2 oct1995 part 4, §205.4 opt-in flag, proposed): an active
+ * formation standing in an allied cell (RBiH↔HRHB while allied; isFriendlyFaction, not its own
+ * faction) with no adjacent own cell stays where it is instead of being force-retreated and, with
+ * no reachable own cell, destroyed. Movement and the approach rules already accept allied cells
+ * and assert_formation_territory calls them legal; the "in enemy territory" displacement passes
+ * did not. Registered defect: arbih_770th destroyed at full strength in jajce_3 (HRHB) at t181,
+ * no battle. See allied_cell_displacement.ts. Off: behaviour unchanged.
+ */
+export const ALLIED_CELL_NO_FORCED_RETREAT = true;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

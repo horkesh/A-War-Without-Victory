@@ -7,6 +7,7 @@ import type {
 import type { EdgeRecord } from '../../map/settlements.js';
 import { buildOsidAdjacency, type Osid } from './osid_adjacency.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import { holdsInAlliedCell } from './allied_cell_displacement.js';
 
 type TruthClaim = 'front' | 'territory' | 'reserve';
 
@@ -230,6 +231,9 @@ export function auditSectorTruth(
         if (!formation || formation.status !== 'active' || !formation.location_osid) continue;
         const controller = controllers[formation.location_osid];
         if (!controller || controller === formation.faction) continue;
+        // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): with the flag on, an allied cell is legal ground
+        // (the displacement passes hold the formation there), so it is not enemy territory here.
+        if (holdsInAlliedCell(state, formation.faction, controller)) continue;
         result.counts.active_formations_in_enemy_territory++;
         result.issues.active_formations_in_enemy_territory.push({
             sector_id: 'enemy-territory',

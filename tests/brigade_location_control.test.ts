@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FormationKind, FormationState, GameState } from '../src/state/game_state.js';
 import { validateBrigadeLocationControl } from '../src/validate/brigade_location_control.js';
+import { ALLIED_CELL_NO_FORCED_RETREAT } from '../src/sim/combat/bot_constants.js';
 
 function formation(id: string, kind: FormationKind | undefined, locationOsid?: string): FormationState {
     return {
@@ -48,7 +49,8 @@ describe('validateBrigadeLocationControl', () => {
         expect(issues.map(issue => [issue.code, issue.path])).toEqual([
             ['formation.location_missing', 'formations.brigade_missing.location_osid'],
             ['formation.location_missing', 'formations.militia_missing.location_osid'],
-            ['formation.location_not_controlled', 'formations.og_allied.location_osid'],
+            // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): with the flag on, an allied cell is legal placement.
+            ...(ALLIED_CELL_NO_FORCED_RETREAT ? [] : [['formation.location_not_controlled', 'formations.og_allied.location_osid']]),
             ['formation.location_missing', 'formations.jna_missing.location_osid'],
             ['formation.location_missing', 'formations.hv_missing.location_osid'],
             ['formation.location_not_controlled', 'formations.paramilitary_uncontrolled.location_osid'],

@@ -1,6 +1,7 @@
 import { isSupportBrigadeOnActiveOp } from './sector_offensive_axis_helpers.js';
 import {computeAttackForcePower, findTgForAnchor} from './attack_force_power.js';
 import { getAttackIntelConfidence } from './attack_intel_context.js';
+import { holdsInAlliedCell } from './allied_cell_displacement.js';
 import { collectAverageDefenseRoster, collectSectorDefenseBrigades } from './sector_defense_roster.js';
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -533,13 +534,16 @@ export function resolveAttackOrdersOsid(
             const loc = (f as { location_osid?: string }).location_osid;
             if (!loc) continue;
             const factionId = f.faction;
-            if (getPoliticalControllerOSID(state, loc, reverseMap) === factionId) continue;
+            const noOrdersController = getPoliticalControllerOSID(state, loc, reverseMap);
+            if (noOrdersController === factionId) continue;
             const otherFormation = f as FormationState & { location_osid?: string; fallback_osid?: string };
             const retreatDests = getFriendlyRetreatDestinations(state, otherFormation, adjacency, reverseMap);
             const dest = retreatDests[0];
             if (dest != null) {
                 relocateFormationAfterCombat(state, otherFormation, dest);
                 resetFormationEntrenchment(otherFormation);
+            } else if (holdsInAlliedCell(state, factionId, noOrdersController)) {
+                // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): an allied cell is legal ground; stay.
             } else {
                 forceRetreatWithPenalties(state, otherFormation, reverseMap, loc, { adjacency, friendlyOsids: getFriendlyForFaction(factionId) });
             }
@@ -1792,6 +1796,8 @@ export function resolveAttackOrdersOsid(
         if (dest != null) {
             relocateFormationAfterCombat(state, otherFormation, dest);
             resetFormationEntrenchment(otherFormation);
+        } else if (holdsInAlliedCell(state, factionId, controller)) {
+            // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): an allied cell is legal ground; stay.
         } else {
             forceRetreatWithPenalties(state, otherFormation, reverseMap, loc, { adjacency, friendlyOsids: getFinalFriendly(factionId) });
         }

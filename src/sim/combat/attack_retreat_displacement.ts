@@ -43,6 +43,8 @@ import {
 import { getEnclaveCapitalOsid, isEnclaveBrigade, isOsidInSameEnclave } from './enclave_resilience.js';
 import { dissolveFormationAsDestroyed, removeFromActiveOperation } from './brigade_dissolution.js';
 import { getCorpsHqOsid } from './corps_front_sectors.js';
+import { holdsInAlliedCell } from './allied_cell_displacement.js';
+import { ALLIED_CELL_NO_FORCED_RETREAT } from './bot_constants.js';
 import { invalidateBrigadeJourney } from './brigade_journey_lifecycle.js';
 import type { CombatOutcome } from './combat_math.js';
 
@@ -513,6 +515,8 @@ export function displaceFormationsInEnemyTerritory(
     edges: EdgeRecord[],
     reverseMap: OperationalToCanonicalReverseMap,
     preComputedAdjacency?: ReadonlyMap<string, readonly string[]>,
+    /** ALLIED-CELL-NO-FORCED-RETREAT switch; defaults to the shipped flag (tests pass it explicitly). */
+    alliedCellNoForcedRetreat: boolean = ALLIED_CELL_NO_FORCED_RETREAT,
 ): void {
     const adjacency = (preComputedAdjacency as Map<Osid, Osid[]>) ?? buildOsidAdjacency(edges);
     const pc = state.political?.political_controllers ?? {};
@@ -530,7 +534,8 @@ export function displaceFormationsInEnemyTerritory(
         const loc = (f as { location_osid?: string }).location_osid;
         if (!loc) continue;
         const factionId = f.faction;
-        if (getPoliticalControllerOSID(state, loc, reverseMap) === factionId) continue;
+        const controller = getPoliticalControllerOSID(state, loc, reverseMap);
+        if (controller === factionId) continue;
         const otherFormation = f as FormationState & { location_osid?: string; fallback_osid?: string };
         const retreatDests = getFriendlyRetreatDestinations(state, otherFormation, adjacency, reverseMap);
         const dest = retreatDests[0];
@@ -538,6 +543,8 @@ export function displaceFormationsInEnemyTerritory(
             // Adjacent friendly OSID — simple displacement, no penalties
             relocateFormationAfterCombat(state, otherFormation, dest);
             resetFormationEntrenchment(otherFormation);
+        } else if (holdsInAlliedCell(state, factionId, controller, alliedCellNoForcedRetreat)) {
+            // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): an allied cell is legal ground; stay.
         } else {
             // No adjacent friendly — emergency retreat with penalties
             forceRetreatWithPenalties(state, otherFormation, reverseMap, loc, { adjacency, friendlyOsids: getFriendly(factionId) });
