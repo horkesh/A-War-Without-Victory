@@ -74,8 +74,10 @@ const KONJIC_AXES: readonly OpportunityAxisDef[] = [{
     // reinforced by corps-level reserves including at least the 4th Muslimski.
     // This supports likely reinforcement, not proved exact brigade participation
     // or an exclusive roster.
+    // Calibration assumption (owner directive 2026-11-05), not a sourced roster: the 443rd is
+    // left off this axis. In the model it stands at Goražde Faočići in September 1994 and, once
+    // assigned, fights its way west through Foča and Kalinovik cells painted RS at April 1995.
     brigades: [
-        'arbih_443rd_mountain' as FormationId,
         'arbih_450th_light' as FormationId,
         'arbih_4th_muslim_light' as FormationId,
     ],
