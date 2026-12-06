@@ -350,8 +350,9 @@ export function selectWinningIntent(
         briefing.campaign_sync_role === 'feint' || briefing.campaign_sync_role === 'fixing';
     const isOffensiveBlockedByStance =
         briefing.corps_stance === 'defensive' || briefing.corps_stance === 'reorganize';
+    // Flag A (HOLD-FREES-COMMANDER, §267): an outside-queue hold is not the corps' major operation.
     const isOffensiveBlockedByLiveMajorOp = briefing.active_operations.some(
-        op => op.phase !== 'recovery' && op.type !== 'probe',
+        op => op.phase !== 'recovery' && op.type !== 'probe' && !holdFreesCommander(op),
     );
     const isCriticalSupply =
         supplyReadiness < 0.2 && briefing.previous_state?.belief_state != null;
