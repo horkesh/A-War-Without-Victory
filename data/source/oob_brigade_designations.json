@@ -2403,6 +2403,16 @@
       "source_basis": "catalogued_designation"
     },
     {
+      "id": "rs_ilidza_reserve_brigade",
+      "faction": "RS",
+      "designation_code": "AWWV-BDE-RS-ILIDZA-RESERVE-BRIGADE",
+      "english_gloss": "Ilidža Reserve Light Infantry Brigade",
+      "official_bcs": "Ilidžanska rezervna laka pješadijska brigada",
+      "unit_type": "light_infantry",
+      "echelon": "brigade",
+      "source_basis": "playable_name_localization"
+    },
+    {
       "id": "rs_ilijas_brigade",
       "faction": "RS",
       "designation_code": "AWWV-BDE-RS-ILIJAS-BRIGADE",
