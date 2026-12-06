@@ -42,6 +42,21 @@ import { selectLivePlayerFaction } from '../../player_override.js';
 import { clearCorpsHoldsForPresidentialOperation } from '../stance_matters.js';
 import { isCorpsBoundByOct1995Ceasefire, isOffensiveOperationType } from '../oct1995_ceasefire.js';
 import { getCrossCorpsAuthoredHeldBrigadeIds } from '../pre_planned_operations.js';
+import { getFreedHoldBrigadeIds } from '../hold_frees_commander.js';
+
+/**
+ * A3 (flag A, §270): the brigades on this corps' live freed holds join the held set, so they never
+ * enter the surplus pool. With the flag off, or no freed hold live, the held set is returned as is.
+ */
+function withFreedHoldBrigades(
+    held: ReadonlySet<FormationId> | undefined,
+    activeOperations: readonly CorpsOperation[],
+): ReadonlySet<FormationId> | undefined {
+    const freed = getFreedHoldBrigadeIds(activeOperations);
+    if (freed.size === 0) return held;
+    for (const brigadeId of held ?? []) freed.add(brigadeId);
+    return freed;
+}
 
 function operationsConflict(
     left: Pick<CorpsOperation, 'name' | 'sector_id' | 'objectives' | 'participating_brigades'>,
@@ -104,7 +119,10 @@ export class BotCorpsCommander implements ICorpsCommander {
                 zones,
                 forces,
                 briefing.officer_personality,
-                briefing.state_ref ? getCrossCorpsAuthoredHeldBrigadeIds(briefing.state_ref) : undefined,
+                withFreedHoldBrigades(
+                    briefing.state_ref ? getCrossCorpsAuthoredHeldBrigadeIds(briefing.state_ref) : undefined,
+                    briefing.active_operations,
+                ),
             ),
         );
 

@@ -60,6 +60,7 @@ import { CRITICAL_MORALE_THRESHOLD, buildTerrainMultByOsid } from '../combat_mat
 import { estimateSectorDefensePower } from '../operation_preparation.js';
 import { MAX_EXHAUSTION_FOR_OPERATION } from '../bot_constants.js';
 import { getHeadQueuedPrePlannedBrigadeIds } from '../pre_planned_operations.js';
+import { holdFreesCommander } from '../hold_frees_commander.js';
 import { RECENT_RECAPTURE_WINDOW_TURNS } from '../contact_cells.js';
 import { corpsHoldForbidsNewPlans } from '../stance_matter_holds.js';
 import { isCorpsBoundByOct1995Ceasefire } from '../oct1995_ceasefire.js';
@@ -349,8 +350,9 @@ export function selectWinningIntent(
         briefing.campaign_sync_role === 'feint' || briefing.campaign_sync_role === 'fixing';
     const isOffensiveBlockedByStance =
         briefing.corps_stance === 'defensive' || briefing.corps_stance === 'reorganize';
+    // Flag A (HOLD-FREES-COMMANDER, §267): an outside-queue hold is not the corps' major operation.
     const isOffensiveBlockedByLiveMajorOp = briefing.active_operations.some(
-        op => op.phase !== 'recovery' && op.type !== 'probe',
+        op => op.phase !== 'recovery' && op.type !== 'probe' && !holdFreesCommander(op),
     );
     const isCriticalSupply =
         supplyReadiness < 0.2 && briefing.previous_state?.belief_state != null;
@@ -946,8 +948,10 @@ export function managePlan(
     // Probes are independent of the plan system (created directly in emit.ts when ops.length === 0)
     // and must not block opportunity plan creation — otherwise corps with only probes running
     // (e.g. arbih_1st_corps) are starved of sector_attack ops indefinitely.
+    // Flag A (HOLD-FREES-COMMANDER, §267): an outside-queue hold ties down only its own line, so it
+    // is not this corps' major operation; the commander still plans in its other task groups.
     const hasLiveMajorOp = briefing.active_operations.some(
-        op => op.phase !== 'recovery' && op.type !== 'probe'
+        op => op.phase !== 'recovery' && op.type !== 'probe' && !holdFreesCommander(op)
     );
     if (hasLiveMajorOp) {
         return {

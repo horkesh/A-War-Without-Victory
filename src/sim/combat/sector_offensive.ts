@@ -102,6 +102,7 @@ import {
     RECOVERY_DURATION,
     PERSONNEL_HEALTHY_THRESHOLD,
 } from './bot_constants.js';
+import { probeCompletionExhaustionCost } from './probe_free_while_blocked.js';
 import { getActiveDoctrinePhase } from './bot_strategy.js';
 import { designedStrengthFraction, getFactionCorps, getCorpsSubordinates, sortByPersonnelDesc } from './bot_corps_helpers.js';
 import type { PredictedOutcome } from './combat_predictor.js';
@@ -2380,10 +2381,16 @@ export function advanceSectorOffensives(
                 : getRecoveryDuration(op);
             if (elapsed >= recoveryDuration) {
                 // A ceasefire stand-down books no completion exhaustion (council fix 3).
-                const exhaustionCost = op.preparation_probe_link || op.recovery_reason === 'ceasefire'
-                    ? 0
-                    : op.type === 'feint' || op.type === 'probe' ? 5 : 15;
                 const exhBefore = cmd.corps_exhaustion ?? 0;
+                // Flag C (PROBE-FREE-WHILE-BLOCKED, §268): a probe completing while the corps is
+                // above the operation threshold books nothing, so the corps reaches idle decay.
+                const exhaustionCost = probeCompletionExhaustionCost(
+                    op.type,
+                    exhBefore,
+                    op.preparation_probe_link || op.recovery_reason === 'ceasefire'
+                        ? 0
+                        : op.type === 'feint' || op.type === 'probe' ? 5 : 15,
+                );
                 cmd.corps_exhaustion = Math.min(100, (cmd.corps_exhaustion ?? 0) + exhaustionCost);
                 emitCorpsExhaustionRecord(() => ({
                     turn, corps_id: corpsId, faction, source: 'sector_op_completion',
