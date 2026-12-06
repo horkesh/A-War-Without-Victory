@@ -1769,7 +1769,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 134,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
-        execution_attack_power_mult: 2.0,
+        execution_attack_power_mult: 3.0, // P5: 2.0 read 0.84 / 0.68 / 0.40 against F_RS_0001
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -1777,7 +1777,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'budozelje_toljenak',
                 name: 'Budoželje–Toljenak',
-                brigades: ['arbih_185th_light', 'arbih_147th_light'],
+                brigades: ['arbih_185th_light', 'arbih_147th_light', 'arbih_161st_slavna_olovo_mountain'],
                 objectives: ['op:vares:toljenak'],
                 staging_osid: 'op:vares:budozelje_2',
             },
@@ -1815,14 +1815,14 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Brka is painted RS at April 1994 (taken t93 by the Brka Attack
         // (Model)) and RBiH at April 1995. The 215th, on the adjacent Palanka, and the 213th
-        // retake it in early 1995 with an authored execution quality. Ordinary combat; no
-        // control write. Injected at runtime.
+        // retake it before the COHA (combat suspended t143-161) with an authored execution
+        // quality. Ordinary combat; no control write. Injected at runtime.
         corps: 'arbih_2nd_corps',
         faction: 'RBiH',
         name: 'Brka Counterattack (Model)',
         staging_osid: 'op:brcko:palanka',
-        enqueue_from: 140,
-        available_from: 142,
+        enqueue_from: 134,
+        available_from: 136,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
         execution_attack_power_mult: 2.0,
