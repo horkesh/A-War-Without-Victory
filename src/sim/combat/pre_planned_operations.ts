@@ -2061,6 +2061,8 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 138,
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
+        execution_attack_power_mult: 2.0, // apr1995-e Q34 (battle bar): read 0.28 / 0.32 unscaled and ended consecutive_catastrophic after two battles; about 0.6 lets the three tries fight without a flip
+        forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
         axes: [
