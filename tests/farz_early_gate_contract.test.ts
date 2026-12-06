@@ -123,6 +123,26 @@ describe('§99 amendment: emergent mode gates only an UNMANNED fall before week 
         expect(gate.standingFromTemporalLog(undefined)).toBeNull();
     });
 
+    it('Codex #919: a destroyed, inactive or empty brigade on the cell does not man it, so the fall stays red', () => {
+        // Real run rows (calib2-apr1995-a2 h188_D_mil) carry status 'inactive', lifecycle 'destroyed',
+        // personnel 0 and still keep their last location_osid.
+        const DEAD_LOG = [
+            { turn: 136, brigade_id: 'rs_dead', faction: 'RS', location_osid: BRIJESNICA, status: 'inactive', lifecycle_status: 'destroyed', personnel: 0 },
+            { turn: 136, brigade_id: 'rs_inactive', faction: 'RS', location_osid: BRIJESNICA, status: 'inactive', lifecycle_status: null, personnel: 400 },
+            { turn: 136, brigade_id: 'rs_merged', faction: 'RS', location_osid: BRIJESNICA, status: 'active', lifecycle_status: 'merged', personnel: 400 },
+            { turn: 136, brigade_id: 'rs_empty', faction: 'RS', location_osid: BRIJESNICA, status: 'active', lifecycle_status: null, personnel: 0 },
+            { turn: 139, brigade_id: 'rs_live', faction: 'RS', location_osid: VOZUCA, status: 'active', lifecycle_status: null, personnel: 800 },
+            { turn: 139, brigade_id: 'rs_dead2', faction: 'RS', location_osid: VOZUCA, status: 'inactive', lifecycle_status: 'destroyed', personnel: 0 },
+        ].map((r) => JSON.stringify(r)).join('\n');
+        const at = gate.standingFromTemporalLog(DEAD_LOG);
+        expect(at(BRIJESNICA, 136)).toEqual([]);
+        expect(at(VOZUCA, 139)).toEqual(['rs_live']);
+        const g = gate.earlyFallGate({ ...run([cap(BRIJESNICA, 137, 'arbih_1st_olovo', OP)]), mode: 'emergent', standingAt: at });
+        expect(g.ok).toBe(false);
+        expect(g.cells).toEqual([BRIJESNICA]);
+        expect(g.manned).toEqual([]);
+    });
+
     it('emergent: a manned fall (a brigade on the cell the week before) passes the gate and is recorded', () => {
         const r = run([cap(BRIJESNICA, 137, 'arbih_1st_olovo', OP)]);
         const g = gate.earlyFallGate({ ...r, mode: 'emergent', standingAt });
