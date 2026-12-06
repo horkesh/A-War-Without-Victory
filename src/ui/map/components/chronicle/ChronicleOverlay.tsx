@@ -23,6 +23,7 @@ import { EmptyState } from '../EmptyState.js';
 import { Z } from '../../../shared/zIndex.js';
 import { t, useLocale } from '../../i18n';
 import { SurfaceCloseButton, SurfaceHeader, SurfaceStat, SURFACE_LABEL, SURFACE_SECONDARY_BUTTON } from '../surface/Surface';
+import { chapterForTurn } from '../../data/campaignChapters';
 
 /** Abbreviated date for column labels: "Dec 1992" */
 function turnToShortDate(turn: number): string {
@@ -302,6 +303,10 @@ export function ChronicleOverlay() {
     const focusedChronicleDecisionRecordId = useGameStore(s => s.focusedChronicleDecisionRecordId);
     const state = useGameStore(s => s.loadedGameState);
     const osidDisplayNames = useGameStore(s => s.osidDisplayNames);
+    const setChapterCardStartTurn = useGameStore(s => s.setChapterCardStartTurn);
+    // Campaign chapters: the Chronicle reopens the current chapter's card (presentation only).
+    const currentChapter = chapterForTurn(state?.turn);
+    const reopenChapterCard = () => setChapterCardStartTurn(currentChapter.startTurn);
 
     const scrollRef = useRef<HTMLDivElement>(null);
     const [viewportFraction, setViewportFraction] = useState(1);
@@ -675,8 +680,19 @@ export function ChronicleOverlay() {
                 eyebrow={t('chronicle.title')}
                 title={`${turnToFullDate(minTurn)} – ${turnToFullDate(maxTurn)}`}
                 trailing={(
-                    <span className="text-[15px] text-[#b9ad94]">
-                        {t('chronicle.eventRatio', { filtered: filteredEntries.length, total: allEntries.length })}
+                    <span className="flex items-center gap-4">
+                        <button
+                            type="button"
+                            className={SURFACE_SECONDARY_BUTTON}
+                            onClick={reopenChapterCard}
+                            aria-label={t('chapters.reopenAria', { numeral: currentChapter.id })}
+                            data-testid="chronicle-chapter-reopen"
+                        >
+                            {t('chapters.reopen', { numeral: currentChapter.id, title: t(currentChapter.titleKey) })}
+                        </button>
+                        <span className="text-[15px] text-[#b9ad94]">
+                            {t('chronicle.eventRatio', { filtered: filteredEntries.length, total: allEntries.length })}
+                        </span>
                     </span>
                 )}
                 close={(

@@ -86,6 +86,7 @@ const CreditsScreen = lazy(() =>
 );
 import { MapModeLegend } from './components/MapModeLegend';
 import { PeaceWarTransitionOverlay } from './components/PeaceWarTransitionOverlay';
+import { ChapterCardModal } from './components/ChapterCardModal';
 const ChronicleOverlay = lazy(() =>
   import('./components/chronicle/ChronicleOverlay').then(m => ({ default: m.ChronicleOverlay })),
 );
@@ -603,6 +604,8 @@ function App() {
   const setTurnAftermathOpen = useGameStore((s) => s.setTurnAftermathOpen);
   const peaceWarTransitionSeen = useGameStore((s) => s.peaceWarTransitionSeen);
   const setPeaceWarTransitionSeen = useGameStore((s) => s.setPeaceWarTransitionSeen);
+  const chapterCardStartTurn = useGameStore((s) => s.chapterCardStartTurn);
+  const setChapterCardStartTurn = useGameStore((s) => s.setChapterCardStartTurn);
   const playerFaction = resolvePlayerFacingFaction(loadedGameState);
   const mapMode = useGameStore((s) => s.mapMode);
   const isOperationsPanelOpen = useGameStore((s) => s.isOperationsPanelOpen);
@@ -2302,6 +2305,13 @@ function App() {
         </Suspense>
       )}
       <PeaceWarTransitionOverlay />
+      {/* Campaign chapters: the card opens once the week's dispatch is closed (presentation only). */}
+      <ChapterCardModal
+        isOpen={appScreen !== 'mainMenu' && chapterCardStartTurn != null && !turnAftermathOpen && peaceWarTransitionSeen}
+        startTurn={chapterCardStartTurn}
+        state={loadedGameState}
+        onClose={() => setChapterCardStartTurn(null)}
+      />
       <Suspense fallback={null}>
         <VerdictScreen onLoadSaveState={handleMainMenuLoadGame} onLoadSaveError={setLoadError} />
       </Suspense>

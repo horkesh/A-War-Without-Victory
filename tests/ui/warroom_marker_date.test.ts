@@ -153,22 +153,31 @@ describe('warroom scene year — the date and the room must agree', () => {
     expect(warroomSceneYear({ turn: 68 } as never)).toBe(1993);
   });
 
-  it('puts every turn of the campaign in the room its own date names', () => {
-    for (const turn of [0, 1, 38, 39, 68, 90, 91, 143, 144, 188]) {
-      const label = turnToDateString(turn);
-      const labelYear = Number.parseInt(label.slice(-4), 10);
-      const expected = labelYear <= 1992 ? 1992 : labelYear;
-      expect(warroomSceneYear({ turn, metadata: { turn, date: 'UNKNOWN' } }), `turn ${turn} (${label})`)
+  it('changes the room at chapter starts, not at the new year (owner, 2026-11-18)', () => {
+    // Chapter I w0 → 1992, II w54 (19 Apr 1993) → 1993, III w102 (21 Mar 1994) → 1994,
+    // IV w154 (20 Mar 1995) → 1995. Weeks 38-53 are 1993 on the calendar and still the 1992 room.
+    const cases: Array<[number, number]> = [
+      [0, 1992], [1, 1992], [38, 1992], [53, 1992],
+      [54, 1993], [68, 1993], [90, 1993], [101, 1993],
+      [102, 1994], [143, 1994], [153, 1994],
+      [154, 1995], [188, 1995],
+    ];
+    for (const [turn, expected] of cases) {
+      expect(warroomSceneYear({ turn, metadata: { turn, date: 'UNKNOWN' } }), `turn ${turn} (${turnToDateString(turn)})`)
         .toBe(expected);
     }
+    expect(turnToDateString(54)).toBe('19 Apr 1993');
+    expect(turnToDateString(102)).toBe('21 Mar 1994');
+    expect(turnToDateString(154)).toBe('20 Mar 1995');
   });
 
-  it('still prefers an explicit metadata date when the save actually has one', () => {
-    expect(warroomSceneYear({ turn: 0, metadata: { turn: 0, date: 'April 1995' } })).toBe(1995);
+  it('reads the turn over the metadata date, and the metadata date only when there is no turn', () => {
+    expect(warroomSceneYear({ turn: 0, metadata: { turn: 0, date: 'April 1995' } })).toBe(1992);
+    expect(warroomSceneYear({ metadata: { turn: 0, date: 'April 1995' } } as never)).toBe(1995);
   });
 
   it('clamps outside the five plates that exist', () => {
-    expect(warroomSceneYear({ turn: 0, metadata: { turn: 0, date: 'April 1991' } })).toBe(1992);
+    expect(warroomSceneYear({ metadata: { turn: 0, date: 'April 1991' } } as never)).toBe(1992);
     expect(warroomSceneYear({ turn: 400, metadata: { turn: 400, date: 'UNKNOWN' } })).toBe(1995);
     expect(warroomSceneYear(null)).toBe(1992);
   });

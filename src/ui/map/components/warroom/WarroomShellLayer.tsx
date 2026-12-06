@@ -28,6 +28,7 @@ import {
   type WarroomNavigationCommand,
 } from '../../utils/warroomNavigation';
 import { t } from '../../i18n';
+import { chapterSceneYearForTurn } from '../../data/campaignChapters';
 import { WARROOM_SCENE_URLS, warroomWideSceneUrl, type WarroomSceneYear } from './warroom-asset-urls';
 import {
   WARROOM_SCENE_ASPECT,
@@ -322,17 +323,22 @@ export function buildWarroomProjectedMapModel(
  * and was right, the plate came from the metadata and was a real plate. Only the pair is wrong,
  * and nothing compared them.
  *
- * The turn is the reliable source — `turnToDateString` is what the date label itself uses — so the
- * metadata string is now only a hint, and the turn is the fallback that actually answers.
+ * The turn is the reliable source — `turnToDateString` is what the date label itself uses.
+ *
+ * CHAPTERS (owner, 2026-11-18): the room changes when a new chapter starts, not at the new year.
+ * The four plates follow the four chapters (`campaignChapters.ts`): Chapter I (week 0) → the 1992
+ * room, II (week 54, 19 Apr 1993) → 1993, III (week 102, 21 Mar 1994) → 1994, IV (week 154,
+ * 20 Mar 1995) → 1995. So in the first weeks of 1993 the 1992 room still stands, and from late
+ * March 1994 and 1995 the next year's room is already up. The metadata date is read only when a
+ * save carries no turn. Presentation only; hash-neutral.
  */
 export function warroomSceneYear(
   state: (Pick<LoadedGameState, 'metadata' | 'turn'>) | null | undefined,
 ): WarroomSceneYear {
-  const fromMetadata = Number.parseInt(String(state?.metadata?.date ?? '').slice(-4), 10);
-  const fromTurn = typeof state?.turn === 'number'
-    ? Number.parseInt(turnToDateString(state.turn).slice(-4), 10)
-    : Number.NaN;
-  const parsed = Number.isNaN(fromMetadata) ? fromTurn : fromMetadata;
+  if (typeof state?.turn === 'number' && Number.isFinite(state.turn)) {
+    return chapterSceneYearForTurn(state.turn);
+  }
+  const parsed = Number.parseInt(String(state?.metadata?.date ?? '').slice(-4), 10);
 
   if (Number.isNaN(parsed) || parsed <= 1992) return 1992;
   if (parsed === 1993) return 1993;
