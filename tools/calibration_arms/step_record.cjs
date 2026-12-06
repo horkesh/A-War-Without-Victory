@@ -14,8 +14,8 @@
 //   node tools/calibration_arms/step_record.cjs record --reg <registration.json> --step <stepDir>
 //        --base <baseDir | hist=<dir>,emer=<dir>,k_rate_emer=<dir>,k_bfsd_hist=<dir>> --out <record.md>
 //        [--protected <protected_reads.json>] [--root <repo>] [--sidecars <dir>] [--library <dir>[,<dir>...]]
-//     --step takes the same two forms as --base. The checkers' outputs (verify, consistency, health) are cached
-//     as <run>.<kind>.txt in the step dir, or in --sidecars when --step is a list.
+//     --step takes the same two forms as --base. The checkers (verify, consistency, health) rerun on every record;
+//     their outputs are written as <run>.<kind>.txt in the step dir (or --sidecars when --step is a list), never reused.
 //     --library names the from-w0 library's roots: every *.verify.txt under them is read for SHAPE reds (below).
 //     Writes the record and exits 0 on LAND, 2 on REVERT, 3 on a usage or input error.
 //
@@ -46,7 +46,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const crypto = require('node:crypto');
 
 const RUNS = Object.freeze(['hist', 'emer', 'k_rate_emer', 'k_bfsd_hist']);
 const PAIR = Object.freeze(['hist', 'emer']);
@@ -295,64 +294,21 @@ const CHECKER = Object.freeze({
     consistency: (runLeaf) => ['tools/validate_run_consistency.cjs', runLeaf],
     health: (runLeaf) => ['tools/engine_health_gate.cjs', runLeaf, '--horizon', '188w', '--strict'],
 });
-const KEY_RE = /^# sidecar-key ([0-9a-f]{64})\r?\n/;
-/**
- * What a checker's verdict depends on, under the repo root (#968 Codex review): the three checker
- * entries (health spawns consistency), every gate library they import, and the scoring inputs they
- * read (painted references, health thresholds, operational geometry, the anchor list in src).
- */
-const CHECKER_INPUTS = Object.freeze([
-    'tools/verify_checkpoints.cjs',
-    'tools/validate_run_consistency.cjs',
-    'tools/engine_health_gate.cjs',
-    'tools/lib',
-    'data/source/calibration',
-    'data/calibration',
-    'data/derived/operational',
-    'src/scenario/historical_anchors.ts',
-]);
-/** Every file under `p` (a file or a directory), relative to `base`, sorted. */
-function filesUnder(base, p) {
-    const full = path.join(base, p);
-    if (!fs.existsSync(full)) return [];
-    if (!fs.statSync(full).isDirectory()) return [p];
-    return fs.readdirSync(full).sort().flatMap((x) => filesUnder(base, path.posix.join(p, x)));
-}
-/** sha256 of a file's bytes. Not memoised: a file rewritten within one process must rehash. */
-const fileHash = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-/**
- * Codex #949 (P1), widened on the #968 review: a cached sidecar is bound to everything it scored.
- * The key hashes the checker kind; each file of CHECKER_INPUTS under root (path and bytes); the root's
- * git HEAD when it is a repo (a commit touching anything else the checkers load rescores too); and every
- * top-level artifact of the run (path and bytes). A rerun into the same directory, a changed gate
- * library or threshold, or a new commit gives a new key, so old scores are never reused.
- */
-function sidecarKey(kind, root, runLeaf) {
-    const h = crypto.createHash('sha256');
-    h.update(`kind ${kind}\n`);
-    for (const rel of CHECKER_INPUTS.flatMap((p) => filesUnder(root, p))) h.update(`input ${rel} ${fileHash(path.join(root, rel))}\n`);
-    const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
-    h.update(`head ${head.status === 0 ? head.stdout.trim() : 'not a repo'}\n`);
-    for (const f of fs.readdirSync(runLeaf).sort()) {
-        const p = path.join(runLeaf, f);
-        if (fs.statSync(p).isFile()) h.update(`run ${f} ${fileHash(p)}\n`);
-    }
-    return h.digest('hex');
-}
-/** A sidecar's text without its key line. */
-const stripKey = (txt) => txt.replace(KEY_RE, '');
-function sidecar(stepDir, name, kind, root, runLeaf) {
-    const f = path.join(stepDir, `${name}.${kind}.txt`);
-    const key = sidecarKey(kind, root, runLeaf);
-    if (fs.existsSync(f)) {
-        const old = fs.readFileSync(f, 'utf8');
-        const m = KEY_RE.exec(old);
-        if (m && m[1] === key) return stripKey(old);
-        // Unkeyed (pre-#949) or bound to other artifacts: rescore.
-    }
+/** Runs one repo checker on a run leaf and returns its combined output with the exit line. */
+function runChecker(kind, root, runLeaf) {
     const r = spawnSync(process.execPath, CHECKER[kind](runLeaf), { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    const txt = `${r.stdout || ''}${r.stderr || ''}\nexit ${r.status}\n`;
-    fs.writeFileSync(f, `# sidecar-key ${key}\n${txt}`, 'utf8');
+    return `${r.stdout || ''}${r.stderr || ''}\nexit ${r.status}\n`;
+}
+/**
+ * Codex #949 (P1) and the #968 review: NO cache. A checker's verdict depends on its gate libraries,
+ * thresholds, painted references and every file of the run, so a cached sidecar can go stale in ways
+ * no key fully covers. Every record rescores (about 2 s a run: 4 runs x 3 checkers plus 4 baseline
+ * verifies, measured 2026-12-06). The sidecar file is still written, as the record's evidence, and is
+ * never read back. `checker(kind, root, runLeaf, { name, base })` is injectable for tests.
+ */
+function sidecar(stepDir, name, kind, root, runLeaf, checker = runChecker, isBase = false) {
+    const txt = checker(kind, root, runLeaf, { name, base: isBase });
+    fs.writeFileSync(path.join(stepDir, `${name}.${kind}.txt`), txt, 'utf8');
     return txt;
 }
 /**
@@ -427,7 +383,7 @@ function readLibrary(roots) {
             const p = path.join(d, x.name);
             if (x.isDirectory()) {
                 if (x.name !== 'node_modules' && x.name !== 'state') walk(p);
-            } else if (x.name.endsWith('.verify.txt')) out.push({ file: p, text: stripKey(fs.readFileSync(p, 'utf8')) });
+            } else if (x.name.endsWith('.verify.txt')) out.push({ file: p, text: fs.readFileSync(p, 'utf8') });
         }
     };
     for (const r of roots) walk(r);
@@ -457,7 +413,7 @@ function parseBase(spec) {
     return Object.fromEntries(spec.split(',').map((x) => x.split('=')));
 }
 
-function buildRecord({ reg, step, sideDir, base, protectedReads, root, library = [] }) {
+function buildRecord({ reg, step, sideDir, base, protectedReads, root, library = [], checker = runChecker }) {
     const oct = JSON.parse(fs.readFileSync(path.join(root, 'data/source/calibration/painted_control_oct1995.json'), 'utf8')).by_settlement_id;
     const runs = {};
     const bases = {};
@@ -465,14 +421,14 @@ function buildRecord({ reg, step, sideDir, base, protectedReads, root, library =
     for (const n of RUNS) {
         runs[n] = loadRun(step[n]);
         bases[n] = base[n] ? loadRun(base[n]) : null;
-        const v = sidecar(sideDir, n, 'verify', root, runs[n].dir);
-        const c = sidecar(sideDir, n, 'consistency', root, runs[n].dir);
-        const h = sidecar(sideDir, n, 'health', root, runs[n].dir);
+        const v = sidecar(sideDir, n, 'verify', root, runs[n].dir, checker);
+        const c = sidecar(sideDir, n, 'consistency', root, runs[n].dir, checker);
+        const h = sidecar(sideDir, n, 'health', root, runs[n].dir, checker);
         side[n] = { verify: parseVerify(v), verifyTxt: v, consistency: exitOf(c), health: parseHealth(h) };
         if (bases[n]) {
             const bd = path.join(sideDir, '_base');
             fs.mkdirSync(bd, { recursive: true });
-            side[n].baseVerifyTxt = sidecar(bd, n, 'verify', root, bases[n].dir);
+            side[n].baseVerifyTxt = sidecar(bd, n, 'verify', root, bases[n].dir, checker, true);
             side[n].baseVerify = parseVerify(side[n].baseVerifyTxt);
         }
     }
@@ -754,6 +710,6 @@ function main(argv) {
     return 3;
 }
 
-module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, sidecar, sidecarKey, stripKey, guardEvents, runExitCode, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, shapeKeys, readLibrary, knownShapeCells, ownersAt, buildRecord, parseBase };
+module.exports = { RUNS, FROZEN, B, CHECK_WEEKS, CLASSES, sidecar, runChecker, guardEvents, runExitCode, loadRun, battleCounts, cellDelta, firstDivergence, emptyFrontCells, evalRead, readClass, parseVerify, parseHealth, healthCell, redKeys, newCReds, shapeKeys, readLibrary, knownShapeCells, ownersAt, buildRecord, parseBase };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
