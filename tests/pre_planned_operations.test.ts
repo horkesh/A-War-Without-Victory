@@ -849,7 +849,10 @@ describe('pre-planned operations', () => {
         // calib2 apr1994 (432367e03) added the Konjic Line Hold (Model) and Osječani Counterattack (Model): 39 -> 41.
         // calib2 apr1994 Ilidža step added the Ilidža Line Hold (Model) and Kalesija Line Hold (Model),
         // both outside the authored queue: 41 -> 43.
-        assert.equal(_ALL_PRE_PLANNED.length, 43);
+        // calib2 apr1995 (P40) added the Ozren, Ripac, Brekovica Line Holds (outside the authored queue),
+        // the Bučovača, Toljenak, Kružanj, Brčko Town, Srednje, Paklarevo and Komar Attacks, the Brka and
+        // Podgora Counterattacks and the Gradačac Reserve Hold (Model): 43 -> 56.
+        assert.equal(_ALL_PRE_PLANNED.length, 56);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -883,10 +886,23 @@ describe('pre-planned operations', () => {
                 'Gojčin Line Hold (Model)',
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',
+                'Ozren Line Hold (Model)',
+                'Ripac Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
+                'Bučovača Attack (Model)',
                 'Osječani Counterattack (Model)',
                 'Preočica Counterattack (Model)',
+                'Brekovica Line Hold (Model)',
+                'Toljenak Attack (Model)',
+                'Kružanj Attack (Model)',
+                'Gradačac Reserve Hold (Model)',
+                'Brka Counterattack (Model)',
+                'Brčko Town Attack (Model)',
+                'Srednje Attack (Model)',
+                'Podgora Counterattack (Model)',
+                'Paklarevo Attack (Model)',
+                'Komar Attack (Model)',
                 'Visoko–Breza Line Clearing',
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',

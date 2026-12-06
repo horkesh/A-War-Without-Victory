@@ -109,7 +109,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
     it('flags only the plans that opt in; the Breza Line Hold stays in its queue', () => {
         const flagged = _ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue === true)
             .map((def) => def.name);
-        assert.deepEqual(flagged, [HOLD, 'Kalesija Line Hold (Model)']);
+        // calib2 apr1995 (P40) added the Ozren, Ripac and Brekovica Line Holds.
+        assert.deepEqual(flagged, [HOLD, 'Kalesija Line Hold (Model)', 'Ozren Line Hold (Model)', 'Ripac Line Hold (Model)', 'Brekovica Line Hold (Model)']);
         assert.equal(isOutsideAuthoredQueueOperation(SRK, HOLD), true);
         assert.equal(isOutsideAuthoredQueueOperation('arbih_1st_corps', 'Breza Line Hold (Model)'), false);
         for (const def of _ALL_PRE_PLANNED.filter((d) => d.outside_authored_queue === true)) {

@@ -24,7 +24,15 @@ import type { BrigadePredictionFact } from '../src/sim/combat/axis_readiness_deb
 import type { FormationId, GameState } from '../src/state/game_state.js';
 
 // The plans that opt in. Pin it so a new flag is a deliberate, measured change.
-const FLAGGED_PLANS: readonly string[] = ['vrs_east_bosnian / Brka Attack (Model)'];
+// calib2 apr1995 (P40) added five ARBiH plans with an authored execution quality.
+const FLAGGED_PLANS: readonly string[] = [
+    'arbih_1st_corps / Podgora Counterattack (Model)',
+    'arbih_1st_corps / Toljenak Attack (Model)',
+    'arbih_2nd_corps / Brka Counterattack (Model)',
+    'arbih_4th_corps / Kružanj Attack (Model)',
+    'arbih_7th_corps / Paklarevo Attack (Model)',
+    'vrs_east_bosnian / Brka Attack (Model)',
+];
 
 function buildState(): GameState {
     const brigade = (id: string, osid: string, faction: string, corps: string, personnel: number) => ({
