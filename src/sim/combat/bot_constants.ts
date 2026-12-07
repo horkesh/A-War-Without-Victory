@@ -130,6 +130,19 @@ export const LEAD_AXIS_SUPPORT_ON_COSTLY = true;
  */
 export const COVERAGE_DONOR_SOLE_DEFENDER_GUARD: CoverageDonorSoleDefenderGuardMode = 'all';
 
+/**
+ * LOAN-ATTACH-REQUIRES-REACH (calib2 guard-line part 11, §205.4 opt-in flag, built under §342): a loaned
+ * Army HQ elite joins an operation only when it has a friendly path to one of that operation's
+ * staging cells or to an approach cell of a live objective, or the operation's roster already lists
+ * it. Applied where the loan is auto-attached (per-turn reconcile and loan start) and where its
+ * deployment march picks an operation. The operation named in the loan's request is preferred. With
+ * no reachable operation the loan stays unattached and marches to a task group as corps reserve.
+ * Defect §342 (corps-army-commander read): the 120th was attached to the Link-Up and Obadi Clearing
+ * from Kalesija and attacked through Gojčin and Kastijelj under their names and power bonus.
+ * See eliteCanReachOperation in army_reserve_system.ts. Off: behaviour unchanged.
+ */
+export const LOAN_ATTACH_REQUIRES_REACH = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;
