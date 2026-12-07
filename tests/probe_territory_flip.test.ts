@@ -304,12 +304,14 @@ describe('occupation declaration (2026-08-26)', () => {
         state.military.formations!.probe_line = line;
         operation.participating_brigades = ['probe_line'];
         operation.axes![0]!.assigned_brigades = ['probe_line'];
-        generateArmyReserveRequests(state, new Map());
         const adjacency = new Map([
             ['op:rs:staging', ['op:rbih:target']],
             ['op:rbih:target', ['op:rs:staging', 'op:rbih:rear']],
             ['op:rbih:rear', ['op:rbih:target']],
         ]);
+        // LOAN_ATTACH_REQUIRES_REACH (§343): the reserve step reads the same map; the loaned
+        // brigade stands on an own cell next to the axis objective, so it may join the probe.
+        generateArmyReserveRequests(state, adjacency);
         generateAllBotOrdersOsid(state, ['RS'], {
             edges,
             reverseMap: {} as never,
