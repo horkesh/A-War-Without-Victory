@@ -1383,6 +1383,100 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95l K1 (§230): calibration assumption (owner directive 2026-11-05), not a sourced roster. Bosanska Krupa Ivanjska is empty and
+        // Veliki Badić rests on the 11th Krupa alone (737) when the 5th Corps' Operacija Kiša
+        // takes both at t60-61, while the 3rd Petrovac (2000) and 17th Ključ stand idle at
+        // Gornja Suvaja. They stand on Ivanjska from t56 and stand down at t160, after
+        // April 1995 and before Operation Sana. Ordinary operation: no control write.
+        corps: 'vrs_2nd_krajina',
+        faction: 'RS',
+        name: 'Krupa Line Hold (Model)',
+        staging_osid: 'op:bosanska_krupa:ivanjska_2',
+        outside_authored_queue: true,
+        prestage_from: 54,
+        available_from: 56,
+        planning_duration: 104, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 160,
+        axes: [
+            {
+                axis_id: 'krupa_ivanjska_hold',
+                name: 'Krupa Ivanjska',
+                brigades: ['rs_3rd_petrovac_light_infantry', 'rs_17th_klju_light_infantry'],
+                objectives: ['op:bosanska_krupa:otoka_2'],
+                staging_osid: 'op:bosanska_krupa:ivanjska_2',
+            },
+        ],
+    },
+    {
+        // calib-oct95l GA (§230): calibration assumption (owner directive 2026-11-05), not a sourced roster. Kalesija Gojčin and Šeher (painted
+        // RS) have no RS brigade standing on them when the 2nd Corps' Operacija Odbrana takes
+        // them at t59-60; the Gojčin and Kalesija Line Holds stage on Gojčin and cannot form
+        // once it falls. The 3rd Semberija (idle at Ugljevik Donja Trnova) and the 2nd Majevica
+        // stand on them from t46 to t77, when the Gojčin Line Hold takes over. Ordinary
+        // operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Gojčin–Šeher Hold 1993 (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        outside_authored_queue: true,
+        prestage_from: 46,
+        available_from: 47,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 77,
+        axes: [
+            {
+                axis_id: 'gojcin_hold_1993',
+                name: 'Gojčin 1993',
+                brigades: ['rs_3rd_semberija_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+            {
+                axis_id: 'seher_hold_1993',
+                name: 'Šeher 1993',
+                brigades: ['rs_2nd_majevica_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:kalesija:seher_2',
+            },
+        ],
+    },
+    {
+        // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
+        // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
+        // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
+        // 14.08; Prevoj 3 t168 at 14.94). The 3rd Semberija, idle at Zvornik Križevići from t80,
+        // stands on Jablanica from t82 to t170, when it hands over to the Lopare Line Hold's
+        // Gojčin axis as authored. The objective, Tuzla Husino, lies behind ARBiH-held ground, so
+        // the hold never attacks. Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Jablanica Line Hold (Model)',
+        staging_osid: 'op:lopare:jablanica_2',
+        outside_authored_queue: true,
+        prestage_from: 80,
+        available_from: 82,
+        planning_duration: 88, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 170,
+        axes: [
+            {
+                axis_id: 'jablanica_hold',
+                name: 'Lopare Jablanica',
+                brigades: ['rs_3rd_semberija_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:jablanica_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 i2 (rulings §230.4a, §251.3, §205.4): calibration assumption (owner
         // directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio (painted RS) falls to
         // the ARBiH's Operacija Most at t71 (Put at t68 when the reserve forms). The Ilidža
@@ -2019,8 +2113,18 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RBiH',
         name: 'Preočica Counterattack (Model)',
         staging_osid: 'op:travnik:cukle_2',
-        available_from: 73,
-        enqueue_from: 72,
+        // calib-oct95l/n P (§230): calibration assumption (owner directive 2026-11-05), not a sourced roster. Queued at t73 the op found Preočica
+        // still RBiH (Grom takes it that turn) and was recorded satisfied, so it never ran.
+        // From t74 it meets the fall. A dated prestage from t74 marches the roster to Čukle: the
+        // 706th from Maglaj, the 737th from Busovača Gornja Rovna, the 7th Muslim from Novi Travnik
+        // Orašac. The op forms once a brigade can reach staging inside its planning window, then
+        // attacks Preočica. Outside the 3rd Corps queue; stands down at the t87 bilateral ceasefire.
+        available_from: 74,
+        enqueue_from: 74,
+        prestage_from: 74,
+        outside_authored_queue: true,
+        stand_down_from: 87,
+        execution_attack_power_mult: 2.5,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
         minimum_viable_participants: 1,
@@ -2029,7 +2133,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'cukle_preocica',
                 name: 'Čukle–Preočica',
-                brigades: ['arbih_706th_muslim_mountain'],
+                brigades: ['arbih_706th_muslim_mountain', 'arbih_737th_muslim_light', 'arbih_7th_vitezka_muslim_liberation'],
                 objectives: ['op:vitez:preocica_3'],
                 staging_osid: 'op:travnik:cukle_2',
             },

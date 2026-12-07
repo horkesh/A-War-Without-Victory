@@ -872,7 +872,9 @@ describe('pre-planned operations', () => {
         // calib2 oct1995 part 6 (§230) added the Krivajevići and Maglaj Jablanica Attacks (Model), both
         // outside the authored queue: 68 -> 70.
         // calib-oct95j G1R (§339) added the Olovo Gurdići Hold (Model), outside the authored queue: 70 -> 71.
-        assert.equal(_ALL_PRE_PLANNED.length, 71);
+        // calib-oct95s P+K1+GA+J (§360) added the Krupa Line Hold, the Gojčin–Šeher Hold 1993 and the
+        // Jablanica Line Hold (Model), all outside the authored queue: 71 -> 74.
+        assert.equal(_ALL_PRE_PLANNED.length, 74);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -903,6 +905,9 @@ describe('pre-planned operations', () => {
                 'Brcko Corridor Counterpressure (Model)',
                 'Brka Attack (Model)',
                 'Brka Attack 1995 (Model)',
+                'Krupa Line Hold (Model)',
+                'Gojčin–Šeher Hold 1993 (Model)',
+                'Jablanica Line Hold (Model)',
                 'Ilidža Line Hold (Model)',
                 'Nevesinje Line Hold (Model)',
                 'Kalinovik Sela Line Hold (Model)',

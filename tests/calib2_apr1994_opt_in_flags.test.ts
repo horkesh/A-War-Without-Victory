@@ -113,9 +113,14 @@ describe('outside_authored_queue (operation opt-in)', () => {
         // §271, §272) the Lopare, Šekovići, Donji Vakuf, Breza 1993 and Kula Line Holds and four
         // outside-queue attacks dated by enqueue_from (OUTSIDE_QUEUE_ATTACKS below); calib2 oct1995
         // item 2 the Nevesinje Line Hold, item 3 the Brka Attack 1995 (Model); B (§291) the
-        // Kalinovik Sela and Vranjevići Line Holds; calib-oct95j G1R (§339) the Olovo Gurdići Hold.
+        // Kalinovik Sela and Vranjevići Line Holds; calib-oct95j G1R (§339) the Olovo Gurdići Hold;
+        // calib-oct95s P+K1+GA+J (§360) the Krupa Line Hold, the Gojčin–Šeher Hold 1993, the
+        // Jablanica Line Hold and the Preočica Counterattack (Model).
         assert.deepEqual(flagged, [
             'Brka Attack 1995 (Model)',
+            'Krupa Line Hold (Model)',
+            'Gojčin–Šeher Hold 1993 (Model)',
+            'Jablanica Line Hold (Model)',
             HOLD,
             'Nevesinje Line Hold (Model)',
             'Kalinovik Sela Line Hold (Model)',
@@ -126,6 +131,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Donji Vakuf Line Hold (Model)',
             'Ozren Line Hold (Model)',
             'Ripac Line Hold (Model)',
+            'Preočica Counterattack (Model)',
             'Brekovica Line Hold (Model)',
             'Toljenak Raid (Model)',
             'Krivajevići Attack (Model)',
@@ -150,6 +156,9 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
+            // calib-oct95s (§349, §360): P-real, dated t74 outside the queue so it is not recorded
+            // "satisfied" before Grom's battle in the same turn.
+            'Preočica Counterattack (Model)',
         ]);
         for (const def of _ALL_PRE_PLANNED.filter((d) => d.outside_authored_queue === true)) {
             if (OUTSIDE_QUEUE_ATTACKS.has(def.name)) continue;
