@@ -2728,6 +2728,34 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95j G1 (§230): calibration assumption (owner directive 2026-11-05), not a sourced roster. Olovo Gurdići is painted RBiH
+        // for January 1993 but is held by ~105 men of the 161st when the SRK's bot operation
+        // takes it at t25, while the 1st Olovo and the 287th stand idle next door at Kladanj
+        // Vučinići. They stand on Gurdići t21-t46. The objective is two hops away, so the
+        // hold never attacks. Ordinary operation: no control write.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Olovo Gurdići Hold (Model)',
+        staging_osid: 'op:olovo:gurdici_2',
+        outside_authored_queue: true,
+        prestage_from: 20,
+        available_from: 21,
+        planning_duration: 25, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 46,
+        axes: [
+            {
+                axis_id: 'olovo_gurdici_hold',
+                name: 'Olovo Gurdići',
+                brigades: ['arbih_1st_olovo', 'arbih_287th_mountain'],
+                objectives: ['op:ilijas:medojevici'],
+                staging_osid: 'op:olovo:gurdici_2',
+            },
+        ],
+    },
+    {
         // Owner-authorized UNADOPTED model action. Timing, roster, and axis are
         // inference, not an attested 851st action or a historically named
         // operation; BB1 printed p. 151 / PDF p. 187 is regional context only.
