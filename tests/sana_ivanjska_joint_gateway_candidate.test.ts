@@ -49,9 +49,11 @@ describe('Sana Ivanjska joint gateway candidate', () => {
         for (let index = 1; index < sanskiAxis.objectives.length; index++) {
             expect(hasGraphEdge(sanskiAxis.objectives[index - 1], sanskiAxis.objectives[index])).toBe(true);
         }
-        // §297/§298: the Petrovac east road is a fallback roster under flag E.
+        // §297/§298: the Petrovac east road is a fallback roster under flag E; so is the 511th's
+        // Orašac axis (bundle O2b, part 7, §324).
         const primaryAxes = SANA_95_OPPORTUNITY.axes
-            .filter((candidate) => candidate.axis_id !== 'sana_petrovac_east_krupa_line');
+            .filter((candidate) => candidate.axis_id !== 'sana_petrovac_east_krupa_line'
+                && candidate.axis_id !== 'sana_bihac_orasac_511th');
         expect(new Set(primaryAxes.flatMap((candidate) => candidate.brigades)).size)
             .toBe(primaryAxes.reduce((count, candidate) => count + candidate.brigades.length, 0));
 

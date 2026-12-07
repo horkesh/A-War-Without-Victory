@@ -1141,9 +1141,10 @@ describe('entry-specific: sana_95 family', () => {
             'hvo_101st_bihac',
         ]);
         // §297/§298: the Petrovac east road is a fallback roster (flag E skips brigades an
-        // earlier axis took), so it is the one axis allowed to repeat earlier names.
+        // earlier axis took), so it may repeat earlier names. Bundle O2b (part 7, §324): so may the
+        // 511th's Orašac axis, which flag E leaves empty wherever the Krupa axis admits the 511th.
         const allBrigades = SANA_95_OPPORTUNITY.axes
-            .filter(axis => axis.axis_id !== 'sana_petrovac_east_krupa_line')
+            .filter(axis => axis.axis_id !== 'sana_petrovac_east_krupa_line' && axis.axis_id !== 'sana_bihac_orasac_511th')
             .flatMap(axis => axis.brigades);
         expect(new Set(allBrigades).size).toBe(allBrigades.length);
 

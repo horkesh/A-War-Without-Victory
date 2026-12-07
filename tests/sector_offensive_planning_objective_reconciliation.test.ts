@@ -133,6 +133,8 @@ describe('planning objective reconciliation', () => {
                 'sana_veliki_badic_505th',
                 'sana_veliki_badic_503rd_late',
                 'sana_west_sana_510th',
+                // Bundle O2b (part 7, §324): the 511th waits at Bihać for a lawful approach to Račić.
+                'sana_bihac_orasac_511th',
                 'sana_petrovac_east_krupa_line',
                 'sana_sanski_most_kljuc',
                 'sana_jelasinovci_517th',

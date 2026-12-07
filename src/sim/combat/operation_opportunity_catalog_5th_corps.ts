@@ -390,6 +390,31 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         move_in_on_shared_capture: true,
     },
     {
+        // Calibration 2026-12-07 (Oct 1995, part 7, O2, §230/§319): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. The 15th Bihać falls back into Orašac from Račić
+        // at t179 and nothing attacks it after that: the approach axis walks Prkosi and Vodjenica. In
+        // history the 511th stands outside the operation at Bihać and Brekovica t175-t181. Here it takes
+        // Račić and then Orašac. It is listed after the Krupa axis, so where Krupa admits it
+        // (improvising) exclusive rosters keep it there and this axis stays empty.
+        // Variant O2b: the axis starts at Račić and keeps its sequence, so the 511th waits for a lawful
+        // approach (Ripac, taken by the Petrovac lead) instead of joining the Ripac and Račić battles.
+        // With it as a fourth attacker Račić resolved as a plain victory at t179 (O2), so neither the
+        // decisive follow nor the costly support moved the 510th in and the Ključ chain was lost.
+        // Walk: racic adj orasac_2 ✓.
+        axis_id: 'sana_bihac_orasac_511th',
+        name: 'Orašac (511th)',
+        corps: PRIMARY_CORPS,
+        brigades: [
+            'arbih_511th_slavna_mountain' as FormationId,
+        ],
+        objectives: [
+            'op:bihac:racic',
+            'op:bihac:orasac_2',
+        ],
+        staging_osid: STAGING_BIHAC,
+        preserve_objective_sequence: true,
+    },
+    {
         // Calibration 2026-12-06 (Oct 1995, §230/§297): calibration assumption (owner
         // directive 2026-11-05), not a sourced roster. A second, eastern road to Petrovac
         // for brigades standing on the Krupa line at the t175 spawn. There the sole-defender
