@@ -131,7 +131,8 @@ export const LEAD_AXIS_SUPPORT_ON_COSTLY = true;
 export const COVERAGE_DONOR_SOLE_DEFENDER_GUARD: CoverageDonorSoleDefenderGuardMode = 'all';
 
 /**
- * LOAN-ATTACH-REQUIRES-REACH (calib2 guard-line part 11, §205.4 opt-in flag, built under §342): a loaned
+ * LOAN-ATTACH-REQUIRES-REACH (calib2 guard-line part 11, §205.4 opt-in flag, built under §342, ruled ON
+ * §343: defect fix, measured 188w both modes; the 120th's reservation row stays): a loaned
  * Army HQ elite joins an operation only when it has a friendly path to one of that operation's
  * staging cells or to an approach cell of a live objective, or the operation's roster already lists
  * it. Applied where the loan is auto-attached (per-turn reconcile and loan start) and where its
@@ -141,7 +142,7 @@ export const COVERAGE_DONOR_SOLE_DEFENDER_GUARD: CoverageDonorSoleDefenderGuardM
  * from Kalesija and attacked through Gojčin and Kastijelj under their names and power bonus.
  * See eliteCanReachOperation in army_reserve_system.ts. Off: behaviour unchanged.
  */
-export const LOAN_ATTACH_REQUIRES_REACH = false;
+export const LOAN_ATTACH_REQUIRES_REACH = true;
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;

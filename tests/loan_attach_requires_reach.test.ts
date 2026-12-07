@@ -1,6 +1,6 @@
 /**
  * LOAN_ATTACH_REQUIRES_REACH (§342, §205.4 flag): a loaned Army HQ elite joins only an operation it
- * can reach through its own faction's cells. Default OFF; the flag is switched per test here.
+ * can reach through its own faction's cells. Ships ON (§343); the flag is switched per test here.
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -160,9 +160,9 @@ beforeEach(() => {
 });
 
 describe('LOAN_ATTACH_REQUIRES_REACH', () => {
-    it('ships OFF', async () => {
+    it('ships on (§343)', async () => {
         const actual = await vi.importActual<typeof import('../src/sim/combat/bot_constants.js')>('../src/sim/combat/bot_constants.js');
-        expect(actual.LOAN_ATTACH_REQUIRES_REACH).toBe(false);
+        expect(actual.LOAN_ATTACH_REQUIRES_REACH).toBe(true);
     });
 
     describe('eliteCanReachOperation', () => {

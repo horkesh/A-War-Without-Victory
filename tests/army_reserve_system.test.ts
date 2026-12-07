@@ -339,7 +339,7 @@ describe('deployEliteLoan', () => {
                             assigned_brigades: ['arbih_line_1'],
                             objectives: ['op:enemy:e0'],
                             current_objective_index: 0,
-                            status: 'preparing',
+                            status: 'executing',
                             failure_count: 0,
                             consecutive_failures_on_current: 0,
                             momentum: 0,
@@ -357,6 +357,8 @@ describe('deployEliteLoan', () => {
             },
             turn: 5,
         });
+        // LOAN_ATTACH_REQUIRES_REACH (§343): the staging cell is reached through friendly cells.
+        makeChainFriendlyToCorps(state, 'RBiH', 4);
 
         deployEliteLoan(state, 'arbih_guards', 'arbih_1st_corps', 'offensive_support', 2, 5, undefined, undefined, 'army_ai', chainAdj(4));
 
@@ -454,6 +456,8 @@ describe('deployEliteLoan', () => {
             },
             turn: 5,
         });
+        // LOAN_ATTACH_REQUIRES_REACH (§343): the staging cell is reached through friendly cells.
+        makeChainFriendlyToCorps(state, 'RBiH', 4);
 
         deployEliteLoan(state, 'arbih_guards', 'arbih_1st_corps', 'offensive_support', 3, 5, undefined, undefined, 'army_ai', chainAdj(4));
 
@@ -1710,8 +1714,8 @@ describe('elite loan per-turn reconciliation and tick', () => {
                         phase: 'execution',
                         participating_brigades: ['rs_line_1'],
                         axes: [
-                            { axis_id: 'axis:a', assigned_brigades: ['rs_line_1'], objectives: ['enemy_a'], current_objective_index: 0, status: 'executing', failure_count: 0, consecutive_failures_on_current: 0, momentum: 0, attack_attempt_count: 0, objective_capture_count: 0, movement_only_execution_turns: 0, idle_execution_turn_streak: 0 },
-                            { axis_id: 'axis:b', assigned_brigades: [], objectives: ['enemy_b'], current_objective_index: 0, status: 'executing', failure_count: 0, consecutive_failures_on_current: 0, momentum: 0, attack_attempt_count: 0, objective_capture_count: 0, movement_only_execution_turns: 0, idle_execution_turn_streak: 0 },
+                            { axis_id: 'axis:a', staging_osid: 'op:mun:o1', assigned_brigades: ['rs_line_1'], objectives: ['enemy_a'], current_objective_index: 0, status: 'executing', failure_count: 0, consecutive_failures_on_current: 0, momentum: 0, attack_attempt_count: 0, objective_capture_count: 0, movement_only_execution_turns: 0, idle_execution_turn_streak: 0 },
+                            { axis_id: 'axis:b', staging_osid: 'op:mun:o2', assigned_brigades: [], objectives: ['enemy_b'], current_objective_index: 0, status: 'executing', failure_count: 0, consecutive_failures_on_current: 0, momentum: 0, attack_attempt_count: 0, objective_capture_count: 0, movement_only_execution_turns: 0, idle_execution_turn_streak: 0 },
                         ],
                     }],
                 },
@@ -1721,6 +1725,9 @@ describe('elite loan per-turn reconciliation and tick', () => {
         brigade.elite_loan_state!.on_loan = true;
         brigade.elite_loan_state!.loaned_to_corps = 'vrs_drina';
         brigade.elite_loan_state!.loan_start_turn = 0;
+        // LOAN_ATTACH_REQUIRES_REACH (§343): both axis stagings are reached through friendly cells.
+        brigade.location_osid = 'op:mun:o0';
+        makeChainFriendlyToCorps(state, 'RS', 3);
 
         generateArmyReserveRequests(state, chainAdj(3));
 
