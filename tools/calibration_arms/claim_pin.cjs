@@ -3,7 +3,8 @@
 //
 // TARGET: canonicalizeSameFactionEdgeOwnership, src/sim/combat/corps_front_sectors.ts (its call at :742), as frozen
 // at tag engine-freeze-20261202 (aebd6c257). The patch refuses to apply unless the file's sha256 equals FROZEN_SHA256,
-// so it fails loudly if the file drifts.
+// so it fails loudly if the file drifts. Re-pinned (§333/§334) to the file as of calib2/guard-line c76013ffa: the
+// coverage donor sole-defender roster fix is the first change to it since the freeze; both anchors are untouched.
 //
 // Like the standing arms (standing_arms.cjs, #948), the patch is applied ONLY to a throwaway worktree and reverted with
 // git checkout. Nothing under src/ is ever committed. The pin never lands as code: if row 14 finds CLAIM-SET-FLIP
@@ -26,8 +27,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const FILE = 'src/sim/combat/corps_front_sectors.ts';
+// The tag names the engine freeze; the hash is the file as of calib2/guard-line c76013ffa (§333/§334).
 const FROZEN_TAG = 'engine-freeze-20261202';
-const FROZEN_SHA256 = '6b3c2f9890c60bcef50d1d5f331d10e641d710aba3171eb0aa5d8d31d0d0dbd2';
+const FROZEN_SHA256 = '4b102a71ff85c13aa618b4f6f329cfeaad7a665d2f099b438a9fc11a23f86500';
 const ENV = 'AWWV_CALIB_CLAIM_PIN';
 
 const EDITS = Object.freeze([
