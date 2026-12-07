@@ -2137,6 +2137,66 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib2 oct1995 part 6 (rulings §230, §309.3b): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Ilijaš Krivajevići is painted RS to April 1995 and RBiH at
+        // October 1995; nothing attacked it after t150. The 2nd Corps' 212th and 210th, idle at Olovo,
+        // attack it once the 1st Sarajevo Mechanized has left (t177-t180). Outside the queue and dated
+        // by enqueue_from with no available_from, so nothing is reserved before t177. Ordinary combat;
+        // no control write. Injected at runtime.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Krivajevići Attack (Model)',
+        staging_osid: 'op:olovo:olovo_2',
+        outside_authored_queue: true,
+        enqueue_from: 179,
+        prestage_from: 177,
+        stand_down_from: 184,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'olovo_krivajevici',
+                name: 'Olovo–Krivajevići',
+                brigades: ['arbih_212th_mountain', 'arbih_210th_vitezka_liberation_nesib_maliki'],
+                objectives: ['op:ilijas:krivajevici'],
+                staging_osid: 'op:olovo:olovo_2',
+            },
+        ],
+    },
+    {
+        // calib2 oct1995 part 6 (rulings §230, §309.3c, §310, §312): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. Maglaj Jablanica is painted RS to April 1995 and
+        // RBiH at October 1995 (VRS until the September 1995 Maglaj breakout, BB1 pp.387-388); nothing
+        // attacked it after t66. The 314th, 329th and 303rd, idle beside it, attack from Maglaj in the
+        // Farz window. No execution multiplier (§312: ×3.0 and none both took it in both modes, so the
+        // lower is kept); the forecast flag reads the default 1. Outside the queue, enqueue_from only,
+        // so nothing is reserved before t177. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Maglaj Jablanica Attack (Model)',
+        staging_osid: 'op:maglaj:maglaj_2',
+        outside_authored_queue: true,
+        enqueue_from: 178,
+        prestage_from: 177,
+        stand_down_from: 184,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 3,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'maglaj_jablanica',
+                name: 'Maglaj–Jablanica',
+                brigades: ['arbih_314th_slavna_liberation', 'arbih_329th_mountain', 'arbih_303rd_vitezka_mountain'],
+                objectives: ['op:maglaj:jablanica', 'op:maglaj:jablanica'],
+                staging_osid: 'op:maglaj:maglaj_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Mostar Kružanj (painted RBiH at April 1995) stays RS from t2;
         // the 4th Corps' own Kiša 2 fails at 0.3-0.4 against the Nevesinje brigade (t121-123).

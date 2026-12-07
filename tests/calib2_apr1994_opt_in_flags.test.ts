@@ -128,6 +128,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Ripac Line Hold (Model)',
             'Brekovica Line Hold (Model)',
             'Toljenak Raid (Model)',
+            'Krivajevići Attack (Model)',
+            'Maglaj Jablanica Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
@@ -142,6 +144,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
         const OUTSIDE_QUEUE_ATTACKS = new Set([
             'Brka Attack 1995 (Model)',
             'Toljenak Raid (Model)',
+            'Krivajevići Attack (Model)',
+            'Maglaj Jablanica Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',

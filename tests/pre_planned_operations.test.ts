@@ -101,6 +101,9 @@ function makeMinimalState(): GameState {
         for (const axisDef of def.axes) {
             if (axisDef.staging_osid) setStaging(def, axisDef.staging_osid);
             for (const osid of axisDef.objectives) {
+                // Same rule for a late outside-queue attack's objective (calib2 oct1995 part 6: the
+                // Krivajevići Attack on Operation Kijevo's krivajevici).
+                if (def.outside_authored_queue && politicalControllers[osid] !== undefined) continue;
                 politicalControllers[osid] = enemyFaction[def.faction] ?? 'RBiH';
             }
         }
@@ -866,7 +869,9 @@ describe('pre-planned operations', () => {
         // outside the authored queue: 66 -> 67. Ruling §290.1 dropped the Ilidža Line Hold 1995: 67 -> 66.
         // calib2 oct1995 B (§291) added the Kalinovik Sela and Vranjevići Line Holds (Model), both
         // outside the authored queue: 66 -> 68.
-        assert.equal(_ALL_PRE_PLANNED.length, 68);
+        // calib2 oct1995 part 6 (§230) added the Krivajevići and Maglaj Jablanica Attacks (Model), both
+        // outside the authored queue: 68 -> 70.
+        assert.equal(_ALL_PRE_PLANNED.length, 70);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -917,6 +922,8 @@ describe('pre-planned operations', () => {
                 'Brekovica Line Hold (Model)',
                 'Toljenak Attack (Model)',
                 'Toljenak Raid (Model)',
+                'Krivajevići Attack (Model)',
+                'Maglaj Jablanica Attack (Model)',
                 'Kružanj Attack (Model)',
                 'Gradačac Reserve Hold (Model)',
                 'Brka Counterattack (Model)',

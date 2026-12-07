@@ -28,6 +28,9 @@ import type { FormationId, GameState } from '../src/state/game_state.js';
 const FLAGGED_PLANS: readonly string[] = [
     // calib2 oct1995 item 3: the Brka Attack 1995 reads the 1994 Brka Attack's authored quality.
     'vrs_east_bosnian / Brka Attack 1995 (Model)',
+    // calib2 oct1995 part 6 (§230, §312): the Maglaj Jablanica Attack keeps the flag with no
+    // multiplier, so its forecast reads the default 1.
+    'arbih_3rd_corps / Maglaj Jablanica Attack (Model)',
     'arbih_1st_corps / Podgora Counterattack (Model)',
     'arbih_1st_corps / Toljenak Attack (Model)',
     // calib2 apr1995-d/e (§270.4): the Toljenak Raid, Brčko Town Attack, Bijela Attack and Bijela
