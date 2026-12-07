@@ -91,6 +91,15 @@ export const PRUNED_AXIS_NOT_OP_ATTACKER = true;
 export const PROBE_FREE_WHILE_BLOCKED = true;
 
 /**
+ * UNFOUGHT-OP-LOW-EXHAUSTION (calib2 apr1994 part 27, rulings §377, §205.4 opt-in flag): an
+ * operation that ends with no logged attack (summed over its axes) books the probe tier of
+ * completion exhaustion, 5, instead of a fought operation's 15. Exemptions, Flag C, the failed
+ * objective lockout and recovery durations are unchanged. See unfought_op_low_exhaustion.ts.
+ * Off: behaviour unchanged.
+ */
+export const UNFOUGHT_OP_LOW_EXHAUSTION = false;
+
+/**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
  * opportunity spawns, a brigade an earlier axis of the same spawn has already selected is
  * skipped on later axes, and the sole-defender floor never re-admits a brigade that another

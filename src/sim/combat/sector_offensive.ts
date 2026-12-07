@@ -103,6 +103,7 @@ import {
     PERSONNEL_HEALTHY_THRESHOLD,
 } from './bot_constants.js';
 import { probeCompletionExhaustionCost } from './probe_free_while_blocked.js';
+import { operationCompletionBaseExhaustion } from './unfought_op_low_exhaustion.js';
 import { getActiveDoctrinePhase } from './bot_strategy.js';
 import { designedStrengthFraction, getFactionCorps, getCorpsSubordinates, sortByPersonnelDesc } from './bot_corps_helpers.js';
 import type { PredictedOutcome } from './combat_predictor.js';
@@ -2384,18 +2385,19 @@ export function advanceSectorOffensives(
                 const exhBefore = cmd.corps_exhaustion ?? 0;
                 // Flag C (PROBE-FREE-WHILE-BLOCKED, §268): a probe completing while the corps is
                 // above the operation threshold books nothing, so the corps reaches idle decay.
+                // UNFOUGHT-OP-LOW-EXHAUSTION (§377): an operation that never attacked books 5, not 15.
+                const loggedAttack = hasLoggedAttack(op);
                 const exhaustionCost = probeCompletionExhaustionCost(
                     op.type,
                     exhBefore,
-                    op.preparation_probe_link || op.recovery_reason === 'ceasefire'
-                        ? 0
-                        : op.type === 'feint' || op.type === 'probe' ? 5 : 15,
+                    operationCompletionBaseExhaustion(op, loggedAttack),
                 );
                 cmd.corps_exhaustion = Math.min(100, (cmd.corps_exhaustion ?? 0) + exhaustionCost);
                 emitCorpsExhaustionRecord(() => ({
                     turn, corps_id: corpsId, faction, source: 'sector_op_completion',
                     before: exhBefore, after: cmd.corps_exhaustion,
                     op_name: op.name, op_type: op.type, recovery_reason: op.recovery_reason ?? null,
+                    logged_attack: loggedAttack,
                 }));
                 // A ceasefire stand-down is a political order, not a failed assault: it books
                 // no objective failures (council fix 3; oct1995_ceasefire.ts).
