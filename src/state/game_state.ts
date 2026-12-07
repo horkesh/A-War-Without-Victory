@@ -378,6 +378,8 @@ export interface OperationAxis {
     preserve_objective_sequence?: boolean;
     /** TRAILING-AXIS-MOVE-IN (flag-gated): this axis moves in when another axis's lead captures its current objective. */
     move_in_on_shared_capture?: boolean;
+    /** LEAD-AXIS-SUPPORT-ON-COSTLY (flag-gated): this lead axis's supporter also moves in on a costly victory. */
+    support_moves_on_costly?: boolean;
     /** Opt-in phase gate (see OperationAxisLatePhase). Absent => today's behavior. */
     late_phase?: OperationAxisLatePhase;
     objectives: string[];

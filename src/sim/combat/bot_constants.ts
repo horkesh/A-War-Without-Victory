@@ -105,6 +105,16 @@ export const ALLIED_CELL_NO_FORCED_RETREAT = true;
  */
 export const TRAILING_AXIS_MOVE_IN = true;
 
+/**
+ * LEAD-AXIS-SUPPORT-ON-COSTLY (calib2 oct1995 part 6, §205.4 opt-in flag, built §315, ruled ON §316): on a costly
+ * victory, a lead axis that carries `support_moves_on_costly` moves its one supporting same-axis brigade
+ * into the captured cell, as the decisive coordinated rule does on a decisive victory. Guards: same
+ * faction, executing axis whose current objective is the cell, not in transit, cohesion at least
+ * COUNTER_ATTACK_MIN_COHESION, not the sole defender of a front cell. See lead_axis_support_on_costly.ts.
+ * Off: behaviour unchanged, and the catalog copy of the axis field is skipped.
+ */
+export const LEAD_AXIS_SUPPORT_ON_COSTLY = true;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

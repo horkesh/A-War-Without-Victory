@@ -346,6 +346,10 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         ],
         objectives: BIHAC_PETROVAC_OBJECTIVES,
         staging_osid: STAGING_BIHAC,
+        // calib2 oct1995 part 6 (§315): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. On a costly capture (Račić, t179) the 510th follows the 501st in instead of
+        // marching two turns behind. Read only while LEAD_AXIS_SUPPORT_ON_COSTLY is on.
+        support_moves_on_costly: true,
     },
     {
         axis_id: 'sana_west_sana_510th',

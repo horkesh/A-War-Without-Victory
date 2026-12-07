@@ -85,6 +85,7 @@ import { getPostWashingtonJointPressureMultiplier } from '../early_war/washingto
 import { findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
 import { getBrigadeAxis } from './bot_brigade_ai_osid.js';
 import { selectTrailingAxisMovers } from './trailing_axis_move_in.js';
+import { selectCostlyLeadAxisSupporter } from './lead_axis_support_on_costly.js';
 import { resolveLinkedPreparationProbeBattle } from './operation_preparation.js';
 import { evacuateFormationsSeveredByCapture } from './salient_withdrawal.js';
 
@@ -1709,6 +1710,23 @@ export function resolveAttackOrdersOsid(
                     support.entrenchment_turns = 0;
                     advancedIds.add(support.id);
                 }
+            }
+            // LEAD-AXIS-SUPPORT-ON-COSTLY (flag, default off): a flagged lead axis's supporter also
+            // moves in on a costly victory. Before TA, so TA sees it as already moved.
+            const costlySupport = selectCostlyLeadAxisSupporter({
+                state,
+                attackerFormations,
+                attackerFaction,
+                targetOsid,
+                outcome,
+                op: opMatch?.op,
+                alreadyMoved: advancedIds,
+                adjacency,
+            });
+            if (costlySupport) {
+                relocateFormationAfterCombat(state, costlySupport, targetOsid);
+                costlySupport.entrenchment_turns = 0;
+                advancedIds.add(costlySupport.id);
             }
             // TRAILING-AXIS-MOVE-IN (flag, default off): another axis whose own current objective
             // this was advances the same way (at most two per axis). See trailing_axis_move_in.ts.
