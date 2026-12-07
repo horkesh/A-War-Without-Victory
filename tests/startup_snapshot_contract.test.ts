@@ -290,7 +290,7 @@ test('baked April 1992 startup sector truth audits clean without rebuilt-state m
     const rebuiltSectors = Object.values(buildCorpsFrontSectors(rebuiltState, edges, null));
     const rebuiltAudit = auditSectorTruth(rebuiltState, rebuiltSectors, edges);
     const expectedAuditCounts = {
-        reserve_only_live_sectors: 1,
+        reserve_only_live_sectors: 0,
         stale_density_sectors: 0,
         same_corps_front_overlaps: 0,
         untruthful_assigned_brigades: 0,
@@ -301,31 +301,35 @@ test('baked April 1992 startup sector truth audits clean without rebuilt-state m
     assert.deepStrictEqual(savedAudit.counts, expectedAuditCounts);
     assert.strictEqual(savedAudit.ok, true);
     // Since the Engine Invariants 14.9 no-teleport construction (054da07e7) a zero-assigned
-    // sector no longer borrows a sibling sector's brigade. 2nd Krajina:0 therefore keeps its own
-    // 9th Grahovo on the line, and the sole reserve-only sector is East Bosnian:0, honestly
-    // flagged unstaffed_front with its own Semberija reserve still in place (not relocated).
-    // Its reserve not being promoted is the recorded T1 residual in
-    // runs/claude-measure-20261104/panel/DECISION.md, pinned here so any change turns this red.
+    // sector no longer borrows a sibling sector's brigade. With the coverage donor sole-defender
+    // guard shipped ON (§329) and its roster rule (§332: a brigade the guard keeps on a front cell
+    // stays rostered to the task group whose front cell it holds), no task group is reserve-only at
+    // startup. East Bosnian:0 is honestly flagged unstaffed_front with nobody rostered: Semberija
+    // stands alone on East Bosnian:2's front cell and stays that task group's front brigade, in place.
     assert.deepStrictEqual(
         savedAudit.issues.reserve_only_live_sectors.map((issue) => issue.sector_id),
-        ['sector:vrs_east_bosnian:0'],
-        'the sole diagnostic reserve-only issue must be the lawfully unstaffed East Bosnian sector',
+        [],
+        'no task group is reserve-only at startup once a held front cell keeps its brigade on the roster (§332)',
     );
     const eastBosnianSector = savedState.military.corps_front_sectors?.['sector:vrs_east_bosnian:0'];
     assert.ok(eastBosnianSector, 'East Bosnian diagnostic sector must exist');
     assert.strictEqual(eastBosnianSector.unstaffed_front, true);
     assert.deepStrictEqual(eastBosnianSector.assigned_brigade_ids, []);
-    assert.deepStrictEqual(eastBosnianSector.reserve_brigade_ids, ['rs_2nd_semberija_light_infantry']);
+    assert.deepStrictEqual(eastBosnianSector.reserve_brigade_ids, []);
+    const semberija = savedState.military.formations['rs_2nd_semberija_light_infantry'];
     assert.strictEqual(
-        savedState.military.formations['rs_2nd_semberija_light_infantry']?.location_osid,
+        semberija?.location_osid,
         'op:bijeljina:cadjavica_gornja_2',
-        'the unstaffed sector reserve stays where it is; construction must not relocate it',
+        'the Semberija brigade stays where it is; construction must not relocate it',
     );
+    assert.deepStrictEqual(semberija?.assignment, { kind: 'sector', role: 'front', sector_id: 'sector:vrs_east_bosnian:2' });
 
+    // 2nd Krajina:0's front cell Račić is held by the 15th Bihać, which stays its front brigade
+    // (§332); the 9th Grahovo stands on 2nd Krajina:2's front.
     const drvarSector = savedState.military.corps_front_sectors?.['sector:vrs_2nd_krajina:0'];
     assert.ok(drvarSector, '2nd Krajina sector must exist');
     assert.notStrictEqual(drvarSector.unstaffed_front, true);
-    assert.deepStrictEqual(drvarSector.assigned_brigade_ids, ['rs_9th_grahovo_light_infantry']);
+    assert.deepStrictEqual(drvarSector.assigned_brigade_ids, ['rs_15th_biha_infantry']);
     assert.deepStrictEqual(drvarSector.reserve_brigade_ids, ['rs_1st_drvar_light_infantry']);
 
     const drvarBrigade = savedState.military.formations['rs_1st_drvar_light_infantry'];

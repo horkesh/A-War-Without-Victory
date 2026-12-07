@@ -2022,11 +2022,12 @@
       },
       "sector:arbih_1st_corps:1": {
         "assigned_brigade_ids": [
+          "arbih_802nd_light",
           "arbih_851st_vitezka_liberation"
         ],
         "corps_id": "arbih_1st_corps",
-        "defensive_power": 19.305,
-        "density": 0.0625,
+        "defensive_power": 41.58,
+        "density": 0.125,
         "edge_ids": [
           "op:gorazde:bacci__op:gorazde:glamoc",
           "op:gorazde:bacci__op:gorazde:kamen",
@@ -2111,7 +2112,7 @@
           "op:pale:podgrab",
           "op:pale:praca"
         ],
-        "threat_ratio": 62.16006216006216
+        "threat_ratio": 28.860028860028862
       },
       "sector:arbih_1st_corps:10": {
         "assigned_brigade_ids": [],
@@ -2820,12 +2821,10 @@
         "threat_ratio": 0
       },
       "sector:arbih_1st_corps:4": {
-        "assigned_brigade_ids": [
-          "arbih_802nd_light"
-        ],
+        "assigned_brigade_ids": [],
         "corps_id": "arbih_1st_corps",
-        "defensive_power": 48.48979591836735,
-        "density": 0.14285714285714285,
+        "defensive_power": 0,
+        "density": 0,
         "edge_ids": [
           "op:foca:donje_zesce__op:foca:izbisno",
           "op:foca:donje_zesce__op:foca:mazlina",
@@ -3187,7 +3186,7 @@
         "assigned_brigade_ids": [
           "arbih_221st_mountain",
           "arbih_222nd_liberation",
-          "arbih_252nd_slavna_mountain"
+          "arbih_253rd_mountain"
         ],
         "corps_id": "arbih_2nd_corps",
         "defensive_power": 21.97370242214533,
@@ -3290,7 +3289,7 @@
           "op:srebrenik:sladna_2",
           "op:zavidovici:ribnica_dio"
         ],
-        "threat_ratio": 91.01788863693625
+        "threat_ratio": 182.0357772738725
       },
       "sector:arbih_2nd_corps:1": {
         "assigned_brigade_ids": [],
@@ -3506,7 +3505,7 @@
       },
       "sector:arbih_2nd_corps:13": {
         "assigned_brigade_ids": [
-          "arbih_253rd_mountain",
+          "arbih_250th_liberation",
           "hrhb_108th_brko_brigade"
         ],
         "corps_id": "arbih_2nd_corps",
@@ -4016,13 +4015,14 @@
       },
       "sector:arbih_2nd_corps:3": {
         "assigned_brigade_ids": [
-          "arbih_250th_liberation",
+          "arbih_246th_vitezka_mountain",
+          "arbih_252nd_slavna_mountain",
           "arbih_255th_slavna_mountain_hajrudin_mesi",
           "arbih_2nd_tuzla"
         ],
         "corps_id": "arbih_2nd_corps",
-        "defensive_power": 40.139712,
-        "density": 0.12,
+        "defensive_power": 47.017152,
+        "density": 0.16,
         "edge_ids": [
           "op:bijeljina:cadjavica_gornja_2__op:ugljevik:srednja_trnova_2",
           "op:bijeljina:suho_polje_2__op:ugljevik:srednja_trnova_2",
@@ -4137,7 +4137,7 @@
           "op:zvornik:sapna",
           "op:zvornik:zvornik"
         ],
-        "threat_ratio": 169.40829072216562
+        "threat_ratio": 144.62807104947572
       },
       "sector:arbih_2nd_corps:4": {
         "assigned_brigade_ids": [
@@ -4201,12 +4201,10 @@
         "threat_ratio": 0
       },
       "sector:arbih_2nd_corps:5": {
-        "assigned_brigade_ids": [
-          "arbih_246th_vitezka_mountain"
-        ],
+        "assigned_brigade_ids": [],
         "corps_id": "arbih_2nd_corps",
-        "defensive_power": 5.8397783933518,
-        "density": 0.05263157894736842,
+        "defensive_power": 0,
+        "density": 0,
         "edge_ids": [
           "op:bratunac:jezestica_2__op:bratunac:pobudje_2",
           "op:bratunac:pobudje_2__op:bratunac:polom",
@@ -4302,7 +4300,8 @@
           "op:zvornik:krizevici",
           "op:zvornik:novo_selo"
         ],
-        "threat_ratio": 667.8335610200365
+        "threat_ratio": 9999,
+        "unstaffed_front": true
       },
       "sector:arbih_2nd_corps:6": {
         "assigned_brigade_ids": [],
@@ -5328,7 +5327,7 @@
           "op:maglaj:maglaj_2",
           "op:maglaj:misurici_2"
         ],
-        "threat_ratio": 9999
+        "threat_ratio": 0
       },
       "sector:arbih_3rd_corps:3": {
         "assigned_brigade_ids": [],
@@ -5480,7 +5479,7 @@
         "territory_osids": [
           "op:bosanska_gradiska:gradiska_3"
         ],
-        "threat_ratio": 9999,
+        "threat_ratio": 0,
         "unstaffed_front": true
       },
       "sector:arbih_3rd_corps:6": {
@@ -5694,7 +5693,7 @@
         "territory_osids": [
           "op:travnik:gornje_krcevine"
         ],
-        "threat_ratio": 99.68102073365229
+        "threat_ratio": 49.840510366826145
       },
       "sector:arbih_3rd_corps:9": {
         "assigned_brigade_ids": [
@@ -5774,7 +5773,7 @@
           "op:zenica:serici_2",
           "op:zenica:stranjani_2"
         ],
-        "threat_ratio": 158.22384243436875
+        "threat_ratio": 118.66788182577656
       },
       "sector:arbih_4th_corps:0": {
         "assigned_brigade_ids": [],
@@ -6989,7 +6988,7 @@
         "territory_osids": [
           "op:zepce:zepce_2"
         ],
-        "threat_ratio": 9999,
+        "threat_ratio": 0,
         "unstaffed_front": true
       },
       "sector:hvo_central_bosnia:7": {
@@ -7161,7 +7160,7 @@
         "territory_osids": [
           "op:bosanska_gradiska:mackovac"
         ],
-        "threat_ratio": 9999,
+        "threat_ratio": 0,
         "unstaffed_front": true
       },
       "sector:hvo_northwest_bosnia:1": {
@@ -7345,7 +7344,7 @@
           "op:odzak:donja_dubica",
           "op:odzak:potocani_2"
         ],
-        "threat_ratio": 0,
+        "threat_ratio": 9999,
         "unstaffed_front": true
       },
       "sector:hvo_northwest_bosnia:5": {
@@ -7438,7 +7437,7 @@
           "op:derventa:zivinice",
           "op:doboj:kotorsko_2"
         ],
-        "threat_ratio": 285.73446327683615
+        "threat_ratio": 217.7024482109228
       },
       "sector:hvo_northwest_bosnia:6": {
         "assigned_brigade_ids": [
@@ -7902,16 +7901,19 @@
           "op:prozor:prozor_2",
           "op:prozor:rumboci_2"
         ],
-        "threat_ratio": 129.21326498912705
+        "threat_ratio": 187.9465672569121
       },
       "sector:vrs_1st_krajina:0": {
         "assigned_brigade_ids": [
+          "rs_1st_armored",
+          "rs_1st_gradika_light_infantry",
           "rs_2nd_krajina_infantry",
-          "rs_3rd_banja_luka_light_infantry"
+          "rs_3rd_banja_luka_light_infantry",
+          "vrs_1st_laktasi"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 54.485950413223144,
-        "density": 0.18181818181818182,
+        "defensive_power": 176.0826446280992,
+        "density": 0.45454545454545453,
         "edge_ids": [
           "op:banja_luka:banja_luka_2__op:banja_luka:dragocaj",
           "op:banja_luka:dragocaj__op:banja_luka:motike",
@@ -8046,100 +8048,6 @@
       },
       "sector:vrs_1st_krajina:10": {
         "assigned_brigade_ids": [
-          "rs_1st_ozren_light_infantry"
-        ],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 201,
-        "density": 0.5,
-        "edge_ids": [
-          "op:maglaj:jablanica__op:maglaj:maglaj_2",
-          "op:maglaj:jablanica__op:maglaj:misurici_2"
-        ],
-        "faction": "RS",
-        "length_edges": 2,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:10",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:maglaj:jablanica__op:maglaj:maglaj_2",
-              "op:maglaj:jablanica__op:maglaj:misurici_2"
-            ],
-            "enemy_osids": [
-              "op:maglaj:maglaj_2",
-              "op:maglaj:misurici_2"
-            ],
-            "friendly_osids": [
-              "op:maglaj:jablanica"
-            ],
-            "length_edges": 2,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:10:0"
-          }
-        ],
-        "territory_osids": [
-          "op:maglaj:jablanica"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_1st_krajina:11": {
-        "assigned_brigade_ids": [
-          "vrs_1st_laktasi"
-        ],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 116.13333333333334,
-        "density": 0.3333333333333333,
-        "edge_ids": [
-          "op:bosanska_gradiska:kozinci__op:bosanska_gradiska:mackovac",
-          "op:bosanska_gradiska:mackovac__op:bosanska_gradiska:nova_topola_2",
-          "op:bosanska_gradiska:mackovac__op:srbac:srbac_2"
-        ],
-        "faction": "RS",
-        "length_edges": 3,
-        "opposing_factions": [
-          "HRHB"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:11",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:bosanska_gradiska:kozinci__op:bosanska_gradiska:mackovac",
-              "op:bosanska_gradiska:mackovac__op:bosanska_gradiska:nova_topola_2",
-              "op:bosanska_gradiska:mackovac__op:srbac:srbac_2"
-            ],
-            "enemy_osids": [
-              "op:bosanska_gradiska:mackovac"
-            ],
-            "friendly_osids": [
-              "op:bosanska_gradiska:kozinci",
-              "op:bosanska_gradiska:nova_topola_2",
-              "op:srbac:srbac_2"
-            ],
-            "length_edges": 3,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:11:0"
-          }
-        ],
-        "territory_osids": [
-          "op:bosanska_gradiska:kozinci",
-          "op:bosanska_gradiska:nova_topola_2",
-          "op:srbac:nozicko",
-          "op:srbac:srbac_2"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_1st_krajina:12": {
-        "assigned_brigade_ids": [
           "rs_31st_light_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
@@ -8159,7 +8067,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:12",
+        "sector_id": "sector:vrs_1st_krajina:10",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8181,7 +8089,7 @@
             ],
             "length_edges": 4,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:12:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:10:0"
           }
         ],
         "territory_osids": [
@@ -8191,49 +8099,10 @@
         ],
         "threat_ratio": 5.4726368159203975
       },
-      "sector:vrs_1st_krajina:13": {
-        "assigned_brigade_ids": [],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 0,
-        "density": 0,
-        "edge_ids": [
-          "op:donji_vakuf:pribraca_2__op:donji_vakuf:prusac_2"
-        ],
-        "faction": "RS",
-        "length_edges": 1,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:13",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:donji_vakuf:pribraca_2__op:donji_vakuf:prusac_2"
-            ],
-            "enemy_osids": [
-              "op:donji_vakuf:prusac_2"
-            ],
-            "friendly_osids": [
-              "op:donji_vakuf:pribraca_2"
-            ],
-            "length_edges": 1,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:13:0"
-          }
-        ],
-        "territory_osids": [
-          "op:donji_vakuf:pribraca_2"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_1st_krajina:14": {
+      "sector:vrs_1st_krajina:11": {
         "assigned_brigade_ids": [
+          "rs_1st_doboj_light_infantry",
           "rs_1st_krnjin_light_infantry",
-          "rs_1st_vujak_light_infantry",
           "rs_27th_derventa_motorized"
         ],
         "corps_id": "vrs_1st_krajina",
@@ -8265,7 +8134,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:14",
+        "sector_id": "sector:vrs_1st_krajina:11",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8310,7 +8179,7 @@
             ],
             "length_edges": 17,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:14:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:11:0"
           }
         ],
         "territory_osids": [
@@ -8329,7 +8198,46 @@
         ],
         "threat_ratio": 20.8135280730562
       },
-      "sector:vrs_1st_krajina:15": {
+      "sector:vrs_1st_krajina:12": {
+        "assigned_brigade_ids": [],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:donji_vakuf:pribraca_2__op:donji_vakuf:prusac_2"
+        ],
+        "faction": "RS",
+        "length_edges": 1,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_1st_krajina:12",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:donji_vakuf:pribraca_2__op:donji_vakuf:prusac_2"
+            ],
+            "enemy_osids": [
+              "op:donji_vakuf:prusac_2"
+            ],
+            "friendly_osids": [
+              "op:donji_vakuf:pribraca_2"
+            ],
+            "length_edges": 1,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:12:0"
+          }
+        ],
+        "territory_osids": [
+          "op:donji_vakuf:pribraca_2"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_1st_krajina:13": {
         "assigned_brigade_ids": [
           "rs_1st_celinac_light_infantry"
         ],
@@ -8353,7 +8261,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:15",
+        "sector_id": "sector:vrs_1st_krajina:13",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8383,7 +8291,7 @@
             ],
             "length_edges": 8,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:15:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:13:0"
           }
         ],
         "territory_osids": [
@@ -8399,7 +8307,7 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:16": {
+      "sector:vrs_1st_krajina:14": {
         "assigned_brigade_ids": [
           "rs_19th_krajina_light_infantry"
         ],
@@ -8423,7 +8331,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:16",
+        "sector_id": "sector:vrs_1st_krajina:14",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8452,7 +8360,7 @@
             ],
             "length_edges": 8,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:16:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:14:0"
           }
         ],
         "territory_osids": [
@@ -8464,13 +8372,14 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:17": {
+      "sector:vrs_1st_krajina:15": {
         "assigned_brigade_ids": [
-          "rs_1st_trebava_infantry"
+          "rs_1st_trebava_infantry",
+          "rs_1st_vujak_light_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 35.175,
-        "density": 0.125,
+        "defensive_power": 80.4,
+        "density": 0.25,
         "edge_ids": [
           "op:gradacac:gradacac_2__op:modrica:skugric_gornji_2",
           "op:gradacac:zelinja_donja_2__op:modrica:skugric_gornji_2",
@@ -8489,7 +8398,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:17",
+        "sector_id": "sector:vrs_1st_krajina:15",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8519,7 +8428,7 @@
             ],
             "length_edges": 8,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:17:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:15:0"
           }
         ],
         "territory_osids": [
@@ -8527,9 +8436,9 @@
           "op:modrica:vranjak_2",
           "op:odzak:gornji_svilaj"
         ],
-        "threat_ratio": 58.28002842928217
+        "threat_ratio": 25.497512437810943
       },
-      "sector:vrs_1st_krajina:18": {
+      "sector:vrs_1st_krajina:16": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_1st_krajina",
         "defensive_power": 0,
@@ -8550,7 +8459,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:18",
+        "sector_id": "sector:vrs_1st_krajina:16",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8576,7 +8485,7 @@
             ],
             "length_edges": 6,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:18:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:16:0"
           }
         ],
         "territory_osids": [
@@ -8584,7 +8493,7 @@
         ],
         "threat_ratio": 9999
       },
-      "sector:vrs_1st_krajina:19": {
+      "sector:vrs_1st_krajina:17": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_1st_krajina",
         "defensive_power": 0,
@@ -8604,7 +8513,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:19",
+        "sector_id": "sector:vrs_1st_krajina:17",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8628,7 +8537,7 @@
             ],
             "length_edges": 5,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:19:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:17:0"
           }
         ],
         "territory_osids": [
@@ -8637,180 +8546,13 @@
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
-      "sector:vrs_1st_krajina:2": {
+      "sector:vrs_1st_krajina:18": {
         "assigned_brigade_ids": [
-          "rs_1st_sipovo_light_infantry"
-        ],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 22.333333333333332,
-        "density": 0.08333333333333333,
-        "edge_ids": [
-          "op:donji_vakuf:babin_potok_2__op:donji_vakuf:torlakovac_2",
-          "op:donji_vakuf:kutanja__op:donji_vakuf:torlakovac_2",
-          "op:donji_vakuf:torlakovac_2__op:jajce:grdovo",
-          "op:donji_vakuf:torlakovac_2__op:sipovo:pribeljci_2",
-          "op:jajce:bravnice__op:jajce:jajce_3",
-          "op:jajce:bravnice__op:jajce:vinac_2",
-          "op:jajce:grdovo__op:jajce:jajce_3",
-          "op:jajce:grdovo__op:jajce:kruscica",
-          "op:jajce:grdovo__op:jajce:vinac_2",
-          "op:jajce:grdovo__op:skender_vakuf:donji_koricani",
-          "op:jajce:grdovo__op:travnik:gornje_krcevine",
-          "op:jajce:vinac_2__op:sipovo:pribeljci_2"
-        ],
-        "faction": "RS",
-        "length_edges": 12,
-        "opposing_factions": [
-          "HRHB",
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:2",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:donji_vakuf:babin_potok_2__op:donji_vakuf:torlakovac_2",
-              "op:donji_vakuf:kutanja__op:donji_vakuf:torlakovac_2",
-              "op:donji_vakuf:torlakovac_2__op:jajce:grdovo",
-              "op:donji_vakuf:torlakovac_2__op:sipovo:pribeljci_2",
-              "op:jajce:bravnice__op:jajce:jajce_3",
-              "op:jajce:bravnice__op:jajce:vinac_2",
-              "op:jajce:grdovo__op:jajce:jajce_3",
-              "op:jajce:grdovo__op:jajce:kruscica",
-              "op:jajce:grdovo__op:jajce:vinac_2",
-              "op:jajce:grdovo__op:skender_vakuf:donji_koricani",
-              "op:jajce:grdovo__op:travnik:gornje_krcevine",
-              "op:jajce:vinac_2__op:sipovo:pribeljci_2"
-            ],
-            "enemy_osids": [
-              "op:donji_vakuf:torlakovac_2",
-              "op:jajce:jajce_3",
-              "op:jajce:kruscica",
-              "op:jajce:vinac_2",
-              "op:skender_vakuf:donji_koricani",
-              "op:travnik:gornje_krcevine"
-            ],
-            "friendly_osids": [
-              "op:donji_vakuf:babin_potok_2",
-              "op:donji_vakuf:kutanja",
-              "op:jajce:bravnice",
-              "op:jajce:grdovo",
-              "op:sipovo:pribeljci_2"
-            ],
-            "length_edges": 12,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:2:0"
-          }
-        ],
-        "territory_osids": [
-          "op:donji_vakuf:babin_potok_2",
-          "op:donji_vakuf:kutanja",
-          "op:jajce:bravnice",
-          "op:jajce:grdovo",
-          "op:sipovo:gornji_mujdzici_2",
-          "op:sipovo:pribeljci_2"
-        ],
-        "threat_ratio": 19.701492537313435
-      },
-      "sector:vrs_1st_krajina:20": {
-        "assigned_brigade_ids": [
-          "rs_1st_armored",
-          "rs_2nd_banja_luka_light_infantry",
-          "rs_5th_kozara_light_infantry",
-          "rs_6th_sanske_infantry"
-        ],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 123.5,
-        "density": 0.3333333333333333,
-        "edge_ids": [
-          "op:banja_luka:melina_2__op:sanski_most:ilidza_2",
-          "op:kljuc:krasulje_2__op:sanski_most:donja_kozica",
-          "op:prijedor:brezicani__op:prijedor:ljubija_2",
-          "op:prijedor:brezicani__op:prijedor:raljas",
-          "op:prijedor:ljubija_2__op:prijedor:prijedor_2",
-          "op:prijedor:ljubija_2__op:prijedor:rasavci_2",
-          "op:prijedor:ljubija_2__op:sanski_most:ostra_luka",
-          "op:prijedor:maricka_2__op:sanski_most:ilidza_2",
-          "op:sanski_most:donja_kozica__op:sanski_most:ilidza_2",
-          "op:sanski_most:ilidza_2__op:sanski_most:ostra_luka",
-          "op:sanski_most:ostra_luka__op:sanski_most:sanski_most_2",
-          "op:sanski_most:ostra_luka__op:sanski_most:stari_majdan"
-        ],
-        "faction": "RS",
-        "length_edges": 12,
-        "opposing_factions": [
-          "HRHB",
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [
-          "rs_4th_banja_luka_light_infantry"
-        ],
-        "sector_id": "sector:vrs_1st_krajina:20",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:banja_luka:melina_2__op:sanski_most:ilidza_2",
-              "op:kljuc:krasulje_2__op:sanski_most:donja_kozica",
-              "op:prijedor:brezicani__op:prijedor:ljubija_2",
-              "op:prijedor:brezicani__op:prijedor:raljas",
-              "op:prijedor:ljubija_2__op:prijedor:prijedor_2",
-              "op:prijedor:ljubija_2__op:prijedor:rasavci_2",
-              "op:prijedor:ljubija_2__op:sanski_most:ostra_luka",
-              "op:prijedor:maricka_2__op:sanski_most:ilidza_2",
-              "op:sanski_most:donja_kozica__op:sanski_most:ilidza_2",
-              "op:sanski_most:ilidza_2__op:sanski_most:ostra_luka",
-              "op:sanski_most:ostra_luka__op:sanski_most:sanski_most_2",
-              "op:sanski_most:ostra_luka__op:sanski_most:stari_majdan"
-            ],
-            "enemy_osids": [
-              "op:kljuc:krasulje_2",
-              "op:prijedor:ljubija_2",
-              "op:prijedor:raljas",
-              "op:sanski_most:ilidza_2",
-              "op:sanski_most:sanski_most_2",
-              "op:sanski_most:stari_majdan"
-            ],
-            "friendly_osids": [
-              "op:banja_luka:melina_2",
-              "op:prijedor:brezicani",
-              "op:prijedor:maricka_2",
-              "op:prijedor:prijedor_2",
-              "op:prijedor:rasavci_2",
-              "op:sanski_most:donja_kozica",
-              "op:sanski_most:ostra_luka"
-            ],
-            "length_edges": 12,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:20:0"
-          }
-        ],
-        "territory_osids": [
-          "op:banja_luka:melina_2",
-          "op:banja_luka:pavici_2",
-          "op:prijedor:brezicani",
-          "op:prijedor:cejreci",
-          "op:prijedor:maricka_2",
-          "op:prijedor:prijedor_2",
-          "op:prijedor:rasavci_2",
-          "op:sanski_most:donja_kozica",
-          "op:sanski_most:ostra_luka"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_1st_krajina:21": {
-        "assigned_brigade_ids": [
-          "rs_16th_krajina_motorized",
           "rs_1st_novigrad_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 33.14459833795014,
-        "density": 0.10526315789473684,
+        "defensive_power": 13.585595567867035,
+        "density": 0.05263157894736842,
         "edge_ids": [
           "op:bosanski_novi:blagaj_japra__op:bosanski_novi:dobrljin_2",
           "op:bosanski_novi:blagaj_japra__op:bosanski_novi:poljavnice",
@@ -8840,7 +8582,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:21",
+        "sector_id": "sector:vrs_1st_krajina:18",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8890,7 +8632,7 @@
             ],
             "length_edges": 19,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:21:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:18:0"
           }
         ],
         "territory_osids": [
@@ -8908,7 +8650,149 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:22": {
+      "sector:vrs_1st_krajina:19": {
+        "assigned_brigade_ids": [
+          "rs_16th_krajina_motorized",
+          "rs_2nd_banja_luka_light_infantry",
+          "rs_5th_kozara_light_infantry",
+          "rs_6th_sanske_infantry"
+        ],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 131.90666666666667,
+        "density": 0.3333333333333333,
+        "edge_ids": [
+          "op:banja_luka:melina_2__op:sanski_most:ilidza_2",
+          "op:kljuc:krasulje_2__op:sanski_most:donja_kozica",
+          "op:prijedor:brezicani__op:prijedor:ljubija_2",
+          "op:prijedor:brezicani__op:prijedor:raljas",
+          "op:prijedor:ljubija_2__op:prijedor:prijedor_2",
+          "op:prijedor:ljubija_2__op:prijedor:rasavci_2",
+          "op:prijedor:ljubija_2__op:sanski_most:ostra_luka",
+          "op:prijedor:maricka_2__op:sanski_most:ilidza_2",
+          "op:sanski_most:donja_kozica__op:sanski_most:ilidza_2",
+          "op:sanski_most:ilidza_2__op:sanski_most:ostra_luka",
+          "op:sanski_most:ostra_luka__op:sanski_most:sanski_most_2",
+          "op:sanski_most:ostra_luka__op:sanski_most:stari_majdan"
+        ],
+        "faction": "RS",
+        "length_edges": 12,
+        "opposing_factions": [
+          "HRHB",
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [
+          "rs_4th_banja_luka_light_infantry"
+        ],
+        "sector_id": "sector:vrs_1st_krajina:19",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:banja_luka:melina_2__op:sanski_most:ilidza_2",
+              "op:kljuc:krasulje_2__op:sanski_most:donja_kozica",
+              "op:prijedor:brezicani__op:prijedor:ljubija_2",
+              "op:prijedor:brezicani__op:prijedor:raljas",
+              "op:prijedor:ljubija_2__op:prijedor:prijedor_2",
+              "op:prijedor:ljubija_2__op:prijedor:rasavci_2",
+              "op:prijedor:ljubija_2__op:sanski_most:ostra_luka",
+              "op:prijedor:maricka_2__op:sanski_most:ilidza_2",
+              "op:sanski_most:donja_kozica__op:sanski_most:ilidza_2",
+              "op:sanski_most:ilidza_2__op:sanski_most:ostra_luka",
+              "op:sanski_most:ostra_luka__op:sanski_most:sanski_most_2",
+              "op:sanski_most:ostra_luka__op:sanski_most:stari_majdan"
+            ],
+            "enemy_osids": [
+              "op:kljuc:krasulje_2",
+              "op:prijedor:ljubija_2",
+              "op:prijedor:raljas",
+              "op:sanski_most:ilidza_2",
+              "op:sanski_most:sanski_most_2",
+              "op:sanski_most:stari_majdan"
+            ],
+            "friendly_osids": [
+              "op:banja_luka:melina_2",
+              "op:prijedor:brezicani",
+              "op:prijedor:maricka_2",
+              "op:prijedor:prijedor_2",
+              "op:prijedor:rasavci_2",
+              "op:sanski_most:donja_kozica",
+              "op:sanski_most:ostra_luka"
+            ],
+            "length_edges": 12,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:19:0"
+          }
+        ],
+        "territory_osids": [
+          "op:banja_luka:melina_2",
+          "op:banja_luka:pavici_2",
+          "op:prijedor:brezicani",
+          "op:prijedor:cejreci",
+          "op:prijedor:maricka_2",
+          "op:prijedor:prijedor_2",
+          "op:prijedor:rasavci_2",
+          "op:sanski_most:donja_kozica",
+          "op:sanski_most:ostra_luka"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_1st_krajina:2": {
+        "assigned_brigade_ids": [
+          "rs_1st_srbac_light_infantry"
+        ],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 80.4,
+        "density": 0.25,
+        "edge_ids": [
+          "op:prnjavor:donji_strpci_2__op:prnjavor:konjuhovci_2",
+          "op:prnjavor:gornja_mravica__op:prnjavor:konjuhovci_2",
+          "op:prnjavor:gornji_smrtici__op:prnjavor:konjuhovci_2",
+          "op:prnjavor:konjuhovci_2__op:prnjavor:prnjavor_2"
+        ],
+        "faction": "RS",
+        "length_edges": 4,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_1st_krajina:2",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:prnjavor:donji_strpci_2__op:prnjavor:konjuhovci_2",
+              "op:prnjavor:gornja_mravica__op:prnjavor:konjuhovci_2",
+              "op:prnjavor:gornji_smrtici__op:prnjavor:konjuhovci_2",
+              "op:prnjavor:konjuhovci_2__op:prnjavor:prnjavor_2"
+            ],
+            "enemy_osids": [
+              "op:prnjavor:konjuhovci_2"
+            ],
+            "friendly_osids": [
+              "op:prnjavor:donji_strpci_2",
+              "op:prnjavor:gornja_mravica",
+              "op:prnjavor:gornji_smrtici",
+              "op:prnjavor:prnjavor_2"
+            ],
+            "length_edges": 4,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:2:0"
+          }
+        ],
+        "territory_osids": [
+          "op:prnjavor:donji_strpci_2",
+          "op:prnjavor:gornja_mravica",
+          "op:prnjavor:gornji_smrtici",
+          "op:prnjavor:prnjavor_2",
+          "op:srbac:sitnesi_2"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_1st_krajina:20": {
         "assigned_brigade_ids": [
           "rs_1st_prnjavor_light_infantry"
         ],
@@ -8927,7 +8811,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:22",
+        "sector_id": "sector:vrs_1st_krajina:20",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -8947,25 +8831,23 @@
             ],
             "length_edges": 3,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:22:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:20:0"
           }
         ],
         "territory_osids": [
           "op:prnjavor:crkvena_2",
           "op:prnjavor:donji_vijacani_2",
-          "op:prnjavor:gornja_mravica",
-          "op:srbac:sitnesi_2"
+          "op:prnjavor:gornja_mravica"
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:23": {
+      "sector:vrs_1st_krajina:21": {
         "assigned_brigade_ids": [
-          "rs_12th_kotorsko_light_infantry",
           "rs_1st_tesli_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 44.71952662721893,
-        "density": 0.15384615384615385,
+        "defensive_power": 20.45680473372781,
+        "density": 0.07692307692307693,
         "edge_ids": [
           "op:bugojno:medini__op:donji_vakuf:komar_2",
           "op:donji_vakuf:komar_2__op:travnik:turbe_2",
@@ -8989,7 +8871,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:23",
+        "sector_id": "sector:vrs_1st_krajina:21",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9029,7 +8911,7 @@
             ],
             "length_edges": 13,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:23:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:21:0"
           }
         ],
         "territory_osids": [
@@ -9040,16 +8922,68 @@
           "op:travnik:paklarevo",
           "op:travnik:varosluk"
         ],
-        "threat_ratio": 39.35640944215095
+        "threat_ratio": 86.0349415712137
       },
-      "sector:vrs_1st_krajina:24": {
+      "sector:vrs_1st_krajina:22": {
         "assigned_brigade_ids": [
-          "rs_1st_doboj_light_infantry",
-          "rs_2nd_armored"
+          "rs_11th_dubica_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 41.02040816326531,
-        "density": 0.14285714285714285,
+        "defensive_power": 80.4,
+        "density": 0.25,
+        "edge_ids": [
+          "op:bosanska_dubica:vojskova__op:bosanska_gradiska:orahova",
+          "op:bosanska_gradiska:gornji_podgradci__op:bosanska_gradiska:orahova",
+          "op:bosanska_gradiska:grbavci__op:bosanska_gradiska:orahova",
+          "op:bosanska_gradiska:kruskik_2__op:bosanska_gradiska:orahova"
+        ],
+        "faction": "RS",
+        "length_edges": 4,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_1st_krajina:22",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:bosanska_dubica:vojskova__op:bosanska_gradiska:orahova",
+              "op:bosanska_gradiska:gornji_podgradci__op:bosanska_gradiska:orahova",
+              "op:bosanska_gradiska:grbavci__op:bosanska_gradiska:orahova",
+              "op:bosanska_gradiska:kruskik_2__op:bosanska_gradiska:orahova"
+            ],
+            "enemy_osids": [
+              "op:bosanska_gradiska:orahova"
+            ],
+            "friendly_osids": [
+              "op:bosanska_dubica:vojskova",
+              "op:bosanska_gradiska:gornji_podgradci",
+              "op:bosanska_gradiska:grbavci",
+              "op:bosanska_gradiska:kruskik_2"
+            ],
+            "length_edges": 4,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:22:0"
+          }
+        ],
+        "territory_osids": [
+          "op:bosanska_dubica:vojskova",
+          "op:bosanska_gradiska:gornji_podgradci",
+          "op:bosanska_gradiska:grbavci",
+          "op:bosanska_gradiska:kruskik_2"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_1st_krajina:23": {
+        "assigned_brigade_ids": [
+          "rs_1st_kotor_varo_light_infantry"
+        ],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 18.869387755102043,
+        "density": 0.07142857142857142,
         "edge_ids": [
           "op:doboj:boljanic_2__op:doboj:matuzici_2",
           "op:doboj:boljanic_2__op:tesanj:lepenica",
@@ -9074,7 +9008,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:24",
+        "sector_id": "sector:vrs_1st_krajina:23",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9116,7 +9050,7 @@
             ],
             "length_edges": 14,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:24:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:23:0"
           }
         ],
         "territory_osids": [
@@ -9127,69 +9061,17 @@
           "op:maglaj:jablanica",
           "op:teslic:vitkovci"
         ],
-        "threat_ratio": 10.726368159203979
+        "threat_ratio": 23.31819165044343
       },
-      "sector:vrs_1st_krajina:25": {
-        "assigned_brigade_ids": [
-          "rs_11th_dubica_infantry"
-        ],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 80.4,
-        "density": 0.25,
-        "edge_ids": [
-          "op:bosanska_dubica:vojskova__op:bosanska_gradiska:orahova",
-          "op:bosanska_gradiska:gornji_podgradci__op:bosanska_gradiska:orahova",
-          "op:bosanska_gradiska:grbavci__op:bosanska_gradiska:orahova",
-          "op:bosanska_gradiska:kruskik_2__op:bosanska_gradiska:orahova"
-        ],
-        "faction": "RS",
-        "length_edges": 4,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:25",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:bosanska_dubica:vojskova__op:bosanska_gradiska:orahova",
-              "op:bosanska_gradiska:gornji_podgradci__op:bosanska_gradiska:orahova",
-              "op:bosanska_gradiska:grbavci__op:bosanska_gradiska:orahova",
-              "op:bosanska_gradiska:kruskik_2__op:bosanska_gradiska:orahova"
-            ],
-            "enemy_osids": [
-              "op:bosanska_gradiska:orahova"
-            ],
-            "friendly_osids": [
-              "op:bosanska_dubica:vojskova",
-              "op:bosanska_gradiska:gornji_podgradci",
-              "op:bosanska_gradiska:grbavci",
-              "op:bosanska_gradiska:kruskik_2"
-            ],
-            "length_edges": 4,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:25:0"
-          }
-        ],
-        "territory_osids": [
-          "op:bosanska_dubica:vojskova",
-          "op:bosanska_gradiska:gornji_podgradci",
-          "op:bosanska_gradiska:grbavci",
-          "op:bosanska_gradiska:kruskik_2"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_1st_krajina:26": {
+      "sector:vrs_1st_krajina:24": {
         "assigned_brigade_ids": [
           "rs_11th_mrkonji_light_infantry",
-          "rs_1st_banja_luka_light_infantry"
+          "rs_1st_banja_luka_light_infantry",
+          "rs_1st_sipovo_light_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 35.175,
-        "density": 0.125,
+        "defensive_power": 56.53125,
+        "density": 0.1875,
         "edge_ids": [
           "op:banja_luka:rekavice_2__op:mrkonjic_grad:baljvine_2",
           "op:jajce:barevo_2__op:jajce:bravnice",
@@ -9216,7 +9098,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:26",
+        "sector_id": "sector:vrs_1st_krajina:24",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9259,7 +9141,7 @@
             ],
             "length_edges": 16,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:26:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:24:0"
           }
         ],
         "territory_osids": [
@@ -9272,15 +9154,91 @@
           "op:mrkonjic_grad:mrkonjic_grad_2",
           "op:mrkonjic_grad:podrasnica_2",
           "op:sipovo:brdjani",
+          "op:sipovo:gornji_mujdzici_2",
           "op:sipovo:pribeljci_2",
           "op:sipovo:sipovo_2",
           "op:skender_vakuf:javorani_2"
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:3": {
+      "sector:vrs_1st_krajina:25": {
+        "assigned_brigade_ids": [],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:donji_vakuf:babin_potok_2__op:donji_vakuf:torlakovac_2",
+          "op:donji_vakuf:kutanja__op:donji_vakuf:torlakovac_2",
+          "op:donji_vakuf:torlakovac_2__op:jajce:grdovo",
+          "op:donji_vakuf:torlakovac_2__op:sipovo:pribeljci_2",
+          "op:jajce:bravnice__op:jajce:jajce_3",
+          "op:jajce:bravnice__op:jajce:vinac_2",
+          "op:jajce:grdovo__op:jajce:jajce_3",
+          "op:jajce:grdovo__op:jajce:kruscica",
+          "op:jajce:grdovo__op:jajce:vinac_2",
+          "op:jajce:grdovo__op:skender_vakuf:donji_koricani",
+          "op:jajce:grdovo__op:travnik:gornje_krcevine",
+          "op:jajce:vinac_2__op:sipovo:pribeljci_2"
+        ],
+        "faction": "RS",
+        "length_edges": 12,
+        "opposing_factions": [
+          "HRHB",
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_1st_krajina:25",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:donji_vakuf:babin_potok_2__op:donji_vakuf:torlakovac_2",
+              "op:donji_vakuf:kutanja__op:donji_vakuf:torlakovac_2",
+              "op:donji_vakuf:torlakovac_2__op:jajce:grdovo",
+              "op:donji_vakuf:torlakovac_2__op:sipovo:pribeljci_2",
+              "op:jajce:bravnice__op:jajce:jajce_3",
+              "op:jajce:bravnice__op:jajce:vinac_2",
+              "op:jajce:grdovo__op:jajce:jajce_3",
+              "op:jajce:grdovo__op:jajce:kruscica",
+              "op:jajce:grdovo__op:jajce:vinac_2",
+              "op:jajce:grdovo__op:skender_vakuf:donji_koricani",
+              "op:jajce:grdovo__op:travnik:gornje_krcevine",
+              "op:jajce:vinac_2__op:sipovo:pribeljci_2"
+            ],
+            "enemy_osids": [
+              "op:donji_vakuf:torlakovac_2",
+              "op:jajce:jajce_3",
+              "op:jajce:kruscica",
+              "op:jajce:vinac_2",
+              "op:skender_vakuf:donji_koricani",
+              "op:travnik:gornje_krcevine"
+            ],
+            "friendly_osids": [
+              "op:donji_vakuf:babin_potok_2",
+              "op:donji_vakuf:kutanja",
+              "op:jajce:bravnice",
+              "op:jajce:grdovo",
+              "op:sipovo:pribeljci_2"
+            ],
+            "length_edges": 12,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:25:0"
+          }
+        ],
+        "territory_osids": [
+          "op:donji_vakuf:babin_potok_2",
+          "op:donji_vakuf:kutanja",
+          "op:jajce:bravnice",
+          "op:jajce:grdovo",
+          "op:sipovo:pribeljci_2"
+        ],
+        "threat_ratio": 9999
+      },
+      "sector:vrs_1st_krajina:26": {
         "assigned_brigade_ids": [
-          "rs_1st_kotor_varo_light_infantry",
+          "rs_12th_kotorsko_light_infantry",
           "rs_22nd_krajina_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
@@ -9300,7 +9258,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:3",
+        "sector_id": "sector:vrs_1st_krajina:26",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9322,7 +9280,7 @@
             ],
             "length_edges": 4,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:3:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:26:0"
           }
         ],
         "territory_osids": [
@@ -9334,60 +9292,7 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:4": {
-        "assigned_brigade_ids": [
-          "rs_1st_srbac_light_infantry"
-        ],
-        "corps_id": "vrs_1st_krajina",
-        "defensive_power": 80.4,
-        "density": 0.25,
-        "edge_ids": [
-          "op:prnjavor:donji_strpci_2__op:prnjavor:konjuhovci_2",
-          "op:prnjavor:gornja_mravica__op:prnjavor:konjuhovci_2",
-          "op:prnjavor:gornji_smrtici__op:prnjavor:konjuhovci_2",
-          "op:prnjavor:konjuhovci_2__op:prnjavor:prnjavor_2"
-        ],
-        "faction": "RS",
-        "length_edges": 4,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:4",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:prnjavor:donji_strpci_2__op:prnjavor:konjuhovci_2",
-              "op:prnjavor:gornja_mravica__op:prnjavor:konjuhovci_2",
-              "op:prnjavor:gornji_smrtici__op:prnjavor:konjuhovci_2",
-              "op:prnjavor:konjuhovci_2__op:prnjavor:prnjavor_2"
-            ],
-            "enemy_osids": [
-              "op:prnjavor:konjuhovci_2"
-            ],
-            "friendly_osids": [
-              "op:prnjavor:donji_strpci_2",
-              "op:prnjavor:gornja_mravica",
-              "op:prnjavor:gornji_smrtici",
-              "op:prnjavor:prnjavor_2"
-            ],
-            "length_edges": 4,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:4:0"
-          }
-        ],
-        "territory_osids": [
-          "op:prnjavor:donji_strpci_2",
-          "op:prnjavor:gornja_mravica",
-          "op:prnjavor:gornji_smrtici",
-          "op:prnjavor:prnjavor_2"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_1st_krajina:5": {
+      "sector:vrs_1st_krajina:3": {
         "assigned_brigade_ids": [
           "rs_2nd_tesli_light_infantry"
         ],
@@ -9408,7 +9313,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:5",
+        "sector_id": "sector:vrs_1st_krajina:3",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9432,7 +9337,7 @@
             ],
             "length_edges": 5,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:5:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:3:0"
           }
         ],
         "territory_osids": [
@@ -9444,15 +9349,17 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:6": {
+      "sector:vrs_1st_krajina:4": {
         "assigned_brigade_ids": [
+          "rs_1st_ozren_light_infantry",
+          "rs_2nd_armored",
           "rs_2nd_ozren_light_infantry",
           "rs_3rd_ozren_light_infantry",
           "rs_4th_ozren_light_infantry"
         ],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 36.932325141776936,
-        "density": 0.13043478260869565,
+        "defensive_power": 67.63327032136105,
+        "density": 0.21739130434782608,
         "edge_ids": [
           "op:banovici:seona__op:lukavac:brijesnica_donja_2",
           "op:banovici:seona__op:zavidovici:vozuca_2",
@@ -9486,7 +9393,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:6",
+        "sector_id": "sector:vrs_1st_krajina:4",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9545,7 +9452,7 @@
             ],
             "length_edges": 23,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:6:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:4:0"
           }
         ],
         "territory_osids": [
@@ -9558,9 +9465,9 @@
           "op:maglaj:gornja_bocinja",
           "op:zavidovici:vozuca_2"
         ],
-        "threat_ratio": 47.38396494891796
+        "threat_ratio": 25.874839286712508
       },
-      "sector:vrs_1st_krajina:7": {
+      "sector:vrs_1st_krajina:5": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_1st_krajina",
         "defensive_power": 0,
@@ -9577,7 +9484,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:7",
+        "sector_id": "sector:vrs_1st_krajina:5",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9597,7 +9504,7 @@
             ],
             "length_edges": 3,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:7:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:5:0"
           }
         ],
         "territory_osids": [
@@ -9610,7 +9517,7 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:8": {
+      "sector:vrs_1st_krajina:6": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_1st_krajina",
         "defensive_power": 0,
@@ -9625,7 +9532,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:8",
+        "sector_id": "sector:vrs_1st_krajina:6",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9641,7 +9548,7 @@
             ],
             "length_edges": 1,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:8:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:6:0"
           }
         ],
         "territory_osids": [
@@ -9649,13 +9556,11 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_1st_krajina:9": {
-        "assigned_brigade_ids": [
-          "rs_1st_gradika_light_infantry"
-        ],
+      "sector:vrs_1st_krajina:7": {
+        "assigned_brigade_ids": [],
         "corps_id": "vrs_1st_krajina",
-        "defensive_power": 61.104,
-        "density": 0.2,
+        "defensive_power": 0,
+        "density": 0,
         "edge_ids": [
           "op:bosanska_gradiska:cerovljani__op:bosanska_gradiska:gradiska_3",
           "op:bosanska_gradiska:gradiska_3__op:bosanska_gradiska:kozinci",
@@ -9670,7 +9575,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_1st_krajina:9",
+        "sector_id": "sector:vrs_1st_krajina:7",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -9694,7 +9599,7 @@
             ],
             "length_edges": 5,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_1st_krajina:9:0"
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:7:0"
           }
         ],
         "territory_osids": [
@@ -9702,13 +9607,103 @@
           "op:bosanska_gradiska:kozinci",
           "op:bosanska_gradiska:kruskik_2",
           "op:bosanska_gradiska:masici_2",
-          "op:bosanska_gradiska:nova_topola_2"
+          "op:bosanska_gradiska:nova_topola_2",
+          "op:srbac:nozicko"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_1st_krajina:8": {
+        "assigned_brigade_ids": [],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:maglaj:jablanica__op:maglaj:maglaj_2",
+          "op:maglaj:jablanica__op:maglaj:misurici_2"
+        ],
+        "faction": "RS",
+        "length_edges": 2,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_1st_krajina:8",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:maglaj:jablanica__op:maglaj:maglaj_2",
+              "op:maglaj:jablanica__op:maglaj:misurici_2"
+            ],
+            "enemy_osids": [
+              "op:maglaj:maglaj_2",
+              "op:maglaj:misurici_2"
+            ],
+            "friendly_osids": [
+              "op:maglaj:jablanica"
+            ],
+            "length_edges": 2,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:8:0"
+          }
+        ],
+        "territory_osids": [
+          "op:maglaj:jablanica"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_1st_krajina:9": {
+        "assigned_brigade_ids": [],
+        "corps_id": "vrs_1st_krajina",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:bosanska_gradiska:kozinci__op:bosanska_gradiska:mackovac",
+          "op:bosanska_gradiska:mackovac__op:bosanska_gradiska:nova_topola_2",
+          "op:bosanska_gradiska:mackovac__op:srbac:srbac_2"
+        ],
+        "faction": "RS",
+        "length_edges": 3,
+        "opposing_factions": [
+          "HRHB"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_1st_krajina:9",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:bosanska_gradiska:kozinci__op:bosanska_gradiska:mackovac",
+              "op:bosanska_gradiska:mackovac__op:bosanska_gradiska:nova_topola_2",
+              "op:bosanska_gradiska:mackovac__op:srbac:srbac_2"
+            ],
+            "enemy_osids": [
+              "op:bosanska_gradiska:mackovac"
+            ],
+            "friendly_osids": [
+              "op:bosanska_gradiska:kozinci",
+              "op:bosanska_gradiska:nova_topola_2",
+              "op:srbac:srbac_2"
+            ],
+            "length_edges": 3,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_1st_krajina:9:0"
+          }
+        ],
+        "territory_osids": [
+          "op:bosanska_gradiska:kozinci",
+          "op:bosanska_gradiska:nova_topola_2",
+          "op:srbac:srbac_2"
         ],
         "threat_ratio": 0
       },
       "sector:vrs_2nd_krajina:0": {
         "assigned_brigade_ids": [
-          "rs_9th_grahovo_light_infantry"
+          "rs_15th_biha_infantry"
         ],
         "corps_id": "vrs_2nd_krajina",
         "defensive_power": 80.4,
@@ -9820,11 +9815,12 @@
       },
       "sector:vrs_2nd_krajina:2": {
         "assigned_brigade_ids": [
-          "rs_7th_krajina_motorized"
+          "rs_7th_krajina_motorized",
+          "rs_9th_grahovo_light_infantry"
         ],
         "corps_id": "vrs_2nd_krajina",
-        "defensive_power": 19.731487889273353,
-        "density": 0.058823529411764705,
+        "defensive_power": 37.58034602076125,
+        "density": 0.11764705882352941,
         "edge_ids": [
           "op:bugojno:vesela_2__op:kupres:goravci",
           "op:bugojno:vesela_2__op:kupres:kupres_2",
@@ -9912,7 +9908,7 @@
           "op:kupres:kupres_2",
           "op:livno:gubin_2"
         ],
-        "threat_ratio": 62.84371492704827
+        "threat_ratio": 32.995970801199185
       },
       "sector:vrs_2nd_krajina:3": {
         "assigned_brigade_ids": [
@@ -10118,12 +10114,11 @@
       },
       "sector:vrs_2nd_krajina:7": {
         "assigned_brigade_ids": [
-          "rs_15th_biha_infantry",
           "rs_17th_klju_light_infantry"
         ],
         "corps_id": "vrs_2nd_krajina",
-        "defensive_power": 69.48148148148148,
-        "density": 0.2222222222222222,
+        "defensive_power": 30.770370370370372,
+        "density": 0.1111111111111111,
         "edge_ids": [
           "op:bosanski_petrovac:jasenovac_2__op:kljuc:hadzici",
           "op:kljuc:donje_ratkovo_2__op:kljuc:kljuc_2",
@@ -10407,7 +10402,7 @@
           "op:zvornik:gornji_sepak_2",
           "op:zvornik:kozluk_2"
         ],
-        "threat_ratio": 0
+        "threat_ratio": 3.318254462713656
       },
       "sector:vrs_drina:3": {
         "assigned_brigade_ids": [
@@ -10522,7 +10517,7 @@
           "op:vlasenica:milici_2",
           "op:vlasenica:sebiocina"
         ],
-        "threat_ratio": 18.98875033203391
+        "threat_ratio": 0
       },
       "sector:vrs_drina:4": {
         "assigned_brigade_ids": [
@@ -10919,9 +10914,7 @@
           "RBiH"
         ],
         "rear_brigade_ids": [],
-        "reserve_brigade_ids": [
-          "rs_2nd_semberija_light_infantry"
-        ],
+        "reserve_brigade_ids": [],
         "sector_id": "sector:vrs_east_bosnian:0",
         "sector_stance": "defend",
         "stance_source": "bot",
@@ -10944,7 +10937,6 @@
           }
         ],
         "territory_osids": [
-          "op:bijeljina:cadjavica_gornja_2",
           "op:bijeljina:pucile_2",
           "op:bijeljina:velika_obarska_2"
         ],
@@ -11003,11 +10995,12 @@
       "sector:vrs_east_bosnian:2": {
         "assigned_brigade_ids": [
           "rs_1st_majevica_light_infantry",
-          "rs_2nd_majevica_light_infantry"
+          "rs_2nd_majevica_light_infantry",
+          "rs_2nd_semberija_light_infantry"
         ],
         "corps_id": "vrs_east_bosnian",
-        "defensive_power": 30.770370370370372,
-        "density": 0.1111111111111111,
+        "defensive_power": 49.13333333333333,
+        "density": 0.16666666666666666,
         "edge_ids": [
           "op:bijeljina:cadjavica_gornja_2__op:ugljevik:srednja_trnova_2",
           "op:bijeljina:suho_polje_2__op:ugljevik:srednja_trnova_2",
@@ -11099,7 +11092,7 @@
           "op:ugljevik:ugljevik_2",
           "op:ugljevik:zabrdje_2"
         ],
-        "threat_ratio": 116.99566682715454
+        "threat_ratio": 84.4640434192673
       },
       "sector:vrs_east_bosnian:3": {
         "assigned_brigade_ids": [
@@ -12083,7 +12076,7 @@
         "territory_osids": [
           "op:foca:donje_zesce"
         ],
-        "threat_ratio": 9999,
+        "threat_ratio": 0,
         "unstaffed_front": true
       },
       "sector:vrs_sarajevo_romanija:0": {
@@ -12680,7 +12673,7 @@
           "op:pale:vrazalice",
           "op:rogatica:varosiste_2"
         ],
-        "threat_ratio": 153.7660662946051
+        "threat_ratio": 230.64909944190768
       },
       "sector:vrs_sarajevo_romanija:8": {
         "assigned_brigade_ids": [],
@@ -15235,7 +15228,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:arbih_2nd_corps:5"
+          "sector_id": "sector:arbih_2nd_corps:3"
         },
         "cohesion": 48,
         "composition": {
@@ -15269,7 +15262,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "light_infantry",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -15285,7 +15277,7 @@
         "hq_sid": "op:zvornik:donja_kamenica",
         "id": "arbih_246th_vitezka_mountain",
         "kind": "brigade",
-        "location_osid": "op:kalesija:kalesija_selo",
+        "location_osid": "op:zvornik:sapna",
         "max_personnel": 1800,
         "morale": 60,
         "name": "246th Mountain",
@@ -15306,6 +15298,80 @@
         ]
       },
       "arbih_250th_liberation": {
+        "activation_gated": false,
+        "activation_turn": null,
+        "assignment": {
+          "kind": "sector",
+          "role": "front",
+          "sector_id": "sector:arbih_2nd_corps:13"
+        },
+        "cohesion": 48,
+        "composition": {
+          "aa_systems": 0,
+          "artillery": 1,
+          "artillery_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "infantry": 800,
+          "tank_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "tanks": 0
+        },
+        "corps_id": "arbih_2nd_corps",
+        "created_turn": 0,
+        "doctrine_state": {
+          "active": null,
+          "active_turns": 0,
+          "eligible": {
+            "ARTILLERY_COUNTER": false,
+            "ATTACK": false,
+            "COORDINATED_STRIKE": false,
+            "DEFEND": false,
+            "INFILTRATE": false,
+            "STATIC_DEFENSE": false
+          }
+        },
+        "equipment_class": "light_infantry",
+        "equipment_state": {
+          "degraded_heavy": 0,
+          "last_maintenance": null,
+          "maintenance_deficit": 0,
+          "non_operational_heavy": 0,
+          "operational_heavy": 6,
+          "total_heavy": 6
+        },
+        "faction": "RBiH",
+        "force_label": "ARBiH",
+        "home_osid": "op:tuzla:gornja_tuzla",
+        "hq_sid": "op:tuzla:gornja_tuzla",
+        "id": "arbih_250th_liberation",
+        "kind": "brigade",
+        "location_osid": "op:tuzla:gornja_tuzla",
+        "max_personnel": 1800,
+        "morale": 60,
+        "name": "250th Liberation",
+        "officer_quality": 0.05,
+        "ops": {
+          "fatigue": 0,
+          "last_supplied_turn": null
+        },
+        "origin_mun": "tuzla",
+        "personnel": 550,
+        "readiness": "active",
+        "status": "active",
+        "tags": [
+          "corps:arbih_2nd_corps",
+          "equip:light_infantry",
+          "mun:tuzla",
+          "placement:fixed_home_osid"
+        ]
+      },
+      "arbih_252nd_slavna_mountain": {
         "activation_gated": false,
         "activation_turn": null,
         "assignment": {
@@ -15356,15 +15422,15 @@
         },
         "faction": "RBiH",
         "force_label": "ARBiH",
-        "home_osid": "op:tuzla:gornja_tuzla",
+        "home_osid": "op:tuzla:husino_2",
         "hq_sid": "op:tuzla:gornja_tuzla",
-        "id": "arbih_250th_liberation",
+        "id": "arbih_252nd_slavna_mountain",
         "kind": "brigade",
-        "location_osid": "op:tuzla:tuzla_2",
+        "location_osid": "op:zivinice:dubrave_gornje",
         "max_personnel": 1800,
         "morale": 60,
-        "name": "250th Liberation",
-        "officer_quality": 0.05,
+        "name": "252nd Mountain",
+        "officer_quality": 0.1,
         "ops": {
           "fatigue": 0,
           "last_supplied_turn": null
@@ -15380,7 +15446,7 @@
           "placement:fixed_home_osid"
         ]
       },
-      "arbih_252nd_slavna_mountain": {
+      "arbih_253rd_mountain": {
         "activation_gated": false,
         "activation_turn": null,
         "assignment": {
@@ -15431,86 +15497,11 @@
         },
         "faction": "RBiH",
         "force_label": "ARBiH",
-        "home_osid": "op:tuzla:husino_2",
-        "hq_sid": "op:tuzla:gornja_tuzla",
-        "id": "arbih_252nd_slavna_mountain",
-        "kind": "brigade",
-        "location_osid": "op:banovici:seona",
-        "max_personnel": 1800,
-        "morale": 60,
-        "name": "252nd Mountain",
-        "officer_quality": 0.1,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "tuzla",
-        "personnel": 550,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:arbih_2nd_corps",
-          "equip:light_infantry",
-          "mun:tuzla",
-          "placement:fixed_home_osid"
-        ]
-      },
-      "arbih_253rd_mountain": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "front",
-          "sector_id": "sector:arbih_2nd_corps:13"
-        },
-        "cohesion": 48,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 1,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "infantry": 800,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "tanks": 0
-        },
-        "corps_id": "arbih_2nd_corps",
-        "created_turn": 0,
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "entrenchment_turns": 0,
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 6,
-          "total_heavy": 6
-        },
-        "faction": "RBiH",
-        "force_label": "ARBiH",
         "home_osid": "op:tuzla:lipnica_gornja_2",
         "hq_sid": "op:tuzla:gornja_tuzla",
         "id": "arbih_253rd_mountain",
         "kind": "brigade",
-        "location_osid": "op:tuzla:obodnica_donja_2",
+        "location_osid": "op:banovici:seona",
         "max_personnel": 1800,
         "morale": 60,
         "name": "253rd Mountain",
@@ -15913,7 +15904,7 @@
         "hq_sid": "op:tuzla:gornja_tuzla",
         "id": "arbih_2nd_tuzla",
         "kind": "brigade",
-        "location_osid": "op:zivinice:dubrave_gornje",
+        "location_osid": "op:tuzla:tuzla_2",
         "max_personnel": 1800,
         "morale": 60,
         "name": "2nd Tuzla Brigade",
@@ -18246,7 +18237,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:arbih_1st_corps:4"
+          "sector_id": "sector:arbih_1st_corps:1"
         },
         "cohesion": 72,
         "composition": {
@@ -18279,7 +18270,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "light_infantry",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -18295,7 +18285,7 @@
         "hq_sid": "op:gorazde:bacci",
         "id": "arbih_802nd_light",
         "kind": "brigade",
-        "location_osid": "op:gorazde:faocici_2",
+        "location_osid": "op:gorazde:osjecani_2",
         "max_personnel": 1800,
         "morale": 60,
         "name": "802nd Light",
@@ -21905,7 +21895,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:25"
+          "sector_id": "sector:vrs_1st_krajina:22"
         },
         "cohesion": 67,
         "composition": {
@@ -22053,7 +22043,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:26"
+          "sector_id": "sector:vrs_1st_krajina:24"
         },
         "cohesion": 67,
         "composition": {
@@ -22127,7 +22117,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:23"
+          "sector_id": "sector:vrs_1st_krajina:26"
         },
         "cohesion": 67,
         "composition": {
@@ -22160,7 +22150,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -22176,7 +22165,7 @@
         "hq_sid": "op:kotor_varos:krusevo_brdo_i",
         "id": "rs_12th_kotorsko_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:travnik:paklarevo",
+        "location_osid": "op:kotor_varos:krusevo_brdo_i",
         "max_personnel": 2000,
         "morale": 60,
         "name": "12th Kotorsko Light Infantry",
@@ -22202,7 +22191,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_2nd_krajina:7"
+          "sector_id": "sector:vrs_2nd_krajina:0"
         },
         "cohesion": 67,
         "composition": {
@@ -22235,7 +22224,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -22251,7 +22239,7 @@
         "hq_sid": "op:bihac:racic",
         "id": "rs_15th_biha_infantry",
         "kind": "brigade",
-        "location_osid": "op:bosanski_petrovac:jasenovac_2",
+        "location_osid": "op:bihac:racic",
         "max_personnel": 2000,
         "morale": 60,
         "name": "15th Bihać Infantry",
@@ -22277,7 +22265,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:21"
+          "sector_id": "sector:vrs_1st_krajina:19"
         },
         "cohesion": 72,
         "composition": {
@@ -22326,7 +22314,7 @@
         "hq_sid": "op:banja_luka:banja_luka_2",
         "id": "rs_16th_krajina_motorized",
         "kind": "brigade",
-        "location_osid": "op:bosanski_novi:svodna_2",
+        "location_osid": "op:prijedor:brezicani",
         "max_personnel": 2200,
         "morale": 60,
         "name": "16th Krajina Motorized",
@@ -22427,7 +22415,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:16"
+          "sector_id": "sector:vrs_1st_krajina:14"
         },
         "cohesion": 67,
         "composition": {
@@ -22501,7 +22489,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:20"
+          "sector_id": "sector:vrs_1st_krajina:0"
         },
         "cohesion": 67,
         "composition": {
@@ -22575,7 +22563,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:26"
+          "sector_id": "sector:vrs_1st_krajina:24"
         },
         "cohesion": 67,
         "composition": {
@@ -22872,7 +22860,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:15"
+          "sector_id": "sector:vrs_1st_krajina:13"
         },
         "cohesion": 67,
         "composition": {
@@ -22946,7 +22934,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:24"
+          "sector_id": "sector:vrs_1st_krajina:11"
         },
         "cohesion": 67,
         "composition": {
@@ -22979,7 +22967,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -22995,7 +22982,7 @@
         "hq_sid": "op:doboj:boljanic_2",
         "id": "rs_1st_doboj_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:doboj:makljenovac",
+        "location_osid": "op:doboj:bukovica_velika_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Doboj Light Infantry",
@@ -23095,7 +23082,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:9"
+          "sector_id": "sector:vrs_1st_krajina:0"
         },
         "cohesion": 67,
         "composition": {
@@ -23128,7 +23115,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -23144,7 +23130,7 @@
         "hq_sid": "op:bosanska_gradiska:cerovljani",
         "id": "rs_1st_gradika_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:bosanska_gradiska:cerovljani",
+        "location_osid": "op:bosanska_gradiska:gornji_podgradci",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Gradiška Light Infantry",
@@ -23248,7 +23234,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:3"
+          "sector_id": "sector:vrs_1st_krajina:23"
         },
         "cohesion": 67,
         "composition": {
@@ -23297,7 +23283,7 @@
         "hq_sid": "op:kotor_varos:krusevo_brdo_i",
         "id": "rs_1st_kotor_varo_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:kotor_varos:prisocka_2",
+        "location_osid": "op:teslic:vitkovci",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Kotor Varoš Light Infantry",
@@ -23323,7 +23309,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:14"
+          "sector_id": "sector:vrs_1st_krajina:11"
         },
         "cohesion": 67,
         "composition": {
@@ -23545,7 +23531,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:21"
+          "sector_id": "sector:vrs_1st_krajina:18"
         },
         "cohesion": 67,
         "composition": {
@@ -23619,7 +23605,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:10"
+          "sector_id": "sector:vrs_1st_krajina:4"
         },
         "cohesion": 67,
         "composition": {
@@ -23652,7 +23638,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -23668,7 +23653,7 @@
         "hq_sid": "op:gracanica:petrovo_2",
         "id": "rs_1st_ozren_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:maglaj:jablanica",
+        "location_osid": "op:gracanica:petrovo_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Ozren Light Infantry",
@@ -23842,7 +23827,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:22"
+          "sector_id": "sector:vrs_1st_krajina:20"
         },
         "cohesion": 67,
         "composition": {
@@ -24138,7 +24123,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:2"
+          "sector_id": "sector:vrs_1st_krajina:24"
         },
         "cohesion": 67,
         "composition": {
@@ -24187,7 +24172,7 @@
         "hq_sid": "op:sipovo:brdjani",
         "id": "rs_1st_sipovo_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:sipovo:pribeljci_2",
+        "location_osid": "op:sipovo:sipovo_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Sipovo Light Infantry",
@@ -24213,7 +24198,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:4"
+          "sector_id": "sector:vrs_1st_krajina:2"
         },
         "cohesion": 67,
         "composition": {
@@ -24262,7 +24247,7 @@
         "hq_sid": "op:srbac:kobas",
         "id": "rs_1st_srbac_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:prnjavor:donji_strpci_2",
+        "location_osid": "op:prnjavor:gornji_smrtici",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Srbac Light Infantry",
@@ -24288,7 +24273,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:23"
+          "sector_id": "sector:vrs_1st_krajina:21"
         },
         "cohesion": 67,
         "composition": {
@@ -24362,7 +24347,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:17"
+          "sector_id": "sector:vrs_1st_krajina:15"
         },
         "cohesion": 67,
         "composition": {
@@ -24510,7 +24495,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:14"
+          "sector_id": "sector:vrs_1st_krajina:15"
         },
         "cohesion": 67,
         "composition": {
@@ -24543,7 +24528,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -24559,7 +24543,7 @@
         "hq_sid": "op:modrica:skugric_gornji_2",
         "id": "rs_1st_vujak_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:bosanski_brod:donja_vrela",
+        "location_osid": "op:modrica:vranjak_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Vučjak Light Infantry",
@@ -24659,7 +24643,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:3"
+          "sector_id": "sector:vrs_1st_krajina:26"
         },
         "cohesion": 67,
         "composition": {
@@ -24733,7 +24717,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:14"
+          "sector_id": "sector:vrs_1st_krajina:11"
         },
         "cohesion": 72,
         "composition": {
@@ -24807,7 +24791,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:24"
+          "sector_id": "sector:vrs_1st_krajina:4"
         },
         "cohesion": 67,
         "composition": {
@@ -24840,7 +24824,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mechanized",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -24856,7 +24839,7 @@
         "hq_sid": "op:doboj:boljanic_2",
         "id": "rs_2nd_armored",
         "kind": "brigade",
-        "location_osid": "op:doboj:bukovica_velika_2",
+        "location_osid": "op:doboj:boljanic_2",
         "max_personnel": 2800,
         "morale": 60,
         "name": "2nd Armored",
@@ -24882,7 +24865,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:20"
+          "sector_id": "sector:vrs_1st_krajina:19"
         },
         "cohesion": 67,
         "composition": {
@@ -25105,7 +25088,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:6"
+          "sector_id": "sector:vrs_1st_krajina:4"
         },
         "cohesion": 67,
         "composition": {
@@ -25326,8 +25309,8 @@
         "activation_turn": null,
         "assignment": {
           "kind": "sector",
-          "role": "reserve",
-          "sector_id": "sector:vrs_east_bosnian:0"
+          "role": "front",
+          "sector_id": "sector:vrs_east_bosnian:2"
         },
         "cohesion": 67,
         "composition": {
@@ -25401,7 +25384,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:5"
+          "sector_id": "sector:vrs_1st_krajina:3"
         },
         "cohesion": 67,
         "composition": {
@@ -25434,7 +25417,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -25450,7 +25432,7 @@
         "hq_sid": "op:teslic:blatnica_2",
         "id": "rs_2nd_tesli_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:teslic:kamenica_2",
+        "location_osid": "op:teslic:buletic_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "2nd Teslić Light Infantry",
@@ -25476,7 +25458,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:12"
+          "sector_id": "sector:vrs_1st_krajina:10"
         },
         "cohesion": 67,
         "composition": {
@@ -25698,7 +25680,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:6"
+          "sector_id": "sector:vrs_1st_krajina:4"
         },
         "cohesion": 67,
         "composition": {
@@ -26143,7 +26125,7 @@
         "assignment": {
           "kind": "sector",
           "role": "reserve",
-          "sector_id": "sector:vrs_1st_krajina:20"
+          "sector_id": "sector:vrs_1st_krajina:19"
         },
         "cohesion": 67,
         "composition": {
@@ -26217,7 +26199,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:6"
+          "sector_id": "sector:vrs_1st_krajina:4"
         },
         "cohesion": 67,
         "composition": {
@@ -26439,7 +26421,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:20"
+          "sector_id": "sector:vrs_1st_krajina:19"
         },
         "cohesion": 70,
         "composition": {
@@ -26665,7 +26647,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:20"
+          "sector_id": "sector:vrs_1st_krajina:19"
         },
         "cohesion": 67,
         "composition": {
@@ -26813,7 +26795,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_2nd_krajina:0"
+          "sector_id": "sector:vrs_2nd_krajina:2"
         },
         "cohesion": 67,
         "composition": {
@@ -26862,7 +26844,7 @@
         "hq_sid": "op:bosansko_grahovo:bosansko_grahovo_2",
         "id": "rs_9th_grahovo_light_infantry",
         "kind": "brigade",
-        "location_osid": "op:bihac:trubar",
+        "location_osid": "op:livno:gubin_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "9th Grahovo Light Infantry",
@@ -27582,7 +27564,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_1st_krajina:11"
+          "sector_id": "sector:vrs_1st_krajina:0"
         },
         "cohesion": 67,
         "composition": {
@@ -27615,7 +27597,6 @@
             "STATIC_DEFENSE": false
           }
         },
-        "entrenchment_turns": 0,
         "equipment_class": "mountain",
         "equipment_state": {
           "degraded_heavy": 0,
@@ -27631,7 +27612,7 @@
         "hq_sid": "op:laktasi:drugovici_2",
         "id": "vrs_1st_laktasi",
         "kind": "brigade",
-        "location_osid": "op:bosanska_gradiska:nova_topola_2",
+        "location_osid": "op:laktasi:laktasi_2",
         "max_personnel": 2000,
         "morale": 60,
         "name": "1st Laktaši Light Brigade",
