@@ -95,6 +95,16 @@ export const EXCLUSIVE_AXIS_ROSTERS = true;
  */
 export const ALLIED_CELL_NO_FORCED_RETREAT = true;
 
+/**
+ * TRAILING-AXIS-MOVE-IN (calib2 oct1995 part 6, §205.4 opt-in flag, ruled ON §311): when a capture is an
+ * axis's own current objective but another axis's brigade led it, an axis that carries
+ * `move_in_on_shared_capture` moves its own first attacker (plus a decisive coordinated follower) into
+ * the cell instead of column-marching two turns behind. Same faction only; a sole defender of a front
+ * cell stays. Registered behaviour §300.4. See trailing_axis_move_in.ts. Off: behaviour unchanged, and
+ * the catalog copy of the axis field is skipped, so no state axis carries it.
+ */
+export const TRAILING_AXIS_MOVE_IN = true;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;

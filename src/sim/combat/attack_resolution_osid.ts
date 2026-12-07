@@ -84,6 +84,7 @@ import { isRbihHrhbCombatBlocked } from '../early_war/alliance_update.js';
 import { getPostWashingtonJointPressureMultiplier } from '../early_war/washington_agreement.js';
 import { findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
 import { getBrigadeAxis } from './bot_brigade_ai_osid.js';
+import { selectTrailingAxisMovers } from './trailing_axis_move_in.js';
 import { resolveLinkedPreparationProbeBattle } from './operation_preparation.js';
 import { evacuateFormationsSeveredByCapture } from './salient_withdrawal.js';
 
@@ -1696,7 +1697,8 @@ export function resolveAttackOrdersOsid(
             // A decisive operation breach can carry one supporting brigade
             // through the same opening. Both formations must have fought on
             // the same axis; this keeps an unrelated adjacent attack from
-            // inheriting the operation's pursuit and caps the stack at two.
+            // inheriting the operation's pursuit and caps the lead axis at two.
+            const advancedIds = new Set<FormationId>(advanceFormation ? [advanceFormation.id] : []);
             if (outcome === 'decisive_victory' && opMatch?.op.phase === 'execution' && opMatch.op.coordinated_advance === true) {
                 const leadAxis = getBrigadeAxis(opMatch.op, firstAttacker.id);
                 const support = leadAxis && attackerFormations.slice(1).find((attacker) =>
@@ -1705,7 +1707,23 @@ export function resolveAttackOrdersOsid(
                 if (support) {
                     relocateFormationAfterCombat(state, support, targetOsid);
                     support.entrenchment_turns = 0;
+                    advancedIds.add(support.id);
                 }
+            }
+            // TRAILING-AXIS-MOVE-IN (flag, default off): another axis whose own current objective
+            // this was advances the same way (at most two per axis). See trailing_axis_move_in.ts.
+            for (const mover of selectTrailingAxisMovers({
+                state,
+                attackerFormations,
+                attackerFaction,
+                targetOsid,
+                outcome,
+                operationMatches: attackerOperationMatches,
+                alreadyMoved: advancedIds,
+                adjacency,
+            })) {
+                relocateFormationAfterCombat(state, mover, targetOsid);
+                mover.entrenchment_turns = 0;
             }
             // Displace any other formations still in the flipped OSID (invariant: no brigade in enemy territory)
             const formations = state.military.formations ?? {};

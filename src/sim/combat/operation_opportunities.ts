@@ -109,6 +109,7 @@ import {
 } from './sole_defender_gate.js';
 import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { resolveBySilence } from '../player_override.js';
+import { TRAILING_AXIS_MOVE_IN } from './bot_constants.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Public types
@@ -184,6 +185,8 @@ export interface OpportunityAxisDef {
     readonly staging_osid?: string;
     /** Preserve this authored axis sequence during planning and approach selection. */
     readonly preserve_objective_sequence?: boolean;
+    /** TRAILING-AXIS-MOVE-IN data opt-in; copied to the live axis only while the flag is on. */
+    readonly move_in_on_shared_capture?: boolean;
     /**
      * Opt-in phase gate (default absent => today's behavior). While the operation's MAIN axis
      * (`main_axis_id`) has not produced this operation's owned, still-held captures of every
@@ -1632,6 +1635,7 @@ function spawnCorpsOperationFromOpportunity(
             idle_execution_turn_streak: 0,
             ...(axis.staging_osid ? { staging_osid: axis.staging_osid } : {}),
             ...(axis.preserve_objective_sequence === true ? { preserve_objective_sequence: true } : {}),
+            ...(TRAILING_AXIS_MOVE_IN && axis.move_in_on_shared_capture === true ? { move_in_on_shared_capture: true } : {}),
         });
         authoredObjectivesByAxis.set(axis.axis_id, [...axis.objectives]);
         for (const b of brigadesForAxis) allParticipating.push(b);

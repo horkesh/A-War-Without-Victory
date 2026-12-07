@@ -376,6 +376,8 @@ export interface OperationAxis {
     minimum_forward_brigades?: number;
     /** Authored axis sequence must not skip forward while its current objective is unreachable. */
     preserve_objective_sequence?: boolean;
+    /** TRAILING-AXIS-MOVE-IN (flag-gated): this axis moves in when another axis's lead captures its current objective. */
+    move_in_on_shared_capture?: boolean;
     /** Opt-in phase gate (see OperationAxisLatePhase). Absent => today's behavior. */
     late_phase?: OperationAxisLatePhase;
     objectives: string[];

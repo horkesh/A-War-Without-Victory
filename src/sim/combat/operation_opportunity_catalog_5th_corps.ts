@@ -379,6 +379,11 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         ],
         objectives: BIHAC_PETROVAC_APPROACH_OBJECTIVES,
         staging_osid: STAGING_BIHAC,
+        // calib2 oct1995 part 6 (§300.4): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Ripac is objective 0 of this axis and of the Petrovac main axis; when
+        // the main axis's lead takes it, this axis moves in instead of marching two turns behind.
+        // Read only while TRAILING_AXIS_MOVE_IN is on.
+        move_in_on_shared_capture: true,
     },
     {
         // Calibration 2026-12-06 (Oct 1995, §230/§297): calibration assumption (owner
@@ -444,6 +449,11 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         objectives: SANSKI_KLJUC_OBJECTIVES,
         staging_osid: STAGING_KRUPA_OTOKA,
         preserve_objective_sequence: true,
+        // calib2 oct1995 part 6 (§300.4): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Ivanjska is the gateway of this axis and of the Krupa axis; when the
+        // Krupa lead takes it, this axis moves in instead of marching two turns behind.
+        // Read only while TRAILING_AXIS_MOVE_IN is on.
+        move_in_on_shared_capture: true,
     },
     {
         // Calibration assumption (oct1995): once Sanski Most is taken (was Lušci Palanka until
