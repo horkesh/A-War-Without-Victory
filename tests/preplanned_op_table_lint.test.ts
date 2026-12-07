@@ -51,6 +51,10 @@ const STAGING_CELL_ALLOWLIST: Record<string, string> = {
         '2026-12-06, RBiH in the apr1992 snapshot but RS in both 188w line runs until t142/t164, past the t128 prestage (calib2 oct1995 B, §291); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Gojčin–Šeher Hold 1993 (Model) | op:kalesija:seher_2':
         '2026-12-07, RBiH in the apr1992 snapshot but RS by the t46 prestage: the 2nd Majevica stands on it t49-77 in both 188w base runs (calib-oct95s P+K1+GA+J, §360); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
+    'Ilijaš Line Hold 1993 (Model) | op:ilijas:dragoradi':
+        '2026-12-07, RBiH in the apr1992 snapshot but RS by the t60 prestage: the 1st Romanija stands on it t60-105 in both 188w I1+B1 runs (calib-oct95t, §362); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
+    'Ilijaš Line Hold 1993 (Model) | op:ilijas:krivajevici':
+        '2026-12-07, RBiH in the apr1992 snapshot but RS by the t60 prestage: the 3rd Sarajevo stands on it t63-68 and t78-105 in both 188w I1+B1 runs (calib-oct95t, §362, §364.1); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Srednje Attack (Model) | op:vares:toljenak':
         '2026-12-06, RS at t0 by design: the Toljenak Attack (Model) takes Toljenak at t136 and Srednje opens at t138 from it (calib2 apr1995 P40); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
 };

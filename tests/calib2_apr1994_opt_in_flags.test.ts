@@ -115,13 +115,15 @@ describe('outside_authored_queue (operation opt-in)', () => {
         // item 2 the Nevesinje Line Hold, item 3 the Brka Attack 1995 (Model); B (§291) the
         // Kalinovik Sela and Vranjevići Line Holds; calib-oct95j G1R (§339) the Olovo Gurdići Hold;
         // calib-oct95s P+K1+GA+J (§360) the Krupa Line Hold, the Gojčin–Šeher Hold 1993, the
-        // Jablanica Line Hold and the Preočica Counterattack (Model).
+        // Jablanica Line Hold and the Preočica Counterattack (Model); calib-oct95t I1+B1 (§362) the
+        // Ilijaš Line Hold 1993 (Model).
         assert.deepEqual(flagged, [
             'Brka Attack 1995 (Model)',
             'Krupa Line Hold (Model)',
             'Gojčin–Šeher Hold 1993 (Model)',
             'Jablanica Line Hold (Model)',
             HOLD,
+            'Ilijaš Line Hold 1993 (Model)',
             'Nevesinje Line Hold (Model)',
             'Kalinovik Sela Line Hold (Model)',
             'Vranjevići Line Hold (Model)',

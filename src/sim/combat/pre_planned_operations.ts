@@ -1512,6 +1512,48 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib-oct95s I1 (§230): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. Without this hold, Ilijaš Dragoradi and Krivajevići (painted RS) fall to
+        // the 2nd Corps' Nada at t73-74: the 1st Romanija leaves Dragoradi at t65 for the Trnovo
+        // Greben, and the 3rd Sarajevo goes from a Pale probe to Lukavica, so Krivajevići is empty
+        // t60-73. The hold stands in planning t61-105. The 1st Romanija is its one participant and
+        // stands on Dragoradi throughout; it attacks Olovo (RBiH at every checkpoint) only on a
+        // decisive forecast. The 3rd Sarajevo is not in the operation: the hold's dated prestage
+        // brings it to Krivajevići at t63 and holds it there to t105, except t66-77, when the
+        // Trnovo Greben commits it (it plans on Krivajevići to t68, fights at Podgrab/Gornje Pale
+        // t69-73, passes Lukavica t74 and Gornje Pale t75-77, and is back on Krivajevići from t78).
+        // Krivajevići is not attacked while it is away. Measured in both modes (calib-oct95t,
+        // §364.1). Ordinary operation: no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Ilijaš Line Hold 1993 (Model)',
+        staging_osid: 'op:ilijas:dragoradi',
+        outside_authored_queue: true,
+        prestage_from: 60,
+        available_from: 61,
+        planning_duration: 44, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 105,
+        axes: [
+            {
+                axis_id: 'ilijas_dragoradi_hold_1993',
+                name: 'Dragoradi 1993',
+                brigades: ['rs_1st_romanija_infantry'],
+                objectives: ['op:olovo:olovo_2'],
+                staging_osid: 'op:ilijas:dragoradi',
+            },
+            {
+                axis_id: 'ilijas_krivajevici_hold_1993',
+                name: 'Krivajevići 1993',
+                brigades: ['rs_3rd_sarajevo_infantry'],
+                objectives: ['op:vares:ravne'],
+                staging_osid: 'op:ilijas:krivajevici',
+            },
+        ],
+    },
     // calib2 oct1995 (ruling §290.1): the Ilidža Line Hold 1995 (Model) is dropped; on 260327d0b
     // Plamičak 2 still took Ilidža Sarajevo-dio (t177) and the hold bought no cell.
     {
@@ -3127,6 +3169,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RBiH',
         name: 'Battle of Bugojno',
         available_from: 66,
+        // calib-oct95s B1 (§230): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. The 1st Krajina's Spona takes Bugojno Kula (t66, from the 725th's 217
+        // men) and Prijaci while the 705th and 707th stand idle nearby. From t61 the roster
+        // gathers on its staging (Kula; Brizina for the northern axis); the t66 date is unchanged.
+        prestage_from: 61,
         staging_osid: 'op:bugojno:kula_2',
         min_attack_outcome: 'repulsed',
         execution_attack_power_mult: 1.4,

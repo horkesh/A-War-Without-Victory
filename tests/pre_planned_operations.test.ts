@@ -874,7 +874,9 @@ describe('pre-planned operations', () => {
         // calib-oct95j G1R (§339) added the Olovo Gurdići Hold (Model), outside the authored queue: 70 -> 71.
         // calib-oct95s P+K1+GA+J (§360) added the Krupa Line Hold, the Gojčin–Šeher Hold 1993 and the
         // Jablanica Line Hold (Model), all outside the authored queue: 71 -> 74.
-        assert.equal(_ALL_PRE_PLANNED.length, 74);
+        // calib-oct95t I1+B1 (§362) added the Ilijaš Line Hold 1993 (Model), outside the authored
+        // queue: 74 -> 75.
+        assert.equal(_ALL_PRE_PLANNED.length, 75);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -909,6 +911,7 @@ describe('pre-planned operations', () => {
                 'Gojčin–Šeher Hold 1993 (Model)',
                 'Jablanica Line Hold (Model)',
                 'Ilidža Line Hold (Model)',
+                'Ilijaš Line Hold 1993 (Model)',
                 'Nevesinje Line Hold (Model)',
                 'Kalinovik Sela Line Hold (Model)',
                 'Vranjevići Line Hold (Model)',
