@@ -118,9 +118,9 @@ function runCoverage(donorBrigades: Record<string, string>, guard: CoverageDonor
     return { formations, moved };
 }
 
-describe('COVERAGE_DONOR_SOLE_DEFENDER_GUARD mode all (§325, ruled OFF §327)', () => {
-    it('is off by default (§205.4: ruled before it goes on)', () => {
-        expect(COVERAGE_DONOR_SOLE_DEFENDER_GUARD).toBe('off');
+describe('COVERAGE_DONOR_SOLE_DEFENDER_GUARD mode all (§325, ships on §329)', () => {
+    it('the flag ships on (§329) in mode all', () => {
+        expect(COVERAGE_DONOR_SOLE_DEFENDER_GUARD).toBe('all');
     });
 
     it('refuses a sole defender of an enemy-adjacent non-contact cell as a coverage donor', () => {
