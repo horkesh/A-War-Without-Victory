@@ -91,15 +91,22 @@ function formation(id: string): FormationState {
 const multiAxis = () => op('Operation Lukavac 93', [LIVE, PRUNED], [axis('trnovo_corridor', [LIVE])]);
 
 describe('PRUNED_AXIS_NOT_OP_ATTACKER', () => {
-    it('ships OFF', () => {
-        assert.equal(PRUNED_AXIS_NOT_OP_ATTACKER, false);
+    it('ships ON (§372)', () => {
+        assert.equal(PRUNED_AXIS_NOT_OP_ATTACKER, true);
+    });
+
+    it('default (ON): a pruned-axis brigade carries no execution multiplier, no ×1.3 and no op match', () => {
+        const s = state([multiAxis()]);
+        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED), 1);
+        assert.equal(getOperationsMult(s, formation(PRUNED)), 1.0);
+        assert.equal(findBrigadeCombatOperationAnywhere(s, PRUNED), null);
     });
 
     it('OFF: a pruned-axis brigade keeps the leaked execution multiplier (base behaviour)', () => {
         const s = state([multiAxis()]);
-        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED), 3);
-        assert.equal(getOperationsMult(s, formation(PRUNED)), 1.3);
-        assert.ok(findBrigadeCombatOperationAnywhere(s, PRUNED));
+        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED, false), 3);
+        assert.equal(withPrunedAxisNotOpAttacker(false, () => getOperationsMult(s, formation(PRUNED))), 1.3);
+        assert.ok(findBrigadeCombatOperationAnywhere(s, PRUNED, false));
     });
 
     it('ON: a pruned-axis brigade carries no execution multiplier, no ×1.3 and no op match', () => {
@@ -140,9 +147,9 @@ describe('PRUNED_AXIS_NOT_OP_ATTACKER', () => {
 
     it('the debug override is scoped and restored', () => {
         const s = state([multiAxis()]);
-        assert.equal(withPrunedAxisNotOpAttacker(true, () => getBrigadeExecutionAttackPowerMult(s, PRUNED)), 1);
-        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED), 3);
-        assert.throws(() => withPrunedAxisNotOpAttacker(true, () => { throw new Error('x'); }));
-        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED), 3);
+        assert.equal(withPrunedAxisNotOpAttacker(false, () => getBrigadeExecutionAttackPowerMult(s, PRUNED)), 3);
+        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED), 1);
+        assert.throws(() => withPrunedAxisNotOpAttacker(false, () => { throw new Error('x'); }));
+        assert.equal(getBrigadeExecutionAttackPowerMult(s, PRUNED), 1);
     });
 });
