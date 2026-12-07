@@ -35,6 +35,57 @@ import type {
 } from './sector_topology_narrow_reads.js';
 import type { SectorTopologyWorkingFormation } from './sector_topology_narrow_formation.js';
 
+/**
+ * Guard modes (§325 built 'all'; §327 ruled 'all' OFF and asked for 'two_hop'):
+ *  - 'off': behaviour unchanged.
+ *  - 'all': every coverage donor filter refuses a sole front defender.
+ *  - 'two_hop': a sole front defender may still make a coverage move, unless the destination is two or
+ *    more hops (pass adjacency) from the cell it held when the turn's solve began. A brigade one hop
+ *    away still lends reactive defence to the cell it left (§315 record); two one-hop moves in one
+ *    turn count as two hops.
+ */
+export type CoverageDonorSoleDefenderGuardMode = 'off' | 'all' | 'two_hop';
+
+/**
+ * Turn-start locations for 'two_hop'. The coverage pass is reached from several entry points per
+ * turn and moves live (or working) formations in place, and no state field records where a brigade
+ * stood when the turn's solve began. So the first coverage call of a turn captures every formation's
+ * location, keyed by the formations record and the turn; a later turn (or a new record, e.g. after a
+ * load) recaptures. Never persisted, never read across turns; a pure function of the state at the
+ * first coverage call of the turn, so it is deterministic and resume-safe.
+ */
+const solveOriginCache = new WeakMap<object, { turn: number; origin: Map<string, string> }>();
+
+export function getSolveOriginLocations(
+    formations: Readonly<Record<FormationId, SectorTopologyWorkingFormation>>,
+    turn: number | undefined,
+): Map<string, string> {
+    const capture = (): Map<string, string> => {
+        const origin = new Map<string, string>();
+        for (const id of Object.keys(formations)) {
+            const location = formations[id as FormationId]?.location_osid;
+            if (location) origin.set(id, location);
+        }
+        return origin;
+    };
+    if (typeof turn !== 'number') return capture();
+    const cached = solveOriginCache.get(formations);
+    if (cached && cached.turn === turn) return cached.origin;
+    const origin = capture();
+    solveOriginCache.set(formations, { turn, origin });
+    return origin;
+}
+
+/** True when `target` is two or more hops from `origin` over `adjacency` (not the cell, not a neighbour). */
+export function isTwoOrMoreHops(
+    origin: string,
+    target: string,
+    adjacency: ReadonlyMap<string, readonly string[]>,
+): boolean {
+    if (origin === target) return false;
+    return !(adjacency.get(origin) ?? []).includes(target);
+}
+
 /** Own front cells per faction: each war front edge's endpoint on that side. */
 export function buildWarFrontCellsByFaction(
     edges: readonly SectorTopologyNarrowFrontEdgeRow[] | undefined,

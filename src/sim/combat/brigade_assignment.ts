@@ -44,7 +44,10 @@ import {
 import { COVERAGE_DONOR_SOLE_DEFENDER_GUARD } from './bot_constants.js';
 import {
     buildWarFrontCellsByFaction,
+    getSolveOriginLocations,
     isCoverageDonorSoleFrontDefender,
+    isTwoOrMoreHops,
+    type CoverageDonorSoleDefenderGuardMode,
 } from './coverage_donor_sole_defender_guard.js';
 
 const REAR_GUARD_CORPS = new Set<string>(['vrs_1st_krajina', 'vrs_2nd_krajina']);
@@ -1581,7 +1584,7 @@ export function ensureMinimumSectorCoverage(
     perfTime: EnsureMinimumSectorCoveragePerfTimer = (_label, fn) => fn(),
     occupancyStrategy: EnsureMinimumSectorCoverageOccupancyStrategy = 'dense-index',
     mutationRecorder?: SectorTopologyMutationRecorder,
-    coverageDonorSoleDefenderGuard: boolean = COVERAGE_DONOR_SOLE_DEFENDER_GUARD,
+    coverageDonorSoleDefenderGuard: CoverageDonorSoleDefenderGuardMode = COVERAGE_DONOR_SOLE_DEFENDER_GUARD,
 ): void {
     if (occupancyStrategy !== 'dense-index' && occupancyStrategy !== 'test-only-legacy-scan') {
         throw new Error(`Unknown occupancy strategy: ${String(occupancyStrategy)}`);
@@ -1610,12 +1613,13 @@ export function ensureMinimumSectorCoverage(
         );
         return standsOnContactCell(formations[bid], contactByFaction);
     };
-    // COVERAGE-DONOR-SOLE-DEFENDER-GUARD (§325, opt-in): with the flag on, the same four donor
-    // filters also refuse the last same-faction brigade on an own front cell (a war front edge
-    // endpoint), read against the working formations as moved so far in this call. Off: false.
+    // COVERAGE-DONOR-SOLE-DEFENDER-GUARD (§325, opt-in). "Sole front defender" = the last
+    // same-faction brigade on an own front cell (a war front edge endpoint), read against the
+    // working formations as moved so far. Mode 'all': the four donor filters refuse such a donor.
+    // Mode 'two_hop' (§327): such a donor may still move, unless its destination is two or more
+    // hops from the cell it held when the turn's solve began. Mode 'off': neither applies.
     let warFrontCellsByFaction: Map<string, Set<string>> | undefined;
-    const leavesSoleFrontDefence = (bid: FormationId): boolean => {
-        if (!coverageDonorSoleDefenderGuard) return false;
+    const isSoleFrontDefender = (bid: FormationId): boolean => {
         warFrontCellsByFaction ??= buildWarFrontCellsByFaction(state?.military.war_front_edges_osid);
         return isCoverageDonorSoleFrontDefender(
             bid,
@@ -1624,6 +1628,21 @@ export function ensureMinimumSectorCoverage(
             brigadeMovementState,
             brigadeMovementOrders,
         );
+    };
+    const leavesSoleFrontDefence = (bid: FormationId): boolean => (
+        coverageDonorSoleDefenderGuard === 'all' && isSoleFrontDefender(bid)
+    );
+    // Captured before this call moves anyone: the first call of a turn fixes the turn's origins.
+    const solveOrigin = coverageDonorSoleDefenderGuard === 'two_hop'
+        ? getSolveOriginLocations(formations, state?.meta.turn)
+        : undefined;
+    const refusesFarSoleDefenderMove = (bid: FormationId, target: string): boolean => {
+        if (!solveOrigin) return false;
+        const current = formations[bid]?.location_osid;
+        if (!current) return false;
+        const origin = solveOrigin.get(bid) ?? current;
+        if (!isTwoOrMoreHops(origin, target, adjacency)) return false;
+        return isSoleFrontDefender(bid);
     };
     const isZeroAssignedRescueEligible = (bid: FormationId): boolean => {
         const formation = formations[bid];
@@ -1949,6 +1968,7 @@ export function ensureMinimumSectorCoverage(
                     );
                     if (target) {
                         if (!targetPreservesHomeDistance(bid, target.target)) continue;
+                        if (refusesFarSoleDefenderMove(bid, target.target)) continue;
                         sector.reserve_brigade_ids.splice(ri, 1);
                         moveBrigadeToFrontTarget(bid, target.target, activeCounts);
                         sector.assigned_brigade_ids.push(bid);
@@ -1975,6 +1995,7 @@ export function ensureMinimumSectorCoverage(
                             (candidate) => targetPreservesHomeDistance(bid, candidate),
                         );
                         if (target && !targetPreservesHomeDistance(bid, target.target)) return null;
+                        if (target && refusesFarSoleDefenderMove(bid, target.target)) return null;
                         return target ? { bid, dist: target.dist, target: target.target } : null;
                     })
                     .filter((entry): entry is { bid: FormationId; dist: number; target: string } => entry != null)
@@ -2237,6 +2258,7 @@ export function ensureMinimumSectorCoverage(
                         );
                         if (!target) return null;
                         if (!targetPreservesHomeDistance(entry.bid, target.target)) return null;
+                        if (refusesFarSoleDefenderMove(entry.bid, target.target)) return null;
                         return { ...entry, target: target.target, dist: target.dist };
                     })
                     .filter((entry): entry is { bid: FormationId; role: 'rear' | 'reserve'; target: string; dist: number } => entry != null)
@@ -2381,6 +2403,7 @@ export function ensureMinimumSectorCoverage(
                 );
                 if (!retargeted) continue;
                 if (!targetPreservesHomeDistance(candidate.bid, retargeted.target)) continue;
+                if (refusesFarSoleDefenderMove(candidate.bid, retargeted.target)) continue;
 
                 if (candidate.donorRole === 'rear') {
                     candidate.donor.rear_brigade_ids = (candidate.donor.rear_brigade_ids ?? [])
@@ -2520,6 +2543,7 @@ export function ensureMinimumSectorCoverage(
                 );
                 if (!retargeted) continue;
                 if (!targetPreservesHomeDistance(candidate.bid, retargeted.target)) continue;
+                if (refusesFarSoleDefenderMove(candidate.bid, retargeted.target)) continue;
                 const formation = formations[candidate.bid];
                 if (!formation?.location_osid) continue;
 

@@ -11,7 +11,10 @@ import { ensureMinimumSectorCoverage } from '../src/sim/combat/brigade_assignmen
 import { COVERAGE_DONOR_SOLE_DEFENDER_GUARD } from '../src/sim/combat/bot_constants.js';
 import {
     buildWarFrontCellsByFaction,
+    getSolveOriginLocations,
     isCoverageDonorSoleFrontDefender,
+    isTwoOrMoreHops,
+    type CoverageDonorSoleDefenderGuardMode,
 } from '../src/sim/combat/coverage_donor_sole_defender_guard.js';
 import type { CorpsFrontSector, CorpsFrontSubSegment, FormationId, FormationState } from '../src/state/game_state.js';
 import type { Osid } from '../src/sim/combat/osid_adjacency.js';
@@ -83,7 +86,7 @@ function warFrontEdges() {
     }));
 }
 
-function runCoverage(donorBrigades: Record<string, string>, guard: boolean) {
+function runCoverage(donorBrigades: Record<string, string>, guard: CoverageDonorSoleDefenderGuardMode) {
     const recipient = coverageSector('sector:corps_a:recipient', RECIPIENT_FRONT, ['brig_recipient'], 4800);
     const donor = coverageSector('sector:corps_a:donor', DONOR_FRONT, Object.keys(donorBrigades).sort(), 40);
     const formations: Record<FormationId, FormationState> = {
@@ -115,19 +118,19 @@ function runCoverage(donorBrigades: Record<string, string>, guard: boolean) {
     return { formations, moved };
 }
 
-describe('COVERAGE_DONOR_SOLE_DEFENDER_GUARD', () => {
+describe('COVERAGE_DONOR_SOLE_DEFENDER_GUARD mode all (§325, ruled OFF §327)', () => {
     it('is off by default (§205.4: ruled before it goes on)', () => {
-        expect(COVERAGE_DONOR_SOLE_DEFENDER_GUARD).toBe(false);
+        expect(COVERAGE_DONOR_SOLE_DEFENDER_GUARD).toBe('off');
     });
 
     it('refuses a sole defender of an enemy-adjacent non-contact cell as a coverage donor', () => {
         const donors = { brig_front_a: 'op:donor:f1', brig_front_b: 'op:donor:f2', brig_front_c: 'op:donor:f3' };
         // Off: the coverage pass strips a sole defender off its front cell (the measured defect).
-        const off = runCoverage(donors, false);
+        const off = runCoverage(donors, 'off');
         expect(off.moved.length).toBeGreaterThan(0);
         for (const id of off.moved) expect(off.formations[id]!.location_osid).toMatch(/^op:recipient:/);
         // On: every donor is the last brigade on its front cell, so none moves.
-        const on = runCoverage(donors, true);
+        const on = runCoverage(donors, 'all');
         expect(on.moved).toEqual([]);
     });
 
@@ -138,7 +141,7 @@ describe('COVERAGE_DONOR_SOLE_DEFENDER_GUARD', () => {
             brig_front_b: 'op:donor:f2',
             brig_front_c: 'op:donor:f3',
         };
-        const on = runCoverage(donors, true);
+        const on = runCoverage(donors, 'all');
         expect(on.moved).toHaveLength(1);
         expect(['brig_front_a', 'brig_front_d']).toContain(on.moved[0]);
         expect(on.formations[on.moved[0]!]!.location_osid).toMatch(/^op:recipient:/);
@@ -179,5 +182,125 @@ describe('isCoverageDonorSoleFrontDefender', () => {
 
     it('never calls a brigade in transit a sole defender', () => {
         expect(isCoverageDonorSoleFrontDefender('a', { a: brigade('a', 'own') }, front, { a: { status: 'in_transit' } }, {})).toBe(false);
+    });
+});
+
+describe('COVERAGE_DONOR_SOLE_DEFENDER_GUARD mode two_hop (§327)', () => {
+    /** Each listed cell is an RS front cell (a war front edge endpoint). */
+    function frontEdges(cells: string[]) {
+        return cells.map((cell, index) => ({ edge_id: `wf2:${index}`, a: cell, b: `op:foe:${index}`, side_a: 'RS', side_b: 'RBiH' }));
+    }
+
+    /**
+     * One coverage call: a thin recipient task group (17 front cells, one brigade, high threat) and a
+     * quiet donor task group whose two brigades stand on separate cells. Only `chain` can reach the
+     * recipient (adjacency is given explicitly), so the floor-completion pick is deterministic.
+     */
+    function coverageCall(args: {
+        formations: Record<FormationId, FormationState>;
+        donorCells: string[];
+        recipientCells: string[];
+        recipientHolder: string;
+        adjacency: Array<[string, string]>;
+        frontCells: string[];
+        turn: number;
+        mode: CoverageDonorSoleDefenderGuardMode;
+    }) {
+        const donorIds = Object.keys(args.formations)
+            .filter((id) => args.donorCells.includes(args.formations[id]!.location_osid!))
+            .sort();
+        const recipient = coverageSector('sector:corps_a:recipient2', args.recipientCells, [args.recipientHolder], 4800);
+        const donor = coverageSector('sector:corps_a:donor2', args.donorCells, donorIds, 40);
+        const friendlyOsids = new Set<string>([...recipient.territory_osids, ...donor.territory_osids]);
+        const componentOf = new Map<string, number>([...friendlyOsids].map((osid) => [osid, 0] as const));
+        const readState = {
+            meta: { turn: args.turn },
+            political: { political_controllers: Object.fromEntries([...friendlyOsids].map((osid) => [osid, 'RS'])) },
+            military: { formations: args.formations, war_front_edges_osid: frontEdges(args.frontCells) },
+            factions: [{ id: 'RS' }],
+        } as unknown as SectorTopologyNarrowReadState;
+        ensureMinimumSectorCoverage(
+            [recipient, donor], args.formations, makeAdjacency<Osid>(args.adjacency as Array<[Osid, Osid]>),
+            friendlyOsids, componentOf, readState, undefined, undefined, undefined, args.mode,
+        );
+    }
+
+    const FAR = Array.from({ length: 17 }, (_, index) => `op:far:f${index + 1}`);
+    const NEAR = Array.from({ length: 17 }, (_, index) => `op:near:f${index + 1}`);
+    const ADJ: Array<[string, string]> = [
+        ['op:home:a', 'op:near:f1'],      // first move: one hop
+        ['op:near:f1', 'op:far:f1'],      // second move: one more hop (two from op:home:a)
+    ];
+    const FRONT_CELLS = ['op:home:a', 'op:home:b', 'op:near:f1', 'op:near:f2'];
+
+    function chainFormations(): Record<FormationId, FormationState> {
+        return {
+            chain: brigade('chain', 'op:home:a', 1100),
+            filler: brigade('filler', 'op:home:b', 1100),
+            holder_near: brigade('holder_near', 'op:near:f9', 1200),
+            holder_far: brigade('holder_far', 'op:far:f9', 1200),
+        };
+    }
+    function firstMove(formations: Record<FormationId, FormationState>, mode: CoverageDonorSoleDefenderGuardMode): void {
+        coverageCall({
+            formations, donorCells: ['op:home:a', 'op:home:b'], recipientCells: NEAR, recipientHolder: 'holder_near',
+            adjacency: ADJ, frontCells: FRONT_CELLS, turn: TURN, mode,
+        });
+    }
+    function secondMove(formations: Record<FormationId, FormationState>, turn: number, mode: CoverageDonorSoleDefenderGuardMode): void {
+        // The chain brigade now stands on op:near:f1; a second brigade of its task group stands on op:near:f2.
+        formations.filler.location_osid = 'op:near:f2';
+        coverageCall({
+            formations, donorCells: ['op:near:f1', 'op:near:f2'], recipientCells: FAR, recipientHolder: 'holder_far',
+            adjacency: ADJ, frontCells: FRONT_CELLS, turn, mode,
+        });
+    }
+
+    it('lets a sole front defender make a one-hop coverage move', () => {
+        const formations = chainFormations();
+        firstMove(formations, 'two_hop');
+        expect(formations.chain!.location_osid).toBe('op:near:f1');
+    });
+
+    it('refuses the second one-hop move of the same turn: two hops from where the solve began', () => {
+        const off = chainFormations();
+        firstMove(off, 'off');
+        secondMove(off, TURN, 'off');
+        expect(off.chain!.location_osid).toBe('op:far:f1');        // the line: a two-hop chain in one turn
+
+        const on = chainFormations();
+        firstMove(on, 'two_hop');
+        expect(on.chain!.location_osid).toBe('op:near:f1');
+        secondMove(on, TURN, 'two_hop');
+        expect(on.chain!.location_osid).toBe('op:near:f1');        // refused: op:far:f1 is two hops from op:home:a
+    });
+
+    it('allows the same one-hop move on the next turn (the origin is re-read per turn)', () => {
+        const on = chainFormations();
+        firstMove(on, 'two_hop');
+        secondMove(on, TURN + 1, 'two_hop');
+        expect(on.chain!.location_osid).toBe('op:far:f1');
+    });
+
+    it('does not refuse a brigade that is not a sole front defender', () => {
+        const on = chainFormations();
+        firstMove(on, 'two_hop');
+        on.partner = brigade('partner', 'op:near:f1', 900);      // the cell keeps a defender
+        secondMove(on, TURN, 'two_hop');
+        const movedOff = ['chain', 'partner'].filter((id) => on[id]!.location_osid === 'op:far:f1');
+        expect(movedOff).toHaveLength(1);
+    });
+
+    it('caches origins per formations record and turn; reads hop distance from the pass adjacency', () => {
+        const formations = { a: brigade('a', 'x') } as Record<FormationId, FormationState>;
+        const first = getSolveOriginLocations(formations, 5);
+        formations.a!.location_osid = 'y';
+        expect(getSolveOriginLocations(formations, 5).get('a')).toBe('x');
+        expect(getSolveOriginLocations(formations, 6).get('a')).toBe('y');
+        expect(first.get('a')).toBe('x');
+        const adjacency = new Map<string, string[]>([['x', ['y']], ['y', ['x', 'z']]]);
+        expect(isTwoOrMoreHops('x', 'x', adjacency)).toBe(false);
+        expect(isTwoOrMoreHops('x', 'y', adjacency)).toBe(false);
+        expect(isTwoOrMoreHops('x', 'z', adjacency)).toBe(true);
     });
 });

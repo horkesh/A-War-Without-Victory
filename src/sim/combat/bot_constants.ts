@@ -11,6 +11,8 @@
  * Determinism: pure constants, no randomness or state.
  */
 
+import type { CoverageDonorSoleDefenderGuardMode } from './coverage_donor_sole_defender_guard.js';
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Doctrine timing knobs (from bot_strategy.ts)
 // ═══════════════════════════════════════════════════════════════════════════
@@ -122,8 +124,11 @@ export const LEAD_AXIS_SUPPORT_ON_COSTLY = true;
  * that is the sole same-faction defender of an own front cell (a war front edge endpoint). No return or
  * backfill logic. Measured defect §325: rs_kalinovik_brigade relocated off golubici_2 at t179 once its
  * D3 contact window lapsed. See coverage_donor_sole_defender_guard.ts. Off: behaviour unchanged.
+ * Modes: 'off'; 'all' (as built; ruled OFF §327, fails §266 from week 1); 'two_hop' (§327: refuse only a
+ * coverage move of a sole front defender to a cell two or more hops from where it stood at the start
+ * of the turn's solve).
  */
-export const COVERAGE_DONOR_SOLE_DEFENDER_GUARD = false;
+export const COVERAGE_DONOR_SOLE_DEFENDER_GUARD: CoverageDonorSoleDefenderGuardMode = 'off';
 
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
