@@ -115,6 +115,16 @@ export const TRAILING_AXIS_MOVE_IN = true;
  */
 export const LEAD_AXIS_SUPPORT_ON_COSTLY = true;
 
+/**
+ * COVERAGE-DONOR-SOLE-DEFENDER-GUARD (calib2 oct1995 part 8, §205.4 opt-in flag, approved to build §325,
+ * default OFF until ruled): the four coverage donor filters in ensureMinimumSectorCoverage
+ * (brigade_assignment.ts), which already refuse a donor on a contact cell (D3), also refuse a donor
+ * that is the sole same-faction defender of an own front cell (a war front edge endpoint). No return or
+ * backfill logic. Measured defect §325: rs_kalinovik_brigade relocated off golubici_2 at t179 once its
+ * D3 contact window lapsed. See coverage_donor_sole_defender_guard.ts. Off: behaviour unchanged.
+ */
+export const COVERAGE_DONOR_SOLE_DEFENDER_GUARD = false;
+
 /** Named operation phase durations (turns). */
 export const PLANNING_DURATION = 2;
 export const EXECUTION_MAX_DURATION = 6;
