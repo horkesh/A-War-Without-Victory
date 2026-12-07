@@ -113,7 +113,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
         // §271, §272) the Lopare, Šekovići, Donji Vakuf, Breza 1993 and Kula Line Holds and four
         // outside-queue attacks dated by enqueue_from (OUTSIDE_QUEUE_ATTACKS below); calib2 oct1995
         // item 2 the Nevesinje Line Hold, item 3 the Brka Attack 1995 (Model); B (§291) the
-        // Kalinovik Sela and Vranjevići Line Holds.
+        // Kalinovik Sela and Vranjevići Line Holds; calib-oct95j G1R (§339) the Olovo Gurdići Hold.
         assert.deepEqual(flagged, [
             'Brka Attack 1995 (Model)',
             HOLD,
@@ -134,6 +134,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
             'Breza Line Hold 1993 (Model)',
+            'Olovo Gurdići Hold (Model)',
             'Kula Line Hold (Model)',
         ]);
         assert.equal(isOutsideAuthoredQueueOperation(SRK, HOLD), true);

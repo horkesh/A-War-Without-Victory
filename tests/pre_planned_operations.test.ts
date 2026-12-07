@@ -871,7 +871,8 @@ describe('pre-planned operations', () => {
         // outside the authored queue: 66 -> 68.
         // calib2 oct1995 part 6 (§230) added the Krivajevići and Maglaj Jablanica Attacks (Model), both
         // outside the authored queue: 68 -> 70.
-        assert.equal(_ALL_PRE_PLANNED.length, 70);
+        // calib-oct95j G1R (§339) added the Olovo Gurdići Hold (Model), outside the authored queue: 70 -> 71.
+        assert.equal(_ALL_PRE_PLANNED.length, 71);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -939,6 +940,7 @@ describe('pre-planned operations', () => {
                 'Operation Circle',
                 'Breza Line Hold (Model)',
                 'Breza Line Hold 1993 (Model)',
+                'Olovo Gurdići Hold (Model)',
                 'Gorazde Local Counterattack (Model)',
                 'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
