@@ -20,7 +20,7 @@ import type { NamedOfficer, NamedOfficerState } from '../../state/officer_types.
 import type { SupplyStateByOsidReport, SupplyStateLevel } from '../../state/supply_state_derivation.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
-import { findBrigadeOperation, findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
+import { findBrigadeCombatOperationAnywhere, findBrigadeOperation, findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
 import { getEnclaveDefenseBonus } from './enclave_resilience.js';
 // ADR-0006 Phase 3A: named TG commander anchor mod (flag-gated; flag-off branch never taken).
 import { ENABLE_TG_FORMATION } from './tactical_group_config.js';
@@ -1334,7 +1334,7 @@ export function getCorpsStance(state: GameState, formation: FormationState): Cor
 
 export function getOperationsMult(state: GameState, formation: FormationState): number {
     if (!state.military.corps_command) return 1.0;
-    const op = findBrigadeOperationAnywhere(state, formation.id)?.op;
+    const op = findBrigadeCombatOperationAnywhere(state, formation.id)?.op;
     if (!op) return 1.0;
     if (op.phase === 'execution') return 1.3;
     if (op.phase === 'planning') return 1.0;

@@ -70,6 +70,20 @@ export const MAX_EXHAUSTION_FOR_OPERATION = 30;
 export const HOLD_FREES_COMMANDER = true;
 
 /**
+ * PRUNED-AXIS-NOT-OP-ATTACKER (calib2 apr1994 part 23, rulings §370, §205.4 opt-in flag; the
+ * experts' refinement of PRUNED_AXIS_NO_OP_MULT). The launch re-view drops an axis whose
+ * objectives are gone but keeps its brigades on the operation's roster
+ * (`participating_brigades`), so the roster lookup handed such a brigade the operation's
+ * combat effects on ANY attack: the authored execution multiplier (up to ×3), the ×1.3
+ * execution operations multiplier, op-wide concentration support, the operation's name on the
+ * battle and its casualties on the operation's AAR. Orders are already axis-aware
+ * (`isOperationParticipant`). On: for an operation with axes, a brigade on no axis is not an
+ * operation attacker in combat (`findBrigadeCombatOperationAnywhere`). Commitment
+ * (`participating_brigades`) is unchanged. Off: behaviour unchanged.
+ */
+export const PRUNED_AXIS_NOT_OP_ATTACKER = true;
+
+/**
  * PROBE-FREE-WHILE-BLOCKED (calib2 apr1995, rulings §268-§269, opt-in flag C): a probe completing
  * while its corps is above MAX_EXHAUSTION_FOR_OPERATION books no corps exhaustion. See
  * probe_free_while_blocked.ts. Off: behaviour unchanged.

@@ -203,6 +203,12 @@ export interface BattlePowerBreakdown {
     reactive_response: number;
     /** True when the `avgBrigadePower × MIN_DEFENSE_FLOOR_FRACTION` floor beat the sum. */
     min_floor_applied: boolean;
+    /**
+     * PRUNED-AXIS-NOT-OP-ATTACKER (§370): attackers on an operation's roster but on none of its
+     * axes, with the attacker power and ratio recomputed under the flag's rule. Absent when no
+     * attacker is affected.
+     */
+    pruned_axis_leak?: Record<string, unknown>;
 }
 
 /** One attacker's applied loss in one battle (CAS-ATTACKER-SHARES §42). */

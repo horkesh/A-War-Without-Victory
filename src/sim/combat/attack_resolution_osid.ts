@@ -82,7 +82,7 @@ import {
 } from './ethnic_defense.js';
 import { isRbihHrhbCombatBlocked } from '../early_war/alliance_update.js';
 import { getPostWashingtonJointPressureMultiplier } from '../early_war/washington_agreement.js';
-import { findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
+import { clampExecutionAttackPowerMult, findBrigadeCombatOperationAnywhere, findBrigadeOperationAnywhere, withPrunedAxisNotOpAttacker } from './corps_operation_helpers.js';
 import { getBrigadeAxis } from './bot_brigade_ai_osid.js';
 import { selectTrailingAxisMovers } from './trailing_axis_move_in.js';
 import { selectCostlyLeadAxisSupporter } from './lead_axis_support_on_costly.js';
@@ -278,6 +278,45 @@ export function hasFriendlyNonTgHolder(
         return true;
     }
     return false;
+}
+
+/**
+ * REASON-CODE INSTRUMENTATION (topic `battle_power`), PRUNED-AXIS-NOT-OP-ATTACKER (§370):
+ * the attackers whose operation roster match is not a combat match under the flag (on the
+ * roster, on no axis), and the battle's attacker power and ratio under the flag's rule.
+ * Null when no attacker is affected. Observation only: `recompute` runs the force-power
+ * arithmetic under a scoped flag override and writes nothing.
+ */
+function buildPrunedAxisLeakDebug(
+    state: GameState,
+    attackerFormations: FormationState[],
+    defenderPower: number,
+    effectiveAttackerPower: number,
+    recompute: () => number,
+): Record<string, unknown> | null {
+    const brigades: Array<Record<string, unknown>> = [];
+    for (const attacker of attackerFormations) {
+        const roster = findBrigadeOperationAnywhere(state, attacker.id);
+        if (!roster || findBrigadeCombatOperationAnywhere(state, attacker.id, true)) continue;
+        brigades.push({
+            brigade_id: attacker.id,
+            operation_id: `${roster.corps_id}:${roster.op.name}:t${roster.op.started_turn}`,
+            operation_phase: roster.op.phase,
+            execution_mult: roster.op.phase === 'execution'
+                ? clampExecutionAttackPowerMult(roster.op.execution_attack_power_mult)
+                : 1,
+        });
+    }
+    // A tactical-group donor on no axis reaches the anchor's power through its own op multiplier,
+    // so the power is recomputed for every battle and a change alone is also reported.
+    const powerWithout = recompute();
+    if (brigades.length === 0 && powerWithout === effectiveAttackerPower) return null;
+    return {
+        brigades,
+        attacker_power: effectiveAttackerPower,
+        attacker_power_without: powerWithout,
+        power_ratio_without: defenderPower <= 0 ? 10 : powerWithout / defenderPower,
+    };
 }
 
 /**
@@ -671,7 +710,7 @@ export function resolveAttackOrdersOsid(
         const firstAttacker = attackerFormations[0]!;
         const attackerOperationMatches = new Map(attackerFormations.map((attacker) => [
             attacker.id,
-            findBrigadeOperationAnywhere(state, attacker.id),
+            findBrigadeCombatOperationAnywhere(state, attacker.id),
         ]));
         const firstAttackerPreBattleOsid = firstAttacker.location_osid;
         const attackerFaction = firstAttacker.faction;
@@ -988,6 +1027,16 @@ export function resolveAttackOrdersOsid(
         );
 
         const powerRatio = defenderPower <= 0 ? 10 : effectiveAttackerPower / defenderPower;
+        // REASON-CODE INSTRUMENTATION (topic `battle_power`), PRUNED-AXIS-NOT-OP-ATTACKER (§370):
+        // attackers on an operation's roster but on none of its axes, and the attacker power
+        // recomputed under the flag's rule. Taken here, before casualties change any personnel.
+        // Absent on a default run.
+        const dbgPrunedAxisLeak = isReasonCodeTopicEnabled('battle_power')
+            ? buildPrunedAxisLeakDebug(state, attackerFormations, defenderPower, effectiveAttackerPower, () => withPrunedAxisNotOpAttacker(true, () => computeAttackForcePower(
+                state, attackerFormations, targetOsid, adjacency, targetTerrainMult,
+                seasonal.attack_mult, supplyStateByOsid, undefined, firepowerDeficitMult,
+            )) * intelFriction.attackerPowerMult)
+            : null;
         // Snap: Surrender Cascade
         const surrenderCascade = defenderFormation !== null
             && (defenderFormation.cohesion ?? 60) < 10
@@ -1374,6 +1423,7 @@ export function resolveAttackOrdersOsid(
                     physical_power: dbgDefenderPhysicalPower,
                     reactive_response: dbgDefenderReactiveResponse,
                     min_floor_applied: dbgMinFloorApplied,
+                    ...(dbgPrunedAxisLeak ? { pruned_axis_leak: dbgPrunedAxisLeak } : {}),
                 },
             })),
         };

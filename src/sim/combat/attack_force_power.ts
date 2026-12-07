@@ -2,7 +2,7 @@ import type {FormationId, FormationState, GameState, TacticalGroup} from '../../
 import type {SupplyStateByOsidReport} from '../../state/supply_state_derivation.js';
 import {strictCompare} from '../../state/validateGameState.js';
 import {computeAttackerPower, COORDINATION_PENALTY_2, COORDINATION_PENALTY_3PLUS, POSTURE_ATTACK, getConcentrationBonus, getWarExhaustionTempoMult} from './combat_math.js';
-import {countAxisConcentrationSupport, findBrigadeOperationAnywhere, getBrigadeExecutionAttackPowerMult} from './corps_operation_helpers.js';
+import {countAxisConcentrationSupport, findBrigadeCombatOperationAnywhere, getBrigadeExecutionAttackPowerMult} from './corps_operation_helpers.js';
 import {getBrigadeAxis} from './operation_approach_osids.js';
 import {isSupportBrigadeOnActiveOp} from './sector_offensive_axis_helpers.js';
 import {SUPPORT_POWER_MULT} from './bot_constants.js';
@@ -113,7 +113,7 @@ export function computeAttackForcePower(
     // the existing CONCENTRATION_BONUS_CAP=0.30. Same-axis (not whole op)
     // scope prevents cross-axis amplification on Sarajevo ring / Drina.
     let effectiveAttackerCount = attackerFormations.length;
-    const opMatch = findBrigadeOperationAnywhere(state, firstAttacker.id);
+    const opMatch = findBrigadeCombatOperationAnywhere(state, firstAttacker.id);
     if (opMatch) {
         const axis = getBrigadeAxis(opMatch.op, firstAttacker.id);
         const sameAxisBrigades = axis?.assigned_brigades ?? opMatch.op.participating_brigades ?? [];
