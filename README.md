@@ -1,6 +1,23 @@
-## Current published snapshot — 2026-11-06 (latest, October 1995 at 710)
+## Current published snapshot — 2026-12-07 (latest, history mode, October 1995 at 708)
 
-[Open the current weekly timeline 0–188](control_timeline_oct95_710_188_20261106.html), with scores of **712/711/712/710** at weeks 39/104/156/188. January 1993, April 1994 and April 1995 are signed off.
+[Open the current weekly timeline 0–188](control_timeline_oct95_708_188_20261207.html), with scores of **712/712/712/708** at weeks 39/104/156/188. January 1993, April 1994 and April 1995 match all 712 cells and are signed off.
+
+- **Scored against today's painted maps:** the painted maps have been corrected since November, and the bar is now 712 at every checkpoint. Each page is scored against the painted maps as they stood when it was made, so the October numbers of older pages are not directly comparable.
+- **New in October 1995:** the Bihać 511th takes Orašac (Bihać) at week 183, the week before the ceasefire.
+- **Still off in October 1995 (4 cells):**
+  - Golubići (Kalinovik): RS in the run, RBiH on the map. The only attack that took it relied on a known engine fault, where a village's lone defender is moved off the front line, so it was not kept. Whether to fix that fault is with the owner.
+  - Krasulje (Ključ): RS in the run, RBiH on the map. It needs a fourth brigade near Ključ, and none is free.
+  - Donji Koričani (Skender Vakuf): RBiH in the run, RS on the map. A late ARBiH attack takes it at week 175.
+  - Sarajevo-dio Ilidža: RBiH in the run, RS on the map. A late ARBiH attack takes it at week 176, after its Serb brigade leaves through the same engine fault.
+- **Checks:** strict engine health passes; enclaves on schedule; all 31 anchors and all 21 event dates pass; the full test suite passes (19,262 tests); 0 markers outside their cell.
+- **Source:** commit `73c157d9e` on the calibration branch `calib2/oct1995-line`, run from a clean tree. Live-game parity was not re-checked for this page.
+- **Not adopted:** October 1995 is still open and not merged to main.
+
+The previous [712/711/712/710](control_timeline_oct95_710_188_20261106.html) page remains available; its provenance is archived as `PUBLICATION-PROVENANCE-previous-oct95-710.json`.
+
+## Previous published snapshot — 2026-11-06 (October 1995 at 710)
+
+[Open the 710 weekly timeline 0–188](control_timeline_oct95_710_188_20261106.html), with scores of **712/711/712/710** at weeks 39/104/156/188. January 1993, April 1994 and April 1995 are signed off.
 
 - **Sanski Most Ilidža now falls:** after Lušci Palanka the 517th splits off on its own axis, so the 506th reaches Sanski Most a week earlier and Ilidža at week 188.
 - **Live equals headless through October 1995:** 0 cells differ for RBiH, RS or HRHB as player at week 188.
