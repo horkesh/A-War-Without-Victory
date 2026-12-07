@@ -191,13 +191,19 @@ const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
         // Osmače/Sućeska TOs) sit idle beside it once the Link-Up and Korak end (~t24);
         // date UNVERIFIED. Two axes, one per cell the brigades settle on, so each is
         // admitted at its own staging cell. Contingent: fires only while Obadi is
-        // hostile; no control write, no power multiplier; the outcome is the resolver's.
+        // hostile; no control write; the outcome is the resolver's.
+        // calib-oct95j O1 (§335): calibration assumption (owner directive 2026-11-05), not a sourced roster. Without it the RS task group defends Obadi
+        // from Bratunac under the per-attacker cap and the light enclave brigades lose at
+        // 0.36-0.54. §206.2/§208.4/§211b ask for an ordinary operation through the resolver
+        // (no paramilitaries ignoring the standing order, no control write); they do not
+        // forbid an authored execution quality, so this op carries one (cf. Cerska-Kamenica).
         name: 'Srebrenica Obadi Clearing',
         faction: 'RBiH',
         primary_corps: 'arbih_2nd_corps',
         staging_osid: 'op:srebrenica:ljeskovik_2',
         planning_duration: 3,
         min_attack_outcome: 'repulsed',
+        execution_attack_power_mult: 2.8,
         trigger: (state, turn) => turn >= 26 && hasEnemyObjective(state, 'RBiH', [
             'op:srebrenica:obadi',
         ]),

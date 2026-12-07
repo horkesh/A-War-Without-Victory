@@ -13,9 +13,10 @@ const HISTORICAL_ELITE_RESERVATIONS: ReadonlyArray<{
     operationNames: readonly string[];
 }> = [
     // calib-oct95j R1 (§230): calibration assumption (owner directive 2026-11-05), not a sourced roster. The 120th stays in the Army HQ reserve
-    // t14-t22, so it is not loaned to the 2nd Corps and attached to the Srebrenica–Cerska
-    // Link-Up, whose objectives it cannot reach.
-    { brigadeId: 'arbih_120th_liberation_black_swans' as FormationId, reserveFromTurn: 14, releaseTurn: 22, operationNames: [] },
+    // t14-t40 (§339/§340), so it is not loaned to the 2nd Corps and attached to the
+    // Srebrenica–Cerska Link-Up or the Srebrenica Obadi Clearing, whose objectives it cannot
+    // reach, before the January 1993 checkpoint.
+    { brigadeId: 'arbih_120th_liberation_black_swans' as FormationId, reserveFromTurn: 14, releaseTurn: 40, operationNames: [] },
     // The historical operation injector runs after generic Army-HQ demand
     // matching. Keep the pair reserved through Zvezda 94's authored execution
     // window so another corps cannot borrow or recall either formation while
