@@ -4,6 +4,7 @@ import type { OperationalToCanonicalReverseMap } from '../../data/operational_da
 import { getAdjacentEnemyOsids } from './bot_brigade_context.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
 import { isGatedObjectiveHeld, recordOperationOrderOwner } from './operation_phase_gate.js';
+import { isSafeAreaCapitalClosedToInitiative } from './enclave_resilience.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import { findNearestFriendlyOsidDestination } from './bot_brigade_context.js';
 import { predictAllAdjacentTargets, predictCombatOutcome } from './combat_predictor.js';
@@ -677,6 +678,8 @@ export function evaluateSectorAttack(ctx: BrigadeEvaluationContext): boolean {
                             // Phase gate: a holding axis may not capture a gated objective through the
                             // attack-through fallback either (lawful approach captures elsewhere stay).
                             if (isGatedObjectiveHeld(operationAxis, t.osid)) return false;
+                            // §452/§456 (a): no attack-through on a safe-area capital closed to initiative.
+                            if (isSafeAreaCapitalClosedToInitiative(state, faction, t.osid)) return false;
                             const targetDistance = objectivePathDistances.get(t.osid);
                             return targetDistance !== undefined
                                 && locObjectiveDistance !== undefined

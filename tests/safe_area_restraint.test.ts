@@ -227,6 +227,8 @@ test('static: the commander target pickers ask the predicate; the directive plan
     assert.ok(dirStart > 0);
     const dirEnd = war.indexOf('\nfunction ', dirStart + 10);
     assert.ok(!war.slice(dirStart, dirEnd).includes(PRED));
+    // bot_brigade_eval_attack.ts: the attack-through (intermediate-target) filter (§456 (a)).
+    assert.equal(count('src/sim/combat/bot_brigade_eval_attack.ts'), 1);
 });
 
 /**
