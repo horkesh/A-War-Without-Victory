@@ -92,8 +92,8 @@ const arrived = (turn = 22) => state(turn, [
 ]);
 
 describe('OUTSIDE-QUEUE-PRESTAGE-RESERVE (rulings §430.4)', () => {
-    it('is default off, and the fixture is the outside-queue Olovo Gurdići Hold', () => {
-        assert.equal(OUTSIDE_QUEUE_PRESTAGE_RESERVE, false);
+    it('is ON for measurement (default off on its own commit), and the fixture is the outside-queue Olovo Gurdići Hold', () => {
+        assert.equal(OUTSIDE_QUEUE_PRESTAGE_RESERVE, true); // ON for measurement (rulings §430.4)
         const def = _ALL_PRE_PLANNED.find((d) => d.name === HOLD);
         assert.equal(def?.outside_authored_queue, true);
         assert.equal(def?.corps, CORPS);
@@ -112,9 +112,9 @@ describe('OUTSIDE-QUEUE-PRESTAGE-RESERVE (rulings §430.4)', () => {
         assert.ok(distributionParticipants(s, true).has(ROSTER), 'phase 41 writer, ON');
         assert.equal(assignmentParticipants(s as never, false).has(ROSTER), false, 'phase 37 writer, OFF');
         assert.equal(distributionParticipants(s, false).has(ROSTER), false, 'phase 41 writer, OFF');
-        // The default follows the flag (off).
-        assert.equal(assignmentParticipants(s as never).has(ROSTER), false);
-        assert.equal(distributionParticipants(s).has(ROSTER), false);
+        // The default follows the flag (ON here).
+        assert.equal(assignmentParticipants(s as never).has(ROSTER), true);
+        assert.equal(distributionParticipants(s).has(ROSTER), true);
     });
 
     it('reserves a roster brigade moving to staging (order or transit), not one moving elsewhere', () => {
