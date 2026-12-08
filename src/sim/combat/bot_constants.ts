@@ -91,6 +91,17 @@ export const PRUNED_AXIS_NOT_OP_ATTACKER = true;
 export const PROBE_FREE_WHILE_BLOCKED = true;
 
 /**
+ * RESERVE-CASUALTY-SHARE-BY-WEIGHT (calib2 part 33, rulings §407, §205.4 opt-in flag E1). Defender
+ * casualty shares are normalised over the contributors, so a reserve off the attacked cell that
+ * is the only contributor pays the whole bill (W1 bratunac_2: the 285th, 3 hops away at Žepa,
+ * paid 944). On: a contributor not on the cell pays at most min(1, 0.6^hops × home bonus) of the
+ * bill; brigades on the cell are unchanged; the uncovered rest goes to the cell's militia through
+ * the militia writer, so the battle's recorded defender loss is unchanged. See
+ * attack_casualty_distribution.ts capOffCellDefenderShares. Off: behaviour unchanged.
+ */
+export const RESERVE_CASUALTY_SHARE_BY_WEIGHT = false;
+
+/**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
  * opportunity spawns, a brigade an earlier axis of the same spawn has already selected is
  * skipped on later axes, and the sole-defender floor never re-admits a brigade that another

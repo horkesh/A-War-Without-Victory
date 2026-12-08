@@ -195,7 +195,7 @@ import {
     computeFinalCasualties,
     computeAttackerCasualtyShares,
     attackerCasualtyRecord,
-    computeDefenderCasualtyShares,
+    computeDefenderCasualtySplit,
     distributeDefenderCasualties,
     buildDefenderContributions,
 } from './attack_casualty_distribution.js';
@@ -1112,19 +1112,26 @@ export function resolveAttackOrdersOsid(
                 ? PROBE_FAILED_ATTACKER_LOSS_MULT
                 : 1,
         });
-        const defenderCasualtyShares = defenderFormation
-            ? computeDefenderCasualtyShares({
+        // E1 (RESERVE_CASUALTY_SHARE_BY_WEIGHT, §407.4): an off-cell contributor pays at most
+        // its reactive weight × the bill; `defenderMilitiaRemainder` is the uncovered rest,
+        // booked to the cell's militia below. Flag off: the legacy shares and a remainder of 0.
+        const defenderCasualtySplit = defenderFormation
+            ? computeDefenderCasualtySplit({
                 defenderFormation,
                 sectorDefenseBrigades,
                 sectorBrigadeWeights,
                 finalDefenderCas,
+                sectorBrigadeMeta,
             })
             : undefined;
-        // Militia losses are applied further down (the no-formation branch); the result
-        // carries the pool key and the RAW total actually applied.
+        const defenderCasualtyShares = defenderCasualtySplit?.shares;
+        const defenderMilitiaRemainder = defenderCasualtySplit?.militiaRemainder ?? 0;
+        // Militia losses are applied further down (the no-formation branch, and under E1 the
+        // remainder of a formation battle); the result carries the pool key and the RAW
+        // total actually applied.
         let militiaResult: MilitiaBattleCasualtyResult | null = null;
         const appliedDefenderCas = defenderCasualtyShares
-            ? [...defenderCasualtyShares.values()].reduce((sum, cas) => sum + cas, 0)
+            ? [...defenderCasualtyShares.values()].reduce((sum, cas) => sum + cas, 0) + defenderMilitiaRemainder
             : finalDefenderCas;
 
         // Build defender contribution records for Layer C battle reports
@@ -1259,7 +1266,18 @@ export function resolveAttackOrdersOsid(
                 sectorBrigadeWeights,
                 finalDefenderCas,
                 casualtyLedger: state.military.casualty_ledger!,
+                sectorBrigadeMeta,
             });
+            // E1: the part of the bill no off-cell reserve pays is paid by the cell's own
+            // militia, through the single militia writer (it removes men, never adds them).
+            if (defenderMilitiaRemainder > 0 && controller) {
+                militiaResult = applyMilitiaBattleCasualties({
+                    state,
+                    faction: controller,
+                    targetOsid,
+                    rawCasualties: splitKiaWiaMia(defenderMilitiaRemainder),
+                });
+            }
 
             defenderAftermathEntries = [{ formation: defenderFormation, casualties: finalDefenderCas }];
             defenderAftermathFormations = defenderAftermathEntries.map((entry) => entry.formation);
