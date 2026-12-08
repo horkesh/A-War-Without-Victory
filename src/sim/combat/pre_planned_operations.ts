@@ -1471,6 +1471,38 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95at L1 (rulings §440.3, §442): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Novo Sarajevo Lukavica (painted RS) loses its brigade
+        // at t62, when the 2nd Sarajevo LI goes to Gornja Presjenica and then Lukavac 93 (§337,
+        // untouched). Only the static Rečica formation is left, and Operacija Ždral takes it at
+        // t71 (decisive, 4.04). The 4th Sarajevo LI, idle at Pale Praća from t64 to t80, stands
+        // on Lukavica from t66 and stands down at t80. It attacks only on a decisive forecast.
+        // Ordinary operation: no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Lukavica Line Hold 1993 (Model)',
+        staging_osid: 'op:novo_sarajevo:lukavica',
+        outside_authored_queue: true,
+        prestage_from: 64,
+        available_from: 66,
+        planning_duration: 14, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 80,
+        axes: [
+            {
+                axis_id: 'lukavica_hold_1993',
+                name: 'Lukavica 1993',
+                brigades: ['rs_4th_sarajevo_light_infantry'],
+                // as the Lukavica Barracks Hold: the Sarajevo urban guard cell, where a decisive
+                // capture is not plausible
+                objectives: ['op:novo_sarajevo:sarajevo_dio_novo_sarajevo'],
+                staging_osid: 'op:novo_sarajevo:lukavica',
+            },
+        ],
+    },
+    {
         // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
         // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
         // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
