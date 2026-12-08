@@ -2003,6 +2003,38 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95ba GH (rulings §463): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Kalesija Gojčin (painted RS at April 1995) is held by the 1st
+        // Birac alone; once the Brka Counterattack no longer draws the 120th, the 2nd Corps'
+        // Operacija Kalem 2 takes it at t137-138. The 1st Milići, idle on Šekovići Kastijelj
+        // (next to Gojčin) from t100 until the Šekovići Line Hold at t158, stands on Gojčin
+        // again as it did in 1993. It attacks only on a decisive forecast and stands down at
+        // t157, before the Šekovići Line Hold takes it (§337). Outside the Drina authored
+        // queue; dated by enqueue_from/prestage_from with no available_from, so nothing is
+        // reserved before t132 (§453). Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Kalesija Line Hold 1995 (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        outside_authored_queue: true,
+        enqueue_from: 134,
+        prestage_from: 132,
+        planning_duration: 23, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 157,
+        axes: [
+            {
+                axis_id: 'kalesija_hold_1995',
+                name: 'Gojčin (Kalesija) 1995',
+                brigades: ['rs_1st_milii'],
+                objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-e (rulings §264 lever 1, §271): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. With flags A and C the ARBiH 2nd Corps forms Operacija
         // Val 2 beside Uragan 95 at t180 and takes Lopare Selo at t182 (6.51: 116th, 1st Cerska,
