@@ -358,6 +358,8 @@ describe('Event timeline historical integrity', () => {
         // no control_change.
         // 162 -> 163 on 2026-11-24 (RB5, #854): hrhb_minority_policy_1993, the HRHB halt card
         // (data only; fires when the RBiH-HRHB war begins; carries no control_change).
-        expect(allEvents.length).toBe(163);
+        // 163 -> 164 on 2026-12-08 (rulings §410.4/§415, commit 2): zepa_ambush_1992, tag-scoped
+        // morale/cohesion on the 2nd Romanija and the 285th; carries no control_change.
+        expect(allEvents.length).toBe(164);
     });
 });
