@@ -1776,6 +1776,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95at E2′ (rulings §443, §444): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Konjic Bijela (painted RS) has no brigade on it at
+        // t73-75: the Nevesinje and Foča brigades go to Operacija Zaslon, and the 4th Corps'
+        // Operacija Odluka takes it at t75 (decisive, 4.91) against the 2nd Herzegovina LI's
+        // reserve contribution alone. The Čajniče brigade, in no operation t60-110 and moved by
+        // the distributor towards Konjic anyway (Patkovina t70, Sitnik t82), stands on Bijela
+        // from t66 until the Konjic Line Hold's Kalinovik brigade takes over at t90. It attacks
+        // only on a decisive forecast. Ordinary operation: no control write.
+        corps: 'vrs_herzegovina',
+        faction: 'RS',
+        name: 'Bijela Line Hold 1993 (Model)',
+        staging_osid: 'op:konjic:bijela_2',
+        outside_authored_queue: true,
+        prestage_from: 62,
+        available_from: 66,
+        planning_duration: 24, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 90,
+        axes: [
+            {
+                axis_id: 'bijela_hold_1993',
+                name: 'Bijela 1993',
+                brigades: ['rs_ajnie_brigade'],
+                objectives: ['op:konjic:dzepi_2'],
+                staging_osid: 'op:konjic:bijela_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Konjic Bijela, Glavatičevo and Mostar Kružanj (painted RS) rest
         // on the Nevesinje brigade alone, and the ARBiH 4th Corps takes them in late-1994 runs
