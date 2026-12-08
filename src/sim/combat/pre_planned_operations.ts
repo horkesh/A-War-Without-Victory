@@ -2680,7 +2680,14 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'palanka_brka',
                 name: 'Palanka–Brka',
-                brigades: ['arbih_215th_vitezka_mountain', 'arbih_213th_vitezka_mountain'],
+                // calib-oct95aw B1-B (§449.4): calibration assumption. The 221st and 223rd
+                // Mountain, idle t120-142 in both modes and in no operation roster, join.
+                brigades: [
+                    'arbih_215th_vitezka_mountain',
+                    'arbih_213th_vitezka_mountain',
+                    'arbih_221st_mountain',
+                    'arbih_223rd_mountain',
+                ],
                 objectives: ['op:brcko:brka_2'],
                 staging_osid: 'op:brcko:palanka',
             },
