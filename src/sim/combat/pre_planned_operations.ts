@@ -5633,6 +5633,14 @@ export function getReservedPrePlannedBrigadeIds(currentTurn: number): Set<Format
     const reserved = new Set<FormationId>();
     for (const def of ALL_PRE_PLANNED) {
         if ((def.available_from ?? 0) <= currentTurn) continue;
+        // §453 PROBE ONLY (throwaway branch, never lands): a "(Model)" op reserves nothing
+        // before its own enqueue/prestage turn (absent both, nothing before available_from).
+        // Historical ops keep today's rule.
+        if (def.name.endsWith('(Model)')) {
+            const starts = [def.enqueue_from, def.prestage_from].filter((t): t is number => typeof t === 'number');
+            const start = starts.length > 0 ? Math.min(...starts) : (def.available_from ?? 0);
+            if (currentTurn < start) continue;
+        }
         for (const axis of def.axes) {
             for (const bid of axis.brigades) reserved.add(bid);
         }
