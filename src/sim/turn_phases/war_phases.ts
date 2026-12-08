@@ -197,9 +197,11 @@ import { completeOperationLifecycle, enterOperationRecovery } from '../combat/ta
 import { isEligibleOperationFormation, MIN_ATTACK_PERSONNEL } from '../../state/formation_constants.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
 import {
+    admitCancelledTransitsToTriggeredOps,
     checkTriggeredOperations,
     injectArmyHqOperations,
 } from '../combat/triggered_operations.js';
+import { TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT } from '../combat/bot_constants.js';
 import { computeMilitiaGarrisons } from '../combat/militia_garrison.js';
 import { activateOGs, updateOGLifecycle } from '../combat/operational_groups.js';
 import { deriveSectorIntel, rekeySectorIntelToCurrentSectors, stableSectorKey } from '../combat/sector_intel.js';
@@ -2772,7 +2774,13 @@ export const warPhases: NamedPhase[] = [
             if (!spatial) return;
             const adjacency = spatial.preCombat.adjacency as Map<string, string[]>;
             correctMarchOrders(context.state, adjacency);
-            correctTransitStates(context.state, adjacency);
+            const cancelledTransits = correctTransitStates(context.state, adjacency);
+            // TRIGGERED-ROSTER-ADMITS-CANCELLED-TRANSIT (rulings §433.2, §434, §436): a ghost
+            // transit this step cancelled no longer keeps its authored brigade off a triggered
+            // operation built this turn. Off: not called.
+            if (TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT && cancelledTransits.length > 0) {
+                admitCancelledTransitsToTriggeredOps(context.state, cancelledTransits);
+            }
         },
     },
     {

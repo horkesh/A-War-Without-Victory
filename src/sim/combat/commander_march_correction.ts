@@ -559,15 +559,6 @@ export function correctMarchOrders(state: GameState, adjacency: Map<string, stri
     }
 }
 
-/**
- * Cancel in-transit movement states whose destination falls outside the brigade's
- * assigned sub-segment friendly_osids, then issue a corrected march order.
- *
- * Must run AFTER correctMarchOrders so the new order is set in the same pass.
- * osid-column-movement (step 576) runs the NEXT turn and will consume the new order.
- *
- * Deterministic: sorted iteration via strictCompare, no Math.random(), no timestamps.
- */
 export type TransitCorrectionVerdict = 'keep' | 'cancel_hold' | 'cancel_reroute';
 
 /**
@@ -575,8 +566,9 @@ export type TransitCorrectionVerdict = 'keep' | 'cancel_hold' | 'cancel_reroute'
  * brigade: keep its in-transit state, cancel it and hold the current line position, or cancel it
  * and re-route to the nearest assigned front OSID. Pure: reads state, writes nothing.
  *
- * Shared with the triggered-operation roster gate (TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT,
- * rulings §433.2) so a march ph80 cancels later in the same turn is not read as a real march.
+ * The one predicate for that decision: `correctTransitStates` acts on it and returns the ids it
+ * cancelled; the triggered-operation admission (TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT,
+ * rulings §433.2, §434, §436) reads only that list, so it uses ph80's own verdict.
  */
 export function classifyTransitCorrection(
     state: GameState,
@@ -641,9 +633,23 @@ export function classifyTransitCorrection(
     return { verdict: brigadeAlreadyAtValidFront ? 'cancel_hold' : 'cancel_reroute', frontOsids };
 }
 
-export function correctTransitStates(state: GameState, adjacency: Map<string, string[]>): void {
+/**
+ * Cancel in-transit movement states whose destination falls outside the brigade's
+ * assigned sub-segment friendly_osids, then issue a corrected march order.
+ *
+ * Must run AFTER correctMarchOrders so the new order is set in the same pass.
+ * osid-column-movement (step 576) runs the NEXT turn and will consume the new order.
+ *
+ * Returns the ids whose transit this call cancelled (cancel_hold and cancel_reroute), sorted with
+ * strictCompare. Only TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT (rulings §433.2, §434, §436)
+ * reads it; the state writes are the same whether or not the caller reads it.
+ *
+ * Deterministic: sorted iteration via strictCompare, no Math.random(), no timestamps.
+ */
+export function correctTransitStates(state: GameState, adjacency: Map<string, string[]>): FormationId[] {
     const formations = state.military.formations ?? {};
     const moveStates = state.military.brigade_movement_state ?? {};
+    const cancelled: FormationId[] = [];
 
     // Build friendly OSID set per faction for BFS pathing
     const friendlyByFaction = new Map<string, Set<string>>();
@@ -658,6 +664,9 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
     for (const [bid, f] of Object.entries(formations).sort(([a], [b]) => strictCompare(a, b))) {
         const correction = classifyTransitCorrection(state, bid, adjacency);
         if (correction.verdict === 'keep') continue;
+        // A cancel verdict already required the formation and its location; this only narrows.
+        const loc = f?.location_osid;
+        if (!f || !loc) continue;
 
         // Wrong transit destination — cancel transit state first, then issue corrected order.
         // A brigade already on a valid front OSID only has the stale transit stopped: it holds
@@ -666,10 +675,10 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
         if (state.military.brigade_movement_orders?.[bid]) {
             delete state.military.brigade_movement_orders[bid];
         }
+        cancelled.push(bid as FormationId);
         if (correction.verdict === 'cancel_hold') continue;
 
-        const loc = f!.location_osid!;
-        const factionFriendly = friendlyByFaction.get(f!.faction);
+        const factionFriendly = friendlyByFaction.get(f.faction);
         const sortedFrontOsids = [...correction.frontOsids].sort(strictCompare);
 
         let bestOsid = sortedFrontOsids[0]!;
@@ -689,4 +698,5 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
         if (!state.military.brigade_movement_orders) state.military.brigade_movement_orders = {};
         state.military.brigade_movement_orders[bid] = createColumnMovementOrder(bestOsid);
     }
+    return cancelled.sort(strictCompare);
 }

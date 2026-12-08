@@ -126,17 +126,25 @@ export const OFFICER_LOSS_OWN_SHARE = true;
 export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = true;
 
 /**
- * TRIGGERED-ROSTER-IGNORES-CANCELLED-TRANSIT (calib2 apr1994, rulings §433.2, §205.4 opt-in
- * flag): check-triggered-operations (ph63) runs between osid-column-movement (ph34), which turns
- * a march order into an in_transit state, and commander-correct-march-orders (ph80), which
+ * TRIGGERED-ROSTER-ADMITS-CANCELLED-TRANSIT (calib2 apr1994, rulings §433.2, §434, §436; §205.4
+ * opt-in flag): check-triggered-operations (ph63) runs between osid-column-movement (ph34), which
+ * turns a march order into an in_transit state, and commander-correct-march-orders (ph80), which
  * cancels a transit outside the brigade's correction scope. Registered defect: a brigade ordered
  * every second turn to a destination ph80 always cancels never moves, yet the triggered-op roster
- * gate read its ghost in_transit state and dropped it (part 44: the 1st Milići, Operation
- * Cerska-Kamenica, t40). On: a candidate whose transit classifyTransitCorrection says ph80
- * cancels is treated as not in transit, and on admission that ghost state and its order are
- * deleted as ph80 would. Off: behaviour unchanged.
+ * gate at ph63 read its ghost in_transit state and dropped it (part 44: the 1st Milići, Operation
+ * Cerska-Kamenica, t40).
+ *
+ * On: at ph80, `correctTransitStates` returns the ids whose transit it cancelled, and
+ * `admitCancelledTransitsToTriggeredOps` admits each one that is an authored member of a triggered
+ * operation built this turn and still in planning, if it passes the plain same-corps roster gate
+ * (not committed elsewhere, eligible, enough personnel, not disrupted); it deletes any order ph80
+ * wrote and issues the operation's staging march. The verdict used is ph80's own. ph63 cannot
+ * predict it (the dead §433.2 implementation tried): the corps directive's
+ * sector_reassignment_orders that authorize or forbid the march are rewritten by
+ * ai-corps-decisions between ph63 and ph80, so at ph63 the march still reads as authorized.
+ * Off: the admission is not called and behaviour is unchanged.
  */
-export const TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT = true;
+export const TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT = false;
 
 /**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
