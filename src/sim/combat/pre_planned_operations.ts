@@ -1606,6 +1606,40 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib-oct95ao L (rulings §428.2, §230): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Lukavica (painted RS for January 1993) never has an
+        // on-cell RS defender t20-40, so any costly victory flips it (§211a); on J3+E2 it is held
+        // only by the t27 probe-target draw (part 40's read, §428.1). The SRK's 2nd Sarajevo Light
+        // Infantry (~1,880 men, in no operation t22-46 on J3+E2) is prestaged onto the cell from
+        // t29 and stands in planning t30-46. It attacks Novo Sarajevo Sarajevo-dio (RBiH, ~5,800
+        // men on the cell; a Sarajevo urban guard cell, the only adjacent RBiH cell where a
+        // decisive capture is not plausible: Delijaš is empty from t33) only on a decisive
+        // forecast. Outside the authored queue: with HOLD_FREES_COMMANDER it uses no SRK operation
+        // slot (the Ilidža Line Hold's i4 note predates that flag). Ordinary operation: no control
+        // write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Lukavica Barracks Hold (Model)',
+        staging_osid: 'op:novo_sarajevo:lukavica',
+        outside_authored_queue: true,
+        prestage_from: 29,
+        available_from: 30,
+        planning_duration: 16, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 46,
+        axes: [
+            {
+                axis_id: 'novo_sarajevo_lukavica_hold_1992',
+                name: 'Lukavica 1992',
+                brigades: ['rs_2nd_sarajevo_light_infantry'],
+                objectives: ['op:novo_sarajevo:sarajevo_dio_novo_sarajevo'],
+                staging_osid: 'op:novo_sarajevo:lukavica',
+            },
+        ],
+    },
     // calib2 oct1995 (ruling §290.1): the Ilidža Line Hold 1995 (Model) is dropped; on 260327d0b
     // Plamičak 2 still took Ilidža Sarajevo-dio (t177) and the hold bought no cell.
     {
@@ -2951,7 +2985,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'olovo_gurdici_hold',
                 name: 'Olovo Gurdići',
-                brigades: ['arbih_1st_olovo', 'arbih_287th_mountain'],
+                // calib-oct95ao G (rulings §428.2, §230): calibration assumption, not a sourced
+                // roster. The 286th (~515 men at Kladanj Vučinići 2 next door, in no operation
+                // t10-46) joins the roster: the 1st Olovo and the 287th are spent by t25, leaving
+                // ~293 men on Gurdići (part 40's read, §428.1).
+                brigades: ['arbih_1st_olovo', 'arbih_287th_mountain', 'arbih_286th_mountain'],
                 objectives: ['op:ilijas:medojevici'],
                 staging_osid: 'op:olovo:gurdici_2',
             },
