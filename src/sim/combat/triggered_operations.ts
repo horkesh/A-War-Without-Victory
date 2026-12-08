@@ -64,6 +64,8 @@ import { resolveOperationFormation } from './operation_formation_resolver.js';
 import { isOperationObjectiveHostile } from './operation_objective_hostility.js';
 import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { corpsHoldForbidsNewPlans } from './stance_matter_holds.js';
+import { TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT } from './bot_constants.js';
+import { classifyTransitCorrection } from './commander_march_correction.js';
 
 const MIN_OPERATION_PARTICIPANTS = 2;
 
@@ -85,7 +87,7 @@ interface TriggeredAxisDef {
     minimum_forward_brigades?: number;
 }
 
-interface TriggeredOpDef {
+export interface TriggeredOpDef {
     name: string;
     /** Faction that owns this operation. Used for objective filtering and validation. */
     faction: FactionId;
@@ -1006,20 +1008,26 @@ function roundDefenderPowerBreakdown(
 
 // Use shared isEligibleOperationFormation from formation_constants
 
-function buildOperation(
+/** Exported for unit tests only (rulings §433.2); callers inside this module pass no override. */
+export function buildOperation(
     def: TriggeredOpDef,
     state: GameState,
     turn: number,
     adjacency?: ReadonlyMap<string, readonly string[]>,
+    ignoreCancelledTransit: boolean = TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT,
 ): {
     op: CorpsOperation;
     corpsAxes: Map<string, OperationAxis[]>;
     eliteLoans: Array<{ brigadeId: FormationId; corpsId: string }>;
     eliteRetasks: Array<{ brigadeId: FormationId; corpsId: string }>;
     eliteRestages: FormationId[];
+    cancelledTransitClears: FormationId[];
 } | { failure: string; launch_feasibility?: LaunchFeasibilityResult } {
     const formations = state.military.formations ?? {};
     const movementState = state.military.brigade_movement_state ?? {};
+    // TRIGGERED-ROSTER-IGNORES-CANCELLED-TRANSIT (rulings §433.2): ghost transits admitted
+    // below; the injection path deletes their state and order, as ph80 would.
+    const cancelledTransitClears: FormationId[] = [];
 
     const builtAxes: OperationAxis[] = [];
     const allParticipating: FormationId[] = [];
@@ -1079,7 +1087,15 @@ function buildOperation(
                 && !retaskIdleElite
                 && !restageIdleElite
                 && !deployAvailableElite
-            ) return [];
+            ) {
+                // A transit commander-correct-march-orders (ph80) cancels later this turn is not
+                // a march elsewhere: the brigade never leaves its cell (rulings §433.2).
+                const ghostTransit = ignoreCancelledTransit
+                    && adjacency !== undefined
+                    && classifyTransitCorrection(state, fid, adjacency as Map<string, string[]>).verdict !== 'keep';
+                if (!ghostTransit) return [];
+                cancelledTransitClears.push(fid);
+            }
             if (retaskIdleElite) eliteRetasks.push({ brigadeId: fid, corpsId: axisDef.corps });
             if (deployAvailableElite) eliteLoans.push({ brigadeId: fid, corpsId: axisDef.corps });
             if (restageIdleElite) eliteRestages.push(fid);
@@ -1162,7 +1178,19 @@ function buildOperation(
     );
     if (!feasibility.feasible) return { failure: `build_${feasibility.blocker || 'launch_feasibility'}`, launch_feasibility: feasibility };
 
-    return { op, corpsAxes, eliteLoans, eliteRetasks, eliteRestages };
+    return { op, corpsAxes, eliteLoans, eliteRetasks, eliteRestages, cancelledTransitClears };
+}
+
+/**
+ * TRIGGERED-ROSTER-IGNORES-CANCELLED-TRANSIT (rulings §433.2): on admission, delete the ghost
+ * transit state and its order exactly as commander-correct-march-orders would, so the admitted
+ * brigade cannot march on to the cancelled destination. Only the op's staging orders move it.
+ */
+function clearCancelledTransits(state: GameState, brigadeIds: ReadonlyArray<FormationId>): void {
+    for (const brigadeId of [...new Set(brigadeIds)].sort(strictCompare)) {
+        delete state.military.brigade_movement_state?.[brigadeId];
+        delete state.military.brigade_movement_orders?.[brigadeId];
+    }
 }
 
 /** Release stale generic routing for idle same-corps elites on an authored axis. */
@@ -1523,6 +1551,7 @@ export function checkTriggeredOperations(state: GameState, adjacency?: ReadonlyM
         retaskTriggeredEliteLoans(state, result.eliteRetasks, effectiveDef, turn);
         deployTriggeredEliteLoans(state, result.eliteLoans, effectiveDef, turn);
         restageTriggeredEliteLoans(state, result.eliteRestages);
+        clearCancelledTransits(state, result.cancelledTransitClears);
 
         // LANE-2026-05-02-KRIVAJA: emit column-march orders for any participant
         // whose location_osid is not the axis staging_osid. Phase B distribution
@@ -1783,6 +1812,7 @@ export function injectArmyHqOperations(state: GameState, adjacency?: ReadonlyMap
         retaskTriggeredEliteLoans(state, result.eliteRetasks, effectiveDef, turn);
         deployTriggeredEliteLoans(state, result.eliteLoans, effectiveDef, turn);
         restageTriggeredEliteLoans(state, result.eliteRestages);
+        clearCancelledTransits(state, result.cancelledTransitClears);
 
         // Compose the canonical ArmyHqOpId and tag the op.
         const year = armyHqScenarioYear(turn);

@@ -126,6 +126,19 @@ export const OFFICER_LOSS_OWN_SHARE = true;
 export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = true;
 
 /**
+ * TRIGGERED-ROSTER-IGNORES-CANCELLED-TRANSIT (calib2 apr1994, rulings §433.2, §205.4 opt-in
+ * flag): check-triggered-operations (ph63) runs between osid-column-movement (ph34), which turns
+ * a march order into an in_transit state, and commander-correct-march-orders (ph80), which
+ * cancels a transit outside the brigade's correction scope. Registered defect: a brigade ordered
+ * every second turn to a destination ph80 always cancels never moves, yet the triggered-op roster
+ * gate read its ghost in_transit state and dropped it (part 44: the 1st Milići, Operation
+ * Cerska-Kamenica, t40). On: a candidate whose transit classifyTransitCorrection says ph80
+ * cancels is treated as not in transit, and on admission that ghost state and its order are
+ * deleted as ph80 would. Off: behaviour unchanged.
+ */
+export const TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT = false;
+
+/**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
  * opportunity spawns, a brigade an earlier axis of the same spawn has already selected is
  * skipped on later axes, and the sole-defender floor never re-admits a brigade that another
