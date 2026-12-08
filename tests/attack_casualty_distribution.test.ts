@@ -746,8 +746,12 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
             reactive_weight: 0,
             distance_hops: DEFENDER_DISTANCE_UNREACHABLE_HOPS,
         });
-        expect(reachableRow.casualties_taken).toBe(applied);
-        expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(applied);
+        // E1 ON (RESERVE_CASUALTY_SHARE_BY_WEIGHT, rulings §414.3a): the report row is the
+        // capped share, round(0.6^2 × 766) = 276, not the legacy 285. The distribute call above
+        // passes no metadata, so it applies the legacy allocation; in the resolver both get the
+        // metadata and the uncovered rest goes to the cell's militia.
+        expect(reachableRow.casualties_taken).toBe(276);
+        expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(276);
     });
 
     it('applies no casualties and records no ledger entries when every roster weight is zero', () => {
@@ -867,7 +871,9 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
             finalDefenderCas: 7,
         });
         expect(contributions.find((c) => c.brigade_id === zeroPrimary.id)?.casualties_taken).toBe(0);
-        expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(7);
+        // E1 ON (§414.3a): positive_a (1 hop) is capped at round(0.6 × 7) = 4 and positive_b
+        // (2 hops) at round(0.36 × 7) = 3, so the rows sum to 6; the rest goes to the militia.
+        expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(6);
         const reversedContributions = buildDefenderContributions({
             sectorDefenseBrigades: [positiveB, positiveA, zeroPrimary],
             sectorBrigadeWeights: weights,
@@ -914,8 +920,10 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
         });
         expect(contributions.find((c) => c.brigade_id === zeroPrimary.id)?.casualties_taken).toBe(0);
         expect(contributions.find((c) => c.brigade_id === saturatedOwner.id)?.casualties_taken).toBe(0);
-        expect(contributions.find((c) => c.brigade_id === reserve.id)?.casualties_taken).toBe(50);
-        expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(50);
+        // E1 ON (§414.3a): the reserve is 2 hops off the cell, so its row is capped at
+        // round(0.6^2 × 100) = 36 (the shares above carry no metadata and stay at 50).
+        expect(contributions.find((c) => c.brigade_id === reserve.id)?.casualties_taken).toBe(36);
+        expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(36);
     });
 
     it('yields zero for a single defender with an explicit zero weight entry', () => {
