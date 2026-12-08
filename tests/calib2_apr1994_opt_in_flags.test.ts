@@ -136,6 +136,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Bijela Line Hold 1993 (Model)',
             'Kalesija Line Hold (Model)',
             'Lopare Line Hold (Model)',
+            'Lopare Selo Line Hold 1995 (Model)',
             'Šekovići Line Hold (Model)',
             'Donji Vakuf Line Hold (Model)',
             'Ozren Line Hold (Model)',

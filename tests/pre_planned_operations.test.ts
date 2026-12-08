@@ -889,7 +889,8 @@ describe('pre-planned operations', () => {
         // calib-oct95au G1 (§446.3) added the Gluha Bukovica Hold 1993 (Model), outside the queue: 79 -> 80.
         // calib-oct95au M1′ (§447) added the Matuzići Line Hold 1993 (Model), outside the queue: 80 -> 81.
         // calib-oct95aw B1-M (§449.4) added the Matuzići Line Hold 1994 (Model), outside the queue: 81 -> 82.
-        assert.equal(_ALL_PRE_PLANNED.length, 82);
+        // calib-oct95ax LG (§451.2) added the Lopare Selo Line Hold 1995 (Model), outside the queue: 82 -> 83.
+        assert.equal(_ALL_PRE_PLANNED.length, 83);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -939,6 +940,7 @@ describe('pre-planned operations', () => {
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',
                 'Lopare Line Hold (Model)',
+                'Lopare Selo Line Hold 1995 (Model)',
                 'Šekovići Line Hold (Model)',
                 'Donji Vakuf Line Hold (Model)',
                 'Ozren Line Hold (Model)',

@@ -2037,6 +2037,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95ax LG (rulings §449.5, §451.2): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. With bundle 1′ the ARBiH 2nd Corps forms Operacija
+        // Jelen 2, which the base never forms, and takes Lopare Selo (painted RS) at t130 (3.08)
+        // against the 3rd Majevica. The 3rd Majevica, in no RS operation from t100 to t160 in
+        // either mode of the base runs (§337), stands on Lopare Selo from t126 to t160, through
+        // the weeks Jelen 2 (t129-130) and Kalem 2 (t137-142) fire. The objective, Tuzla Gornja
+        // Tuzla (RBiH), borders the staging cell (§449.3). Teočak, which also borders it, is not
+        // an objective (enclave guard). The Gojčin half is left out: the 1st Birač is in RS
+        // operations t126-150 in the h base (§337). It attacks only on a decisive forecast.
+        // Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Lopare Selo Line Hold 1995 (Model)',
+        staging_osid: 'op:lopare:lopare_selo_2',
+        outside_authored_queue: true,
+        prestage_from: 125,
+        available_from: 126,
+        planning_duration: 34, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 160,
+        axes: [
+            {
+                axis_id: 'lopare_selo_hold_1995',
+                name: 'Lopare Selo 1995',
+                brigades: ['rs_3rd_majevica_infantry'],
+                objectives: ['op:tuzla:gornja_tuzla'],
+                staging_osid: 'op:lopare:lopare_selo_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-e (rulings §264 lever 1, §272): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. The eastern hold family's Drina half. On the emergent
         // arm the ARBiH 2nd Corps forms Operacija Lavina 3 right after the ceasefire (t162) and
