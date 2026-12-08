@@ -13,8 +13,9 @@ function formation(officer_quality: number, personnel: number): FormationState {
 }
 
 describe('E2 OFFICER_LOSS_OWN_SHARE', () => {
-    it('ships OFF', () => {
-        expect(OFFICER_LOSS_OWN_SHARE).toBe(false);
+    // Rulings §426: E2 ON joins the Jan93 working line (J3+E2), so this line ships it ON.
+    it('ships ON on the Jan93 working line (§426)', () => {
+        expect(OFFICER_LOSS_OWN_SHARE).toBe(true);
     });
 
     it('OFF: the whole bill, pre-battle strength = personnel + the whole bill (legacy)', () => {
