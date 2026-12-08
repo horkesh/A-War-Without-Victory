@@ -1573,6 +1573,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             },
         ],
     },
+    {
+        // calib-oct95am H1 (rulings §425.5 A, §230): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Binježevo (painted RBiH for January 1993) stands for
+        // the ARBiH Hrasnica–Butmir–Igman zone (BB1 printed p.185 [PDF 222]). Its full-strength
+        // defender, the 102nd, leaves at t11 for the Trnovo Eastern Counterattack (Model), and the
+        // SRK's 1st Sarajevo Mechanized takes the cell at t15 from the 104th at 100 men. The 182nd
+        // (500 men at Luke, two hops away, in no operation t5-t40) is otherwise sent to Foča
+        // Mazlina by a t6 sector reassignment; this hold prestages it onto Binježevo from t4 and
+        // stands in planning t8-45. It attacks Ilidža Sarajevo-dio (RS from t1; painted RS) only on
+        // a decisive forecast. Outside the authored queue: with HOLD_FREES_COMMANDER it uses no
+        // 1st Corps operation slot. Ordinary operation: no control write.
+        corps: 'arbih_1st_corps',
+        faction: 'RBiH',
+        name: 'Binježevo Line Hold 1992 (Model)',
+        staging_osid: 'op:hadzici:binjezevo',
+        outside_authored_queue: true,
+        prestage_from: 4,
+        available_from: 8,
+        planning_duration: 37, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 45,
+        axes: [
+            {
+                axis_id: 'hadzici_binjezevo_hold_1992',
+                name: 'Binježevo 1992',
+                brigades: ['arbih_182nd_vitezka_light'],
+                objectives: ['op:ilidza:sarajevo_dio_ilidza_2'],
+                staging_osid: 'op:hadzici:binjezevo',
+            },
+        ],
+    },
     // calib2 oct1995 (ruling §290.1): the Ilidža Line Hold 1995 (Model) is dropped; on 260327d0b
     // Plamičak 2 still took Ilidža Sarajevo-dio (t177) and the hold bought no cell.
     {
