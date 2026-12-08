@@ -1471,6 +1471,36 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95at M1 (rulings §440.3, §442): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH) is held by the 374th
+        // alone when the 1st Krajina's Operacija Sjever takes it at t77 (victory, 1.81). The 2nd
+        // Tuzla, idle at Banovići Seona from t40, is the brigade the 2nd Corps itself puts on
+        // Matuzići at t85-88 in the base line, where it holds Ponor. It stands on Matuzići from
+        // t70 and stands down at t104. It attacks only on a decisive forecast. Ordinary operation:
+        // no control write.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Matuzići Line Hold 1994 (Model)',
+        staging_osid: 'op:doboj:matuzici_2',
+        outside_authored_queue: true,
+        prestage_from: 66,
+        available_from: 70,
+        planning_duration: 34, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 104,
+        axes: [
+            {
+                axis_id: 'matuzici_hold_1994',
+                name: 'Matuzići 1994',
+                brigades: ['arbih_2nd_tuzla'],
+                objectives: ['op:doboj:grapska_gornja_2'],
+                staging_osid: 'op:doboj:matuzici_2',
+            },
+        ],
+    },
+    {
         // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
         // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
         // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
