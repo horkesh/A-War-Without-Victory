@@ -2985,11 +2985,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'olovo_gurdici_hold',
                 name: 'Olovo Gurdići',
-                // calib-oct95ao G (rulings §428.2, §230): calibration assumption, not a sourced
-                // roster. The 286th (~515 men at Kladanj Vučinići 2 next door, in no operation
-                // t10-46) joins the roster: the 1st Olovo and the 287th are spent by t25, leaving
-                // ~293 men on Gurdići (part 40's read, §428.1).
-                brigades: ['arbih_1st_olovo', 'arbih_287th_mountain', 'arbih_286th_mountain'],
+                brigades: ['arbih_1st_olovo', 'arbih_287th_mountain'],
                 objectives: ['op:ilijas:medojevici'],
                 staging_osid: 'op:olovo:gurdici_2',
             },
