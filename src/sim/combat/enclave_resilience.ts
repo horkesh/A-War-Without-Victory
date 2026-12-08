@@ -47,6 +47,7 @@ import {
 import { ENCLAVE_MAX_PERSONNEL } from '../../state/formation_constants.js';
 import { SARAJEVO_CITY_CORE_MUN_IDS } from '../../state/enclave_integrity.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import { isSafeAreaRsRestraintEnabled } from './safe_area_restraint.js';
 
 /** Canonical tag string used to identify enclave brigades in formation tags. */
 export const ENCLAVE_TAG = 'enclave';
@@ -96,6 +97,65 @@ export function isBrigadeEligibleForOperationObjectives(
     if (objectives.length === 0) return true;
     // Enclave brigade: eligible only if at least one objective lies in its own enclave.
     return objectives.some((obj) => isOsidInSameEnclave(loc, obj));
+}
+
+/**
+ * §450 / §452 SAFE-AREA RESTRAINT (Fable consult 27, appendix A1; §205.4 flag
+ * `AWWV_SAFE_AREA_RS_RESTRAINT`, DEFAULT OFF).
+ *
+ * A UN safe-area town is attacked only on the Supreme Command's order; a commander never
+ * chooses it. The bot Supreme Command's order is the 1995 fall events; authored operations
+ * (pre_planned_operations.ts, triggered_operations.ts) are orders and are exempt.
+ *
+ * "Closed to initiative" when ALL hold:
+ *   - the flag is ON;
+ *   - the cell is the `capital_osid` of Srebrenica or Žepa (scope §450.3; not Goražde/Bihać);
+ *   - the asking faction is not the enclave's defender;
+ *   - the defender holds the cell;
+ *   - the enclave's declaration event has fired (the fired-event record, not a turn constant);
+ *   - the enclave's fell flag is unset.
+ * No end date: the 1995 fall card sets the fell flag and so ends it.
+ *
+ * Asked at every site that builds an op from a commander's own choice (bot side or a played
+ * side's own staff alike; it never asks who is playing). NOT asked in `planDirectiveOperation`
+ * (the President's order; owner, §452.1). The parked authored-op injection refuses with its own
+ * reason. `tests/safe_area_restraint.test.ts` pins every operation-factory caller.
+ *
+ * Pure read of state + one env flag. Deterministic. Flag OFF => false everywhere.
+ */
+const SAFE_AREA_RESTRAINT_ENCLAVES: Readonly<Record<string, { declaration_event: string; fell_flag: string }>> = {
+    srebrenica: { declaration_event: 'un_resolution_819_srebrenica_1993', fell_flag: 'srebrenica_fell' },
+    zepa: { declaration_event: 'un_safe_areas_declared_1993', fell_flag: 'zepa_fell' },
+};
+
+export const SAFE_AREA_RESTRAINT_ENCLAVE_IDS: readonly string[] = Object.keys(SAFE_AREA_RESTRAINT_ENCLAVES).sort(strictCompare);
+
+function eventHasFired(state: GameState, eventId: string): boolean {
+    const military = state.military ?? ({} as GameState['military']);
+    const fired = military.fired_event_ids;
+    if (Array.isArray(fired) && fired.includes(eventId)) return true;
+    if ((military.event_fire_counts?.[eventId] ?? 0) > 0) return true;
+    return military.event_last_fired_turn?.[eventId] != null;
+}
+
+export function isSafeAreaCapitalClosedToInitiative(
+    state: GameState | undefined | null,
+    faction: FactionId | string | undefined | null,
+    osid: string,
+): boolean {
+    if (!state || !faction) return false;
+    if (!isSafeAreaRsRestraintEnabled()) return false;
+    for (const enclave of ENCLAVE_DEFINITIONS) {
+        if (enclave.capital_osid !== osid) continue;
+        const rule = SAFE_AREA_RESTRAINT_ENCLAVES[enclave.id];
+        if (!rule) return false;
+        if (faction === enclave.faction) return false;
+        if (state.political?.political_controllers?.[osid] !== enclave.faction) return false;
+        if (!eventHasFired(state, rule.declaration_event)) return false;
+        if (state.military?.event_flags?.[rule.fell_flag] === true) return false;
+        return true;
+    }
+    return false;
 }
 
 export function getFormationEnclaveForMovement(
@@ -784,8 +844,9 @@ export function isEnclaveContainable(
  * this turn, RS-vs-eastern-enclave containment is LIFTED unconditionally — even
  * if the scripted `srebrenica_falls_1995` event has not yet fired — so the bot's
  * own Krivaja-95 / organic targeting is NEVER throttled inside the historical
- * 1995 fall window. Aligned to the `srebrenica_falls_1995` event window floor
- * (turn_min 160) so contain releases BEFORE the fall window opens.
+ * 1995 fall window. Set below the `srebrenica_falls_1995` event window floor
+ * (turn_min 169, data/scenarios/events/war_1995.json) and at the `zepa_falls_1995`
+ * floor (turn_min 160), so contain releases BEFORE either fall window opens.
  *
  * §6: this backstop is the guarantee that contain can only ever delay an
  * AHISTORICAL early fall, never prevent the historical one.

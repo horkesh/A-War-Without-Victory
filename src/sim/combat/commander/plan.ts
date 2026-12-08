@@ -77,7 +77,8 @@ import {
     isArbihContainPostureEnabled,
     isSrkStranglePostureEnabled,
 } from '../contain_posture_gate.js';
-import { isSafeAreaCapitalRestrained, isSafeAreaRsRestraintEnabled } from '../safe_area_restraint.js';
+import { isSafeAreaCapitalClosedToInitiative } from '../enclave_resilience.js';
+import { isSafeAreaRsRestraintEnabled } from '../safe_area_restraint.js';
 
 /**
  * Is the contain-posture suppression ACTIVE for this besieging faction? Gates
@@ -1452,11 +1453,11 @@ export function createOpportunityPlan(
     const containFilteredRaw = containedSet.size > 0
         ? effectiveOsids.filter(osid => !containedSet.has(osid))
         : effectiveOsids;
-    // §450 safe-area restraint (default OFF): RS bots do not choose the Srebrenica or Žepa
-    // capital before its fall window. No fallback, like containment: the planner picks another
-    // cell or forms nothing. OFF => the same array.
+    // §450/§452 safe-area restraint (default OFF): a commander (bot or a played side's staff)
+    // does not choose a standing Srebrenica or Žepa capital. No fallback, like containment: the
+    // planner picks another cell or forms nothing. OFF => the same array.
     const containFiltered = isSafeAreaRsRestraintEnabled()
-        ? containFilteredRaw.filter(osid => !isSafeAreaCapitalRestrained(briefing.faction, osid, briefing.turn))
+        ? containFilteredRaw.filter(osid => !isSafeAreaCapitalClosedToInitiative(briefing.state_ref, briefing.faction, osid))
         : containFilteredRaw;
     if (containFiltered.length === 0) {
         // Every reachable objective is contained → no organic offensive forms.

@@ -1,16 +1,21 @@
 /**
- * §450 safe-area RS restraint (rulings §450.3, §451; §205.4 flag, default OFF).
- * Pins: default OFF, RS-only, capitals only, the declaration-to-fall-window turns, and the source
- * contract that every bot target-choice site asks the one predicate.
+ * §450 / §452 safe-area restraint (Fable consult 27 appendix A1; §205.4 flag, default OFF).
+ * Pins: default OFF; the state-keyed rule (declaration fired, defender holds, fell flag unset,
+ * asker not the defender, capitals only, no end date); and the static contract that every
+ * operation-factory caller either asks the predicate or is on the named allow-list.
  */
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { test, afterEach } from 'vitest';
 
-import { ENCLAVE_DEFINITIONS } from '../src/sim/combat/enclave_resilience.js';
+import type { GameState } from '../src/state/game_state.js';
 import {
-    SAFE_AREA_RESTRAINT_WINDOWS,
-    isSafeAreaCapitalRestrained,
+    ENCLAVE_DEFINITIONS,
+    SAFE_AREA_RESTRAINT_ENCLAVE_IDS,
+    isSafeAreaCapitalClosedToInitiative,
+} from '../src/sim/combat/enclave_resilience.js';
+import {
     isSafeAreaRsRestraintEnabled,
     resetSafeAreaRsRestraintGate,
     setSafeAreaRsRestraintOverride,
@@ -18,18 +23,33 @@ import {
 
 const SREB = 'op:srebrenica:srebrenica_2';
 const ZEPA = 'op:rogatica:zepa_2';
+const PRED = 'isSafeAreaCapitalClosedToInitiative(';
+
+function mkState(opts: {
+    controllers?: Record<string, string>;
+    fired?: string[];
+    flags?: Record<string, boolean>;
+    turn?: number;
+} = {}): GameState {
+    return {
+        meta: { turn: opts.turn ?? 100 },
+        political: { political_controllers: { [SREB]: 'RBiH', [ZEPA]: 'RBiH', ...(opts.controllers ?? {}) } },
+        military: {
+            fired_event_ids: opts.fired ?? ['un_resolution_819_srebrenica_1993', 'un_safe_areas_declared_1993'],
+            event_flags: opts.flags ?? {},
+        },
+    } as unknown as GameState;
+}
 
 afterEach(() => resetSafeAreaRsRestraintGate());
 
-test('default OFF: env unset means no restraint anywhere', () => {
+test('default OFF: env unset means never closed', () => {
     const saved = process.env.AWWV_SAFE_AREA_RS_RESTRAINT;
     delete process.env.AWWV_SAFE_AREA_RS_RESTRAINT;
     try {
         assert.equal(isSafeAreaRsRestraintEnabled(), false);
-        for (let t = 0; t <= 200; t++) {
-            assert.equal(isSafeAreaCapitalRestrained('RS', SREB, t), false);
-            assert.equal(isSafeAreaCapitalRestrained('RS', ZEPA, t), false);
-        }
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', SREB), false);
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', ZEPA), false);
     } finally {
         if (saved !== undefined) process.env.AWWV_SAFE_AREA_RS_RESTRAINT = saved;
     }
@@ -48,68 +68,144 @@ test('env flag reads true/1 only', () => {
     }
 });
 
-test('ON: Srebrenica capital restrained t54-168, Žepa capital t57-159, nowhere else', () => {
+test('ON: closed while the safe area stands, with no end date', () => {
     setSafeAreaRsRestraintOverride(true);
-    assert.equal(isSafeAreaCapitalRestrained('RS', SREB, 53), false);
-    assert.equal(isSafeAreaCapitalRestrained('RS', SREB, 54), true);
-    assert.equal(isSafeAreaCapitalRestrained('RS', SREB, 168), true);
-    assert.equal(isSafeAreaCapitalRestrained('RS', SREB, 169), false);
-    assert.equal(isSafeAreaCapitalRestrained('RS', ZEPA, 56), false);
-    assert.equal(isSafeAreaCapitalRestrained('RS', ZEPA, 57), true);
-    assert.equal(isSafeAreaCapitalRestrained('RS', ZEPA, 159), true);
-    assert.equal(isSafeAreaCapitalRestrained('RS', ZEPA, 160), false);
+    for (const turn of [60, 120, 165, 190, 250]) {
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ turn }), 'RS', SREB), true, `sreb t${turn}`);
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ turn }), 'RS', ZEPA), true, `zepa t${turn}`);
+    }
 });
 
-test('ON: RS only; capitals only; Goražde and other enclave cells untouched', () => {
+test('ON: each condition opens it', () => {
     setSafeAreaRsRestraintOverride(true);
-    for (const f of ['RBiH', 'HRHB', undefined, null]) {
-        assert.equal(isSafeAreaCapitalRestrained(f, SREB, 100), false);
-        assert.equal(isSafeAreaCapitalRestrained(f, ZEPA, 100), false);
+    // declaration not fired (read from the fired-event record, per enclave)
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ fired: [] }), 'RS', SREB), false);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ fired: ['un_safe_areas_declared_1993'] }), 'RS', SREB), false);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ fired: ['un_safe_areas_declared_1993'] }), 'RS', ZEPA), true);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ fired: ['un_resolution_819_srebrenica_1993'] }), 'RS', ZEPA), false);
+    // the defender no longer holds the capital
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ controllers: { [ZEPA]: 'RS' } }), 'RS', ZEPA), false);
+    // the fell flag is set (the 1995 card ends it)
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ flags: { zepa_fell: true } }), 'RS', ZEPA), false);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ flags: { srebrenica_fell: true } }), 'RS', SREB), false);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState({ flags: { srebrenica_fell: true } }), 'RS', ZEPA), true);
+    // the defender itself is never closed; any non-defender asker is
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RBiH', SREB), false);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'HRHB', ZEPA), true);
+    // no state or no faction => not closed
+    assert.equal(isSafeAreaCapitalClosedToInitiative(undefined, 'RS', SREB), false);
+    assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), undefined, SREB), false);
+});
+
+test('ON: capitals of Srebrenica and Žepa only', () => {
+    setSafeAreaRsRestraintOverride(true);
+    const s = mkState({ controllers: { 'op:gorazde:gorazde_2': 'RBiH', 'op:srebrenica:suceska': 'RBiH' } });
+    for (const osid of ['op:gorazde:gorazde_2', 'op:srebrenica:suceska', 'op:srebrenica:donji_potocari_2', 'op:bihac:bihac_2']) {
+        assert.equal(isSafeAreaCapitalClosedToInitiative(s, 'RS', osid), false, osid);
     }
-    for (const osid of ['op:gorazde:gorazde_2', 'op:srebrenica:donji_potocari_2', 'op:srebrenica:suceska', 'op:bihac:bihac_2']) {
-        assert.equal(isSafeAreaCapitalRestrained('RS', osid, 100), false, osid);
+    assert.deepEqual([...SAFE_AREA_RESTRAINT_ENCLAVE_IDS], ['srebrenica', 'zepa']);
+    for (const id of SAFE_AREA_RESTRAINT_ENCLAVE_IDS) {
+        assert.ok(ENCLAVE_DEFINITIONS.find((d) => d.id === id)?.capital_osid, id);
     }
 });
 
-test('windows name the ENCLAVE_DEFINITIONS capitals of the event-owned falls', () => {
-    for (const w of SAFE_AREA_RESTRAINT_WINDOWS) {
-        const def = ENCLAVE_DEFINITIONS.find((d) => d.id === w.enclave_id);
-        assert.ok(def, w.enclave_id);
-        assert.equal(def!.capital_osid, w.capital_osid);
-        assert.ok(w.from_turn <= w.to_turn);
+test('the declaration events and fell flags exist in the event data', () => {
+    const load = (f: string) => JSON.parse(readFileSync(`data/scenarios/events/${f}`, 'utf8')) as Array<{ id: string; sets_flags?: Record<string, unknown> }>;
+    const y93 = load('war_1993.json');
+    const y95 = load('war_1995.json');
+    assert.ok(y93.some((e) => e.id === 'un_resolution_819_srebrenica_1993'));
+    assert.ok(y93.some((e) => e.id === 'un_safe_areas_declared_1993'));
+    assert.equal(y95.find((e) => e.id === 'srebrenica_falls_1995')?.sets_flags?.srebrenica_fell, true);
+    assert.equal(y95.find((e) => e.id === 'zepa_falls_1995')?.sets_flags?.zepa_fell, true);
+});
+
+// ── Static contract (A1): every operation-factory caller asks the predicate or is allow-listed ──
+
+const FACTORY = /\b(buildCorpsOperation|buildCommanderOperation|buildProbeOperation)\(/;
+
+/** file::enclosing function::factory => 'asks' or the allow-list reason. */
+const CALLERS: Readonly<Record<string, string>> = {
+    // Commander-built ops (bot side or a played side's own staff). Targets are filtered where
+    // they are chosen: opportunity plan (plan.ts), plan -> op objectives, local occupation
+    // (single and group, which also feeds the reduction op) and probe candidates.
+    'src/sim/combat/commander/emit.ts::buildOperationsImpl::buildProbeOperation': 'asks',
+    'src/sim/combat/commander/emit.ts::buildOperationsImpl::buildCommanderOperation': 'asks',
+    // The parked authored-op planner refuses with its own reason.
+    'src/sim/turn_phases/war_phases.ts::injectAuthoredOperations::buildCorpsOperation': 'asks',
+    // Allow-list.
+    'src/sim/combat/pre_planned_operations.ts::injectPrePlannedOperations::buildCorpsOperation':
+        'authored catalog op: an order, exempt (A1)',
+    'src/sim/combat/pre_planned_operations.ts::injectQueuedOperation::buildCorpsOperation':
+        'authored catalog op: an order, exempt (A1)',
+    'src/sim/combat/triggered_operations.ts::buildOperation::buildCorpsOperation':
+        'authored triggered op (Krivaja-95 / Stupčanica-95 fire only after their fall event): exempt (A1)',
+    'src/sim/combat/operation_opportunities.ts::spawnCorpsOperationFromOpportunity::buildCorpsOperation':
+        'authored opportunity catalog: objectives fixed in the catalog; no row names either capital (pinned below)',
+    'src/sim/combat/operation_preparation.ts::createLinkedPreparationProbe::buildProbeOperation':
+        'preparation probe takes its parent op\'s objective, which was already filtered or is authored',
+    'src/sim/turn_phases/war_phases.ts::injectOpDirectives::buildCorpsOperation':
+        'the President\'s order (REQUEST-OP directive): not asked; owner, §452.1',
+};
+
+function walkTs(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walkTs(join(dir, e.name)) : e.name.endsWith('.ts') ? [join(dir, e.name)] : []);
+}
+
+function factoryCallSites(): Array<{ key: string; body: string }> {
+    const out: Array<{ key: string; body: string }> = [];
+    for (const file of walkTs('src').sort()) {
+        const lines = readFileSync(file, 'utf8').split('\n');
+        const rel = file.split(sep).join('/');
+        let fn = '(top)';
+        let start = 0;
+        lines.forEach((line, i) => {
+            const decl = line.match(/^(?:export )?(?:async )?function (\w+)/);
+            if (decl) { fn = decl[1]; start = i; }
+            const call = line.match(FACTORY);
+            if (!call || /^\s*(\/\/|\*)/.test(line) || /function build/.test(line)) return;
+            let end = lines.length;
+            for (let j = i + 1; j < lines.length; j++) {
+                if (/^(?:export )?(?:async )?function \w+/.test(lines[j])) { end = j; break; }
+            }
+            out.push({ key: `${rel}::${fn}::${call[1]}`, body: lines.slice(start, end).join('\n') });
+        });
     }
-    assert.deepEqual(SAFE_AREA_RESTRAINT_WINDOWS.map((w) => w.enclave_id), ['srebrenica', 'zepa']);
+    return out;
+}
+
+test('static: every operation-factory caller asks the predicate or is on the named allow-list', () => {
+    const sites = factoryCallSites();
+    const seen = new Set<string>();
+    for (const { key, body } of sites) {
+        seen.add(key);
+        const rule = CALLERS[key];
+        assert.ok(rule, `new operation-factory caller ${key}: ask isSafeAreaCapitalClosedToInitiative or add it to the allow-list with a reason`);
+        if (rule === 'asks') assert.ok(body.includes(PRED), `${key} is listed as asking the predicate but does not`);
+    }
+    for (const key of Object.keys(CALLERS)) assert.ok(seen.has(key), `stale allow-list entry ${key}`);
 });
 
-test('windows match the event schedule: declarations open, fall windows close', () => {
-    const ev = (file: string) => {
-        const j = JSON.parse(readFileSync(`data/scenarios/events/${file}`, 'utf8'));
-        const arr: Array<{ id: string; turn_min?: number; trigger?: { turn_min?: number } }> =
-            Array.isArray(j) ? j : (j.events ?? Object.values(j).find(Array.isArray) ?? []);
-        return (id: string) => {
-            const e = arr.find((x) => x.id === id);
-            assert.ok(e, id);
-            return e!.turn_min ?? e!.trigger?.turn_min;
-        };
-    };
-    const y93 = ev('war_1993.json');
-    const y95 = ev('war_1995.json');
-    const sreb = SAFE_AREA_RESTRAINT_WINDOWS.find((w) => w.enclave_id === 'srebrenica')!;
-    const zepa = SAFE_AREA_RESTRAINT_WINDOWS.find((w) => w.enclave_id === 'zepa')!;
-    assert.equal(sreb.from_turn, y93('un_resolution_819_srebrenica_1993'));
-    assert.equal(zepa.from_turn, y93('un_safe_areas_declared_1993'));
-    assert.equal(sreb.to_turn + 1, y95('srebrenica_falls_1995'));
-    assert.equal(zepa.to_turn + 1, y95('zepa_falls_1995'));
-});
-
-test('source contract: every bot target-choice site asks the predicate; player paths do not', () => {
-    const emit = readFileSync('src/sim/combat/commander/emit.ts', 'utf8');
-    const plan = readFileSync('src/sim/combat/commander/plan.ts', 'utf8');
+test('static: the commander target pickers ask the predicate; the directive planner does not', () => {
+    const count = (f: string) => (readFileSync(f, 'utf8').split(PRED).length - 1);
+    // emit.ts: local occupation single + group, plan -> op objectives, probe candidates.
+    assert.equal(count('src/sim/combat/commander/emit.ts'), 4);
+    // plan.ts: the opportunity plan's candidate filter.
+    assert.equal(count('src/sim/combat/commander/plan.ts'), 1);
+    // war_phases.ts: only the parked authored-op injection; planDirectiveOperation untouched.
     const war = readFileSync('src/sim/turn_phases/war_phases.ts', 'utf8');
-    const calls = (s: string) => (s.match(/isSafeAreaCapitalRestrained\(/g) ?? []).length;
-    // local occupation single + group, plan -> op objectives, probe candidates
-    assert.equal(calls(emit), 4);
-    assert.equal(calls(plan), 1);
-    // player-authored ops and directives are out of scope until Fable consult 27 (§451)
-    assert.equal(calls(war), 0);
+    assert.equal(war.split(PRED).length - 1, 1);
+    const dirStart = war.indexOf('function planDirectiveOperation(');
+    assert.ok(dirStart > 0);
+    const dirEnd = war.indexOf('\nfunction ', dirStart + 10);
+    assert.ok(!war.slice(dirStart, dirEnd).includes(PRED));
+});
+
+test('static: no opportunity catalog row names a safe-area capital', () => {
+    const files = readdirSync('src/sim/combat').filter((f) => f.startsWith('operation_opportunit'));
+    assert.ok(files.length > 0);
+    for (const f of files) {
+        const text = readFileSync(join('src/sim/combat', f), 'utf8');
+        assert.ok(!text.includes(SREB) && !text.includes(ZEPA), f);
+    }
 });

@@ -89,7 +89,7 @@ import { calculateFactionProductionBonus, ensureProductionFacilities } from '../
 import { computeSupplyReachability } from '../../state/supply_reachability.js';
 import { computeSupplyReachabilityOsid, type SupplyReachabilityOsidReport } from '../../state/supply_reachability_osid.js';
 import { buildContainDiagnostic } from '../combat/contain_diagnostic.js';
-import { computeContainedOsidsForFaction, isBrigadeEligibleForOperationObjectives } from '../combat/enclave_resilience.js';
+import { computeContainedOsidsForFaction, isBrigadeEligibleForOperationObjectives, isSafeAreaCapitalClosedToInitiative } from '../combat/enclave_resilience.js';
 import { getEquipmentOffensivePriority, resolveEquipmentClass } from '../combat/sector_offensive_launch_helpers.js';
 import { isVrsContainPostureEnabled, isArbihContainPostureEnabled, isSrkStranglePostureEnabled } from '../combat/contain_posture_gate.js';
 import { computeSrkStrangleOsids } from '../combat/srk_strangle.js';
@@ -386,6 +386,15 @@ function injectAuthoredOperations(state: GameState): void {
         }
 
         if (axes.length === 0) { reject('op_empty'); continue; }
+
+        // §452 safe-area restraint (Fable consult 27 A1; default OFF, false when OFF): this
+        // parked planner's op is not a Supreme Command order, so a standing safe-area capital
+        // is refused here with its own reason. The directive path (planDirectiveOperation) is
+        // NOT asked: the President's order is the owner's (§452.1).
+        if (axes.some((a) => a.objectives.some((o) => isSafeAreaCapitalClosedToInitiative(state, corpsFaction, o)))) {
+            reject('safe_area_capital_closed');
+            continue;
+        }
 
         // 3a. Validate at injection (objective ownership, axis-empty, op-empty, overlap).
         const warnings = validateOpAtInjection(
