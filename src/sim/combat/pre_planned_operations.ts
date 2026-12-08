@@ -2590,7 +2590,9 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'mostar_istok_kruzanj',
                 name: 'Mostar Istok–Kružanj',
-                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain'],
+                // calib-oct95ay KR (§449.5, §457): + the 448th Liberation, which stands on this
+                // staging cell t95-170 in no op in either mode (calibration assumption).
+                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain', 'arbih_448th_liberation'],
                 objectives: ['op:mostar:kruzanj_2'],
                 staging_osid: 'op:mostar:mostar_istok_2',
             },
@@ -2739,6 +2741,40 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['arbih_443rd_mountain'],
                 objectives: ['op:konjic:ljuta'],
                 staging_osid: 'op:konjic:glavaticevo_2',
+            },
+        ],
+    },
+    {
+        // calib-oct95ay K (rulings §449.5, §457): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Glavatičevo (painted RBiH at April 1995) stays RS in
+        // h: Krug 2 (t118-122) spends the 441st/442nd/443rd/445th on Bijela and the 4th Corps
+        // never forms the Glavatičevo attack that i's Nada 2 makes at t125-128. The free 4th Corps
+        // brigades attack Glavatičevo from Džepi while the Konjic September Offensive hits Bijela,
+        // as Nada 2 does in i. §457: brigades, not a multiplier (quality at most 1.5). The roster
+        // needs two (the 447th and 449th are in Nada 2 in i, so it does not form there). Outside
+        // the queue and dated by enqueue_from/prestage_from with no available_from, so nothing is
+        // reserved before t126 (§453). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Glavatičevo Attack (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 126,
+        prestage_from: 126,
+        stand_down_from: 134,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 3,
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 2,
+        minimum_assembled_participants: 2,
+        axes: [
+            {
+                axis_id: 'dzepi_glavaticevo',
+                name: 'Džepi–Glavatičevo',
+                brigades: ['arbih_447th_liberation', 'arbih_441st_vitezka_mountain', 'arbih_449th_eastern_herzegovina_mountain'],
+                objectives: ['op:konjic:glavaticevo_2'],
+                staging_osid: 'op:konjic:dzepi_2',
             },
         ],
     },

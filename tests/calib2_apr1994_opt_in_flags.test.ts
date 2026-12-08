@@ -147,6 +147,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
+            'Glavatičevo Attack (Model)',
             'Breza Line Hold 1993 (Model)',
             'Olovo Gurdići Hold (Model)',
             'Kula Line Hold (Model)',
@@ -164,6 +165,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
+            // calib-oct95ay K (§457): dated by enqueue_from/prestage_from outside the queue.
+            'Glavatičevo Attack (Model)',
             // calib-oct95s (§349, §360): P-real, dated t74 outside the queue so it is not recorded
             // "satisfied" before Grom's battle in the same turn.
             'Preočica Counterattack (Model)',
