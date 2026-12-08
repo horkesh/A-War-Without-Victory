@@ -2782,67 +2782,6 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
-        // calib-oct95aj bundle 2 (rulings §417.2, §230): CALIBRATION ASSUMPTION, not a sourced
-        // operation or roster. Read (part 35, coordination 7cb66889): on the B1′+E1 base the four
-        // Hadžići brigades stand at 100-178 men from t3 (the W1 Prsten bill at Ilidža; the
-        // hadzici:RBiH pool is fully committed by design), the 102nd stands idle at Tošići from
-        // t16 after the Trnovo Eastern Counterattack, and the SRK's Krov takes Binježevo at t15;
-        // the 1st Sarajevo Mechanized leaves it empty at t17. The idle 102nd and the 109th retake
-        // it from Hadžići. This adds an attack path and holds nothing back: outside the authored
-        // queue (no corps slot), dated by enqueue_from with no available_from (nothing reserved
-        // before t17). Ordinary combat; no control write. Its Lokve step is the next entry.
-        corps: 'arbih_1st_corps',
-        faction: 'RBiH',
-        name: 'Hadžići Recovery (Model)',
-        staging_osid: 'op:hadzici:hadzici',
-        outside_authored_queue: true,
-        enqueue_from: 17,
-        prestage_from: 17,
-        stand_down_from: 36,
-        min_attack_outcome: 'repulsed',
-        planning_duration: 1,
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        axes: [
-            {
-                axis_id: 'hadzici_binjezevo_recovery',
-                name: 'Hadžići–Binježevo',
-                brigades: ['arbih_102nd_motorized', 'arbih_109th_mountain'],
-                objectives: ['op:hadzici:binjezevo'],
-                staging_osid: 'op:hadzici:hadzici',
-            },
-        ],
-    },
-    {
-        // calib-oct95aj bundle 2 (rulings §417.2, §230): the Lokve step of Hadžići Recovery
-        // (Model), a CALIBRATION ASSUMPTION, not a sourced operation. It is a separate dated entry
-        // because planning drops an objective its own side holds (reconcilePlanningObjectives), and
-        // Lokve is RBiH until the SRK's Munja takes it at t36 (the 1st Sarajevo Mechanized, 499
-        // men, then stands on it). Same roster, from Hadžići; it lands by t40 or stands down.
-        // Outside the authored queue, no available_from; ordinary combat, no control write.
-        corps: 'arbih_1st_corps',
-        faction: 'RBiH',
-        name: 'Hadžići Recovery: Lokve (Model)',
-        staging_osid: 'op:hadzici:hadzici',
-        outside_authored_queue: true,
-        enqueue_from: 37,
-        prestage_from: 37,
-        stand_down_from: 41,
-        min_attack_outcome: 'repulsed',
-        planning_duration: 1,
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        axes: [
-            {
-                axis_id: 'hadzici_lokve_recovery',
-                name: 'Hadžići–Lokve',
-                brigades: ['arbih_102nd_motorized', 'arbih_109th_mountain'],
-                objectives: ['op:hadzici:lokve'],
-                staging_osid: 'op:hadzici:hadzici',
-            },
-        ],
-    },
-    {
         // Operation KRUG, 15-29 August 1992. The retained historical review identifies
         // the 1st and 31st Drina brigades as its roster and Goražde Jabuka as part of
         // its route. This current-model allocation represents the single 1st Drina
