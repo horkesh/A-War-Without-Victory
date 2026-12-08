@@ -2776,6 +2776,42 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95az K′ (rulings §457, §458, §462): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Glavatičevo (painted RBiH at April 1995) stays RS in
+        // h: Krug 2 (t118-122) spends the 4th Corps on Bijela and the corps never forms the
+        // Glavatičevo attack that i's Nada 2 makes at t125-128. The first K′ (prestage 126 /
+        // enqueue 128) never formed: the Konjic September Offensive is live on the Bijela–
+        // Glavatičevo objectives t127-132. Redated after it. §462: the 447th and 441st only (idle
+        // at Džepi/Čelebići in h); the 442nd and 445th stay out, because the Kružanj Attack (Model)
+        // reserves them from t0 and uses the 445th at t138-139 (§337). Quality 1.5 at most
+        // (§457: brigades, not a multiplier). Outside the queue and dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t131
+        // (§453). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Glavatičevo Attack (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 133,
+        prestage_from: 131,
+        stand_down_from: 136,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 2,
+        minimum_assembled_participants: 2,
+        axes: [
+            {
+                axis_id: 'dzepi_glavaticevo',
+                name: 'Džepi–Glavatičevo',
+                brigades: ['arbih_447th_liberation', 'arbih_441st_vitezka_mountain'],
+                objectives: ['op:konjic:glavaticevo_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
         // calib-oct95ay KR′ (rulings §449.5, §457, §453): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Kružanj (painted RBiH at April 1995) stays RS in h:
         // the Kružanj Attack (Model) gets only the 444th and 446th there (0.76 / 0.76 / 0.60). The
