@@ -136,7 +136,7 @@ export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = true;
  * cancels is treated as not in transit, and on admission that ghost state and its order are
  * deleted as ph80 would. Off: behaviour unchanged.
  */
-export const TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT = false;
+export const TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT = true;
 
 /**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation

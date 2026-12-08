@@ -160,8 +160,8 @@ function liveOperation(staging: string, participants: string[]): CorpsOperation 
 }
 
 describe('TRIGGERED-ROSTER-IGNORES-CANCELLED-TRANSIT (rulings §433.2)', () => {
-    it('is OFF by default', () => {
-        expect(TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT).toBe(false);
+    it('is ON for measurement (rulings §433.2)', () => {
+        expect(TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT).toBe(true);
     });
 
     it('control: an idle GHOST and PEER build the axis with no clears under either setting', () => {
@@ -204,9 +204,9 @@ describe('TRIGGERED-ROSTER-IGNORES-CANCELLED-TRANSIT (rulings §433.2)', () => {
             expect(result).toEqual({ failure: 'build_insufficient_participants' });
         });
 
-        it('the default argument follows the flag (OFF: dropped)', () => {
+        it('the default argument follows the flag (ON: admitted)', () => {
             const result = buildOperation(opDef(), fixture({ destination: REAR }), 40, adjacency);
-            expect(result).toEqual({ failure: 'build_insufficient_participants' });
+            expect('failure' in result).toBe(false);
         });
     });
 
