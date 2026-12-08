@@ -47,7 +47,13 @@ import { bfsDistance } from './sector_utils.js';
 import { createColumnMovementOrder } from './brigade_movement_order_helpers.js';
 import { ENABLE_STANDING_OG_RESERVE_COMMIT } from './standing_og_defense.js';
 import { isEnclaveMovementDestinationAllowed } from './enclave_resilience.js';
-import { getCrossCorpsAuthoredHeldBrigadeIds, getQueuedDatedPrestageBrigadeIds, getQueuedPrePlannedBrigadeIds } from './pre_planned_operations.js';
+import {
+    getCrossCorpsAuthoredHeldBrigadeIds,
+    getOutsideQueueHoldPrestageReservedBrigadeIds,
+    getQueuedDatedPrestageBrigadeIds,
+    getQueuedPrePlannedBrigadeIds,
+} from './pre_planned_operations.js';
+import { OUTSIDE_QUEUE_PRESTAGE_RESERVE } from './bot_constants.js';
 import { createFrontDistributionRecorder, type FrontDistributionCallsite, type FrontDistributionDiagnostics, type FrontDistributionRecorder } from './front_distribution_diagnostic.js';
 import { computeDefenderPower } from './combat_math.js';
 import {
@@ -136,12 +142,20 @@ function isSarajevoSiegeSector(sector: CorpsFrontSector): boolean {
  * Pre-compute the set of all brigade IDs currently participating in active operations.
  * O(formations) once, then O(1) lookup per brigade — avoids O(brigades × formations) per-sector.
  */
-function buildOperationParticipantSet(state: GameState): Set<string> {
+export function buildOperationParticipantSet(
+    state: GameState,
+    outsideQueuePrestageReserve: boolean = OUTSIDE_QUEUE_PRESTAGE_RESERVE,
+): Set<string> {
     const participants = new Set<string>();
     for (const brigadeId of getQueuedDatedPrestageBrigadeIds(state)) participants.add(brigadeId);
     // CROSS-CORPS-ROSTER (rulings §240): a borrowed brigade marching to another corps'
     // authored plan is not its home task group's to fill a gap with.
     for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state)) participants.add(brigadeId);
+    // OUTSIDE-QUEUE-PRESTAGE-RESERVE (rulings §430.4, §205.4 flag, default off): an outside-queue
+    // hold's same-corps roster brigade marching to, or standing at, its staging cell.
+    if (outsideQueuePrestageReserve) {
+        for (const brigadeId of getOutsideQueueHoldPrestageReservedBrigadeIds(state)) participants.add(brigadeId);
+    }
     const formations: Record<string, CorpsAssetFormationState> = state.military.formations ?? {};
     for (const fid of Object.keys(formations)) {
         const f = formations[fid];

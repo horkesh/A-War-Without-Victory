@@ -113,6 +113,19 @@ export const RESERVE_CASUALTY_SHARE_BY_WEIGHT = true;
 export const OFFICER_LOSS_OWN_SHARE = true;
 
 /**
+ * OUTSIDE-QUEUE-PRESTAGE-RESERVE (calib2 jan93, rulings §430.4, §205.4 opt-in flag): the two
+ * sector writers, brigade_assignment (phase 37) and brigade_front_distribution (phase 41),
+ * reserve the brigades an outside-queue hold's dated prestage is marshaling: inside its
+ * prestage window, not yet admitted, of the hold's own corps, at or moving to its axis
+ * staging cell. Registered defect: such a hold is never queued, so
+ * getQueuedDatedPrestageBrigadeIds misses it, and both writers moved its roster brigade off
+ * the staging cell in the turn it arrived, so late admission never found it there (part 42,
+ * the 286th at Gurdići). See pre_planned_operations.ts
+ * getOutsideQueueHoldPrestageReservedBrigadeIds. Off: behaviour unchanged.
+ */
+export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = false;
+
+/**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
  * opportunity spawns, a brigade an earlier axis of the same spawn has already selected is
  * skipped on later axes, and the sole-defender floor never re-admits a brigade that another
