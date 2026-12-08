@@ -262,7 +262,7 @@ const OBJECTIVE_FAILURE_COOLDOWN_TURNS = 8;
  * Probes / feints / forced launches that skip preparation have undefined
  * force_ratio_estimate and bypass the gate by predicate construction.
  */
-const MIN_LAUNCH_FORCE_RATIO_FLOOR = 0.3;
+export const MIN_LAUNCH_FORCE_RATIO_FLOOR = 0.3;
 
 /**
  * Lower launch floor for ops that have explicitly opted into desperate-push

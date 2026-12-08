@@ -84,6 +84,19 @@ export const HOLD_FREES_COMMANDER = true;
 export const PRUNED_AXIS_NOT_OP_ATTACKER = true;
 
 /**
+ * OPPORTUNITY-FLOOR-DEMOTE (calib2 apr1994 part 31, rulings §388.2 route (b) and §391.4, engine
+ * review item (h) "S1"; §205.4 opt-in flag). The opportunity planner re-picked a cell whose
+ * defence its own operation's launch floor then refused (1st Corps Odbrana t93-97 and Zamah 2
+ * t112-120 at Ilidža 2: 0 attacks, defender_power_too_high; calib_oct95z l2_freeze_read.md). On:
+ * the planner's FIRST key is "would this plan's own launch floor refuse the cell now" (the
+ * launch's `estimateForceRatio` against the 0.3 floor, read at plan time on the plan's brigades;
+ * `estimateOpportunityFloorRefusals` in commander/plan.ts). Refused cells sort last; every other
+ * key keeps its order and nothing is dropped. A choice changes only where the old order put a
+ * refused cell ahead of a non-refused one. Off: behaviour unchanged.
+ */
+export const OPPORTUNITY_FLOOR_DEMOTE = false;
+
+/**
  * PROBE-FREE-WHILE-BLOCKED (calib2 apr1995, rulings §268-§269, opt-in flag C): a probe completing
  * while its corps is above MAX_EXHAUSTION_FOR_OPERATION books no corps exhaustion. See
  * probe_free_while_blocked.ts. Off: behaviour unchanged.

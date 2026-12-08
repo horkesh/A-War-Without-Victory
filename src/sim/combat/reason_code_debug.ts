@@ -133,6 +133,7 @@ export type ReasonCodeTopic =
     | 'movement_reject'
     | 'objective_filter'
     | 'opportunity_roster'
+    | 'opportunity_floor_key'
     | 'route_decision'
     | 'tg_formation'
     | 'dispatcher_decision'
@@ -165,6 +166,7 @@ const ALL_TOPICS: readonly ReasonCodeTopic[] = [
     'movement_reject',
     'objective_filter',
     'opportunity_roster',
+    'opportunity_floor_key',
     'route_decision',
     'tg_formation',
     'dispatcher_decision',

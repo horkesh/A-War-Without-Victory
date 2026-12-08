@@ -58,7 +58,11 @@ import type {
 import { BESIEGED_SURPLUS_HOP_LIMIT } from './allocate.js';
 import { CRITICAL_MORALE_THRESHOLD, buildTerrainMultByOsid } from '../combat_math.js';
 import { estimateSectorDefensePower } from '../operation_preparation.js';
-import { MAX_EXHAUSTION_FOR_OPERATION } from '../bot_constants.js';
+import { MAX_EXHAUSTION_FOR_OPERATION, OPPORTUNITY_FLOOR_DEMOTE } from '../bot_constants.js';
+import { estimateForceRatio, getOperationIntelConfidence } from '../operation_preparation.js';
+import { derivePrimarySectorForBrigades } from '../corps_operation_helpers.js';
+import { isReasonCodeTopicEnabled } from '../reason_code_debug.js';
+import type { CorpsOperation, FormationState } from '../../../state/game_state.js';
 import { getHeadQueuedPrePlannedBrigadeIds } from '../pre_planned_operations.js';
 import { holdFreesCommander } from '../hold_frees_commander.js';
 import { RECENT_RECAPTURE_WINDOW_TURNS } from '../contact_cells.js';
@@ -1473,7 +1477,7 @@ export function createOpportunityPlan(
     const brigadesAlreadyAtStaging = countBrigadesInZone(assignedBrigades, surplusPool, stagingZone.zone_id);
     const brigadesToMove = Math.max(0, requiredBrigades - brigadesAlreadyAtStaging);
     const concentrationTurns = Math.ceil(brigadesToMove / PLAN_CONCENTRATION_RATE);
-    const selectedTargets = selectOpportunityTargets(filteredZone, requiredBrigades, briefing);
+    const selectedTargets = selectOpportunityTargets(filteredZone, requiredBrigades, briefing, assignedBrigades);
     if (selectedTargets.length === 0) return null;
 
     const plan: CommanderPlan = {
@@ -1665,6 +1669,8 @@ export function selectOpportunityTargets(
     stagingZone: ZoneAssessment,
     requiredBrigades: number,
     briefing: CommanderBriefing,
+    planBrigades?: readonly FormationId[],
+    floorDemote: boolean = OPPORTUNITY_FLOOR_DEMOTE,
 ): string[] {
     const enemyOsids = stagingZone.enemy_adjacent_osids;
     if (enemyOsids.length === 0) return [];
@@ -1715,12 +1721,21 @@ export function selectOpportunityTargets(
     const defenceDiff = (a: string, b: string): number =>
         bilateralDefence ? (bilateralDefence.get(a) ?? 0) - (bilateralDefence.get(b) ?? 0) : 0; // ascending
 
+    // OPPORTUNITY-FLOOR-DEMOTE (§205.4 flag, ruling §391.4, route (b) S1): with `refused` given, a
+    // cell this plan's own launch floor would refuse now sorts last, ahead of every existing key.
+    // Every key after it keeps its order, and nothing is dropped. With `refused` null the extra key
+    // reads 0 everywhere, so the order is today's.
+    const rankWith = (refused: ReadonlySet<string> | null): string[] => {
+    const refusedDiff = (a: string, b: string): number =>
+        refused ? Number(refused.has(a)) - Number(refused.has(b)) : 0; // refused last
     const tacticallyRanked = [...enemyOsids]
         // Bilateral objectives already passed the stricter friendly-approach BFS
         // filter above. Do not let the secondary shared-boundary representation
         // erase that verified HVO objective and leave an empty plan that later
         // falls back onto an unrelated VRS target.
         .filter(osid => briefing.bilateral_offensive || !isIsolatedCapture(osid))
+        // No refusal key here: this order only feeds the purpose veto below, which keeps reading
+        // today's primary proposal, so the flag never vetoes (drops) a plan today's order forms.
         .sort((a, b) => {
             const campaignTargetSet = getPriorityTargetSet(briefing);
             const campaignDiff = Number(campaignTargetSet.has(b)) - Number(campaignTargetSet.has(a));
@@ -1743,6 +1758,8 @@ export function selectOpportunityTargets(
     return tacticallyRanked
         .filter(osid => deriveOpportunityTargetPurpose(osid, stagingZone, briefing) !== null)
         .sort((a, b) => {
+            const refDiff = refusedDiff(a, b);
+            if (refDiff !== 0) return refDiff;
             const purposeA = deriveOpportunityTargetPurpose(a, stagingZone, briefing)!;
             const purposeB = deriveOpportunityTargetPurpose(b, stagingZone, briefing)!;
             const purposeDiff = PURPOSE_PRIORITY[purposeB] - PURPOSE_PRIORITY[purposeA];
@@ -1753,6 +1770,84 @@ export function selectOpportunityTargets(
             return diff !== 0 ? diff : strictCompare(a, b);
         })
         .slice(0, maxObjectives);
+    };
+
+    const logKey = isReasonCodeTopicEnabled('opportunity_floor_key');
+    const floorRead = (floorDemote || logKey) && planBrigades && planBrigades.length > 0 && briefing.state_ref?.military
+        ? estimateOpportunityFloorRefusals(enemyOsids, planBrigades, briefing)
+        : null;
+    const refusedSet = floorRead
+        ? new Set([...floorRead].filter(([, r]) => r.refused).map(([osid]) => osid))
+        : null;
+    const chosen = rankWith(floorDemote ? refusedSet : null);
+    if (logKey && floorRead) {
+        const off = floorDemote ? rankWith(null) : chosen;
+        const on = floorDemote ? chosen : rankWith(refusedSet);
+        console.log(`[opportunity_floor_key] ${JSON.stringify({
+            turn: briefing.turn,
+            corps: briefing.corps_id,
+            zone: stagingZone.zone_id,
+            brigades: [...planBrigades!],
+            ratios: Object.fromEntries([...floorRead].sort(([a], [b]) => strictCompare(a, b))
+                .map(([osid, r]) => [osid, Math.round(r.ratio * 1000) / 1000])),
+            off,
+            on,
+            off_top_refused: off.length > 0 && refusedSet!.has(off[0]!),
+            changed: off.join('|') !== on.join('|'),
+        })}`);
+    }
+    return chosen;
+}
+
+/** The launch floor a commander-built opportunity op meets (MIN_LAUNCH_FORCE_RATIO_FLOOR,
+ *  sector_offensive.ts; commander ops never set min_attack_outcome 'repulsed'). */
+export const OPPORTUNITY_LAUNCH_FLOOR = 0.3;
+
+/**
+ * OPPORTUNITY-FLOOR-DEMOTE: would this plan's own launch floor refuse each candidate cell now?
+ * The launch reads `op.force_ratio_estimate` from `estimateForceRatio` (preparation), against
+ * MIN_LAUNCH_FORCE_RATIO_FLOOR. Here the same function is read at plan time on a provisional op:
+ * the plan's assigned brigades as participants, the candidate as the only objective, the sector
+ * the brigades derive (as the op builder does), the sector's intel confidence, the turn's supply
+ * and terrain. Read-only. Differences from the launch read: the brigades are where they stand
+ * today (not after concentration), and the op may later field fewer of them.
+ */
+export function estimateOpportunityFloorRefusals(
+    candidates: readonly string[],
+    planBrigades: readonly FormationId[],
+    briefing: CommanderBriefing,
+): Map<string, { ratio: number; refused: boolean }> {
+    const state = briefing.state_ref!;
+    const ordered = [...new Set(candidates)].sort(strictCompare);
+    let terrain: Record<string, number> = {};
+    if (briefing.reverse_map && briefing.terrain_data) {
+        const candidateReverseMap = new Map<string, string[]>();
+        for (const osid of ordered) {
+            const sids = briefing.reverse_map.get(osid as never);
+            if (sids) candidateReverseMap.set(osid, sids);
+        }
+        terrain = buildTerrainMultByOsid(candidateReverseMap as never, briefing.terrain_data);
+    }
+    const formations = state.military.formations as Readonly<Record<string, FormationState | undefined>>;
+    const sectorId = derivePrimarySectorForBrigades(briefing.sectors, briefing.corps_id, planBrigades, formations);
+    const adjacency = (briefing.spatial?.adjacency ?? new Map()) as unknown as Map<string, string[]>;
+    const out = new Map<string, { ratio: number; refused: boolean }>();
+    for (const osid of ordered) {
+        const op = {
+            name: 'plan_time_floor_read',
+            type: 'sector_attack',
+            corps_id: briefing.corps_id,
+            sector_id: sectorId,
+            participating_brigades: [...planBrigades],
+            objectives: [osid],
+        } as unknown as CorpsOperation;
+        const confidence = getOperationIntelConfidence(state, op);
+        const ratio = estimateForceRatio(
+            state, op, 0, confidence, briefing.supply_by_osid ?? null, terrain, adjacency, briefing.corps_id as FormationId,
+        );
+        out.set(osid, { ratio, refused: ratio < OPPORTUNITY_LAUNCH_FLOOR });
+    }
+    return out;
 }
 
 /**
