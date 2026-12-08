@@ -2743,6 +2743,40 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95ay KR′ (rulings §449.5, §457, §453): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Kružanj (painted RBiH at April 1995) stays RS in h:
+        // the Kružanj Attack (Model) gets only the 444th and 446th there (0.76 / 0.76 / 0.60). The
+        // 448th Liberation stands on the attack's staging cell, Mostar Istok, from t95 to t170 in
+        // no op in either mode, and joins the attack as its own plan. Not a roster add to the
+        // Kružanj Attack: that plan is dated by available_from and would reserve the 448th from t0
+        // (§453; measured: a t71 task-group change). Outside the queue and dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t137.
+        // Quality at most 1.5 (§457). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Kružanj Support (Model)',
+        staging_osid: 'op:mostar:mostar_istok_2',
+        outside_authored_queue: true,
+        enqueue_from: 137,
+        prestage_from: 137,
+        stand_down_from: 143,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'mostar_istok_kruzanj_support',
+                name: 'Mostar Istok–Kružanj (448th)',
+                brigades: ['arbih_448th_liberation'],
+                objectives: ['op:mostar:kruzanj_2'],
+                staging_osid: 'op:mostar:mostar_istok_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. A low-odds 2nd Corps attack on Brčko town after Brka (the 1994-95
         // attrition offensives, arbih_1994_attrition_strategy): the Brka roster, no authored
