@@ -1789,7 +1789,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         enqueue_from: 84,
         prestage_from: 84,
         available_from: 90,
-        planning_duration: 2,
+        // calib-oct95ar E1 (rulings §433.3, §348): calibration assumption, not sourced. With 2 the
+        // hold ended t95 (opening_readiness:zero_eligible_axis) and Kalinovik left Bijela free, so
+        // the Bijela Raid's first costly result flipped it. It now stands in planning until its
+        // stand-down, as its text says (stand_down 104 − available 90).
+        planning_duration: 14, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
