@@ -2046,14 +2046,17 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Tuzla (RBiH), borders the staging cell (§449.3). Teočak, which also borders it, is not
         // an objective (enclave guard). The Gojčin half is left out: the 1st Birač is in RS
         // operations t126-150 in the h base (§337). It attacks only on a decisive forecast.
-        // Ordinary operation: no control write.
+        // Dated by enqueue_from with NO available_from: getReservedPrePlannedBrigadeIds reserves
+        // every brigade of a plan whose available_from is ahead from turn 0, which held the 3rd
+        // Majevica out of RS operations t0-125 (first build, 2d21f15da; §337). Ordinary
+        // operation: no control write.
         corps: 'vrs_east_bosnian',
         faction: 'RS',
         name: 'Lopare Selo Line Hold 1995 (Model)',
         staging_osid: 'op:lopare:lopare_selo_2',
         outside_authored_queue: true,
-        prestage_from: 125,
-        available_from: 126,
+        enqueue_from: 126,
+        prestage_from: 126,
         planning_duration: 34, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
