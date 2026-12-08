@@ -4313,6 +4313,68 @@ export function isHeldByLiveDatedPrestage(
 }
 
 /**
+ * OUTSIDE-QUEUE-PRESTAGE-RESERVE (rulings §430.4, §205.4 flag `OUTSIDE_QUEUE_PRESTAGE_RESERVE`):
+ * the brigades an outside-queue hold's dated prestage is marshaling, for the two sector writers
+ * (brigade_assignment, brigade_front_distribution) to leave alone. An outside-queue hold is
+ * never written to `queued_operations`, so `getQueuedDatedPrestageBrigadeIds` (queue head only)
+ * does not cover it, and its same-corps roster brigade was moved off the staging cell in the
+ * turn it arrived; late admission (`admitAuthoredPrePlannedReinforcements`) needs it there.
+ *
+ * A brigade is reserved when, for an `outside_authored_queue` definition:
+ *  - the prestage runs this turn: the same gates as `getDatedPrestageHeldBrigadeIds`
+ *    (`datedPrestageQueueOpen`, `openDatedPrestageGate`: date, stand-down, staff faction, live
+ *    op absent or in planning, not resolved, not moot) and per-brigade skips (`prestageSkipsBrigade`);
+ *  - it is not yet admitted (not a participant of the live operation of that name);
+ *  - its home corps is the hold's corps (other corps: `getCrossCorpsAuthoredHeldBrigadeIds`);
+ *  - it stands at its axis staging cell with no away movement the prestage would keep, or its
+ *    movement (transit if in transit, else order) leads to that staging cell.
+ * Nothing else. Read-only. Deterministic: definitions in authored order, rosters in
+ * `strictCompare` order; the Set is membership only.
+ */
+export function getOutsideQueueHoldPrestageReservedBrigadeIds(
+    state: GameState,
+    turn: number = state.meta.turn,
+): Set<FormationId> {
+    const reserved = new Set<FormationId>();
+    const formations = state.military?.formations ?? {};
+    for (const def of ALL_PRE_PLANNED) {
+        if (def.outside_authored_queue !== true) continue;
+        if (!datedPrestageQueueOpen(state, def, turn)) continue;
+        const gate = openDatedPrestageGate(state, def, turn);
+        if (!gate) continue;
+        const admitted = new Set<FormationId>(gate.liveOperation?.participating_brigades ?? []);
+        const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
+        for (const axis of def.axes) {
+            if (!axis.staging_osid) continue;
+            for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
+                const resolved = resolveOperationFormation(formations, authoredFormationId);
+                const brigadeId = resolved.formation_id;
+                const formation = resolved.formation;
+                if (!brigadeId || !formation) continue;
+                if (admitted.has(brigadeId)) continue;
+                if (getFormationCorpsId(formation) !== def.corps) continue;
+                if (prestageSkipsBrigade(state, def, brigadeId, formation, headHeldBrigadeIds)) continue;
+                if (formation.location_osid === axis.staging_osid) {
+                    const { orderedAway, reclaimable } = prestageAtStagingAwayMovement(
+                        state, brigadeId, formation, axis.staging_osid,
+                    );
+                    if (orderedAway && !reclaimable) continue;
+                    reserved.add(brigadeId);
+                    continue;
+                }
+                const transit = state.military.brigade_movement_state?.[brigadeId];
+                const order = state.military.brigade_movement_orders?.[brigadeId];
+                const destinations = transit?.status === 'in_transit'
+                    ? transit.destination_sids ?? []
+                    : order?.destination_sids ?? [];
+                if (destinations.includes(axis.staging_osid as SettlementId)) reserved.add(brigadeId);
+            }
+        }
+    }
+    return reserved;
+}
+
+/**
  * CROSS-CORPS-ROSTER (rulings §240; register 2026-12-05): brigades that another corps'
  * operation owns, so their home corps must not re-task them. Faction-blind. A brigade is
  * held when its home corps differs from the operation's corps and either

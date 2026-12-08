@@ -32,7 +32,11 @@ import { isEnclaveMovementDestinationAllowed } from './enclave_resilience.js';
 import type { SectorTopologyMutationRecorder } from './sector_topology_mutation_journal.js';
 import type { SectorTopologyDiagnosticCollector } from './sector_topology_diagnostic.js';
 import type { SectorTopologyNarrowReadState } from './sector_topology_narrow_reads.js';
-import { getCrossCorpsAuthoredHeldBrigadeIds, getQueuedDatedPrestageBrigadeIds } from './pre_planned_operations.js';
+import {
+    getCrossCorpsAuthoredHeldBrigadeIds,
+    getOutsideQueueHoldPrestageReservedBrigadeIds,
+    getQueuedDatedPrestageBrigadeIds,
+} from './pre_planned_operations.js';
 import type { GameState } from '../../state/game_state.js';
 import type { SectorTopologyWorkingFormation } from './sector_topology_narrow_formation.js';
 import {
@@ -41,7 +45,7 @@ import {
     standsOnContactCell,
     type ContactOsidsByFaction,
 } from './contact_cells.js';
-import { COVERAGE_DONOR_SOLE_DEFENDER_GUARD } from './bot_constants.js';
+import { COVERAGE_DONOR_SOLE_DEFENDER_GUARD, OUTSIDE_QUEUE_PRESTAGE_RESERVE } from './bot_constants.js';
 import {
     buildWarFrontCellsByFaction,
     getSolveOriginLocations,
@@ -262,7 +266,10 @@ export function buildOneHopReserveBand(
     return oneHopBehind;
 }
 
-export function buildOperationParticipantSet(state: SectorTopologyNarrowReadState | undefined): Set<FormationId> {
+export function buildOperationParticipantSet(
+    state: SectorTopologyNarrowReadState | undefined,
+    outsideQueuePrestageReserve: boolean = OUTSIDE_QUEUE_PRESTAGE_RESERVE,
+): Set<FormationId> {
     const participants = new Set<FormationId>();
     if (!state) return participants;
     const corpsCommand = state.military.corps_command ?? {};
@@ -277,6 +284,11 @@ export function buildOperationParticipantSet(state: SectorTopologyNarrowReadStat
     // CROSS-CORPS-ROSTER (rulings §240): borrowed brigades another corps' plan owns. The
     // turn pipeline passes the full state; the helper reads only optional fields defensively.
     for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state as GameState)) participants.add(brigadeId);
+    // OUTSIDE-QUEUE-PRESTAGE-RESERVE (rulings §430.4, §205.4 flag, default off): an outside-queue
+    // hold is never queued, so the queued reader above misses its same-corps roster brigade.
+    if (outsideQueuePrestageReserve) {
+        for (const brigadeId of getOutsideQueueHoldPrestageReservedBrigadeIds(state as GameState)) participants.add(brigadeId);
+    }
     return participants;
 }
 
