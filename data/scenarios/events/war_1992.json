@@ -4223,6 +4223,73 @@
     }
   },
   {
+    "id": "zepa_ambush_1992",
+    "title": "Ambush Near Žepa",
+    "narrative": "In early June 1992 Bosniak Territorial Defence fighters around Žepa ambush a column of the VRS 2nd Romanija Motorized Brigade on the mountain road from Han Pijesak. Serb sources record 58 VRS soldiers killed. The same sources say the column was moving under an agreed safe passage; that account is theirs. The Žepa defenders hold their villages.",
+    "source_note": "Republika Srpska Encyclopedia vol. 3 p.432 (via sr.wikipedia) gives the 58 VRS killed and the safe-passage account; both are attributed to that source in the text. BB2 printed p.397 (PDF 416) note places 2nd Romanija Motorized Brigade elements around Žepa. What the ambush captured is unsourced, so the row grants no equipment and has no personnel effect (rulings §410.4, §415). Effects are tag-scoped to the two brigades named (rulings §415.3).",
+    "category": "military",
+    "historical_source": "Republika Srpska Encyclopedia vol. 3 p.432 (via sr.wikipedia), 58 VRS killed near Žepa, June 1992; Balkan Battlegrounds vol. II printed p.397 (PDF 416), 2nd Romanija Motorized Brigade elements normally deployed around Žepa",
+    "source_tier": "balkan_battlegrounds",
+    "trigger": {
+      "turn_min": 8,
+      "turn_max": 10,
+      "phase": "war",
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "osid": "op:rogatica:zepa_2",
+            "faction": "RBiH"
+          },
+          {
+            "type": "territory_control",
+            "osid": "op:hanpijesak:han_pijesak_2",
+            "faction": "RS"
+          }
+        ]
+      }
+    },
+    "once": true,
+    "effect": {
+      "kind": "morale_change",
+      "faction": "RS",
+      "delta": -5,
+      "target_tags": [
+        "oob:rs_2nd_romanija_brigade"
+      ]
+    },
+    "effects": [
+      {
+        "kind": "cohesion_change",
+        "faction": "RS",
+        "delta": -3,
+        "target_tags": [
+          "oob:rs_2nd_romanija_brigade"
+        ]
+      },
+      {
+        "kind": "morale_change",
+        "faction": "RBiH",
+        "delta": 5,
+        "target_tags": [
+          "enclave",
+          "mun:rogatica"
+        ]
+      },
+      {
+        "kind": "narrative",
+        "text": "Žepa's defenders ambush a 2nd Romanija Brigade column on the road from Han Pijesak."
+      },
+      {
+        "kind": "cost_ledger_annotation",
+        "faction": "RS",
+        "tag": "zepa_ambush_1992",
+        "text": "Ambush near Žepa, early June 1992: Serb sources record 58 VRS soldiers of the 2nd Romanija Motorized Brigade killed. Modelled as morale -5 and cohesion -3 on that brigade and morale +5 on the Žepa brigade; no personnel or equipment effect."
+      }
+    ]
+  },
+  {
     "id": "visegrad_1992",
     "title": "Višegrad: The Bridge on the Drina, 1992",
     "narrative": "The historical record of the takeover of Višegrad, beneath the Mehmed Pasa Sokolovic bridge, is documented here. In the Lukić & Lukić and Vasiljević judgments, the International Criminal Tribunal for the former Yugoslavia established the legal findings on the mass killings in the town between June and October 1992, including the house-burnings on Pionirska street and at Bikavac, which the chamber found were the operational expression of a campaign to eliminate Bosniaks from the municipality. The pre-war Bosniak community was reduced to a few hundred survivors.",
