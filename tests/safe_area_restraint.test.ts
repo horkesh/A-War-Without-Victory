@@ -1,6 +1,6 @@
 /**
- * §450 / §452 safe-area restraint (Fable consult 27 appendix A1; §205.4 flag, default OFF).
- * Pins: default OFF; the state-keyed rule (declaration fired, defender holds, fell flag unset,
+ * §450 / §452 safe-area restraint (Fable consult 27 appendix A1; §205.4 flag, default ON since §456).
+ * Pins: default ON ('false'/'0' turn it off); the state-keyed rule (declaration fired, defender holds, fell flag unset,
  * asker not the defender, capitals only, no end date); and the static contract that every
  * operation-factory caller either asks the predicate or is on the named allow-list.
  */
@@ -43,25 +43,28 @@ function mkState(opts: {
 
 afterEach(() => resetSafeAreaRsRestraintGate());
 
-test('default OFF: env unset means never closed', () => {
+test('default ON (§456): env unset means closed while the safe area stands', () => {
     const saved = process.env.AWWV_SAFE_AREA_RS_RESTRAINT;
     delete process.env.AWWV_SAFE_AREA_RS_RESTRAINT;
     try {
-        assert.equal(isSafeAreaRsRestraintEnabled(), false);
-        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', SREB), false);
-        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', ZEPA), false);
+        assert.equal(isSafeAreaRsRestraintEnabled(), true);
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', SREB), true);
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', ZEPA), true);
     } finally {
         if (saved !== undefined) process.env.AWWV_SAFE_AREA_RS_RESTRAINT = saved;
     }
 });
 
-test('env flag reads true/1 only', () => {
+test('env flag: OFF only for false/0 (SRK pattern); flag OFF means never closed', () => {
     const saved = process.env.AWWV_SAFE_AREA_RS_RESTRAINT;
     try {
-        for (const [raw, on] of [['true', true], ['1', true], ['false', false], ['0', false], ['yes', false]] as const) {
+        for (const [raw, on] of [['true', true], ['1', true], ['', true], ['yes', true], ['false', false], ['0', false]] as const) {
             process.env.AWWV_SAFE_AREA_RS_RESTRAINT = raw;
             assert.equal(isSafeAreaRsRestraintEnabled(), on, raw);
         }
+        process.env.AWWV_SAFE_AREA_RS_RESTRAINT = 'false';
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', SREB), false);
+        assert.equal(isSafeAreaCapitalClosedToInitiative(mkState(), 'RS', ZEPA), false);
     } finally {
         if (saved === undefined) delete process.env.AWWV_SAFE_AREA_RS_RESTRAINT;
         else process.env.AWWV_SAFE_AREA_RS_RESTRAINT = saved;
@@ -174,6 +177,24 @@ function factoryCallSites(): Array<{ key: string; body: string }> {
     return out;
 }
 
+/**
+ * §456 condition 2: the number of factory call sites under each key, pinned. The key is
+ * file::function, so without this pin an extra factory call inside an asking function would pass.
+ * A new call site under a listed key must show that its targets are filtered, then bump the count.
+ */
+const CALL_SITES_PER_KEY: Readonly<Record<string, number>> = {
+    // emit.ts::buildOperationsImpl: 2 probe calls and 2 commander calls (§456).
+    'src/sim/combat/commander/emit.ts::buildOperationsImpl::buildProbeOperation': 2,
+    'src/sim/combat/commander/emit.ts::buildOperationsImpl::buildCommanderOperation': 2,
+    'src/sim/turn_phases/war_phases.ts::injectAuthoredOperations::buildCorpsOperation': 1,
+    'src/sim/combat/pre_planned_operations.ts::injectPrePlannedOperations::buildCorpsOperation': 1,
+    'src/sim/combat/pre_planned_operations.ts::injectQueuedOperation::buildCorpsOperation': 1,
+    'src/sim/combat/triggered_operations.ts::buildOperation::buildCorpsOperation': 1,
+    'src/sim/combat/operation_opportunities.ts::spawnCorpsOperationFromOpportunity::buildCorpsOperation': 1,
+    'src/sim/combat/operation_preparation.ts::createLinkedPreparationProbe::buildProbeOperation': 1,
+    'src/sim/turn_phases/war_phases.ts::injectOpDirectives::buildCorpsOperation': 1,
+};
+
 test('static: every operation-factory caller asks the predicate or is on the named allow-list', () => {
     const sites = factoryCallSites();
     const seen = new Set<string>();
@@ -184,6 +205,13 @@ test('static: every operation-factory caller asks the predicate or is on the nam
         if (rule === 'asks') assert.ok(body.includes(PRED), `${key} is listed as asking the predicate but does not`);
     }
     for (const key of Object.keys(CALLERS)) assert.ok(seen.has(key), `stale allow-list entry ${key}`);
+});
+
+test('static: the number of factory call sites per key is pinned (§456)', () => {
+    const counts: Record<string, number> = {};
+    for (const { key } of factoryCallSites()) counts[key] = (counts[key] ?? 0) + 1;
+    assert.deepEqual(Object.keys(CALL_SITES_PER_KEY).sort(), Object.keys(CALLERS).sort());
+    assert.deepEqual(counts, { ...CALL_SITES_PER_KEY });
 });
 
 test('static: the commander target pickers ask the predicate; the directive planner does not', () => {
@@ -201,11 +229,27 @@ test('static: the commander target pickers ask the predicate; the directive plan
     assert.ok(!war.slice(dirStart, dirEnd).includes(PRED));
 });
 
-test('static: no opportunity catalog row names a safe-area capital', () => {
-    const files = readdirSync('src/sim/combat').filter((f) => f.startsWith('operation_opportunit'));
-    assert.ok(files.length > 0);
+/**
+ * §456 condition 2: no authored catalog names a safe-area capital, so the exempt authored paths
+ * cannot reach one. Covers pre_planned_operations.ts and every opportunity catalog. The one
+ * exception is triggered_operations.ts: Krivaja-95 / Stupčanica-95 name the capitals and fire only
+ * after their 1995 fall events (the Supreme Command's order).
+ */
+const AUTHORED_CATALOGS_EXEMPT_FROM_CAPITAL_CHECK: readonly string[] = ['triggered_operations.ts'];
+
+test('static: no authored catalog row names a safe-area capital (except triggered_operations.ts)', () => {
+    const all = readdirSync('src/sim/combat');
+    const files = all.filter((f) => f === 'pre_planned_operations.ts' || f.startsWith('operation_opportunit')).sort();
+    assert.ok(files.includes('pre_planned_operations.ts'));
+    assert.ok(files.filter((f) => f.startsWith('operation_opportunity_catalog_')).length >= 4);
     for (const f of files) {
         const text = readFileSync(join('src/sim/combat', f), 'utf8');
         assert.ok(!text.includes(SREB) && !text.includes(ZEPA), f);
+    }
+    // The exemption is real and still needed: the triggered fall ops do name the capitals.
+    for (const f of AUTHORED_CATALOGS_EXEMPT_FROM_CAPITAL_CHECK) {
+        assert.ok(all.includes(f), f);
+        const text = readFileSync(join('src/sim/combat', f), 'utf8');
+        assert.ok(text.includes(SREB) || text.includes(ZEPA), `${f} no longer names a capital: drop its exemption`);
     }
 });

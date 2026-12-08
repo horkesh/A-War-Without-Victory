@@ -101,7 +101,7 @@ export function isBrigadeEligibleForOperationObjectives(
 
 /**
  * §450 / §452 SAFE-AREA RESTRAINT (Fable consult 27, appendix A1; §205.4 flag
- * `AWWV_SAFE_AREA_RS_RESTRAINT`, DEFAULT OFF).
+ * `AWWV_SAFE_AREA_RS_RESTRAINT`, DEFAULT ON since §456; 'false' or '0' turns it off).
  *
  * A UN safe-area town is attacked only on the Supreme Command's order; a commander never
  * chooses it. The bot Supreme Command's order is the 1995 fall events; authored operations
@@ -121,7 +121,7 @@ export function isBrigadeEligibleForOperationObjectives(
  * (the President's order; owner, §452.1). The parked authored-op injection refuses with its own
  * reason. `tests/safe_area_restraint.test.ts` pins every operation-factory caller.
  *
- * Pure read of state + one env flag. Deterministic. Flag OFF => false everywhere.
+ * Pure read of state + one env flag. Deterministic. Flag OFF ('false' or '0') => false everywhere.
  */
 const SAFE_AREA_RESTRAINT_ENCLAVES: Readonly<Record<string, { declaration_event: string; fell_flag: string }>> = {
     srebrenica: { declaration_event: 'un_resolution_819_srebrenica_1993', fell_flag: 'srebrenica_fell' },

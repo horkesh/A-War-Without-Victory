@@ -1441,6 +1441,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // once it falls. The 3rd Semberija (idle at Ugljevik Donja Trnova) and the 2nd Majevica
         // stand on them from t46 to t77, when the Gojčin Line Hold takes over. Ordinary
         // operation: no control write.
+        // §455: dated by `available_from: 47`, so `getReservedPrePlannedBrigadeIds` reserves the
+        // 3rd Semberija from t0 (out of emergent ops and task groups until t47). That t0
+        // reservation is part of the calibrated base (Jan93/Apr94 closed with it); do not re-date.
         corps: 'vrs_east_bosnian',
         faction: 'RS',
         name: 'Gojčin–Šeher Hold 1993 (Model)',
@@ -1572,6 +1575,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // stands on Jablanica from t82 to t170, when it hands over to the Lopare Line Hold's
         // Gojčin axis as authored. The objective, Tuzla Husino, lies behind ARBiH-held ground, so
         // the hold never attacks. Ordinary operation: no control write.
+        // §455: dated by `available_from: 82`, so `getReservedPrePlannedBrigadeIds` reserves the
+        // 3rd Semberija from t0 (out of emergent ops and task groups until t82). That t0
+        // reservation is part of the calibrated base (Jan93/Apr94 closed with it); do not re-date.
         corps: 'vrs_east_bosnian',
         faction: 'RS',
         name: 'Jablanica Line Hold (Model)',
@@ -5628,6 +5634,12 @@ export function getQueuedDatedPrestageBrigadeIds(
  * `not found in formations` → axis_empty. A brigade is reserved only until its op's injection
  * turn; once injected (`available_from <= currentTurn`), the active op owns it and Hard Invariant
  * #1 (one-TG-per-brigade) governs any further TG membership.
+ *
+ * §455 (the catalog contract): an op dated by `available_from` reserves its whole roster from
+ * TURN 0 until that turn, not from its prestage/enqueue turn. A "(Model)" calibration lever dated
+ * this way also keeps its brigades out of 1992-93 emergent ops and task groups. New levers are
+ * dated by `enqueue_from`/`prestage_from` with no `available_from` (§453), unless a t0
+ * reservation is intended and §337-checked from t0.
  */
 export function getReservedPrePlannedBrigadeIds(currentTurn: number): Set<FormationId> {
     const reserved = new Set<FormationId>();
