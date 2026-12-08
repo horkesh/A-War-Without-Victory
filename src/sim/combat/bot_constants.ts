@@ -123,7 +123,7 @@ export const OFFICER_LOSS_OWN_SHARE = true;
  * the 286th at Gurdići). See pre_planned_operations.ts
  * getOutsideQueueHoldPrestageReservedBrigadeIds. Off: behaviour unchanged.
  */
-export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = false;
+export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = true;
 
 /**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
