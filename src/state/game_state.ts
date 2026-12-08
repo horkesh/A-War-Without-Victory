@@ -1347,7 +1347,7 @@ export interface FormationState {
     created_turn: number;
     status: 'active' | 'inactive';
     assignment: FormationAssignment | null;
-    tags?: string[]; // optional, descriptive only, no gameplay meaning
+    tags?: string[]; // optional labels; read only by the event effect `target_tags` scope (rulings §415)
     ops?: FormationOpsState; // Phase 10: operational degradation tracking
     force_label?: ArmyLabel; // optional, presentational army label (ARBiH/VRS/HVO) for visibility
     // Peace phase.0: Formation organization substrate

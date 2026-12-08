@@ -121,14 +121,14 @@ function applySingleEffect(state: GameState, effect: EventEffect, targetFormatio
             if (targetFormationId) {
                 applyTargetedFormationStatChange(state, targetFormationId, effect.faction, 'morale', effect.delta);
             } else {
-                applyMoraleChange(state, effect.faction, effect.delta, effect.affected_corps);
+                applyMoraleChange(state, effect.faction, effect.delta, effect.affected_corps, effect.target_tags);
             }
             break;
         case 'cohesion_change':
             if (targetFormationId) {
                 applyTargetedFormationStatChange(state, targetFormationId, effect.faction, 'cohesion', effect.delta);
             } else {
-                applyCohesionChange(state, effect.faction, effect.delta);
+                applyCohesionChange(state, effect.faction, effect.delta, effect.target_tags);
             }
             break;
         case 'humanitarian_impact':
@@ -438,6 +438,7 @@ function applyMoraleChange(
     faction: FactionId,
     delta: number,
     affectedCorps?: string[],
+    targetTags?: string[],
 ): void {
     if (!Number.isFinite(delta)) {
         recordNonFiniteEffectAnomaly(state, 'morale_change', faction, delta);
@@ -449,27 +450,45 @@ function applyMoraleChange(
     const corpsScope = Array.isArray(affectedCorps) && affectedCorps.length > 0
         ? new Set(affectedCorps)
         : null;
+    const tagScope = eventTargetTagScope(targetTags);
     const formations = state.military.formations;
     for (const fid of Object.keys(formations).sort()) {
         const f = formations[fid];
         if (f.faction === faction && f.status === 'active' && f.morale != null) {
             if (corpsScope && !(f.corps_id != null && corpsScope.has(f.corps_id))) continue;
+            if (tagScope && !formationCarriesAllTags(f.tags, tagScope)) continue;
             f.morale = clamp(f.morale + delta, 0, 100);
         }
     }
 }
 
-/** Apply cohesion delta to all active brigades of the given faction. Clamped [0, 100].
+/**
+ * Tag scope of a morale/cohesion effect (rulings §415): the effect lands only on formations
+ * whose `tags` include ALL the listed tags. Absent or empty → null (unscoped, legacy path).
+ */
+function eventTargetTagScope(targetTags?: string[]): readonly string[] | null {
+    return Array.isArray(targetTags) && targetTags.length > 0 ? targetTags : null;
+}
+
+function formationCarriesAllTags(tags: string[] | undefined, required: readonly string[]): boolean {
+    if (!Array.isArray(tags)) return false;
+    return required.every((tag) => tags.includes(tag));
+}
+
+/** Apply cohesion delta to all active brigades of the given faction (or, with `target_tags`,
+ *  only those carrying every listed tag, rulings §415). Clamped [0, 100].
  *  Non-finite delta is rejected (prior cohesion kept) + logged — NaN must never persist (P1-B). */
-function applyCohesionChange(state: GameState, faction: FactionId, delta: number): void {
+function applyCohesionChange(state: GameState, faction: FactionId, delta: number, targetTags?: string[]): void {
     if (!Number.isFinite(delta)) {
         recordNonFiniteEffectAnomaly(state, 'cohesion_change', faction, delta);
         return;
     }
+    const tagScope = eventTargetTagScope(targetTags);
     const formations = state.military.formations;
     for (const fid of Object.keys(formations).sort()) {
         const f = formations[fid];
         if (f.faction === faction && f.status === 'active' && f.cohesion != null) {
+            if (tagScope && !formationCarriesAllTags(f.tags, tagScope)) continue;
             f.cohesion = clamp(f.cohesion + delta, 0, 100);
         }
     }
