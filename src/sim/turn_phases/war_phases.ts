@@ -202,6 +202,7 @@ import {
     injectArmyHqOperations,
 } from '../combat/triggered_operations.js';
 import { TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT } from '../combat/bot_constants.js';
+import { emitAdmissionReceipt } from '../combat/admission_receipt_debug.js';
 import { computeMilitiaGarrisons } from '../combat/militia_garrison.js';
 import { activateOGs, updateOGLifecycle } from '../combat/operational_groups.js';
 import { deriveSectorIntel, rekeySectorIntelToCurrentSectors, stableSectorKey } from '../combat/sector_intel.js';
@@ -2779,7 +2780,9 @@ export const warPhases: NamedPhase[] = [
             // transit this step cancelled no longer keeps its authored brigade off a triggered
             // operation built this turn. Off: not called.
             if (TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT && cancelledTransits.length > 0) {
-                admitCancelledTransitsToTriggeredOps(context.state, cancelledTransits);
+                const admitted = admitCancelledTransitsToTriggeredOps(context.state, cancelledTransits);
+                // Log-only receipt (rulings §439.3(5)); inert unless AWWV_DEBUG_ADMISSION_RECEIPT.
+                emitAdmissionReceipt(context.state.meta.turn ?? 0, cancelledTransits, admitted);
             }
         },
     },
