@@ -221,6 +221,14 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Operation Majevica',
         staging_osid: 'op:ugljevik:zabrdje_2',
         min_attack_outcome: 'repulsed',
+        // calib-oct95ai bundle 1 (rulings §414.4, §230): calibration assumption, not a sourced
+        // figure. On the B1′+E1 base the Teočak 255th is no longer bled to 100 men by the t1/t5
+        // Zvornik battles (the E1 defect fix), so the 2nd Majevica's t11 attack on Jasikovac reads
+        // 0.62 (repulsed) instead of the line's 2.91, and the op ends at its failure cap at t16
+        // with neither objective. The multiplier stands for the East Bosnian Corps' artillery
+        // massed on the two Trnova villages; the forecast reads the same attack (§258).
+        execution_attack_power_mult: 2.25,
+        forecast_uses_execution_mult: true,
         // 2026-08-24 coverage lane. jasikovac and srednja_trnova_2 are painted RS at ALL FOUR
         // checkpoints yet were objectives of NO operation, so nothing ever attacked them and they
         // held their turn-0 Bosniak-majority assignment for 188 weeks (32 of the 37 jan1993
@@ -1104,6 +1112,14 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Operation Jajce',
         staging_osid: 'op:mrkonjic_grad:bjelajce_2',
         min_attack_outcome: 'repulsed',
+        // calib-oct95ai bundle 1 (rulings §414.4, §230): calibration assumption, not a sourced
+        // figure. On the B1′+E1 base the Vitezovi keep their men (E1), the t22 Barevo attack reads
+        // 1.96 (victory, no capture) instead of 2.09 decisive, and the Šipovo axis stalls at
+        // Jezero at t27 one turn before its Kruščica step (t26 on the line). The multiplier stands
+        // for the 1st Krajina Corps' artillery support of Vrbas 92 (BB2 pp.330-333 describe the
+        // advance; the figure itself is a calibration value); the forecast reads it too (§258).
+        execution_attack_power_mult: 1.3,
+        forecast_uses_execution_mult: true,
         axes: [
             {
                 axis_id: 'vrbas_west',
