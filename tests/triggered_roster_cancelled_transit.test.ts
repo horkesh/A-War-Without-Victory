@@ -212,7 +212,7 @@ function admitAfterCancel(state: GameState, ids: FormationId[] = [GHOST]): Forma
 
 describe('TRIGGERED-ROSTER-ADMITS-CANCELLED-TRANSIT (rulings §433.2, §434, §436)', () => {
     it('is OFF by default', () => {
-        expect(TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT).toBe(false);
+        expect(TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT).toBe(true);
     });
 
     describe('ON: a ghost transit ph80 cancels is admitted with a staging march', () => {

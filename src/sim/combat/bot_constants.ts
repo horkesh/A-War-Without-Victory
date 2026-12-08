@@ -144,7 +144,7 @@ export const OUTSIDE_QUEUE_PRESTAGE_RESERVE = true;
  * ai-corps-decisions between ph63 and ph80, so at ph63 the march still reads as authorized.
  * Off: the admission is not called and behaviour is unchanged.
  */
-export const TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT = false;
+export const TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT = true;
 
 /**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
