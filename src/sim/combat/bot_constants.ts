@@ -102,6 +102,17 @@ export const PROBE_FREE_WHILE_BLOCKED = true;
 export const RESERVE_CASUALTY_SHARE_BY_WEIGHT = true;
 
 /**
+ * E2 (rulings §420.2, §205.4 opt-in flag): officer loss of the primary defender uses its own
+ * share. applyOfficerCasualtyLoss means "higher casualty ratio = greater officer loss" as the
+ * formation's own ratio, but the resolver passes the primary the whole defender bill (and
+ * pre-battle strength = personnel + the whole bill) even when the bill is split across sector
+ * brigades and, under E1, the cell's militia. On: the primary's casualties are its own applied
+ * share and its pre-battle strength is personnel + that share. Off: behaviour unchanged.
+ * See attack_post_battle_effects.ts primaryDefenderOfficerLossBasis.
+ */
+export const OFFICER_LOSS_OWN_SHARE = false;
+
+/**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
  * opportunity spawns, a brigade an earlier axis of the same spawn has already selected is
  * skipped on later axes, and the sole-defender floor never re-admits a brigade that another

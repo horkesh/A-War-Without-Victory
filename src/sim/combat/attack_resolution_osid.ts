@@ -202,9 +202,11 @@ import {
 import { applyMilitiaBattleCasualties, type MilitiaBattleCasualtyResult } from './militia_casualties.js';
 
 // ── Post-battle effects (extracted to attack_post_battle_effects.ts) ──
+import { OFFICER_LOSS_OWN_SHARE } from './bot_constants.js';
 import {
     applyExperienceGain,
     applyOfficerCasualtyLoss,
+    primaryDefenderOfficerLossBasis,
     applyDisruptionFromOutcome,
     applyAmmoCrisisPyrrhicEffects,
     applyDefenderBattleAftermath,
@@ -1496,9 +1498,15 @@ export function resolveAttackOrdersOsid(
             const frac = (a.personnel ?? 0) / Math.max(1, personnelAttacker);
             applyOfficerCasualtyLoss(a, Math.round(appliedAttackerCas * frac), a.personnel ?? 0);
         }
+        // E2 (OFFICER_LOSS_OWN_SHARE): on, the primary's own applied share; off, the whole bill.
         for (const entry of defenderAftermathEntries) {
-            const preCasualtyPersonnel = (entry.formation.personnel ?? 0) + entry.casualties;
-            applyOfficerCasualtyLoss(entry.formation, entry.casualties, preCasualtyPersonnel);
+            const basis = primaryDefenderOfficerLossBasis({
+                personnelAfter: entry.formation.personnel ?? 0,
+                finalDefenderCas: entry.casualties,
+                ownShare: defenderCasualtyShares ? (defenderCasualtyShares.get(entry.formation.id) ?? 0) : null,
+                ownShareFlag: OFFICER_LOSS_OWN_SHARE,
+            });
+            applyOfficerCasualtyLoss(entry.formation, basis.cas, basis.preBattlePersonnel);
         }
 
         // Probes are recon-by-force and never capture territory. Capture
