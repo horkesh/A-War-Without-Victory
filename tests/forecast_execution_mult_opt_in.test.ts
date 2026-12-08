@@ -44,6 +44,8 @@ const FLAGGED_PLANS: readonly string[] = [
     // calib-oct95ay K (§457): quality 1.5 at most, forecast reads what it executes.
     'arbih_4th_corps / Glavatičevo Attack (Model)',
     'arbih_4th_corps / Kružanj Attack (Model)',
+    // calib-oct95ay KR′ (§457): quality 1.5 at most.
+    'arbih_4th_corps / Kružanj Support (Model)',
     'arbih_7th_corps / Paklarevo Attack (Model)',
     'vrs_drina / Operation Zvezda 94',
     'vrs_east_bosnian / Brka Attack (Model)',

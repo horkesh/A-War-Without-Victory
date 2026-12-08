@@ -889,7 +889,8 @@ describe('pre-planned operations', () => {
         // calib-oct95au G1 (§446.3) added the Gluha Bukovica Hold 1993 (Model), outside the queue: 79 -> 80.
         // calib-oct95au M1′ (§447) added the Matuzići Line Hold 1993 (Model), outside the queue: 80 -> 81.
         // calib-oct95ay K (§457) added the Glavatičevo Attack (Model), outside the queue: 81 -> 82.
-        assert.equal(_ALL_PRE_PLANNED.length, 82);
+        // calib-oct95ay KR′ (§457, §453) added the Kružanj Support (Model), outside the queue: 82 -> 83.
+        assert.equal(_ALL_PRE_PLANNED.length, 83);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -958,6 +959,7 @@ describe('pre-planned operations', () => {
                 'Bijela Raid 1994 (Model)',
                 'Bijela Attack (Model)',
                 'Glavatičevo Attack (Model)',
+                'Kružanj Support (Model)',
                 'Brčko Town Attack (Model)',
                 'Srednje Attack (Model)',
                 'Podgora Counterattack (Model)',

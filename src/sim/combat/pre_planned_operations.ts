@@ -2590,9 +2590,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'mostar_istok_kruzanj',
                 name: 'Mostar Istok–Kružanj',
-                // calib-oct95ay KR (§449.5, §457): + the 448th Liberation, which stands on this
-                // staging cell t95-170 in no op in either mode (calibration assumption).
-                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain', 'arbih_448th_liberation'],
+                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain'],
                 objectives: ['op:mostar:kruzanj_2'],
                 staging_osid: 'op:mostar:mostar_istok_2',
             },
@@ -2750,20 +2748,24 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // h: Krug 2 (t118-122) spends the 441st/442nd/443rd/445th on Bijela and the 4th Corps
         // never forms the Glavatičevo attack that i's Nada 2 makes at t125-128. The free 4th Corps
         // brigades attack Glavatičevo from Džepi while the Konjic September Offensive hits Bijela,
-        // as Nada 2 does in i. §457: brigades, not a multiplier (quality at most 1.5). The roster
-        // needs two (the 447th and 449th are in Nada 2 in i, so it does not form there). Outside
-        // the queue and dated by enqueue_from/prestage_from with no available_from, so nothing is
-        // reserved before t126 (§453). Ordinary combat; no control write. Injected at runtime.
+        // as Nada 2 does in i. §457: brigades, not a multiplier (quality at most 1.5): the brigades
+        // standing at or beside Džepi in h (the 447th at Čelebići, the 441st, 442nd and 445th at
+        // Džepi after Krug 2). The 443rd stays out (Bijela Attack's Ljuta axis needs it from
+        // t134). Prestaged from t126 (after Nada 2 forms at t125 in i, so it keeps its roster) and
+        // injected at t128, once the roster stands at Džepi: one failed outside-queue injection
+        // ends the plan. Outside the queue and dated by enqueue_from/prestage_from with no
+        // available_from, so nothing is reserved before t126 (§453). Ordinary combat; no control
+        // write. Injected at runtime.
         corps: 'arbih_4th_corps',
         faction: 'RBiH',
         name: 'Glavatičevo Attack (Model)',
         staging_osid: 'op:konjic:dzepi_2',
         outside_authored_queue: true,
-        enqueue_from: 126,
+        enqueue_from: 128,
         prestage_from: 126,
         stand_down_from: 134,
         min_attack_outcome: 'repulsed',
-        planning_duration: 3,
+        planning_duration: 1,
         execution_attack_power_mult: 1.5,
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 2,
@@ -2772,9 +2774,43 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'dzepi_glavaticevo',
                 name: 'Džepi–Glavatičevo',
-                brigades: ['arbih_447th_liberation', 'arbih_441st_vitezka_mountain', 'arbih_449th_eastern_herzegovina_mountain'],
+                brigades: ['arbih_447th_liberation', 'arbih_441st_vitezka_mountain', 'arbih_442nd_mountain', 'arbih_445th_mountain'],
                 objectives: ['op:konjic:glavaticevo_2'],
                 staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
+        // calib-oct95ay KR′ (rulings §449.5, §457, §453): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Kružanj (painted RBiH at April 1995) stays RS in h:
+        // the Kružanj Attack (Model) gets only the 444th and 446th there (0.76 / 0.76 / 0.60). The
+        // 448th Liberation stands on the attack's staging cell, Mostar Istok, from t95 to t170 in
+        // no op in either mode, and joins the attack as its own plan. Not a roster add to the
+        // Kružanj Attack: that plan is dated by available_from and would reserve the 448th from t0
+        // (§453; measured: a t71 task-group change). Outside the queue and dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t137.
+        // Quality at most 1.5 (§457). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Kružanj Support (Model)',
+        staging_osid: 'op:mostar:mostar_istok_2',
+        outside_authored_queue: true,
+        enqueue_from: 137,
+        prestage_from: 137,
+        stand_down_from: 143,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 2,
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'mostar_istok_kruzanj_support',
+                name: 'Mostar Istok–Kružanj (448th)',
+                brigades: ['arbih_448th_liberation'],
+                objectives: ['op:mostar:kruzanj_2'],
+                staging_osid: 'op:mostar:mostar_istok_2',
             },
         ],
     },
