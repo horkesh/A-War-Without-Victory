@@ -37,8 +37,8 @@ afterEach(() => resetCasualtyRealismFractionOverride());
 const sum = (m: ReadonlyMap<string, number>) => [...m.values()].reduce((s, v) => s + v, 0);
 
 describe('E1: flag and cap fraction', () => {
-    it('is off in this candidate (§205.4: default OFF until the orchestrator\'s go)', () => {
-        expect(RESERVE_CASUALTY_SHARE_BY_WEIGHT).toBe(false);
+    it('is on in this measurement candidate (§407.4 go after the OFF proof matched d1aac957456d6b9a)', () => {
+        expect(RESERVE_CASUALTY_SHARE_BY_WEIGHT).toBe(true);
     });
 
     it('cap fraction is 0.6^hops × home bonus, capped at 1, 0 when out of reach', () => {
