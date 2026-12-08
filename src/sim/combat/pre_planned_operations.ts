@@ -1346,6 +1346,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Brka Attack (Model)',
         staging_osid: 'op:brcko:donji_rahic',
         enqueue_from: 84,
+        // calib-oct95ar B1 (rulings §433.3): calibration assumption, not sourced. On the Jan93 line
+        // the 2nd Semberija stands at Lopare Koraj 4, not on Donji Rahić, and the 1-hop staging
+        // reach (planning_duration − 1) failed every build t92-188 (staging_unreachable). The
+        // dated prestage marches it to Donji Rahić, as the 1995 Brka Attack's prestage does.
+        prestage_from: 84,
         available_from: 85,
         planning_duration: 2,
         min_attack_outcome: 'repulsed',
