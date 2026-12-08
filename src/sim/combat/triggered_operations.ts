@@ -1089,7 +1089,9 @@ export function buildOperation(
                 && !deployAvailableElite
             ) {
                 // A transit commander-correct-march-orders (ph80) cancels later this turn is not
-                // a march elsewhere: the brigade never leaves its cell (rulings §433.2).
+                // a march elsewhere (rulings §433.2): on cancel_hold the brigade never leaves its
+                // cell; on cancel_reroute ph80 would only send it back to its front, which the
+                // op's staging orders replace once it is admitted.
                 const ghostTransit = ignoreCancelledTransit
                     && adjacency !== undefined
                     && classifyTransitCorrection(state, fid, adjacency as Map<string, string[]>).verdict !== 'keep';
@@ -1178,7 +1180,13 @@ export function buildOperation(
     );
     if (!feasibility.feasible) return { failure: `build_${feasibility.blocker || 'launch_feasibility'}`, launch_feasibility: feasibility };
 
-    return { op, corpsAxes, eliteLoans, eliteRetasks, eliteRestages, cancelledTransitClears };
+    // Clear only admitted participants: a ghost brigade on an axis skipped above (no hostile
+    // objective left) is not admitted, so ph80 still owns its transit (part 44 test review).
+    const admitted = new Set<FormationId>(allParticipating);
+    return {
+        op, corpsAxes, eliteLoans, eliteRetasks, eliteRestages,
+        cancelledTransitClears: cancelledTransitClears.filter((id) => admitted.has(id)),
+    };
 }
 
 /**
