@@ -881,7 +881,9 @@ describe('pre-planned operations', () => {
         // queue: 74 -> 75.
         // calib-oct95am H1 (§425.5 A) added the Binježevo Line Hold 1992 (Model), outside the authored
         // queue: 75 -> 76.
-        assert.equal(_ALL_PRE_PLANNED.length, 76);
+        // calib-oct95ao L (§428.2) added the Lukavica Barracks Hold (Model), outside the authored
+        // queue: 76 -> 77.
+        assert.equal(_ALL_PRE_PLANNED.length, 77);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -918,6 +920,7 @@ describe('pre-planned operations', () => {
                 'Ilidža Line Hold (Model)',
                 'Ilijaš Line Hold 1993 (Model)',
                 'Binježevo Line Hold 1992 (Model)',
+                'Lukavica Barracks Hold (Model)',
                 'Nevesinje Line Hold (Model)',
                 'Kalinovik Sela Line Hold (Model)',
                 'Vranjevići Line Hold (Model)',

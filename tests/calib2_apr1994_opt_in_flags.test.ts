@@ -125,6 +125,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             HOLD,
             'Ilijaš Line Hold 1993 (Model)',
             'Binježevo Line Hold 1992 (Model)',
+            'Lukavica Barracks Hold (Model)',
             'Nevesinje Line Hold (Model)',
             'Kalinovik Sela Line Hold (Model)',
             'Vranjevići Line Hold (Model)',
