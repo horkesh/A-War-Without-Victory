@@ -657,6 +657,10 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
 
     for (const [bid, f] of Object.entries(formations).sort(([a], [b]) => strictCompare(a, b))) {
         const correction = classifyTransitCorrection(state, bid, adjacency);
+        if (process.env.AWWV_DEBUG_GT === '1' && bid === 'rs_1st_milii') {
+            const gtMs = moveStates[bid];
+            console.log(`[GTPROBE] t${state.meta?.turn ?? 0} ph80 ${bid} loc=${f?.location_osid} mv=${gtMs ? JSON.stringify({ s: gtMs.status, o: gtMs.owner, d: gtMs.destination_sids }) : 'none'} verdict=${correction.verdict}`);
+        }
         if (correction.verdict === 'keep') continue;
 
         // Wrong transit destination — cancel transit state first, then issue corrected order.

@@ -66,6 +66,7 @@ import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { corpsHoldForbidsNewPlans } from './stance_matter_holds.js';
 import { TRIGGERED_ROSTER_IGNORES_CANCELLED_TRANSIT } from './bot_constants.js';
 import { classifyTransitCorrection } from './commander_march_correction.js';
+import { resolveRoutineMovementScope } from './brigade_routine_scope.js';
 
 const MIN_OPERATION_PARTICIPANTS = 2;
 
@@ -1048,6 +1049,12 @@ export function buildOperation(
             const fid = resolved.formation_id;
             const formation = resolved.formation;
             if (!fid || !formation) return [];
+            if (process.env.AWWV_DEBUG_GT === '1' && def.name === 'Operation Cerska-Kamenica') {
+                const gtMs = movementState[fid];
+                const gtCls = adjacency !== undefined ? classifyTransitCorrection(state, fid, adjacency as Map<string, string[]>) : undefined;
+                const gtScope = resolveRoutineMovementScope(state, formation, 'correction');
+                console.log(`[GTPROBE] t${turn} build ${fid} corps=${getFormationCorpsId(formation)} axisCorps=${axisDef.corps} elig=${isEligibleOperationFormation(formation)} pers=${formation.personnel} disr=${formation.disrupted_turns ?? 0} loc=${formation.location_osid} mv=${gtMs ? JSON.stringify({ s: gtMs.status, o: gtMs.owner, d: gtMs.destination_sids }) : 'none'} adj=${adjacency !== undefined} scopeRestricted=${gtScope.restricted} locInScope=${formation.location_osid ? gtScope.destinations.has(formation.location_osid) : 'n/a'} nScope=${gtScope.destinations.size} verdict=${gtCls?.verdict ?? 'n/a'} flag=${ignoreCancelledTransit}`);
+            }
             const authoredCorpsId = formation.corps_id;
             const isArmyHqElite = isSectorAssignmentExemptCorpsId(authoredCorpsId);
             // An Army-HQ reserve may be retasked from an idle loan, but it may
@@ -1547,6 +1554,9 @@ export function checkTriggeredOperations(state: GameState, adjacency?: ReadonlyM
 
         // Bot auto-accept: build and inject the operation
         const result = buildOperation(effectiveDef, state, turn, adjacency);
+        if (process.env.AWWV_DEBUG_GT === '1' && def.name === 'Operation Cerska-Kamenica') {
+            console.log(`[GTPROBE] t${turn} buildResult ${'failure' in result ? 'FAIL ' + result.failure : 'OK participants=' + result.op.participating_brigades.join(',') + ' clears=' + result.cancelledTransitClears.join(',')}`);
+        }
         if ('failure' in result) {
             recordWatchedOperationTrace(state, def, turn, {
                 launch_status: 'not_launched',
