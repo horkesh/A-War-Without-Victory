@@ -48,6 +48,7 @@ import { strictCompare } from '../../../state/validateGameState.js';
 import { spatialFriendlyDistance, spatialSameComponent } from '../../spatial_context.js';
 import { buildCommanderOperation, buildProbeOperation, derivePrimarySectorForBrigades, getMaxOperationSlots, getOperationSlotUsageForOperations } from '../corps_operation_helpers.js';
 import { isBrigadeEligibleForOperationObjectives } from '../enclave_resilience.js';
+import { isSafeAreaCapitalRestrained } from '../safe_area_restraint.js';
 import { pickOperationName } from '../operation_names.js';
 import { emitCommanderCreationRecord, emitLocalOccupationCandidateRecord, emitSectorStanceRecord, isReasonCodeTopicEnabled } from '../reason_code_debug.js';
 import { buildTerrainCache, predictCombatOutcome, type CombatPrediction } from '../combat_predictor.js';
@@ -924,6 +925,12 @@ function findLocalOccupationCandidateImpl(
                     recordLocalOccupationAttempt(observation, candidateClass, sectorId, target, [brigade.brigade_id], predicates, false);
                     continue;
                 }
+                // §450 safe-area restraint (default OFF; only ever true when ON): skip the capital.
+                if (isSafeAreaCapitalRestrained(briefing.faction, target, briefing.turn)) {
+                    observeLocalOccupationPredicate(predicates, 'target_not_safe_area_capital', false);
+                    recordLocalOccupationAttempt(observation, candidateClass, sectorId, target, [brigade.brigade_id], predicates, false);
+                    continue;
+                }
                 if (!observeLocalOccupationPredicate(predicates, 'bounded_isolated_enemy_position', isBoundedIsolatedEnemyPosition(target, briefing))) {
                     recordLocalOccupationAttempt(observation, candidateClass, sectorId, target, [brigade.brigade_id], predicates, false);
                     continue;
@@ -1122,6 +1129,13 @@ function findLocalOccupationCandidateImpl(
                 continue;
             }
             if (!observeLocalOccupationPredicate(predicates, 'target_not_on_cooldown', (briefing.failed_offensive_objectives?.[target]?.cooldown_until_turn ?? 0) <= briefing.turn)) {
+                recordLocalOccupationAttempt(observation, candidateClass, sector.sector_id, target, null, predicates, false);
+                continue;
+            }
+            // §450 safe-area restraint (default OFF; only ever true when ON): skip the capital
+            // before any roster forms, so neither this group nor its reduction op targets it.
+            if (isSafeAreaCapitalRestrained(briefing.faction, target, briefing.turn)) {
+                observeLocalOccupationPredicate(predicates, 'target_not_safe_area_capital', false);
                 recordLocalOccupationAttempt(observation, candidateClass, sector.sector_id, target, null, predicates, false);
                 continue;
             }
@@ -2771,8 +2785,11 @@ function buildOperationsImpl(
                 // (sector_offensive.ts recordFailedObjectives). The local-occupation and probe
                 // paths already read it; this bot plan path did not, so a corps re-planned the
                 // objective that had just failed.
+                // §450 safe-area restraint (default OFF; the predicate is false when OFF): a plan
+                // that persisted from before the window does not carry the capital into an op.
                 return reachable.filter(osid =>
-                    (briefing.failed_offensive_objectives?.[osid]?.cooldown_until_turn ?? 0) <= briefing.turn);
+                    (briefing.failed_offensive_objectives?.[osid]?.cooldown_until_turn ?? 0) <= briefing.turn
+                    && !isSafeAreaCapitalRestrained(briefing.faction, osid, briefing.turn));
             },
         );
 
@@ -3237,7 +3254,7 @@ function buildOperationsImpl(
                                                 target,
                                                 onCooldown: (cooldown?.cooldown_until_turn ?? 0) > briefing.turn,
                                                 direct,
-                                                politicallyBlocked: briefing.state_ref != null
+                                                politicallyBlocked: (briefing.state_ref != null
                                                     && targetController != null
                                                     && (
                                                         isRbihHrhbCombatBlocked(
@@ -3252,7 +3269,10 @@ function buildOperationsImpl(
                                                             target,
                                                             targetController,
                                                         )
-                                                    ),
+                                                    ))
+                                                    // §450 safe-area restraint (default OFF; false when OFF): the
+                                                    // probe takes the next cell, or none. Both filter branches read this.
+                                                    || isSafeAreaCapitalRestrained(briefing.faction, target, briefing.turn),
                                                 predictedViable: directPrediction == null
                                                     ? true
                                                     : isOutcomeSufficientForAttack(
