@@ -99,7 +99,7 @@ export const PROBE_FREE_WHILE_BLOCKED = true;
  * the militia writer, so the battle's recorded defender loss is unchanged. See
  * attack_casualty_distribution.ts capOffCellDefenderShares. Off: behaviour unchanged.
  */
-export const RESERVE_CASUALTY_SHARE_BY_WEIGHT = false;
+export const RESERVE_CASUALTY_SHARE_BY_WEIGHT = true;
 
 /**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
