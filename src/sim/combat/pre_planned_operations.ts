@@ -2590,7 +2590,9 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'mostar_istok_kruzanj',
                 name: 'Mostar Istok–Kružanj',
-                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain'],
+                // calib-oct95ay KR (§449.5, §457): + the 448th Liberation, which stands on this
+                // staging cell t95-170 in no op in either mode (calibration assumption).
+                brigades: ['arbih_445th_mountain', 'arbih_446th_light', 'arbih_444th_mountain', 'arbih_442nd_mountain', 'arbih_448th_liberation'],
                 objectives: ['op:mostar:kruzanj_2'],
                 staging_osid: 'op:mostar:mostar_istok_2',
             },
