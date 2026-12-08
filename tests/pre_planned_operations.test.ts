@@ -256,7 +256,8 @@ describe('pre-planned operations', () => {
         assert.ok(town);
         assert.ok(corridor);
         assert.ok(!town.brigades.includes('rs_1st_guards_motorized'));
-        assert.ok(town.brigades.includes('rs_2nd_romanija_brigade'));
+        // calib-oct95af §398.2: the 2nd Romanija is not a sourced Lukavac force; it goes to the Drina Corps.
+        assert.deepEqual(town.brigades, ['rs_1st_romanija_infantry']);
         assert.ok(corridor.brigades.includes('rs_1st_sarajevo_mechanized'));
         assert.ok(corridor.brigades.includes('rs_2nd_sarajevo_light_infantry'));
         assert.ok(corridor.brigades.includes('rs_65th_protection_motorized_regiment'));
@@ -409,21 +410,23 @@ describe('pre-planned operations', () => {
         const state = makeMinimalState();
         state.meta.turn = 62;
         state.meta.player_faction = 'RBiH';
-        delete state.military.formations.rs_2nd_romanija_brigade;
-        state.military.formations.F_RS_0002 = {
-            id: 'F_RS_0002',
-            name: '2nd Romanija Motorized Brigade',
+        delete state.military.formations.rs_1st_romanija_infantry;
+        state.military.formations.F_RS_0099 = {
+            id: 'F_RS_0099',
+            name: '1st Romanija Infantry Brigade',
             faction: 'RS',
             kind: 'brigade',
             status: 'active',
-            personnel: 3000,
+            personnel: 1200,
             corps_id: 'vrs_sarajevo_romanija',
             location_osid: 'op:pale:hotocina',
-            tags: ['oob:rs_2nd_romanija_brigade'],
+            tags: ['oob:rs_1st_romanija_infantry'],
         } as FormationState;
         prestageDeferredPrePlannedElites(state);
-        assert.deepEqual(state.military.brigade_movement_orders?.F_RS_0002, {
-            destination_sids: ['op:trnovo:gornja_presjenica'],
+        // calib-oct95af §398.2: the 2nd Romanija left the Lukavac roster, so the alias case uses
+        // the 1st Romanija; its first authored pre-stage at t62 is the Ilijaš Dragoradi hold.
+        assert.deepEqual(state.military.brigade_movement_orders?.F_RS_0099, {
+            destination_sids: ['op:ilijas:dragoradi'],
             stance: 'column',
             owner: 'authored_preplanned',
         });

@@ -717,8 +717,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'trnovo_town',
                 name: 'Trnovo Town',
+                // calib-oct95af §398.2: calibration assumption. The 2nd Romanija is not among the
+                // Lukavac 93 forces (BB2 pp.391-392) and was never deployed around Sarajevo
+                // (BB2 p.352); it serves the Drina Corps (formation_lifecycle_events.json). The
+                // axis is kept with the 1st Romanija, already staged at Gornja Presjenica.
                 brigades: [
-                    'rs_2nd_romanija_brigade',
                     'rs_1st_romanija_infantry',
                 ],
                 objectives: [
@@ -2436,11 +2439,15 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     },
     {
         // calib2 apr1995-d (§270.4, battle bar): calibration assumption (owner directive 2026-11-05),
-        // not a sourced roster. A low-odds 4th Corps raid on Bijela (painted RS at April 1994)
-        // after Operacija Svjetlost (t91-98, read 0.66 and 0.49 there). The 4th Muslim at Džepi,
-        // about 1000 men after Svjetlost, attacks the Kalinovik brigade, which holds Bijela at
-        // 2000 from t90 to t137. With the clamped authored quality of 3.0 the forecast is about
-        // 0.6 (repulsed band 0.5-0.7); a flip needs about 1.2. Outside the queue and dated by
+        // not a sourced roster. A low-odds 4th Corps raid on Bijela (painted RS at April 1994).
+        // The 4th Muslim at Džepi attacks the Kalinovik brigade, which holds Bijela from t86.
+        // "Svjetlost" is not an authored op: what precedes the raid is whatever the 4th Corps
+        // commander forms at t88-96, so the 4th Muslim may arrive worn (about 1,000 men) or
+        // fresh (about 1,900). Flip line 2.0: Kalinovik stands on the cell above the RS resist
+        // floor and absorbs costly victories and victories; only a decisive result flips it.
+        // calib-oct95af §396: quality 3.0 -> 2.5. A worn raid reads about 0.6 (repulsed band);
+        // a full-strength raid reads about 1.9 and is absorbed. Window 2.21-2.65 (fresh stays
+        // below 2.0; worn still clears the 0.5 launch floor). Outside the queue and dated by
         // enqueue_from with no available_from, so nothing is reserved before t98. Ordinary
         // combat; no control write. Injected at runtime.
         corps: 'arbih_4th_corps',
@@ -2453,7 +2460,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         stand_down_from: 106, // apr1995-e Q26: ends the raid before it can flip Bijela (Q22: costly victories t104-107, flip t108 at 1.55, then Ćuprija 2 took Sitnik t139 and Vranjevići t142)
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
-        execution_attack_power_mult: 3.0,
+        execution_attack_power_mult: 2.5,
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
