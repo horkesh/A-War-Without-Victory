@@ -608,6 +608,10 @@ export function classifyTransitCorrection(
     if (!transitDest) return keep;
     const pc = state.political?.political_controllers ?? {};
     const brigadeAlreadyAtValidFront = frontOsids.has(loc);
+    if (process.env.AWWV_DEBUG_GT === '1' && bid === 'rs_1st_milii') {
+        const gtDestNeighbors = adjacency.get(transitDest) ?? [];
+        console.log(`[GTPROBE] t${state.meta?.turn ?? 0} classify ${bid} loc=${loc} dest=${transitDest} sub=${f.assigned_sub_segment_id ?? '-'} scope=${[...frontOsids].sort().join(',')} destInScope=${frontOsids.has(transitDest)} destIsolated=${!gtDestNeighbors.some(n => pc[n] === f.faction)} reassignAuth=${isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)} opAuth=${isDestinationAuthorizedByOperation(state, bid, transitDest, adjacency)} prefix=${isActiveAxisCompletedPrefixTransit(state, bid, f, transitState, adjacency)}`);
+    }
     if (frontOsids.has(transitDest)) {
         // Destination is in assigned front OSIDs, but check if it is now an isolated island.
         // A corridor collapse can leave the destination with 0 friendly-controlled neighbors;
