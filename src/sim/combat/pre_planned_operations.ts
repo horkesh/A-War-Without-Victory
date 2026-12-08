@@ -1503,6 +1503,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95au G1 (rulings §440.3, §445.4, §446.3): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. D1 (§433.3) with stand_down 68 instead of 103.
+        // Travnik Gluha Bukovica (painted RBiH) has no RBiH brigade on it when Operacija Obala
+        // takes it at t66: every nearby 3rd Corps brigade is in the Central Bosnia
+        // Counteroffensive (execution t65, recovery t66). The 306th Mountain (runtime id
+        // arbih_706th_muslim_mountain, home Travnik), idle at Maglaj Liješnica, stands on it from
+        // t58 and stands down at t68, so it is not held through t70 (§435).
+        // It attacks only on a decisive forecast. Ordinary operation: no control write.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Gluha Bukovica Hold 1993 (Model)',
+        staging_osid: 'op:travnik:gluha_bukovica',
+        outside_authored_queue: true,
+        prestage_from: 56,
+        available_from: 58,
+        planning_duration: 10, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 68,
+        axes: [
+            {
+                axis_id: 'gluha_bukovica_hold_1993',
+                name: 'Gluha Bukovica 1993',
+                brigades: ['arbih_706th_muslim_mountain'],
+                objectives: ['op:teslic:blatnica_2'],
+                staging_osid: 'op:travnik:gluha_bukovica',
+            },
+        ],
+    },
+    {
         // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
         // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
         // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
