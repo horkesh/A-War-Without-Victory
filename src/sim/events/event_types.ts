@@ -132,6 +132,12 @@ export interface EventEffectMoraleChange {
     faction: FactionId;
     delta: number;
     affected_corps?: string[];
+    /**
+     * Optional tag scope (rulings §415): when non-empty, the delta lands only on the faction's
+     * active formations whose `tags` include ALL of these. No match: nothing changes. Absent or
+     * empty: faction-wide (or `affected_corps`), byte-identical to before.
+     */
+    target_tags?: string[];
 }
 
 /** Effect: cohesion delta applied to all brigades of faction. Clamped [0, 100]. */
@@ -139,6 +145,8 @@ export interface EventEffectCohesionChange {
     kind: 'cohesion_change';
     faction: FactionId;
     delta: number;
+    /** Optional tag scope, as on `morale_change` (rulings §415). Absent or empty: faction-wide. */
+    target_tags?: string[];
 }
 
 /** Effect: humanitarian impact (war crimes tracking). */
