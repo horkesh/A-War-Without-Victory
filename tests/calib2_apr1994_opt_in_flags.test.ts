@@ -141,6 +141,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
+            'Hadžići Recovery (Model)',
+            'Hadžići Recovery: Lokve (Model)',
             'Breza Line Hold 1993 (Model)',
             'Olovo Gurdići Hold (Model)',
             'Kula Line Hold (Model)',
@@ -161,6 +163,10 @@ describe('outside_authored_queue (operation opt-in)', () => {
             // calib-oct95s (§349, §360): P-real, dated t74 outside the queue so it is not recorded
             // "satisfied" before Grom's battle in the same turn.
             'Preočica Counterattack (Model)',
+            // calib-oct95aj bundle 2 (§417.2): an added attack path, outside the queue so no
+            // queued 1st Corps launch waits behind it.
+            'Hadžići Recovery (Model)',
+            'Hadžići Recovery: Lokve (Model)',
         ]);
         for (const def of _ALL_PRE_PLANNED.filter((d) => d.outside_authored_queue === true)) {
             if (OUTSIDE_QUEUE_ATTACKS.has(def.name)) continue;

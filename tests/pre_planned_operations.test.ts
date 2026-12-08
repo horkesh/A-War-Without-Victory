@@ -879,7 +879,9 @@ describe('pre-planned operations', () => {
         // Jablanica Line Hold (Model), all outside the authored queue: 71 -> 74.
         // calib-oct95t I1+B1 (§362) added the Ilijaš Line Hold 1993 (Model), outside the authored
         // queue: 74 -> 75.
-        assert.equal(_ALL_PRE_PLANNED.length, 75);
+        // calib-oct95aj bundle 2 (§417.2) added Hadžići Recovery (Model) and its Lokve step, both
+        // outside the authored queue: 75 -> 77.
+        assert.equal(_ALL_PRE_PLANNED.length, 77);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -948,6 +950,8 @@ describe('pre-planned operations', () => {
                 'Komar Attack (Model)',
                 'Visoko–Breza Line Clearing',
                 'Trnovo Eastern Counterattack (Model)',
+                'Hadžići Recovery (Model)',
+                'Hadžići Recovery: Lokve (Model)',
                 'Operation Circle',
                 'Breza Line Hold (Model)',
                 'Breza Line Hold 1993 (Model)',

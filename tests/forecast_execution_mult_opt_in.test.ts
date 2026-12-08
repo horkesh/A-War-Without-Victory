@@ -45,6 +45,9 @@ const FLAGGED_PLANS: readonly string[] = [
     'arbih_7th_corps / Paklarevo Attack (Model)',
     'vrs_drina / Operation Zvezda 94',
     'vrs_east_bosnian / Brka Attack (Model)',
+    // calib-oct95ai bundle 1 (§414.4, §416): Majevica x2.25 and Jajce x1.3 forecast what they execute.
+    'vrs_east_bosnian / Operation Majevica',
+    'vrs_1st_krajina / Operation Jajce',
 ];
 
 function buildState(): GameState {
