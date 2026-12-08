@@ -110,7 +110,7 @@ export const RESERVE_CASUALTY_SHARE_BY_WEIGHT = true;
  * share and its pre-battle strength is personnel + that share. Off: behaviour unchanged.
  * See attack_post_battle_effects.ts primaryDefenderOfficerLossBasis.
  */
-export const OFFICER_LOSS_OWN_SHARE = false;
+export const OFFICER_LOSS_OWN_SHARE = true;
 
 /**
  * EXCLUSIVE-AXIS-ROSTERS (calib2 oct1995, ruling §298, opt-in flag E): when an operation
