@@ -1601,6 +1601,38 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95aw B1-M (rulings §449.3, §449.4): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH in every reference)
+        // falls at t108 to Operacija Soko against the 1st Olovo after the 1993 hold stands down
+        // at t104. The 377th Vitezka Mountain, idle on Tešanj Kaloševići t105-160 and in no
+        // operation roster, stands on Matuzići from t106 to t160. The objective, Doboj
+        // Makljenovac, borders the staging cell, so the staging cell is itself an approach
+        // (§449.3: a hold's objective must border its staging cell). Prestage 105, after its
+        // t103-104 probe (§337; at 98/102 it probed Boljanić from Matuzići at t100 instead).
+        // It attacks only on a decisive forecast. Ordinary operation: no control write.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Matuzići Line Hold 1994 (Model)',
+        staging_osid: 'op:doboj:matuzici_2',
+        outside_authored_queue: true,
+        prestage_from: 105,
+        available_from: 106,
+        planning_duration: 54, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 160,
+        axes: [
+            {
+                axis_id: 'matuzici_hold_1994',
+                name: 'Matuzići 1994',
+                brigades: ['arbih_377th_vitezka_mountain'],
+                objectives: ['op:doboj:makljenovac'],
+                staging_osid: 'op:doboj:matuzici_2',
+            },
+        ],
+    },
+    {
         // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
         // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
         // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
