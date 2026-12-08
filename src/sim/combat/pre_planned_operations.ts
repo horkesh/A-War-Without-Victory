@@ -1506,6 +1506,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95az R (rulings §457, §458): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Ilidža Rudnik (painted RS at April and October 1995)
+        // has no RS brigade on it from t110: the 2nd Sarajevo LI covers it from Mišević while in
+        // SRK probes, and Zamah 2 (the 146th from Rajčići) takes it at t118 (1.30 h / 1.24 i).
+        // The 3rd Sarajevo (F_RS_0001) is the task group 2 front anchor at Rečica and is not
+        // free. The 4th Sarajevo LI, idle at Pale Podgrab from t84 to t189 in both modes (in no
+        // op), stands on Rudnik from t106; the 1st Sarajevo Mech stays on Podgrab. It attacks
+        // only on a decisive forecast. The objective, Rajčići, borders Rudnik (§449.3). Outside
+        // the queue and dated by enqueue_from/prestage_from with no available_from, so nothing
+        // is reserved before t106 (§453). Ordinary operation: no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Rudnik Line Hold 1994 (Model)',
+        staging_osid: 'op:ilidza:rudnik_2',
+        outside_authored_queue: true,
+        prestage_from: 106,
+        enqueue_from: 112,
+        planning_duration: 77, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 189,
+        axes: [
+            {
+                axis_id: 'rudnik_hold_1994',
+                name: 'Rudnik 1994',
+                brigades: ['rs_4th_sarajevo_light_infantry'],
+                objectives: ['op:visoko:rajcici_2'],
+                staging_osid: 'op:ilidza:rudnik_2',
+            },
+        ],
+    },
+    {
         // calib-oct95au G1 (rulings §440.3, §445.4, §446.3): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. D1 (§433.3) with stand_down 68 instead of 103.
         // Travnik Gluha Bukovica (painted RBiH) has no RBiH brigade on it when Operacija Obala
