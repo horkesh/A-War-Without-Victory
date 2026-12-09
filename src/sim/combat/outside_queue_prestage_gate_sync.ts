@@ -13,8 +13,8 @@
  * ON: `datedPrestageQueueOpen` passes an outside-queue definition, as the every-turn caller does.
  * OFF: behaviour unchanged.
  *
- * Reads `process.env.AWWV_OQ_PRESTAGE_GATE_SYNC` unless a test override is set. DEFAULT OFF:
- * '1' / 'true' / 'on' / 'yes' => ON; anything else or unset => OFF.
+ * Reads `process.env.AWWV_OQ_PRESTAGE_GATE_SYNC` unless a test override is set. DEFAULT ON (§492):
+ * unset or any other value => ON; '0' / 'false' / 'off' / 'no' => OFF.
  */
 
 let _override: boolean | null = null;
@@ -22,9 +22,9 @@ let _override: boolean | null = null;
 export function isOutsideQueuePrestageGateSyncEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_OQ_PRESTAGE_GATE_SYNC;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

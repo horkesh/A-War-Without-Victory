@@ -4538,7 +4538,7 @@ function prestageAtStagingAwayMovement(
  */
 function datedPrestageQueueOpen(state: GameState, def: PrePlannedOp, turn: number): boolean {
     if (def.enqueue_from == null) return true;
-    // OQ-PRESTAGE-GATE-SYNC (part 62, default OFF): the every-turn caller applies no enqueue gate
+    // OQ-PRESTAGE-GATE-SYNC (part 62, default ON since §492): the every-turn caller applies no enqueue gate
     // to an outside-queue definition, so its readers must not either.
     if (def.outside_authored_queue && isOutsideQueuePrestageGateSyncEnabled()) return true;
     const command = state.military.corps_command?.[def.corps];

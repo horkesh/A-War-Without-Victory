@@ -1,5 +1,5 @@
 /**
- * OQ-PRESTAGE-GATE-SYNC (calib part 62; defect fix, default OFF).
+ * OQ-PRESTAGE-GATE-SYNC (calib part 62; defect fix, default ON since §492).
  *
  * `prestageDeferredPrePlannedElites` marshals an outside-queue hold from `prestage_from` with no
  * enqueue gate. Its readers (`getOutsideQueueHoldPrestageReservedBrigadeIds`, read by both sector
@@ -52,16 +52,16 @@ function state(turn: number): GameState {
 afterEach(() => setOutsideQueuePrestageGateSyncOverride(null));
 
 describe('OQ-PRESTAGE-GATE-SYNC (part 62)', () => {
-    it('is OFF by default; 1/true/on/yes turn it on', () => {
+    it('is ON by default (§492); 0/false/off/no turn it off', () => {
         const saved = process.env.AWWV_OQ_PRESTAGE_GATE_SYNC;
         try {
             delete process.env.AWWV_OQ_PRESTAGE_GATE_SYNC;
-            assert.equal(isOutsideQueuePrestageGateSyncEnabled(), false);
-            for (const v of ['1', 'true', 'ON', ' yes ']) {
+            assert.equal(isOutsideQueuePrestageGateSyncEnabled(), true);
+            for (const v of ['1', 'true', 'ON', ' yes ', '']) {
                 process.env.AWWV_OQ_PRESTAGE_GATE_SYNC = v;
                 assert.equal(isOutsideQueuePrestageGateSyncEnabled(), true);
             }
-            for (const v of ['0', 'false', 'off', '']) {
+            for (const v of ['0', 'false', 'OFF', ' no ']) {
                 process.env.AWWV_OQ_PRESTAGE_GATE_SYNC = v;
                 assert.equal(isOutsideQueuePrestageGateSyncEnabled(), false);
             }
