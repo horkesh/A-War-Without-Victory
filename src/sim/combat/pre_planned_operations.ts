@@ -1601,6 +1601,38 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95be B1-M‴b (rulings §473.3, §474): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Doboj Matuzići falls at t107-108 to Operacija Soko
+        // against the 1st Olovo after the 1993 hold stands down at t104. The 110th Usora, under
+        // the ARBiH 3rd Corps, stands idle on the neighbouring Tešanj Ularice cell from t100 to
+        // t157 in both modes and is in no operation roster; it stands on Matuzići from t107 to
+        // t141. The objective, Doboj Makljenovac, borders the staging cell (§449.3). Dated by
+        // prestage/enqueue only, with no available_from (§453). It stands down at t141, before
+        // the t143-160 COHA lifecycle pause, so the 110th is free for its own t158 probe (§337).
+        // It attacks only on a decisive forecast. Ordinary operation: no control write.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Matuzići Line Hold 1995 (Usora)',
+        staging_osid: 'op:doboj:matuzici_2',
+        outside_authored_queue: true,
+        prestage_from: 105,
+        enqueue_from: 106,
+        planning_duration: 35, // a hold stands in planning until its stand-down (106 + 35 = 141)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 141,
+        axes: [
+            {
+                axis_id: 'matuzici_hold_1995_usora',
+                name: 'Matuzići 1995',
+                brigades: ['hrhb_110th_usora_brigade'],
+                objectives: ['op:doboj:makljenovac'],
+                staging_osid: 'op:doboj:matuzici_2',
+            },
+        ],
+    },
+    {
         // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
         // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
         // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
