@@ -136,8 +136,8 @@ export function mapOsidsToCorps(
     // is initially RBiH-controlled. Without this, SRK's BFS from Pale reaches Foča
     // first and claims all of eastern Bosnia that should be Herzegovina/Drina.
     const homeMunCorps = new Map<string, Set<FormationId>>();
-    // §477/§482 flag (default OFF): the guard reads Doboj-south cells as their own key, owned by
-    // the 3rd Corps. OFF: guardMun(osid) === munFromOsid(osid) and nothing is seeded.
+    // §477/§482 flag (default ON since §489): the guard reads Doboj-south cells as their own key,
+    // owned by the 3rd Corps. OFF: guardMun(osid) === munFromOsid(osid) and nothing is seeded.
     const dobojSplit = isDobojSouthGuardSplitEnabled();
     const guardMun = (osid: Osid) => guardMunicipalityKey(osid, munFromOsid(osid), faction, dobojSplit);
     if (dobojSplit && faction === DOBOJ_SOUTH_GUARD_FACTION && corpsIdSet.has(DOBOJ_SOUTH_GUARD_CORPS)) {

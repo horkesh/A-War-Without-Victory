@@ -1,5 +1,7 @@
 /**
- * §477 / §482 Doboj guard split (§205.4 flag, DEFAULT OFF).
+ * §477 / §482 Doboj guard split (§205.4 flag). DEFAULT ON since §489 (owner: Doboj is split three
+ * ways, south 3rd Corps, east 2nd Corps, rest RS; ON h a8ccb2178628c00c / i 9dc98183f8a4eef5,
+ * Jan93/Apr94 712). '0' / 'false' / 'off' / 'no' turns it off.
  *
  * `mapOsidsToCorps` keeps a corps out of any pre-war municipality where another corps of the
  * same faction has a brigade homed. Pre-war Doboj has one RBiH home, the 2nd Corps's 224th at
@@ -13,7 +15,7 @@
  *
  * When ON, the guard (and only the guard) reads the cells below as a separate key owned by the
  * 3rd Corps. Homes, the corps-exclusion table, Phase 1 home locks and every other reader of
- * the municipality are unchanged. OFF is a no-op.
+ * the municipality are unchanged. OFF (diagnostics) restores the pre-§489 single-key guard.
  *
  * Cells (data/derived/operational/canonical_to_operational_map.json):
  * - op:doboj:matuzici_2: Matuzići (Doboj Jug seat), plus Tešanj Lepenica.
@@ -44,12 +46,15 @@ let _dobojSouthGuardSplitOverride: boolean | null = null;
 
 /**
  * Returns true when the split is enabled. Reads `process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT`
- * ('true' or '1' => ON) unless a test override is set. DEFAULT OFF.
+ * unless a test override is set. DEFAULT ON (§489): unset or any other value => ON;
+ * '0' / 'false' / 'off' / 'no' => OFF.
  */
 export function isDobojSouthGuardSplitEnabled(): boolean {
     if (_dobojSouthGuardSplitOverride !== null) return _dobojSouthGuardSplitOverride;
     const raw = process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT;
-    return raw === 'true' || raw === '1';
+    if (raw === undefined) return true;
+    const v = raw.trim().toLowerCase();
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

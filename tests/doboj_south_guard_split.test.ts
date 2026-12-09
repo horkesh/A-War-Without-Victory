@@ -1,5 +1,5 @@
 /**
- * §477 / §482 Doboj guard split (§205.4 flag, default OFF): `mapOsidsToCorps` reads the
+ * §477 / §482 Doboj guard split (§205.4 flag, default ON since §489): `mapOsidsToCorps` reads the
  * Doboj-south cells as a 3rd Corps guard key when ON; OFF keeps the pre-war Doboj guard.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -60,13 +60,22 @@ function run() {
 afterEach(() => setDobojSouthGuardSplitOverride(null));
 
 describe('Doboj guard split flag (§477/§482)', () => {
-    it('is OFF by default', () => {
+    it('is ON by default (§489); 0/false/off/no turn it off', () => {
         const saved = process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT;
-        delete process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT;
         try {
-            expect(isDobojSouthGuardSplitEnabled()).toBe(false);
+            delete process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT;
+            expect(isDobojSouthGuardSplitEnabled()).toBe(true);
+            for (const v of ['1', 'true', 'on', '']) {
+                process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT = v;
+                expect(isDobojSouthGuardSplitEnabled()).toBe(true);
+            }
+            for (const v of ['0', 'false', 'OFF', ' no ']) {
+                process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT = v;
+                expect(isDobojSouthGuardSplitEnabled()).toBe(false);
+            }
         } finally {
             if (saved !== undefined) process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT = saved;
+            else delete process.env.AWWV_DOBOJ_SOUTH_GUARD_SPLIT;
         }
     });
 
