@@ -1703,7 +1703,7 @@ export function resolveAttackOrdersOsid(
                 }
             }
         }
-        // §466 (§205.4, default OFF): a merged battle also credits every other contributing
+        // §466 (§205.4, default ON since §470): a merged battle also credits every other contributing
         // execution op (and its lead attacker's axis), not only the lead attacker's op.
         if (isMergedBattleOpCreditEnabled()) {
             creditMergedBattleNonLeadOps(

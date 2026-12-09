@@ -1,5 +1,6 @@
 /**
- * Merged-battle operation credit (§466, §205.4 fault-fix flag). DEFAULT OFF.
+ * Merged-battle operation credit (§466, §205.4 fault-fix flag). DEFAULT ON since §470
+ * (verified ON h e94608b19d4a39f3 / i 64f89ca6bfc3e6c3: no checkpoint cell moved, health PASS).
  *
  * attack_resolution_osid.ts resolves every attacker ordered onto one target as ONE battle,
  * across corps, ops and factions. Its combat-feedback counters (battles_this_turn,
@@ -15,8 +16,8 @@
  * The lead op's credit is untouched, so a single-op battle is identical in both modes.
  * Territory, capture receipts and casualty crediting stay with the lead op (out of scope).
  *
- * Env `AWWV_MERGED_BATTLE_OP_CREDIT`: '1' / 'true' / 'on' / 'yes' turns it on; anything else,
- * or unset, leaves it OFF. Deterministic: env + override only; ops iterate in strictCompare order.
+ * Env `AWWV_MERGED_BATTLE_OP_CREDIT`: DEFAULT ON (§470). '0' / 'false' / 'off' / 'no' turns it
+ * off (diagnostics: the pre-§470 lead-only credit); anything else, or unset, leaves it ON. Deterministic: env + override only; ops iterate in strictCompare order.
  */
 import { strictCompare } from '../../state/validateGameState.js';
 import type { CorpsOperation, FormationId } from '../../state/game_state.js';
@@ -26,9 +27,9 @@ let _mergedBattleOpCreditOverride: boolean | null = null;
 export function isMergedBattleOpCreditEnabled(): boolean {
     if (_mergedBattleOpCreditOverride !== null) return _mergedBattleOpCreditOverride;
     const raw = process.env.AWWV_MERGED_BATTLE_OP_CREDIT;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

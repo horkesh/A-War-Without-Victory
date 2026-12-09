@@ -1,11 +1,13 @@
 /**
- * §466 (§205.4): merged-battle operation credit flag `AWWV_MERGED_BATTLE_OP_CREDIT`, DEFAULT OFF.
+ * §466 (§205.4): merged-battle operation credit flag `AWWV_MERGED_BATTLE_OP_CREDIT`, DEFAULT ON
+ * since §470 ('0'/'false'/'off'/'no' turn it off). A static test pins its one call site.
  *
  * Two ops from two factions (an ARBiH probe and an HVO probe) order attackers onto the same RS
  * cell in the same week. The resolver merges them into one battle. OFF: only the lead
  * (strictCompare-first) attacker's op and axis get battles_this_turn / total_battles /
  * objective_battles_this_turn. ON: every contributing execution op gets them once.
  */
+import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { resolveAttackOrdersOsid } from '../src/sim/combat/attack_resolution_osid.js';
 import {
@@ -119,16 +121,16 @@ const ZERO = { battles_this_turn: 0, total_battles: 0, axis_battles_this_turn: 0
 afterEach(() => setMergedBattleOpCreditOverride(null));
 
 describe('§466 merged-battle op credit flag', () => {
-    it('reads OFF by default; only an explicit on-value turns it on', () => {
+    it('reads ON by default (§470); only an explicit off-value turns it off', () => {
         const saved = process.env.AWWV_MERGED_BATTLE_OP_CREDIT;
         try {
             delete process.env.AWWV_MERGED_BATTLE_OP_CREDIT;
-            expect(isMergedBattleOpCreditEnabled()).toBe(false);
-            for (const off of ['0', 'false', 'off', '']) {
+            expect(isMergedBattleOpCreditEnabled()).toBe(true);
+            for (const off of ['0', 'false', 'OFF', 'no']) {
                 process.env.AWWV_MERGED_BATTLE_OP_CREDIT = off;
                 expect(isMergedBattleOpCreditEnabled()).toBe(false);
             }
-            for (const on of ['1', 'true', 'ON', 'yes']) {
+            for (const on of ['1', 'true', 'ON', 'yes', '']) {
                 process.env.AWWV_MERGED_BATTLE_OP_CREDIT = on;
                 expect(isMergedBattleOpCreditEnabled()).toBe(true);
             }
@@ -191,5 +193,26 @@ describe('§466 merged-battle op credit flag', () => {
         // No lead op in execution: every execution op is credited.
         expect(creditMergedBattleNonLeadOps(['b1', 'b2'], matches, undefined, TARGET))
             .toEqual(['k1:op_a:t117', 'k2:op_b:t117']);
+    });
+
+    it('static (§470 join): one gated call site, after the lead-op counter block, in the resolver only', () => {
+        const src = readFileSync('src/sim/combat/attack_resolution_osid.ts', 'utf8');
+        const calls = src.match(/creditMergedBattleNonLeadOps\(/g) ?? [];
+        expect(calls).toHaveLength(1);
+        const call = src.indexOf('creditMergedBattleNonLeadOps(');
+        const gate = src.lastIndexOf('if (isMergedBattleOpCreditEnabled()) {', call);
+        expect(gate).toBeGreaterThan(-1);
+        expect(call - gate).toBeLessThan(80);
+        // The lead op's own credit is written before the non-lead credit, never replaced by it.
+        const leadBlock = src.indexOf('activeOp.battles_this_turn = (activeOp.battles_this_turn ?? 0) + 1;');
+        expect(leadBlock).toBeGreaterThan(-1);
+        expect(leadBlock).toBeLessThan(gate);
+        // The lead op is passed so it is never credited twice.
+        expect(src.slice(call, call + 200)).toContain('activeOperationId');
+        // No other source file credits merged battles.
+        const others = readdirSync('src/sim/combat')
+            .filter((f) => f.endsWith('.ts') && f !== 'attack_resolution_osid.ts' && f !== 'merged_battle_op_credit.ts')
+            .filter((f) => readFileSync(`src/sim/combat/${f}`, 'utf8').includes('creditMergedBattleNonLeadOps'));
+        expect(others).toEqual([]);
     });
 });
