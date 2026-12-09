@@ -57,6 +57,7 @@ import { OUTSIDE_QUEUE_PRESTAGE_RESERVE } from './bot_constants.js';
 import { createFrontDistributionRecorder, type FrontDistributionCallsite, type FrontDistributionDiagnostics, type FrontDistributionRecorder } from './front_distribution_diagnostic.js';
 import { computeDefenderPower } from './combat_math.js';
 import { isReliefPairProtectedKeeperEnabled } from './relief_pair_protected_keeper.js';
+import { isReliefPairR2OnlyEnabled } from './relief_pair_r2_only.js';
 import {
     buildContactOsidsByFaction,
     FRONT_DONOR_HOME_DISTANCE_MAX_HOPS,
@@ -1280,6 +1281,12 @@ function releaseWeakerOfReliefPair(
     // operation participant or queued pre-planned brigade) can never be an R2 relief (canon D3
     // donors), so the pair it forms is not a relief pair and nobody leaves.
     if (isReliefPairProtectedKeeperEnabled() && ctx.protectedIds.has(keeperId)) return;
+    // RELIEF-PAIR-R2-ONLY (rulings §505, §205.4 flag, default OFF): only a pair an R2 relief formed is
+    // released: the keeper is the relief ordered onto this cell and the leaver the brigade it relieves.
+    if (isReliefPairR2OnlyEnabled()) {
+        const march = ctx.state.military.contact_relief_r2_marches?.[keeperId];
+        if (!march || march.cell !== cell || march.relieved_id !== leaverId) return;
+    }
     if (!canRelievedBrigadeLeave(ctx, leaverId, leaver)) return;
 
     let destination: { target: string; dist: number } | null = null;
@@ -1336,10 +1343,40 @@ function relieveOutpoweredOccupant(
             occupant_id: occupantId, occupant_power: occupantPower, power_as_arrived: best.power } });
     executeContactRelief(ctx, sector.faction, best.bid, best.formation, cell, best.dist);
     nestedSet(ctx.reliefInboundByFaction, sector.faction).add(cell);
+    // RELIEF-PAIR-R2-ONLY (rulings §505, flag ON only): record the R2 relief so its pair can be released.
+    if (isReliefPairR2OnlyEnabled()) {
+        if (!ctx.state.military.contact_relief_r2_marches) ctx.state.military.contact_relief_r2_marches = {};
+        ctx.state.military.contact_relief_r2_marches[best.bid] = { cell, relieved_id: occupantId, ordered_turn: ctx.state.meta?.turn ?? 0 };
+    }
     // An adjacent relief is on the cell now: the occupant takes the cell it vacated.
     if (best.dist <= 1) {
         releaseWeakerOfReliefPair(ctx, sector, cell, [occupantId, best.bid], opParticipants, recorder, best.origin);
     }
+}
+
+/**
+ * RELIEF-PAIR-R2-ONLY (rulings §505, flag ON only): drop an R2 relief record once the relieved brigade
+ * has left the cell or is inactive, the relief is inactive, or the relief has been ordered elsewhere.
+ */
+function pruneContactReliefR2Marches(state: GameState): void {
+    const marches = state.military.contact_relief_r2_marches;
+    if (!marches) return;
+    const formations = state.military.formations ?? {};
+    for (const bid of Object.keys(marches).sort(strictCompare)) {
+        const march = marches[bid];
+        if (!march) { delete marches[bid]; continue; }
+        const relief = formations[bid];
+        const relieved = formations[march.relieved_id];
+        const order = state.military.brigade_movement_orders?.[bid];
+        const movement = state.military.brigade_movement_state?.[bid];
+        const orderedElsewhere = (order !== undefined && !order.destination_sids.includes(march.cell))
+            || (movement?.destination_sids !== undefined && !movement.destination_sids.includes(march.cell));
+        if (!relief || relief.status !== 'active' || !relieved || relieved.status !== 'active'
+            || relieved.location_osid !== march.cell || orderedElsewhere) {
+            delete marches[bid];
+        }
+    }
+    if (Object.keys(marches).length === 0) delete state.military.contact_relief_r2_marches;
 }
 
 /**
@@ -1358,6 +1395,7 @@ function relieveContactCells(
     options: FrontDistributionOptions,
     recorder?: FrontDistributionRecorder,
 ): void {
+    if (isReliefPairR2OnlyEnabled()) pruneContactReliefR2Marches(state);
     if (contactByFaction.size === 0) return;
     const ctx = buildContactReliefContext(state, sectors, adjacency, friendlyByFaction, opParticipants, contactByFaction, options);
     for (const sector of [...sectors].sort((a, b) => strictCompare(a.sector_id, b.sector_id))) {

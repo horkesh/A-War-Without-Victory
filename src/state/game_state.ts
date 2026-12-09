@@ -3228,6 +3228,8 @@ sector_stance_orders?: SectorStanceOrder[];
 stance_matter_state?: StanceMatterState;
 /** Army-clash volume bookkeeping (command loop L7; live president only). @persistence optional-persisted */
 army_clash_state?: import('./army_clash_types.js').ArmyClashState;
+/** RELIEF-PAIR-R2-ONLY (rulings §505, §205.4 flag, default OFF): an R2 contact relief ordered and not yet complete, keyed by the relieving brigade. Written and read only with the flag ON; absent in every default run. @persistence optional-persisted */
+contact_relief_r2_marches?: Record<FormationId, { cell: SettlementId; relieved_id: FormationId; ordered_turn: number }>;
 /** Militia strength [0, 100] per municipality per faction; Peace-phase §4.2. */
 war_militia_strength?: Record<MunicipalityId, Record<FactionId, number>>;
 /** JNA withdrawal and asset transfer; Peace-phase §4.6. Does not start war. */

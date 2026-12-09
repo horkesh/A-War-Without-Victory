@@ -15,6 +15,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { setReliefPairProtectedKeeperOverride } from '../src/sim/combat/relief_pair_protected_keeper.js';
+import { setReliefPairR2OnlyOverride } from '../src/sim/combat/relief_pair_r2_only.js';
 import { distributeBrigadesToFront } from '../src/sim/combat/brigade_front_distribution.js';
 import { ensureMinimumSectorCoverage } from '../src/sim/combat/brigade_assignment.js';
 import { buildContactOsidsByFaction } from '../src/sim/combat/contact_cells.js';
@@ -733,5 +734,117 @@ describe('D3 R2 pair release: RELIEF-PAIR-PROTECTED-KEEPER flag', () => {
         run(state, [sector()]);
         expect(state.military.formations.prestaged.location_osid).toBe('f1');
         expect(state.military.formations.occupant.location_osid).toBe('f2');
+    });
+});
+
+// RELIEF-PAIR-R2-ONLY (rulings §505, §205.4 flag, default OFF): a two-occupant contact cell is split
+// only when an R2 relief formed the pair (the keeper was ordered onto the cell to relieve the leaver).
+describe('D3 R2 pair release: RELIEF-PAIR-R2-ONLY flag', () => {
+    afterEach(() => setReliefPairR2OnlyOverride(null));
+
+    /** A distant R2 relief: ordered at TURN, then standing on the cell at TURN + 1. */
+    function marchedR2Relief() {
+        const state = makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            spent: brigade('spent', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
+            fresh: brigade('fresh', 'r3', { personnel: 2500, morale: 80 }),
+        });
+        run(state, [sector()]);
+        expect(orderTarget(state, 'fresh')).toBe('f1');
+        // The march completes: the relief stands on the cell and its order is consumed.
+        state.meta.turn = TURN + 1;
+        state.military.formations.fresh.location_osid = 'f1';
+        state.military.formations.fresh.entrenchment_turns = 0;
+        delete state.military.brigade_movement_orders.fresh;
+        return state;
+    }
+
+    function nonReliefPair() {
+        return makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            spent: brigade('spent', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
+            arrived: brigade('arrived', 'f1', { personnel: 2500, morale: 80, entrenchment_turns: 1 }),
+        });
+    }
+
+    it('ON: a pair formed by a marched R2 relief releases the weaker brigade, then the record is dropped', () => {
+        setReliefPairR2OnlyOverride(true);
+        const state = marchedR2Relief();
+        expect(state.military.contact_relief_r2_marches?.fresh).toEqual({ cell: 'f1', relieved_id: 'spent', ordered_turn: TURN });
+        run(state, [sector()]);
+        expect(state.military.formations.fresh.location_osid).toBe('f1');
+        expect(state.military.formations.spent.location_osid).toBe('f2');
+        run(state, [sector()]);
+        expect(state.military.contact_relief_r2_marches).toBeUndefined();
+    });
+
+    it('ON: an adjacent R2 relief still moves in and the occupant takes the cell it vacated', () => {
+        setReliefPairR2OnlyOverride(true);
+        const state = makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            spent: brigade('spent', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
+            fresh: brigade('fresh', 'r1', { personnel: 2500, morale: 80 }),
+        });
+        run(state, [sector()]);
+        expect(state.military.formations.fresh.location_osid).toBe('f1');
+        expect(state.military.formations.spent.location_osid).toBe('r1');
+    });
+
+    it('ON: a pair no R2 relief formed keeps both brigades, whichever is the keeper', () => {
+        setReliefPairR2OnlyOverride(true);
+        const state = nonReliefPair();
+        run(state, [sector()]);
+        expect(state.military.formations.arrived.location_osid).toBe('f1');
+        expect(state.military.formations.spent.location_osid).toBe('f1');
+        expect(orderTarget(state, 'spent')).toBeUndefined();
+
+        // Reversed powers: the arrival is now the weaker brigade; still nobody leaves.
+        const reversed = makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            holder: brigade('holder', 'f1', { personnel: 2500, morale: 80, entrenchment_turns: 6 }),
+            arrived: brigade('arrived', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 1 }),
+        });
+        run(reversed, [sector()]);
+        expect(reversed.military.formations.holder.location_osid).toBe('f1');
+        expect(reversed.military.formations.arrived.location_osid).toBe('f1');
+    });
+
+    it('ON: a relief record for another cell or another relieved brigade does not release the pair', () => {
+        setReliefPairR2OnlyOverride(true);
+        for (const record of [{ cell: 'f2', relieved_id: 'spent' }, { cell: 'f1', relieved_id: 'someone_else' }]) {
+            const state = nonReliefPair();
+            state.military.contact_relief_r2_marches = { arrived: { ...record, ordered_turn: TURN - 1 } };
+            run(state, [sector()]);
+            expect(state.military.formations.spent.location_osid).toBe('f1');
+        }
+    });
+
+    it('OFF (override false): no record is written and a non-relief pair splits as before', () => {
+        setReliefPairR2OnlyOverride(false);
+        const marched = makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            spent: brigade('spent', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
+            fresh: brigade('fresh', 'r3', { personnel: 2500, morale: 80 }),
+        });
+        run(marched, [sector()]);
+        expect(orderTarget(marched, 'fresh')).toBe('f1');
+        expect(marched.military.contact_relief_r2_marches).toBeUndefined();
+
+        const state = nonReliefPair();
+        run(state, [sector()]);
+        expect(state.military.formations.arrived.location_osid).toBe('f1');
+        expect(state.military.formations.spent.location_osid).toBe('f2');
+    });
+
+    it('default (env unset, no override): OFF', () => {
+        const saved = process.env.AWWV_RELIEF_PAIR_R2_ONLY;
+        delete process.env.AWWV_RELIEF_PAIR_R2_ONLY;
+        try {
+            const state = nonReliefPair();
+            run(state, [sector()]);
+            expect(state.military.formations.spent.location_osid).toBe('f2');
+        } finally {
+            if (saved !== undefined) process.env.AWWV_RELIEF_PAIR_R2_ONLY = saved;
+        }
     });
 });
