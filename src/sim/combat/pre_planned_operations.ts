@@ -2029,14 +2029,21 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Gojčin (t138 pr 1.94 in h, 1.22 in i where it stood there). Injected at t130 the hold
         // commits the brigade before t131. Stand-down 141 and the roster are unchanged; still no
         // available_from, so nothing is reserved before t130 (§453).
+        // calib-oct95bo KL1 (part 67, §509, lever; §230 op data, calibration assumption): enqueue and
+        // prestage 118 (were 130). On the wide-relief-guard tip 14a66dfbb the 2nd Corps hits Gojčin
+        // earlier: h probe t123 and Operacija Naprijed 2 t125 (120th) take it from the 1st Birac
+        // alone, i Operacija Lavina 2 at t131 after a t122 probe, so the hold injected at t130 never
+        // formed in h. The 1st Milići stands idle on Kastijelj, next to Gojčin, t100-130 in both
+        // modes. Stand-down 141 and the roster are unchanged; still no available_from, so nothing
+        // is reserved before t118 (§453). Objective Kalesija Selo borders Gojčin (§449.3).
         corps: 'vrs_drina',
         faction: 'RS',
         name: 'Kalesija Line Hold 1995 (Model)',
         staging_osid: 'op:kalesija:gojcin_2',
         outside_authored_queue: true,
-        enqueue_from: 130,
-        prestage_from: 130,
-        planning_duration: 11, // a hold stands in planning until its stand-down (130 + 11 = 141)
+        enqueue_from: 118,
+        prestage_from: 118,
+        planning_duration: 23, // a hold stands in planning until its stand-down (118 + 23 = 141)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -2961,6 +2968,41 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'mostar_istok_kruzanj_support',
                 name: 'Mostar Istok–Kružanj (448th)',
                 brigades: ['arbih_448th_liberation'],
+                objectives: ['op:mostar:kruzanj_2'],
+                staging_osid: 'op:mostar:mostar_istok_2',
+            },
+        ],
+    },
+    {
+        // calib-oct95bo K1 (part 67, §509, lever; §230 op data, calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster). On the wide-relief-guard tip 14a66dfbb the
+        // 441st leaves Mostar Istok at t126 and the 449th arrives only at t129, so at t127 the 448th
+        // is the last own brigade on that enemy-adjacent cell and the Konjic September Offensive's
+        // roster gate defers it (sole_defender_of_front_cell, verified by a one-turn replay); the
+        // offensive forms with the 450th and 4th Muslim only and ends zero_eligible_axis at t133.
+        // The 441st, on Mostar Istok from t114, holds there to t130, so the 448th is not the sole
+        // defender at t127. Touches no attacking op's roster, dates or gates (§337, §501.2). Dated
+        // by enqueue_from = prestage_from with no available_from, so nothing is reserved before
+        // t122 (§453). The objective, Kružanj, borders Mostar Istok (§449.3). Decisive-only; stands
+        // down at t130, before the Glavatičevo Attack (Model) prestages the 441st at t131.
+        // Ordinary operation: no control write.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Mostar Istok Hold 1994 (Model)',
+        staging_osid: 'op:mostar:mostar_istok_2',
+        outside_authored_queue: true,
+        enqueue_from: 122,
+        prestage_from: 122,
+        planning_duration: 8, // a hold stands in planning until its stand-down (122 + 8 = 130)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 130,
+        axes: [
+            {
+                axis_id: 'mostar_istok_hold_1994',
+                name: 'Mostar Istok (441st)',
+                brigades: ['arbih_441st_vitezka_mountain'],
                 objectives: ['op:mostar:kruzanj_2'],
                 staging_osid: 'op:mostar:mostar_istok_2',
             },
