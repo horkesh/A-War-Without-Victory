@@ -2967,6 +2967,41 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bo K1 (part 67, §509, lever; §230 op data, calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster). On the wide-relief-guard tip 14a66dfbb the
+        // 441st leaves Mostar Istok at t126 and the 449th arrives only at t129, so at t127 the 448th
+        // is the last own brigade on that enemy-adjacent cell and the Konjic September Offensive's
+        // roster gate defers it (sole_defender_of_front_cell, verified by a one-turn replay); the
+        // offensive forms with the 450th and 4th Muslim only and ends zero_eligible_axis at t133.
+        // The 441st, on Mostar Istok from t114, holds there to t130, so the 448th is not the sole
+        // defender at t127. Touches no attacking op's roster, dates or gates (§337, §501.2). Dated
+        // by enqueue_from = prestage_from with no available_from, so nothing is reserved before
+        // t122 (§453). The objective, Kružanj, borders Mostar Istok (§449.3). Decisive-only; stands
+        // down at t130, before the Glavatičevo Attack (Model) prestages the 441st at t131.
+        // Ordinary operation: no control write.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Mostar Istok Hold 1994 (Model)',
+        staging_osid: 'op:mostar:mostar_istok_2',
+        outside_authored_queue: true,
+        enqueue_from: 122,
+        prestage_from: 122,
+        planning_duration: 8, // a hold stands in planning until its stand-down (122 + 8 = 130)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 130,
+        axes: [
+            {
+                axis_id: 'mostar_istok_hold_1994',
+                name: 'Mostar Istok (441st)',
+                brigades: ['arbih_441st_vitezka_mountain'],
+                objectives: ['op:mostar:kruzanj_2'],
+                staging_osid: 'op:mostar:mostar_istok_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. A low-odds 2nd Corps attack on Brčko town after Brka (the 1994-95
         // attrition offensives, arbih_1994_attrition_strategy): the Brka roster, no authored
