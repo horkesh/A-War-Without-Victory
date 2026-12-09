@@ -2258,11 +2258,34 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 objectives: ['op:tesanj:novo_selo'],
                 staging_osid: 'op:maglaj:jablanica',
             },
+        ],
+    },
+    {
+        // calib2 apr1995-bk L-BR (part 63, §494 next, §230): calibration assumption, op data. The
+        // Ozren Line Hold's Briješnica axis as its own hold. In the parent (prestage 103) the 2nd
+        // Krajina marches from Komar at t103 and reaches Briješnica Donja at t108, after Operacija
+        // Ždral 2's first battles (t105-107) against the 2nd Ozren alone; the cell falls at t110.
+        // The 2nd Krajina is idle at Komar from t98 and in no other operation. Dated by
+        // enqueue_from = prestage_from (no gap, no available_from; §453). The objective, Lukavac
+        // Dobošnica, borders Briješnica Donja (the parent axis aimed at Poljice, two hops) (§449.3). Decisive-only. Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Briješnica Line Hold 1994 (Model)',
+        staging_osid: 'op:lukavac:brijesnica_donja_2',
+        outside_authored_queue: true,
+        enqueue_from: 98,
+        prestage_from: 98,
+        planning_duration: 63, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 161,
+        axes: [
             {
-                axis_id: 'ozren_brijesnica_hold',
+                axis_id: 'brijesnica_hold_1994',
                 name: 'Briješnica',
                 brigades: ['rs_2nd_krajina_infantry'],
-                objectives: ['op:lukavac:poljice_2'],
+                objectives: ['op:lukavac:dobosnica_2'],
                 staging_osid: 'op:lukavac:brijesnica_donja_2',
             },
         ],
