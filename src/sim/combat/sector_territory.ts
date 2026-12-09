@@ -15,6 +15,13 @@ import { strictCompare } from '../../state/validateGameState.js';
 import { findConnectedComponents } from '../../utils/graph.js';
 import { getFormationCorpsId } from './corps_sector_partition.js';
 import { munFromOsid, type Osid } from './osid_adjacency.js';
+import {
+    DOBOJ_SOUTH_GUARD_CORPS,
+    DOBOJ_SOUTH_GUARD_FACTION,
+    DOBOJ_SOUTH_GUARD_KEY,
+    guardMunicipalityKey,
+    isDobojSouthGuardSplitEnabled,
+} from './doboj_south_guard_split.js';
 import { buildEdgeAdjacency } from './sector_edge_adjacency.js';
 import {
     buildSectorFrontEdgeAdjacency,
@@ -129,9 +136,16 @@ export function mapOsidsToCorps(
     // is initially RBiH-controlled. Without this, SRK's BFS from Pale reaches Foča
     // first and claims all of eastern Bosnia that should be Herzegovina/Drina.
     const homeMunCorps = new Map<string, Set<FormationId>>();
+    // §477/§482 flag (default OFF): the guard reads Doboj-south cells as their own key, owned by
+    // the 3rd Corps. OFF: guardMun(osid) === munFromOsid(osid) and nothing is seeded.
+    const dobojSplit = isDobojSouthGuardSplitEnabled();
+    const guardMun = (osid: Osid) => guardMunicipalityKey(osid, munFromOsid(osid), faction, dobojSplit);
+    if (dobojSplit && faction === DOBOJ_SOUTH_GUARD_FACTION && corpsIdSet.has(DOBOJ_SOUTH_GUARD_CORPS)) {
+        homeMunCorps.set(DOBOJ_SOUTH_GUARD_KEY, new Set([DOBOJ_SOUTH_GUARD_CORPS]));
+    }
     // Phase A: from locked seeds (as before)
     for (const seed of lockedSeeds) {
-        const mun = munFromOsid(seed.osid);
+        const mun = guardMun(seed.osid);
         if (!mun) continue;
         let corps = homeMunCorps.get(mun);
         if (!corps) { corps = new Set(); homeMunCorps.set(mun, corps); }
@@ -142,7 +156,7 @@ export function mapOsidsToCorps(
         // Extract municipality from home_osid (even if enemy-controlled)
         const homeOsid = f.home_osid;
         if (homeOsid) {
-            const homeMun = munFromOsid(homeOsid);
+            const homeMun = guardMun(homeOsid);
             if (homeMun) {
                 let corps = homeMunCorps.get(homeMun);
                 if (!corps) { corps = new Set(); homeMunCorps.set(homeMun, corps); }
@@ -154,7 +168,7 @@ export function mapOsidsToCorps(
         if (!f.location_osid || !friendlyOsids.has(f.location_osid)) continue;
         if (result.has(f.location_osid)) continue; // Home-based claim takes precedence
         // Skip if another corps has home seeds in this municipality
-        const locMun = munFromOsid(f.location_osid);
+        const locMun = guardMun(f.location_osid);
         if (locMun) {
             const munCorps = homeMunCorps.get(locMun);
             if (munCorps && !munCorps.has(fCorpsId)) continue;
@@ -201,7 +215,7 @@ export function mapOsidsToCorps(
             // FROM Kladanj. Same guard as Phase 1b location seeds.
             const neighborMun = munFromOsid(neighbor);
             if (neighborMun) {
-                const munCorps = homeMunCorps.get(neighborMun);
+                const munCorps = homeMunCorps.get(guardMun(neighbor) ?? neighborMun);
                 if (munCorps && !munCorps.has(corpsId)) continue;
                 // Corps-specific municipality exclusions (e.g. SRK excluded from Gorazde)
                 const excluded = CORPS_EXCLUDED_MUNICIPALITIES.get(corpsId);
