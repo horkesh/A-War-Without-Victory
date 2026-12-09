@@ -48,6 +48,7 @@ import { ENCLAVE_MAX_PERSONNEL } from '../../state/formation_constants.js';
 import { SARAJEVO_CITY_CORE_MUN_IDS } from '../../state/enclave_integrity.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import { isSafeAreaRsRestraintEnabled } from './safe_area_restraint.js';
+import { isFixedHomeEnclaveLockEnabled } from './fixed_home_enclave_lock.js';
 
 /** Canonical tag string used to identify enclave brigades in formation tags. */
 export const ENCLAVE_TAG = 'enclave';
@@ -163,9 +164,15 @@ export function getFormationEnclaveForMovement(
     originOsid: string,
 ): EnclaveDefinition | null {
     const isFixedHome = formation.tags?.includes(FIXED_HOME_OSID_TAG) === true;
-    if (!isEnclaveBrigade(formation) && !isFixedHome) return null;
+    const isEnclave = isEnclaveBrigade(formation);
+    if (!isEnclave && !isFixedHome) return null;
 
-    for (const anchor of [formation.home_osid, originOsid]) {
+    // FIXED-HOME-ENCLAVE-LOCK (§513, flag default OFF): a fixed-home brigade that is not tagged
+    // `enclave` is locked only by its own home, never by the cell it happens to stand on.
+    const anchors = !isEnclave && isFixedHomeEnclaveLockEnabled()
+        ? [formation.home_osid]
+        : [formation.home_osid, originOsid];
+    for (const anchor of anchors) {
         if (!anchor) continue;
         const enclave = ENCLAVE_DEFINITIONS.find(definition => (
             definition.faction === formation.faction
