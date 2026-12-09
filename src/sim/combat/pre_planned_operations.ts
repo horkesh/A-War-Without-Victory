@@ -2053,7 +2053,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // the next cell, Kalesija Šeher, from t78 with no operation to t188, steps onto Gojčin
         // once Kalem 2 has chosen its objectives (prestage and enqueue t136, one hop) and stands
         // with the 1st Birac. Šeher keeps its t136 occupant through Kalem 2's choice. It attacks
-        // only on a decisive forecast and stands down at t141 (COHA). Dated by enqueue_from/
+        // only on a decisive forecast and stands down at t161 (G2: through Kalem 2; COHA). Dated by enqueue_from/
         // prestage_from with no available_from, so nothing is reserved before t136 (§453). The
         // objective, Kalesija Selo, borders Gojčin (§449.3). Ordinary operation: no control write.
         corps: 'vrs_east_bosnian',
@@ -2063,11 +2063,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 136,
         prestage_from: 136,
-        planning_duration: 5, // a hold stands in planning until its stand-down
+        planning_duration: 25, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 141,
+        stand_down_from: 161,
         axes: [
             {
                 axis_id: 'gojcin_stack_1995',
