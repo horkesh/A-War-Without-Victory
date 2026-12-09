@@ -1,6 +1,6 @@
 /**
- * FIXED-HOME-ENCLAVE-LOCK (calib part 68, rulings §513, 2026-12-09; defect fix candidate 3,
- * §205.4 flag, DEFAULT OFF).
+ * FIXED-HOME-ENCLAVE-LOCK (calib part 68, rulings §513, 2026-12-09; defect fix, §205.4 flag;
+ * JOINED §517, DEFAULT ON).
  *
  * `getFormationEnclaveForMovement` (enclave_resilience.ts) locks two kinds of brigade inside an
  * enclave: brigades tagged `enclave`, and brigades tagged `placement:fixed_home_osid`. For both it
@@ -14,8 +14,8 @@
  * Enclave-tagged brigades are unchanged (home or current cell, as before).
  * OFF: the pre-fix behaviour (home or current cell for both kinds).
  *
- * Reads `process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK` unless a test override is set. DEFAULT OFF:
- * unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; any other value => OFF.
+ * Reads `process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK` unless a test override is set. DEFAULT ON
+ * (§517): unset => ON; '0' / 'false' / 'off' / 'no' => OFF; any other value => ON.
  */
 
 let _override: boolean | null = null;
@@ -23,9 +23,9 @@ let _override: boolean | null = null;
 export function isFixedHomeEnclaveLockEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

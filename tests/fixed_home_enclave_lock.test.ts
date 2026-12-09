@@ -73,12 +73,24 @@ describe('FIXED-HOME-ENCLAVE-LOCK', () => {
         }
     });
 
-    it('default (env unset) is OFF', async () => {
+    it('default (env unset) is ON; explicit off values turn it OFF (§517)', async () => {
         setFixedHomeEnclaveLockOverride(null);
         const prev = process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK;
-        delete process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK;
         const { isFixedHomeEnclaveLockEnabled } = await import('../src/sim/combat/fixed_home_enclave_lock.js');
-        expect(isFixedHomeEnclaveLockEnabled()).toBe(false);
-        if (prev !== undefined) process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK = prev;
+        try {
+            delete process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK;
+            expect(isFixedHomeEnclaveLockEnabled()).toBe(true);
+            for (const off of ['0', 'false', 'off', 'no', ' OFF ']) {
+                process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK = off;
+                expect(isFixedHomeEnclaveLockEnabled()).toBe(false);
+            }
+            for (const on of ['1', 'true', 'on', 'yes']) {
+                process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK = on;
+                expect(isFixedHomeEnclaveLockEnabled()).toBe(true);
+            }
+        } finally {
+            if (prev === undefined) delete process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK;
+            else process.env.AWWV_FIXED_HOME_ENCLAVE_LOCK = prev;
+        }
     });
 });
