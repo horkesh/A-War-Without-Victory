@@ -56,6 +56,7 @@ import {
 import { OUTSIDE_QUEUE_PRESTAGE_RESERVE } from './bot_constants.js';
 import { createFrontDistributionRecorder, type FrontDistributionCallsite, type FrontDistributionDiagnostics, type FrontDistributionRecorder } from './front_distribution_diagnostic.js';
 import { computeDefenderPower } from './combat_math.js';
+import { isReliefPairProtectedKeeperEnabled } from './relief_pair_protected_keeper.js';
 import {
     buildContactOsidsByFaction,
     FRONT_DONOR_HOME_DISTANCE_MAX_HOPS,
@@ -1275,6 +1276,10 @@ function releaseWeakerOfReliefPair(
     const leaverId = firstIsWeaker ? firstId : secondId;
     const leaver = firstIsWeaker ? first : second;
     const keeperId = firstIsWeaker ? secondId : firstId;
+    // RELIEF-PAIR-PROTECTED-KEEPER (rulings §500, §205.4 flag, default OFF): a protected keeper (an
+    // operation participant or queued pre-planned brigade) can never be an R2 relief (canon D3
+    // donors), so the pair it forms is not a relief pair and nobody leaves.
+    if (isReliefPairProtectedKeeperEnabled() && ctx.protectedIds.has(keeperId)) return;
     if (!canRelievedBrigadeLeave(ctx, leaverId, leaver)) return;
 
     let destination: { target: string; dist: number } | null = null;

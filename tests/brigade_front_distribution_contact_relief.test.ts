@@ -13,7 +13,8 @@
  *   f1 -f2 -f3 -f4 -f5 -f6     (RS front cells)
  *   r1 -r2 -r3 -r4 -r5 -r6     (RS rear road; ri - fi)
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setReliefPairProtectedKeeperOverride } from '../src/sim/combat/relief_pair_protected_keeper.js';
 import { distributeBrigadesToFront } from '../src/sim/combat/brigade_front_distribution.js';
 import { ensureMinimumSectorCoverage } from '../src/sim/combat/brigade_assignment.js';
 import { buildContactOsidsByFaction } from '../src/sim/combat/contact_cells.js';
@@ -652,5 +653,58 @@ describe('D3: the coverage passes respect "a donor never leaves a contact cell"'
         expect(donor.assigned_brigade_ids).toContain('brig_front_a');
         expect(formations.brig_front_b.location_osid).toBe('op:recipient:f3');
         expect(recipient.assigned_brigade_ids).toContain('brig_front_b');
+    });
+});
+
+// RELIEF-PAIR-PROTECTED-KEEPER (rulings §500, §205.4 flag, default OFF). A pair whose stronger
+// brigade is an operation participant was not formed by an R2 relief (canon D3: participants are
+// never relief donors), so with the flag ON nobody leaves. A true R2 pair is released as before.
+describe('D3 R2 pair release: RELIEF-PAIR-PROTECTED-KEEPER flag', () => {
+    afterEach(() => setReliefPairProtectedKeeperOverride(null));
+
+    function protectedKeeperPair() {
+        return makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            occupant: brigade('occupant', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
+            prestaged: brigade('prestaged', 'f1', { personnel: 2500, morale: 80, entrenchment_turns: 1 }),
+        }, {
+            corps_command: {
+                [CORPS]: {
+                    active_operations: [{
+                        id: 'op_hold', name: 'hold', type: 'probe', phase: 'planning',
+                        participating_brigades: ['prestaged'],
+                    }],
+                },
+            },
+        });
+    }
+
+    it('ON: a protected keeper keeps its pair; the weaker occupant stays on the cell', () => {
+        setReliefPairProtectedKeeperOverride(true);
+        const state = protectedKeeperPair();
+        run(state, [sector()]);
+        expect(state.military.formations.prestaged.location_osid).toBe('f1');
+        expect(state.military.formations.occupant.location_osid).toBe('f1');
+        expect(orderTarget(state, 'occupant')).toBeUndefined();
+    });
+
+    it('ON: a true R2 relief pair (unprotected keeper) still releases the weaker brigade', () => {
+        setReliefPairProtectedKeeperOverride(true);
+        const state = makeState({
+            hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
+            spent: brigade('spent', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
+            arrived: brigade('arrived', 'f1', { personnel: 2500, morale: 80, entrenchment_turns: 1 }),
+        });
+        run(state, [sector()]);
+        expect(state.military.formations.arrived.location_osid).toBe('f1');
+        expect(state.military.formations.spent.location_osid).toBe('f2');
+    });
+
+    it('OFF (default): behaviour unchanged, the weaker occupant of a protected-keeper pair leaves', () => {
+        setReliefPairProtectedKeeperOverride(false);
+        const state = protectedKeeperPair();
+        run(state, [sector()]);
+        expect(state.military.formations.prestaged.location_osid).toBe('f1');
+        expect(state.military.formations.occupant.location_osid).toBe('f2');
     });
 });
