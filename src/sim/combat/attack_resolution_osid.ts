@@ -129,6 +129,7 @@ import {
 // OFFICER_CASUALTY_MULT, OFFICER_QUALITY_FLOOR moved to attack_post_battle_effects.ts
 // Nested default-OFF ambush-DEPTH amplifier (packet 20260605_INTEL_AMBUSH_FRICTION_DESIGN).
 import { isIntelAmbushDepthEnabled } from './intel_ambush_depth_gate.js';
+import { creditMergedBattleNonLeadOps, isMergedBattleOpCreditEnabled } from './merged_battle_op_credit.js';
 import { getAmbushDepthFactor } from './intel_ambush_depth.js';
 // REASON-CODE INSTRUMENTATION: env-gated, inert by default. See reason_code_debug.ts.
 import { emitOperationCaptureOwnershipRecord, isReasonCodeTopicEnabled, whenReasonCodeTopic } from './reason_code_debug.js';
@@ -1701,6 +1702,13 @@ export function resolveAttackOrdersOsid(
                     });
                 }
             }
+        }
+        // §466 (§205.4, default OFF): a merged battle also credits every other contributing
+        // execution op (and its lead attacker's axis), not only the lead attacker's op.
+        if (isMergedBattleOpCreditEnabled()) {
+            creditMergedBattleNonLeadOps(
+                attackerBrigadeIds, attackerOperationMatches, activeOperationId, targetOsid,
+            );
         }
 
         // ── AAR narrative queue ───────────────────────────────────────
