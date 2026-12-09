@@ -1578,6 +1578,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // a trajectory condition). The 373rd Slavna Mountain, idle on the adjacent Tešanj Lepenica
         // from t56 and in no operation roster, stands on Matuzići from t70 and stands down at t104.
         // It attacks only on a decisive forecast. Ordinary operation: no control write.
+        // calib-oct95bi H373 (§348, §449.3): the objective was Grapska Gornja, which does not
+        // border Matuzići; its only RBiH neighbour is Doboj-east Klokotnica. In planning the
+        // attack evaluator marches a participant to a friendly neighbour of its objective, so
+        // once RBiH took Vareš Gornja Borovica (t82) the 373rd was column-marched from Matuzići
+        // round Ozren to Klokotnica (ordered t83, arrived t90) and Matuzići stood empty. Boljanić
+        // borders Matuzići (and Grapska), so the hold now keeps its brigade on its line.
         corps: 'arbih_3rd_corps',
         faction: 'RBiH',
         name: 'Matuzići Line Hold 1993 (Model)',
@@ -1595,7 +1601,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'matuzici_hold_1993',
                 name: 'Matuzići 1993',
                 brigades: ['arbih_373rd_slavna_mountain'],
-                objectives: ['op:doboj:grapska_gornja_2'],
+                objectives: ['op:doboj:boljanic_2'],
                 staging_osid: 'op:doboj:matuzici_2',
             },
         ],
