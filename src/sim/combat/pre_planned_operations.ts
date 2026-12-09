@@ -2272,17 +2272,21 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Ozren Line Hold's Briješnica axis as its own hold. In the parent (prestage 103) the 2nd
         // Krajina marches from Komar at t103 and reaches Briješnica Donja at t108, after Operacija
         // Ždral 2's first battles (t105-107) against the 2nd Ozren alone; the cell falls at t110.
-        // The 2nd Krajina is idle at Komar from t98 and in no other operation. Dated by
-        // enqueue_from = prestage_from (no gap, no available_from; §453). The objective, Lukavac
-        // Dobošnica, borders Briješnica Donja (the parent axis aimed at Poljice, two hops) (§449.3). Decisive-only. Ordinary operation: no control write.
+        // The 2nd Krajina is idle at Komar from t98 and in no other operation. The objective, Lukavac
+        // Dobošnica, borders Briješnica Donja (the parent axis aimed at Poljice, two hops) (§449.3).
+        // Decisive-only. Ordinary operation: no control write.
+        // L-BR' (part 64, §496): available_from 107 = the parent's, so getReservedPrePlannedBrigadeIds
+        // reserves the 2nd Krajina from t0 to t107 exactly as on the base (L-BR dropped that and
+        // diverged at t21). Only the dated prestage moves, 103 -> 98; the prestage gate does not
+        // read available_from, so the march starts at t98 and the hold injects at t107, as the parent.
         corps: 'vrs_1st_krajina',
         faction: 'RS',
         name: 'Briješnica Line Hold 1994 (Model)',
         staging_osid: 'op:lukavac:brijesnica_donja_2',
         outside_authored_queue: true,
-        enqueue_from: 98,
         prestage_from: 98,
-        planning_duration: 63, // a hold stands in planning until its stand-down
+        available_from: 107,
+        planning_duration: 54, // a hold stands in planning until its stand-down (107 + 54 = 161)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
