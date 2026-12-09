@@ -1276,7 +1276,7 @@ function releaseWeakerOfReliefPair(
     const leaverId = firstIsWeaker ? firstId : secondId;
     const leaver = firstIsWeaker ? first : second;
     const keeperId = firstIsWeaker ? secondId : firstId;
-    // RELIEF-PAIR-PROTECTED-KEEPER (rulings §500, §205.4 flag, default OFF): a protected keeper (an
+    // RELIEF-PAIR-PROTECTED-KEEPER (rulings §500/§502, §205.4 flag, default ON): a protected keeper (an
     // operation participant or queued pre-planned brigade) can never be an R2 relief (canon D3
     // donors), so the pair it forms is not a relief pair and nobody leaves.
     if (isReliefPairProtectedKeeperEnabled() && ctx.protectedIds.has(keeperId)) return;

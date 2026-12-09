@@ -656,7 +656,7 @@ describe('D3: the coverage passes respect "a donor never leaves a contact cell"'
     });
 });
 
-// RELIEF-PAIR-PROTECTED-KEEPER (rulings §500, §205.4 flag, default OFF). A pair whose stronger
+// RELIEF-PAIR-PROTECTED-KEEPER (rulings §500/§502, §205.4 flag, default ON). A pair whose stronger
 // brigade is an operation participant was not formed by an R2 relief (canon D3: participants are
 // never relief donors), so with the flag ON nobody leaves. A true R2 pair is released as before.
 describe('D3 R2 pair release: RELIEF-PAIR-PROTECTED-KEEPER flag', () => {
@@ -700,7 +700,34 @@ describe('D3 R2 pair release: RELIEF-PAIR-PROTECTED-KEEPER flag', () => {
         expect(state.military.formations.spent.location_osid).toBe('f2');
     });
 
-    it('OFF (default): behaviour unchanged, the weaker occupant of a protected-keeper pair leaves', () => {
+    it('default (env unset, no override): ON, a protected keeper keeps its pair', () => {
+        const saved = process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER;
+        delete process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER;
+        try {
+            const state = protectedKeeperPair();
+            run(state, [sector()]);
+            expect(state.military.formations.prestaged.location_osid).toBe('f1');
+            expect(state.military.formations.occupant.location_osid).toBe('f1');
+        } finally {
+            if (saved !== undefined) process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER = saved;
+        }
+    });
+
+    it('OFF (env off-switch): the weaker occupant of a protected-keeper pair leaves', () => {
+        const saved = process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER;
+        process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER = 'off';
+        try {
+            const state = protectedKeeperPair();
+            run(state, [sector()]);
+            expect(state.military.formations.prestaged.location_osid).toBe('f1');
+            expect(state.military.formations.occupant.location_osid).toBe('f2');
+        } finally {
+            if (saved === undefined) delete process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER;
+            else process.env.AWWV_RELIEF_PAIR_PROTECTED_KEEPER = saved;
+        }
+    });
+
+    it('OFF (override false): the weaker occupant of a protected-keeper pair leaves', () => {
         setReliefPairProtectedKeeperOverride(false);
         const state = protectedKeeperPair();
         run(state, [sector()]);
