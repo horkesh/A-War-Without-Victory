@@ -2275,6 +2275,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // OZ, calib-oct95bm (part 65, rulings §501-§502; §230 op data, calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster). The 2nd Ozren holds its home cell,
+        // Briješnica Donja: it stands there from before t100 and is in no other operation. The
+        // hold makes it an operation participant from t103 to its stand-down at t161, so it stays
+        // on the cell when Operacija Ždral 2 attacks it (t105 on). Dated by enqueue_from =
+        // prestage_from with no available_from, so nothing is reserved before t103 (§453). The
+        // objective, Lukavac Dobošnica, borders Briješnica Donja (§449.3). Decisive-only.
+        // Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Briješnica Ozren Hold 1994 (Model)',
+        staging_osid: 'op:lukavac:brijesnica_donja_2',
+        outside_authored_queue: true,
+        enqueue_from: 103,
+        prestage_from: 103,
+        planning_duration: 58, // a hold stands in planning until its stand-down (103 + 58 = 161)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 161,
+        axes: [
+            {
+                axis_id: 'brijesnica_ozren_hold_1994',
+                name: 'Briješnica (Ozren)',
+                brigades: ['rs_2nd_ozren_light_infantry'],
+                objectives: ['op:lukavac:dobosnica_2'],
+                staging_osid: 'op:lukavac:brijesnica_donja_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Bihać Ripac is painted RS at April 1995. The 5th Corps' Grmeč 94
         // takes it whenever the 1st Drvar and the 15th Bihać leave it for Gornja Suvaja (t132-133),
