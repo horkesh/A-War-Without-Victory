@@ -2275,6 +2275,40 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bl BRP2 (part 64, §497 step 3; §230 op data, calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster). On L-BR' the 2nd Krajina joins the 2nd Ozren
+        // on Briješnica Donja at t103 and the pair stalemates Operacija Ždral 2 at t105 (pr 0.93;
+        // base 1.74 against the 2nd Ozren alone). At t106 the front distribution's contact-cell
+        // relief (R2, r2_relieved_brigade_leaves) sends the weaker of the pair, the 2nd Ozren, to
+        // Gornja Bočinja, and the 2nd Krajina alone loses the cell at t107. The 2nd Ozren, whose
+        // home cell this is, stands on it from before t100 and is in no other operation; a planning
+        // hold makes it an operation participant, which the relief does not move (G1). Dated by
+        // enqueue_from = prestage_from with no available_from, so nothing is reserved before t103
+        // (§453). The objective, Lukavac Dobošnica, borders Briješnica Donja (§449.3).
+        // Decisive-only. Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Briješnica Ozren Hold 1994 (Model)',
+        staging_osid: 'op:lukavac:brijesnica_donja_2',
+        outside_authored_queue: true,
+        enqueue_from: 103,
+        prestage_from: 103,
+        planning_duration: 58, // a hold stands in planning until its stand-down (103 + 58 = 161)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 161,
+        axes: [
+            {
+                axis_id: 'brijesnica_ozren_hold_1994',
+                name: 'Briješnica (Ozren)',
+                brigades: ['rs_2nd_ozren_light_infantry'],
+                objectives: ['op:lukavac:dobosnica_2'],
+                staging_osid: 'op:lukavac:brijesnica_donja_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Bihać Ripac is painted RS at April 1995. The 5th Corps' Grmeč 94
         // takes it whenever the 1st Drvar and the 15th Bihać leave it for Gornja Suvaja (t132-133),
