@@ -1633,6 +1633,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bh O-REL (rulings §486, §487): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. The 1st Olovo's front was Olovo; with the 110th Usora
+        // holding Matuzići (M‴b) the 2nd Corps keeps the 1st Olovo there as its one-cell
+        // garrison, out of the t113 op. This hold sends it home. Olovo Kamensko has no enemy
+        // neighbour at t90-t112, so the hold stages on Olovo itself, whose RS neighbour Ilijaš
+        // Krivajevići is the objective (§449.3). Matuzići to Olovo is a 4-turn march, so the
+        // prestage at t108 lands it on t112. It stands down at t112 and frees the brigade at t113,
+        // the 2nd Corps planning turn. The 1st Olovo is in no operation from t95 to t141 under
+        // M‴b (§337). Dated by prestage/enqueue only, no available_from (§453). It attacks only
+        // on a decisive forecast. Ordinary operation: no control write.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Olovo Return 1995 (1st Olovo)',
+        staging_osid: 'op:olovo:olovo_2',
+        outside_authored_queue: true,
+        prestage_from: 108,
+        enqueue_from: 109,
+        planning_duration: 3, // a hold stands in planning until its stand-down (109 + 3 = 112)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 112,
+        axes: [
+            {
+                axis_id: 'olovo_return_1995',
+                name: 'Olovo 1995',
+                brigades: ['arbih_1st_olovo'],
+                objectives: ['op:ilijas:krivajevici'],
+                staging_osid: 'op:olovo:olovo_2',
+            },
+        ],
+    },
+    {
         // calib-oct95p J (§230, §351): calibration assumption (owner directive 2026-11-05), not a sourced roster. With the
         // Gojčin–Šeher Hold the 2nd Corps keeps its northern brigades on the Lopare/Brčko front,
         // and Lopare Jablanica, a salient cell no RS brigade stands on, falls empty (Rijeka t103 at
