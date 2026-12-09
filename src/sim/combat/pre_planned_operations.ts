@@ -2009,11 +2009,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Operacija Kalem 2 takes it at t137-138. The 1st Milići, idle on Šekovići Kastijelj
         // (next to Gojčin) from t100 until the Šekovići Line Hold at t158, stands on Gojčin
         // again as it did in 1993. It attacks only on a decisive forecast and stands down at
-        // t142. Operation lifecycles pause from t143 to t160, and a stand-down inside that
-        // window fires only at t161, which would keep the 1st Milići from the Šekovići Line
-        // Hold at t158-159 (§337); t142 releases it before the pause. Outside the Drina authored
-        // queue; dated by enqueue_from/prestage_from with no available_from, so nothing is
-        // reserved before t132 (§453). Ordinary operation: no control write.
+        // t141. Operation lifecycles pause from t143 to t160, and a stand-down or recovery
+        // inside that window ends only at t161, which would keep the 1st Milići from the
+        // Šekovići Line Hold at t158-159 (§337); standing down at t141 ends its one-turn
+        // recovery at t142, before the pause. Outside the Drina authored queue; dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before
+        // t132 (§453). Ordinary operation: no control write.
         corps: 'vrs_drina',
         faction: 'RS',
         name: 'Kalesija Line Hold 1995 (Model)',
@@ -2021,11 +2022,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 134,
         prestage_from: 132,
-        planning_duration: 8, // a hold stands in planning until its stand-down
+        planning_duration: 7, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 142,
+        stand_down_from: 141,
         axes: [
             {
                 axis_id: 'kalesija_hold_1995',
