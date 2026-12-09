@@ -1,0 +1,99 @@
+/**
+ * OQ-PRESTAGE-GATE-SYNC (calib part 62; defect fix, default OFF).
+ *
+ * `prestageDeferredPrePlannedElites` marshals an outside-queue hold from `prestage_from` with no
+ * enqueue gate. Its readers (`getOutsideQueueHoldPrestageReservedBrigadeIds`, read by both sector
+ * writers, and `getDatedPrestageHeldBrigadeIds`) gated on `enqueue_from`, so between the two dates
+ * the roster brigade standing on its staging cell was unreserved and the front distribution moved
+ * it off (the 1st Milići at Gojčin, t133). With the flag ON the readers open with the caller.
+ */
+import assert from 'node:assert/strict';
+import { afterEach, describe, it } from 'vitest';
+
+import {
+    _ALL_PRE_PLANNED,
+    getDatedPrestageHeldBrigadeIds,
+    getOutsideQueueHoldPrestageReservedBrigadeIds,
+} from '../src/sim/combat/pre_planned_operations.js';
+import {
+    isOutsideQueuePrestageGateSyncEnabled,
+    setOutsideQueuePrestageGateSyncOverride,
+} from '../src/sim/combat/outside_queue_prestage_gate_sync.js';
+import type { CorpsCommandState, FactionId, FormationState, GameState } from '../src/state/game_state.js';
+
+const HOLD = 'Kalesija Line Hold 1995 (Model)';
+const CORPS = 'vrs_drina';
+const STAGING = 'op:kalesija:gojcin_2';
+const OBJECTIVE = 'op:kalesija:kalesija_selo';
+const ROSTER = 'rs_1st_milii';
+
+function command(): CorpsCommandState {
+    return {
+        command_span: 5, subordinate_count: 10, og_slots: 0, active_ogs: [],
+        active_operations: [], corps_exhaustion: 0, stance: 'balanced',
+    } as unknown as CorpsCommandState;
+}
+
+function state(turn: number): GameState {
+    const roster = {
+        id: ROSTER, name: ROSTER, faction: 'RS', corps_id: CORPS, kind: 'brigade', status: 'active',
+        personnel: 1600, cohesion: 70, morale: 80, location_osid: STAGING,
+    } as FormationState;
+    return {
+        meta: { turn, phase: 'war', seed: 'oq-prestage-gate-sync' },
+        factions: [{ id: 'HRHB' }, { id: 'RBiH' }, { id: 'RS' }],
+        military: { formations: { [ROSTER]: roster }, corps_command: { [CORPS]: command() } },
+        political: {
+            political_controllers: { [STAGING]: 'RS' as FactionId, [OBJECTIVE]: 'RBiH' as FactionId },
+        },
+    } as unknown as GameState;
+}
+
+afterEach(() => setOutsideQueuePrestageGateSyncOverride(null));
+
+describe('OQ-PRESTAGE-GATE-SYNC (part 62)', () => {
+    it('is OFF by default; 1/true/on/yes turn it on', () => {
+        const saved = process.env.AWWV_OQ_PRESTAGE_GATE_SYNC;
+        try {
+            delete process.env.AWWV_OQ_PRESTAGE_GATE_SYNC;
+            assert.equal(isOutsideQueuePrestageGateSyncEnabled(), false);
+            for (const v of ['1', 'true', 'ON', ' yes ']) {
+                process.env.AWWV_OQ_PRESTAGE_GATE_SYNC = v;
+                assert.equal(isOutsideQueuePrestageGateSyncEnabled(), true);
+            }
+            for (const v of ['0', 'false', 'off', '']) {
+                process.env.AWWV_OQ_PRESTAGE_GATE_SYNC = v;
+                assert.equal(isOutsideQueuePrestageGateSyncEnabled(), false);
+            }
+        } finally {
+            if (saved !== undefined) process.env.AWWV_OQ_PRESTAGE_GATE_SYNC = saved;
+            else delete process.env.AWWV_OQ_PRESTAGE_GATE_SYNC;
+        }
+    });
+
+    it('the fixture is the outside-queue Kalesija Line Hold 1995, prestaged before it enqueues', () => {
+        const def = _ALL_PRE_PLANNED.find((d) => d.name === HOLD);
+        assert.equal(def?.outside_authored_queue, true);
+        assert.equal(def?.corps, CORPS);
+        assert.equal(def?.prestage_from, 132);
+        assert.equal(def?.enqueue_from, 134);
+        assert.ok(def?.axes.some((a) => a.staging_osid === STAGING && a.brigades.includes(ROSTER)));
+    });
+
+    it('OFF: between prestage_from and enqueue_from the brigade on its staging cell is not reserved', () => {
+        setOutsideQueuePrestageGateSyncOverride(false);
+        assert.equal(getOutsideQueueHoldPrestageReservedBrigadeIds(state(133)).has(ROSTER), false);
+        assert.equal(getDatedPrestageHeldBrigadeIds(state(133)).has(ROSTER), false);
+        // From enqueue_from both readers hold it.
+        assert.ok(getOutsideQueueHoldPrestageReservedBrigadeIds(state(134)).has(ROSTER));
+    });
+
+    it('ON: the readers hold it from prestage_from, as the prestage marshals it; not before', () => {
+        setOutsideQueuePrestageGateSyncOverride(true);
+        assert.ok(getOutsideQueueHoldPrestageReservedBrigadeIds(state(133)).has(ROSTER));
+        assert.ok(getDatedPrestageHeldBrigadeIds(state(133)).has(ROSTER));
+        assert.ok(getOutsideQueueHoldPrestageReservedBrigadeIds(state(134)).has(ROSTER));
+        assert.equal(getOutsideQueueHoldPrestageReservedBrigadeIds(state(131)).has(ROSTER), false, 'before prestage_from');
+        assert.equal(getOutsideQueueHoldPrestageReservedBrigadeIds(state(141)).has(ROSTER), false, 'from stand_down');
+    });
+});

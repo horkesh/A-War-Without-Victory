@@ -50,6 +50,7 @@ import {
     historicalOperationAuthorizationAction,
 } from './historical_operation_authorization.js';
 import { resolveOperationFormation } from './operation_formation_resolver.js';
+import { isOutsideQueuePrestageGateSyncEnabled } from './outside_queue_prestage_gate_sync.js';
 import { getOperationAuthorizedDestinations } from './brigade_routine_scope.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
@@ -4537,6 +4538,9 @@ function prestageAtStagingAwayMovement(
  */
 function datedPrestageQueueOpen(state: GameState, def: PrePlannedOp, turn: number): boolean {
     if (def.enqueue_from == null) return true;
+    // OQ-PRESTAGE-GATE-SYNC (part 62, default OFF): the every-turn caller applies no enqueue gate
+    // to an outside-queue definition, so its readers must not either.
+    if (def.outside_authored_queue && isOutsideQueuePrestageGateSyncEnabled()) return true;
     const command = state.military.corps_command?.[def.corps];
     if (!command || hasDeclinedPrePlannedAuthorization(state, def)) return false;
     if (command.queued_operations?.includes(def.name)
