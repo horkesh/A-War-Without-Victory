@@ -2022,14 +2022,21 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // recovery at t142, before the pause. Outside the Drina authored queue; dated by
         // enqueue_from/prestage_from with no available_from, so nothing is reserved before
         // t132 (§453). Ordinary operation: no control write.
+        // calib-oct95bl KL (part 64, §497 step 2; §230 op data, calibration assumption): enqueue and
+        // prestage 130 (were 134/132). In h an emergent Drina plan (Operacija Grom, planning t131, no
+        // execution) took the 1st Milići from Kastijelj to Bratunac at t131; the hold injected at t136
+        // and the brigade reached only Šeher by t139, so Kalem 2 met the 1st Birac without it on
+        // Gojčin (t138 pr 1.94 in h, 1.22 in i where it stood there). Injected at t130 the hold
+        // commits the brigade before t131. Stand-down 141 and the roster are unchanged; still no
+        // available_from, so nothing is reserved before t130 (§453).
         corps: 'vrs_drina',
         faction: 'RS',
         name: 'Kalesija Line Hold 1995 (Model)',
         staging_osid: 'op:kalesija:gojcin_2',
         outside_authored_queue: true,
-        enqueue_from: 134,
-        prestage_from: 132,
-        planning_duration: 7, // a hold stands in planning until its stand-down
+        enqueue_from: 130,
+        prestage_from: 130,
+        planning_duration: 11, // a hold stands in planning until its stand-down (130 + 11 = 141)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
