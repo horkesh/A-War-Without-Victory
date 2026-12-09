@@ -77,9 +77,15 @@ const KONJIC_AXES: readonly OpportunityAxisDef[] = [{
     // Calibration assumption (owner directive 2026-11-05), not a sourced roster: the 443rd is
     // left off this axis. In the model it stands at Goražde Faočići in September 1994 and, once
     // assigned, fights its way west through Foča and Kalinovik cells painted RS at April 1995.
+    // calib-oct95bc KA (rulings §471 item 4): calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster. The 448th Liberation, idle at Mostar Istok in no op from
+    // t0 to t136 in both modes, adds weight: in h the axis's forecast stayed 1.20-1.36 against the
+    // 1.5 opening gate at t128-132 and the offensive never fought. A catalog opportunity is dated
+    // by its window, so nothing is reserved before t127 (§337, §453).
     brigades: [
         'arbih_450th_light' as FormationId,
         'arbih_4th_muslim_light' as FormationId,
+        'arbih_448th_liberation' as FormationId,
     ],
     objectives: KONJIC_OBJECTIVES,
     staging_osid: KONJIC_STAGING,
