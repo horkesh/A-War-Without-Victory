@@ -843,6 +843,43 @@ const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
             },
         ],
     },
+    {
+        // calib-oct95bp L-GL (part 68, lever; §230 op data, calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster). Konjic Glavatičevo and Ljuta (painted RBiH at April
+        // 1995) fall in h to the Konjic September Offensive at t132-133, after Bijela. In i the
+        // offensive meets an RS that fired csq_patron_equipment_delivery_confirmed at t112 (RS
+        // equipment quality x1.04 to t137): Bijela opens costly at 1.48 against 1.54 in h, the
+        // offensive ends axis_failure_cap at t138 and never reaches Glavatičevo or Ljuta. Both cells
+        // stand with no RS brigade on them t136-142, and the 447th and 441st, idle at Džepi and
+        // Čelebići from t131 in i, are in no operation to t161. This op is theirs alone: it touches
+        // no attacking op's roster, dates or gates (§337). It fires only while Glavatičevo is still
+        // RS from t138, after the offensive ends and after the Glavatičevo Attack (Model) stands
+        // down (t136), so in h, where both cells are RBiH from t133, it never fires. Bijela is left
+        // to the Bijela Attack (Model), which holds it as a live objective to t161. No execution
+        // multiplier (§457: brigades, not a multiplier). Ordinary combat; no control write.
+        name: 'Glavatičevo–Ljuta Support 1994 (Model)',
+        faction: 'RBiH',
+        primary_corps: 'arbih_4th_corps',
+        staging_osid: 'op:konjic:dzepi_2',
+        planning_duration: 1,
+        min_attack_outcome: 'repulsed',
+        trigger: (state, turn) => turn >= 138 && hasEnemyObjective(state, 'RBiH', [
+            'op:konjic:glavaticevo_2',
+        ]),
+        axes: [
+            {
+                axis_id: 'dzepi_glavaticevo_ljuta',
+                name: 'Džepi–Glavatičevo–Ljuta',
+                corps: 'arbih_4th_corps',
+                brigades: [
+                    'arbih_447th_liberation' as FormationId,
+                    'arbih_441st_vitezka_mountain' as FormationId,
+                ],
+                objectives: ['op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
     // Operation Sana — MIGRATED to opportunity catalog (LANE B Phase 3, 2026-05-01).
     // Single owner is now `src/sim/combat/operation_opportunity_catalog_5th_corps.ts`
     // (`SANA_95_OPPORTUNITY`). The opportunity layer evaluates pocket survival,
