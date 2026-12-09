@@ -2045,6 +2045,40 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bj G1 (part 62, §492.3; §230 op data, calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster). On 617056d5b + OQ-PRESTAGE-GATE-SYNC the 2nd Corps'
+        // Operacija Kalem 2 (planning from t136) takes Kalesija Gojčin at t138 from the 1st Birac
+        // (h: the 1st Milići is in Operacija Grom from t131; i: it stands beside the 1st Birac and
+        // Kalem 2 still wins at pr 2.56) and Olovo Slivnje at t142. The 2nd Majevica, idle on
+        // the next cell, Kalesija Šeher, from t78 with no operation to t188, steps onto Gojčin
+        // once Kalem 2 has chosen its objectives (prestage and enqueue t136, one hop) and stands
+        // with the 1st Birac. Šeher keeps its t136 occupant through Kalem 2's choice. It attacks
+        // only on a decisive forecast and stands down at t141 (COHA). Dated by enqueue_from/
+        // prestage_from with no available_from, so nothing is reserved before t136 (§453). The
+        // objective, Kalesija Selo, borders Gojčin (§449.3). Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Gojčin Stack Hold 1995 (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        outside_authored_queue: true,
+        enqueue_from: 136,
+        prestage_from: 136,
+        planning_duration: 5, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 141,
+        axes: [
+            {
+                axis_id: 'gojcin_stack_1995',
+                name: 'Gojčin stack 1995',
+                brigades: ['rs_2nd_majevica_light_infantry'],
+                objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-e (rulings §264 lever 1, §271): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. With flags A and C the ARBiH 2nd Corps forms Operacija
         // Val 2 beside Uragan 95 at t180 and takes Lopare Selo at t182 (6.51: 116th, 1st Cerska,
