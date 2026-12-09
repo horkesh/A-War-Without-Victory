@@ -1,6 +1,6 @@
 /**
- * RELIEF-PAIR-R2-ONLY (calib part 66, rulings §505, 2026-12-09; defect fix candidate 2, §205.4 flag,
- * default OFF).
+ * RELIEF-PAIR-R2-ONLY (calib part 66, rulings §505, 2026-12-09; defect fix, §205.4 flag; joined by
+ * §507 and flipped to default ON by calib part 66).
  *
  * D3 R2 (Systems Manual "Defence of a held line"): a brigade that outpowers the occupant of a
  * contact cell relieves it in place, and the occupant leaves only once the relief is on the cell.
@@ -18,8 +18,8 @@
  * OFF: no record is written or read; the pre-fix behaviour (the weaker brigade of any two-occupant
  * contact cell leaves, subject to the §503 guard).
  *
- * Reads `process.env.AWWV_RELIEF_PAIR_R2_ONLY` unless a test override is set. DEFAULT OFF:
- * unset => OFF; '1' / 'true' / 'on' / 'yes' => ON.
+ * Reads `process.env.AWWV_RELIEF_PAIR_R2_ONLY` unless a test override is set. DEFAULT ON:
+ * unset => ON; '0' / 'false' / 'off' / 'no' => OFF; any other value => ON.
  */
 
 let _override: boolean | null = null;
@@ -27,9 +27,9 @@ let _override: boolean | null = null;
 export function isReliefPairR2OnlyEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_RELIEF_PAIR_R2_ONLY;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

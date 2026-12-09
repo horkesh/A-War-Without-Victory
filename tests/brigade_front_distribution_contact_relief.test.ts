@@ -13,7 +13,7 @@
  *   f1 -f2 -f3 -f4 -f5 -f6     (RS front cells)
  *   r1 -r2 -r3 -r4 -r5 -r6     (RS rear road; ri - fi)
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setReliefPairProtectedKeeperOverride } from '../src/sim/combat/relief_pair_protected_keeper.js';
 import { setReliefPairR2OnlyOverride } from '../src/sim/combat/relief_pair_r2_only.js';
 import { distributeBrigadesToFront } from '../src/sim/combat/brigade_front_distribution.js';
@@ -442,7 +442,7 @@ describe('D3 R2: a stronger brigade relieves an outpowered occupant', () => {
             hist: historyCarrier([defenderEngagement('f1', TURN - 1)]),
             spent: brigade('spent', 'f1', { personnel: 400, morale: 20, entrenchment_turns: 6 }),
             arrived: brigade('arrived', 'f1', { personnel: 2500, morale: 80, entrenchment_turns: 1 }),
-        });
+        }, { contact_relief_r2_marches: { arrived: { cell: 'f1', relieved_id: 'spent', ordered_turn: TURN - 1 } } });
         run(state, [sector()]);
 
         expect(state.military.formations.arrived.location_osid).toBe('f1');
@@ -661,7 +661,9 @@ describe('D3: the coverage passes respect "a donor never leaves a contact cell"'
 // brigade is an operation participant was not formed by an R2 relief (canon D3: participants are
 // never relief donors), so with the flag ON nobody leaves. A true R2 pair is released as before.
 describe('D3 R2 pair release: RELIEF-PAIR-PROTECTED-KEEPER flag', () => {
-    afterEach(() => setReliefPairProtectedKeeperOverride(null));
+    // The OFF cases measure this flag alone, so the wider RELIEF-PAIR-R2-ONLY guard (§507) is off here.
+    beforeEach(() => setReliefPairR2OnlyOverride(false));
+    afterEach(() => { setReliefPairProtectedKeeperOverride(null); setReliefPairR2OnlyOverride(null); });
 
     function protectedKeeperPair() {
         return makeState({
@@ -737,7 +739,7 @@ describe('D3 R2 pair release: RELIEF-PAIR-PROTECTED-KEEPER flag', () => {
     });
 });
 
-// RELIEF-PAIR-R2-ONLY (rulings §505, §205.4 flag, default OFF): a two-occupant contact cell is split
+// RELIEF-PAIR-R2-ONLY (rulings §505/§507, §205.4 flag, default ON): a two-occupant contact cell is split
 // only when an R2 relief formed the pair (the keeper was ordered onto the cell to relieve the leaver).
 describe('D3 R2 pair release: RELIEF-PAIR-R2-ONLY flag', () => {
     afterEach(() => setReliefPairR2OnlyOverride(null));
@@ -836,15 +838,28 @@ describe('D3 R2 pair release: RELIEF-PAIR-R2-ONLY flag', () => {
         expect(state.military.formations.spent.location_osid).toBe('f2');
     });
 
-    it('default (env unset, no override): OFF', () => {
+    it('default (env unset, no override): ON, a non-relief pair keeps both brigades', () => {
         const saved = process.env.AWWV_RELIEF_PAIR_R2_ONLY;
         delete process.env.AWWV_RELIEF_PAIR_R2_ONLY;
         try {
             const state = nonReliefPair();
             run(state, [sector()]);
-            expect(state.military.formations.spent.location_osid).toBe('f2');
+            expect(state.military.formations.spent.location_osid).toBe('f1');
         } finally {
             if (saved !== undefined) process.env.AWWV_RELIEF_PAIR_R2_ONLY = saved;
+        }
+    });
+
+    it("OFF (env 'off'): a non-relief pair splits as before", () => {
+        const saved = process.env.AWWV_RELIEF_PAIR_R2_ONLY;
+        process.env.AWWV_RELIEF_PAIR_R2_ONLY = 'off';
+        try {
+            const state = nonReliefPair();
+            run(state, [sector()]);
+            expect(state.military.formations.spent.location_osid).toBe('f2');
+        } finally {
+            if (saved === undefined) delete process.env.AWWV_RELIEF_PAIR_R2_ONLY;
+            else process.env.AWWV_RELIEF_PAIR_R2_ONLY = saved;
         }
     });
 });
