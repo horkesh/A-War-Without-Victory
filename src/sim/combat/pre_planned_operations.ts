@@ -2195,7 +2195,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // the Bočinja and Briješnica brigades arrive before injection; at 105 they were still in
         // transit at t107, so both axes were dropped. Each axis objective is two hops from its
         // staging cell, so the hold never attacks (A+C took Mišurići at t120 and ended).
-        prestage_from: 103,
+        // calib-oct95bj B1 (part 62, §230 op data; calibration assumption): prestage 103 -> 98. The
+        // 2nd Krajina's march from Donji Vakuf Komar takes five turns (t103-108 on 617056d5b), so it
+        // reached Briješnica after the 2nd Corps' Operacija Ždral 2 had beaten the lone 2nd Ozren
+        // (t105-107) and fell with it at t110. From 98 it stands there before Ždral 2's first battle.
+        // available_from is unchanged, so the t0 reservation is the same (§453).
+        prestage_from: 98,
         available_from: 107,
         planning_duration: 49, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
