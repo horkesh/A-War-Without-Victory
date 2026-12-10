@@ -90,7 +90,7 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         en: "HVO and ARBiH forces clash at Prozor and Novi Travnik. The fragile alliance between Croats and Bosniaks shows deepening cracks.",
         bcs: "Snage HVO-a i ARBiH sukobljavaju se u Prozoru i Novom Travniku. Krhki savez Hrvata i Bošnjaka pokazuje sve dublje pukotine.",
     },
-    // O2 (audit 14): the I3b record card (behind AWWV_ALLIANCE_ONSET_INCIDENTS, default OFF).
+    // O2 (audit 14): the I3b record card (behind AWWV_ALLIANCE_ONSET_INCIDENTS, default ON since §574).
     "ahmici_attack_oct_1992#0": {
         en: "HVO forces clear the Ahmići roadblock and disarm the TO in the village.",
         bcs: "Snage HVO-a uklanjaju barikadu u Ahmićima i razoružavaju TO u selu.",

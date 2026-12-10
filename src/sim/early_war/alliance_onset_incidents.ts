@@ -1,15 +1,23 @@
 /**
  * O2 `AWWV_ALLIANCE_ONSET_INCIDENTS` (audit 14, §564; design: coordination
- * `evidence/engine_audit_12/onset_design.md` §1, §7). Default OFF.
+ * `evidence/engine_audit_12/onset_design.md` §1, §7). DEFAULT ON since the
+ * §574 flip (audit 14b).
  *
  * The sourced RBiH-HRHB onset incidents (I1-I10, Jun 1992 - Jan 1993) ship as
  * catalog rows marked `engine_flag: "AWWV_ALLIANCE_ONSET_INCIDENTS"`. The loader
  * resolves the marker before any validation:
- *  - flag OFF: every marked row is dropped, so the catalog the engine sees is
- *    the pre-O2 catalog (OFF = tip, byte for byte);
+ *  - flag OFF: every marked row is dropped. Since the flip, the O2 rewrite of
+ *    `gornji_vakuf_clashes_1993` (I8) is baked into the catalog. The Prozor
+ *    rewrite (`hvo_arbih_tensions_rise_1992__onset`, I4) stays a marked
+ *    replacement: its pressure reads `novi_travnik_fighting_1992` (I2, a marked
+ *    row), and an unmarked row may not reference a marked one, or the OFF
+ *    catalog fails `validateEventReferences`. So OFF = no incident rows, the
+ *    pre-O2 Prozor row, and the O2 Gornji Vakuf row;
  *  - flag ON: a marked row with `replaces_event_id` takes the replaced row's id
  *    and its place in the catalog (the replaced row is dropped); a marked row
  *    without it is kept where it stands.
+ * Reads `process.env.AWWV_ALLIANCE_ONSET_INCIDENTS` unless a test override is set.
+ * DEFAULT ON (§574 flip): unset => ON; '0' / 'false' / 'off' / 'no' => OFF; anything else => ON.
  * The marker is resolved by `resolveEngineFlagRows`; an unknown flag name fails
  * the load. Needs O1 (`AWWV_ALLIANCE_PREWAR_TENSION`): the rows spend the store.
  */
@@ -22,9 +30,9 @@ let _override: boolean | null = null;
 export function isAllianceOnsetIncidentsEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ALLIANCE_ONSET_INCIDENTS;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test hook: force the flag (null = read the environment). */

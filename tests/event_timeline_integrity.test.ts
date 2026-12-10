@@ -360,10 +360,11 @@ describe('Event timeline historical integrity', () => {
         // (data only; fires when the RBiH-HRHB war begins; carries no control_change).
         // 163 -> 164 on 2026-12-08 (rulings §410.4/§415, commit 2): zepa_ambush_1992, tag-scoped
         // morale/cohesion on the 2nd Romanija and the 285th; carries no control_change.
-        // O2 (audit 14): rows behind `engine_flag` (default OFF) are not shipped rows and are not
-        // counted here; tests/alliance_onset_incidents.test.ts pins them (9 new, 2 replacements;
-        // audit 14b gate 2 adds the 3 attack record cards: 14).
+        // O2 (audit 14): rows behind `engine_flag` are not counted here;
+        // tests/alliance_onset_incidents.test.ts pins them (9 new + audit 14b's 3 attack record
+        // cards + the I4 Prozor replacement = 13). The §574 flip baked the I8 replacement into
+        // gornji_vakuf_clashes_1993, so it is in the 164.
         expect(allEvents.filter((e: any) => e.engine_flag === undefined).length).toBe(164);
-        expect(allEvents.filter((e: any) => e.engine_flag !== undefined).length).toBe(14);
+        expect(allEvents.filter((e: any) => e.engine_flag !== undefined).length).toBe(13);
     });
 });

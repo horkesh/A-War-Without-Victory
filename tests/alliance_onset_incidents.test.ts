@@ -3,6 +3,8 @@
  * Design: AWWV-coordination evidence/engine_audit_12/onset_design.md §1, §7; text cleared by the
  * sensitive-history panel (evidence/engine_audit_14/panel.md, 4/4 ACCEPT).
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
     ALLIANCE_ONSET_INCIDENTS_FLAG,
@@ -67,28 +69,44 @@ function makeState(alliance: number, tension: number, turn: number): GameState {
 afterEach(() => setAllianceOnsetIncidentsOverride(null));
 
 describe('O2 flag', () => {
-    it('is default OFF and reads the env', () => {
+    it('is default ON since the §574 flip and reads the env', () => {
         const prev = process.env.AWWV_ALLIANCE_ONSET_INCIDENTS;
         delete process.env.AWWV_ALLIANCE_ONSET_INCIDENTS;
-        expect(isAllianceOnsetIncidentsEnabled()).toBe(false);
+        expect(isAllianceOnsetIncidentsEnabled()).toBe(true);
         process.env.AWWV_ALLIANCE_ONSET_INCIDENTS = '1';
         expect(isAllianceOnsetIncidentsEnabled()).toBe(true);
-        process.env.AWWV_ALLIANCE_ONSET_INCIDENTS = 'off';
-        expect(isAllianceOnsetIncidentsEnabled()).toBe(false);
+        for (const off of ['0', 'false', 'off', 'no', ' OFF ']) {
+            process.env.AWWV_ALLIANCE_ONSET_INCIDENTS = off;
+            expect(isAllianceOnsetIncidentsEnabled()).toBe(false);
+        }
         if (prev === undefined) delete process.env.AWWV_ALLIANCE_ONSET_INCIDENTS;
         else process.env.AWWV_ALLIANCE_ONSET_INCIDENTS = prev;
     });
 });
 
 describe('O2 catalog', () => {
-    it('OFF: no incident row loads and the replaced rows are the pre-O2 rows', () => {
+    it('OFF: no incident row loads; Prozor is the pre-O2 row, Gornji Vakuf stays the baked O2 row (§574 flip)', () => {
         setAllianceOnsetIncidentsOverride(false);
         const events = loadEventDefinitions(0);
         const m = byId(events);
         for (const id of NEW_IDS) expect(m.has(id)).toBe(false);
         expect(events.some((e) => e.engine_flag !== undefined)).toBe(false);
         expect(m.get('hvo_arbih_tensions_rise_1992')!.effect).toEqual({ kind: 'alliance_change', delta: -0.1 });
-        expect(m.get('gornji_vakuf_clashes_1993')!.effect).toEqual({ kind: 'alliance_change', delta: -0.15 });
+        const gv = m.get('gornji_vakuf_clashes_1993')!;
+        expect(gv.title).toBe('Ultimatum at Gornji Vakuf');
+        expect(gv.effect.kind).toBe('narrative');
+    });
+
+    it('the flip baked I8 in place; I4 stays a marked replacement (its pressure reads the marked I2 row)', () => {
+        const file = (f: string) => readFileSync(resolve(__dirname, '..', 'data', 'scenarios', 'events', `${f}.json`), 'utf8');
+        expect(file('war_1993')).not.toContain('__onset');
+        expect(file('war_1993')).not.toContain('replaces_event_id');
+        const w92 = JSON.parse(file('war_1992'));
+        const rows: EventDefinition[] = Array.isArray(w92) ? w92 : (w92.events ?? Object.values(w92).find(Array.isArray));
+        const i4 = rows.find((e) => e.id === 'hvo_arbih_tensions_rise_1992__onset')!;
+        expect(i4.engine_flag).toBe(ALLIANCE_ONSET_INCIDENTS_FLAG);
+        expect(i4.replaces_event_id).toBe('hvo_arbih_tensions_rise_1992');
+        expect(JSON.stringify((i4 as any).pressure)).toContain('novi_travnik_fighting_1992');
     });
 
     it('ON: the incidents load, and the two replaced ids carry the O2 rows', () => {
