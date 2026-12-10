@@ -12,6 +12,7 @@ import { makeAdjacency } from './_helpers/adjacency.js';
 
 function makeState(formations: Record<string, any>): any {
     return {
+        meta: { turn: 0, seed: 'test', phase: 'war' },
         military: {
             formations,
             brigade_movement_orders: {},
