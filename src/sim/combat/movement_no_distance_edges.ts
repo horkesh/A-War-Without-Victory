@@ -42,9 +42,38 @@ export function setMovementNoDistanceEdgesOverride(value: boolean | null): void 
     _override = value;
 }
 
-/** True for an edge with no shared boundary segment whose polygons lie apart. */
+/**
+ * Slivers (§551.2 edge audit): a gap of at most 0.001° (≈ 100 m) is a digitisation sliver at a
+ * municipal corner (Prijaci–Komar, Ostrožac–Gorani, Višići–Gornje Hrasno, Džakule–Skugrić Gornji:
+ * 4 cm to 85 m across the tip of a third cell or unmapped water). It is a corner contact, so
+ * movement keeps it, like a corner touch.
+ */
+const SLIVER_MAX_GAP = 0.001;
+
+/**
+ * Real neighbours the graph misclassifies (§551.2 edge audit). `tools/enrich_contact_graph_min_dist.cjs`
+ * measures vertex-to-vertex on the largest outer ring only; these three pairs share a boundary
+ * through a smaller part of a MultiPolygon (exact segment distance 0), so the graph shows
+ * shared_segments 0 and a large min_dist. Movement keeps them. Keys are `a|b` with a < b.
+ */
+const SHARED_BOUNDARY_MISCLASSIFIED = new Set<string>([
+    'op:cajnice:miljeno_2|op:cajnice:todorovici',
+    'op:gorazde:kolovarice|op:gorazde:ustipraca_2',
+    'op:konjic:buturovic_polje_2|op:prozor:uzdol_2',
+]);
+
+function pairKey(a: string, b: string): string {
+    return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/**
+ * True for an edge with no shared boundary segment whose polygons lie apart by more than a
+ * sliver, excluding the misclassified real neighbours.
+ */
 export function isDistanceOnlyEdge(e: EdgeRecord): boolean {
-    return e.shared_segments === 0 && e.min_dist !== undefined && e.min_dist > DISTANCE_EDGE_THRESHOLD;
+    if (e.shared_segments !== 0 || e.min_dist === undefined) return false;
+    if (e.min_dist <= DISTANCE_EDGE_THRESHOLD || e.min_dist <= SLIVER_MAX_GAP) return false;
+    return !SHARED_BOUNDARY_MISCLASSIFIED.has(pairKey(String(e.a), String(e.b)));
 }
 
 const filteredCache = new WeakMap<EdgeRecord[], EdgeRecord[]>();

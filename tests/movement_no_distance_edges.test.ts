@@ -88,6 +88,16 @@ describe('MOVEMENT-NO-DISTANCE-EDGES', () => {
         expect(EDGES.map(isDistanceOnlyEdge)).toEqual([false, false, false, false, true, false]);
         expect(isDistanceOnlyEdge({ a: 'P', b: 'Q', min_dist: 0.03, shared_segments: 2 })).toBe(false);
         expect(isDistanceOnlyEdge({ a: 'P', b: 'Q' })).toBe(false);
+        // §551.2: slivers (<= 0.001°) are corner contacts and stay.
+        expect(isDistanceOnlyEdge({ a: 'P', b: 'Q', min_dist: 0.00085, shared_segments: 0 })).toBe(false);
+        expect(isDistanceOnlyEdge({ a: 'P', b: 'Q', min_dist: 0.0039, shared_segments: 0 })).toBe(true);
+        // §551.2: misclassified shared-boundary pairs stay, in either order.
+        expect(
+            isDistanceOnlyEdge({ a: 'op:gorazde:ustipraca_2', b: 'op:gorazde:kolovarice', min_dist: 0.09, shared_segments: 0 }),
+        ).toBe(false);
+        expect(
+            isDistanceOnlyEdge({ a: 'op:travnik:cukle_2', b: 'op:skender_vakuf:donji_koricani', min_dist: 0.0787, shared_segments: 0 }),
+        ).toBe(true);
     });
 
     it('OFF: movementEdges is the same array; ON: a stable copy without the distance edge', () => {
