@@ -1600,6 +1600,36 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95br part 69 (lever, §230): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. With the Gluha Bukovica second hold, the 4th Corps' Operacija
+        // Naprijed (t75) goes to Kreševo town instead of Posušje Sutina and takes it at t76 (1.51)
+        // from the Ban Jelačić brigade's reserve. The Kreševo brigade, idle at Kiseljak Azapovići
+        // from t4 and in no operation roster, stands on Kreševo town in its home municipality
+        // from about t68 to t106. Dated by enqueue_from with no available_from. It attacks only
+        // on a decisive forecast. Ordinary operation: no control write.
+        corps: 'hvo_central_bosnia',
+        faction: 'HRHB',
+        name: 'Kreševo Line Hold 1993 (Model)',
+        staging_osid: 'op:kresevo:kresevo_2',
+        outside_authored_queue: true,
+        enqueue_from: 66,
+        prestage_from: 66,
+        planning_duration: 40, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 106,
+        axes: [
+            {
+                axis_id: 'kresevo_hold_1993',
+                name: 'Kreševo 1993',
+                brigades: ['hrhb_kreevo_brigade'],
+                objectives: ['op:kresevo:mratinici'],
+                staging_osid: 'op:kresevo:kresevo_2',
+            },
+        ],
+    },
+    {
         // calib-oct95au M1′ (rulings §445.7, §447): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH) is held by the 374th
         // from Novi Miljanovci alone when the 1st Krajina's Operacija Sjever takes it at t77
