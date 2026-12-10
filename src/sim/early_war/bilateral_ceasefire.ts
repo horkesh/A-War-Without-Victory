@@ -2,7 +2,8 @@
  * Peace-phase §4.8: RBiH–HRHB bilateral ceasefire evaluator (precondition-driven).
  *
  * Six preconditions (ALL must be true):
- *   C1: war duration >= CEASEFIRE_MIN_WAR_DURATION turns since war_started_turn
+ *   C1: war duration >= getCeasefireMinWarDuration() turns since war_started_turn
+ *       (45; 56 under the default-OFF flag AWWV_CEASEFIRE_C1_FROM_ONSET)
  *   C2: HRHB exhaustion > CEASEFIRE_HRHB_EXHAUSTION
  *   C3: RBiH exhaustion > CEASEFIRE_RBIH_EXHAUSTION
  *   C4: stalemate >= CEASEFIRE_STALEMATE_MIN consecutive turns with 0 bilateral flips, OR the
@@ -24,16 +25,47 @@ import type { GameState } from '../../state/game_state.js';
 
 // ── Tunable ceasefire precondition thresholds ──
 
-/** C1: Minimum turns of war before ceasefire can fire.
+/** C1: Minimum turns of war before ceasefire can fire (legacy value, flag OFF).
  *
- * Phase 1c / #29 sub-issue 5: was 20. Empirically the binding gate for WA
- * timing in 188w runs (n17/n18 ceasefire fired at t56 = war_started_turn 36
- * + 20). Historical Lasva Valley war (Apr 1993 → Feb 1994) ran ~45 weeks
- * of bilateral combat before the US-brokered ceasefire that preceded
- * Washington Agreement. Setting to 45 produces ceasefire at war_started+45
- * → WA at war_started+49 via W2 = 4. Combined with tightening
- * rbih_hrhb_war_earliest_week to ~50, lands WA at historical w101. */
+ * Phase 1c / #29 sub-issue 5: was 20, then 45, chosen when the war started
+ * about week 52 so that ceasefire (war_started+45) and WA (+4, W2) landed near
+ * the historical w101. The O1/O2 onset (audit 14, §566-§575) moved the war
+ * start to its historical January 1993 date (war_started_turn 42), so 45 now
+ * opens C1 at t87 (6 Dec 1993): the ceasefire fires 11 weeks early and Path A
+ * signs at t91. Engine audit 17, E3 (§592). See `getCeasefireMinWarDuration`. */
 export const CEASEFIRE_MIN_WAR_DURATION = 45;
+/**
+ * C1 under AWWV_CEASEFIRE_C1_FROM_ONSET (E3, §592): the war ran from the Gornji Vakuf and
+ * Busovača fighting of January 1993 (t42) to the 23 February 1994 ceasefire (t98), 56 weeks
+ * (Kordić TJ ¶568-573, ¶756-759; BB2 pp.449-450). With war_started_turn 42, C1 opens at t98 and
+ * Path A (W2 = 4) signs in the Washington week, t102 (Systems Manual System 10).
+ * It is a duration from the war's own start, not a date: a war that starts later ends later.
+ */
+export const CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET = 56;
+
+let _c1FromOnsetOverride: boolean | null = null;
+
+/**
+ * §205.4 flag AWWV_CEASEFIRE_C1_FROM_ONSET. DEFAULT OFF: unset => OFF (C1 = 45);
+ * '1' / 'true' / 'on' / 'yes' => ON (C1 = 56); anything else => OFF.
+ */
+export function isCeasefireC1FromOnsetEnabled(): boolean {
+    if (_c1FromOnsetOverride !== null) return _c1FromOnsetOverride;
+    const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
+    if (raw === undefined) return false;
+    const v = raw.trim().toLowerCase();
+    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+}
+
+/** Test-only: force the flag on/off; `null` falls back to the env. */
+export function setCeasefireC1FromOnsetOverride(value: boolean | null): void {
+    _c1FromOnsetOverride = value;
+}
+
+/** C1 threshold in force: 56 with the flag ON, else the legacy 45. */
+export function getCeasefireMinWarDuration(): number {
+    return isCeasefireC1FromOnsetEnabled() ? CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET : CEASEFIRE_MIN_WAR_DURATION;
+}
 /** C2: HRHB exhaustion threshold.
  *  2026-05-22: rescaled 35 → 3500 alongside war_exhaustion cap 100 → 10000 per
  *  forensics memo `20260522_FORENSICS_WAR_EXHAUSTION_CONVERGENCE.md`. */
@@ -105,7 +137,7 @@ export function evaluateCeasefirePreconditions(state: GameState): CeasefirePreco
     // C1: war duration
     const warStartedTurn = rhs?.war_started_turn ?? null;
     const warDuration = warStartedTurn !== null ? turn - warStartedTurn : 0;
-    const c1 = warDuration >= CEASEFIRE_MIN_WAR_DURATION;
+    const c1 = warDuration >= getCeasefireMinWarDuration();
 
     // C2: HRHB exhaustion
     const hrhbExhaustion = state.political.war_exhaustion?.['HRHB'] ?? 0;

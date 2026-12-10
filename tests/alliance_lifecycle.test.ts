@@ -4,7 +4,7 @@
  * Determinism: all tests verify identical outputs for identical inputs (no randomness).
  */
 
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import {
     ALLIANCE_FLOOR_BEFORE_WAR,
     areRbihHrhbAllied,
@@ -26,11 +26,15 @@ import {
     CEASEFIRE_HRHB_EXHAUSTION,
     CEASEFIRE_IVP_THRESHOLD,
     CEASEFIRE_MIN_WAR_DURATION,
+    CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET,
     CEASEFIRE_PATRON_CONSTRAINT,
     CEASEFIRE_RBIH_EXHAUSTION,
     CEASEFIRE_STALEMATE_MIN,
     checkAndApplyCeasefire,
-    evaluateCeasefirePreconditions
+    evaluateCeasefirePreconditions,
+    getCeasefireMinWarDuration,
+    isCeasefireC1FromOnsetEnabled,
+    setCeasefireC1FromOnsetOverride
 } from '../src/sim/early_war/bilateral_ceasefire.js';
 import { ALLIED_COORDINATION_FACTOR, computeAlliedDefense } from '../src/sim/early_war/mixed_municipality.js';
 import {
@@ -414,6 +418,61 @@ describe('bilateral ceasefire: imposed C4 (WASH-IMPOSED)', () => {
             expect(report.fired, label).toBe(false);
             expect(state.political.rbih_hrhb_state!.ceasefire_active ?? false, label).toBe(false);
         }
+    });
+});
+
+// ── Engine audit 17, E3 (§592): C1 counted from the O1/O2 onset (default-OFF flag) ──
+
+describe('bilateral ceasefire: C1 from onset flag (AWWV_CEASEFIRE_C1_FROM_ONSET)', () => {
+    function makeC1Candidate(turnsSinceWarStart: number): GameState {
+        const state = makeState({ political: { war_alliance_rbih_hrhb: -0.30 } as any });
+        ensureRbihHrhbState(state);
+        state.political.rbih_hrhb_state!.war_started_turn = 42;
+        state.political.rbih_hrhb_state!.stalemate_turns = CEASEFIRE_STALEMATE_MIN;
+        state.meta.turn = 42 + turnsSinceWarStart;
+        state.political.war_exhaustion = { RBiH: CEASEFIRE_RBIH_EXHAUSTION + 1, RS: 10, HRHB: CEASEFIRE_HRHB_EXHAUSTION + 1 };
+        state.political.international_visibility_pressure = {
+            sarajevo_siege_visibility: 0, enclave_humanitarian_pressure: 0,
+            atrocity_visibility: 0, negotiation_momentum: CEASEFIRE_IVP_THRESHOLD + 0.01,
+            last_major_shift: null
+        };
+        state.factions.find((f) => f.id === 'HRHB')!.patron_state!.constraint_severity = CEASEFIRE_PATRON_CONSTRAINT + 0.01;
+        return state;
+    }
+
+    afterEach(() => setCeasefireC1FromOnsetOverride(null));
+
+    test('default is OFF: C1 stays at 45 with the env unset', () => {
+        const prev = process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
+        delete process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
+        try {
+            expect(isCeasefireC1FromOnsetEnabled()).toBe(false);
+            expect(getCeasefireMinWarDuration()).toBe(CEASEFIRE_MIN_WAR_DURATION);
+            expect(CEASEFIRE_MIN_WAR_DURATION).toBe(45);
+        } finally {
+            if (prev !== undefined) process.env.AWWV_CEASEFIRE_C1_FROM_ONSET = prev;
+        }
+    });
+
+    test('OFF: the ceasefire fires at war start + 45', () => {
+        setCeasefireC1FromOnsetOverride(false);
+        expect(checkAndApplyCeasefire(makeC1Candidate(44)).fired).toBe(false);
+        expect(checkAndApplyCeasefire(makeC1Candidate(45)).fired).toBe(true);
+    });
+
+    test('ON: C1 is 56, so no ceasefire at +45 or +55; it fires at +56', () => {
+        setCeasefireC1FromOnsetOverride(true);
+        expect(getCeasefireMinWarDuration()).toBe(CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET);
+        expect(CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET).toBe(56);
+        for (const d of [45, 55]) {
+            const report = checkAndApplyCeasefire(makeC1Candidate(d));
+            expect(report.preconditions.c1_war_duration, `+${d}`).toBe(false);
+            expect(report.fired, `+${d}`).toBe(false);
+        }
+        const state = makeC1Candidate(56);
+        const report = checkAndApplyCeasefire(state);
+        expect(report.fired).toBe(true);
+        expect(state.political.rbih_hrhb_state!.ceasefire_since_turn).toBe(98);
     });
 });
 
