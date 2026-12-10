@@ -102,7 +102,7 @@ export function evaluateInteriorMovement(ctx: BrigadeEvaluationContext): boolean
                 const dest = findNearestFriendlyOsidInSet(
                     state, faction, loc, adjacency, reverseMap, priorityOsids
                 );
-                if (dest && !isMovementDestinationRisky(dest, graphAnalysis)) {
+                if (dest && !isMovementDestinationRisky(dest, graphAnalysis, { state, reverseMap })) {
                     recordRouteDecision(ctx, {
                         rule: 'priority_sector',
                         route_goal_osids: [...priorityOsids],
@@ -134,7 +134,7 @@ export function evaluateInteriorMovement(ctx: BrigadeEvaluationContext): boolean
         if (targetSet.size === 0) return false;
         const directiveTarget = findNearestOffensiveTarget(state, faction, loc, targetSet, adjacency, reverseMap, 30);
         if (directiveTarget) {
-            const risky = isMovementDestinationRisky(directiveTarget, graphAnalysis);
+            const risky = isMovementDestinationRisky(directiveTarget, graphAnalysis, { state, reverseMap });
             recordRouteDecision(ctx, {
                 rule: 'offensive_target',
                 route_goal_osids: [...targetSet],
@@ -172,7 +172,7 @@ export function evaluateInteriorMovement(ctx: BrigadeEvaluationContext): boolean
                 const dest = findNearestFriendlyOsidInSet(
                     state, faction, loc, adjacency, reverseMap, scopedOwnCorpsFrontOsids,
                 );
-                if (dest && !isMovementDestinationRisky(dest, graphAnalysis)) {
+                if (dest && !isMovementDestinationRisky(dest, graphAnalysis, { state, reverseMap })) {
                     recordRouteDecision(ctx, {
                         rule: 'own_corps_front',
                         route_goal_osids: [...scopedOwnCorpsFrontOsids],

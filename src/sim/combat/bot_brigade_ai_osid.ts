@@ -776,6 +776,7 @@ function executeFactionDirectivesImpl(
         adjacency,
         reverseMap,
         brigades.map(b => b.location_osid as Osid),
+        graphAnalysis,
     );
     const corpsBrigadeCountsByOsid = buildCorpsBrigadeCountsByOsid(state, faction);
     const activeFormationLocationsByFaction = buildActiveFormationLocationsByFaction(state);
@@ -870,7 +871,7 @@ function executeFactionDirectivesImpl(
         const corpsStance = cmd?.stance ?? 'balanced';
         const adjEnemy = botOrdersPerfTime(
             'bot_orders.executeFactionDirectives.adjacentEnemyScan',
-            () => adjacentEnemyByLoc.get(loc) ?? getAdjacentEnemyOsids(loc, faction, adjacency, state, reverseMap),
+            () => adjacentEnemyByLoc.get(loc) ?? getAdjacentEnemyOsids(loc, faction, adjacency, state, reverseMap, graphAnalysis),
         );
 
         const retreatInfo = (brigade as { last_retreat_from?: { osid: string; turn: number } }).last_retreat_from;

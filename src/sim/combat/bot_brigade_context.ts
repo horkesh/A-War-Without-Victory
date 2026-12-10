@@ -20,8 +20,41 @@ import {
     isBrigadeDeployed,
     type Osid
 } from './osid_adjacency.js';
-import type { FactionGraphAnalysis } from './osid_graph_analysis.js';
+import type { FactionGraphAnalysis, OsidAnalysis } from './osid_graph_analysis.js';
 import { getTacticalAdjacentOsids } from './tactical_adjacency.js';
+import {
+    alliedFrontWeight,
+    isAlliedFrontCell,
+    isAlliedFrontRampEnabled,
+    rampCellFacesEnemy,
+    splitHostileAllied,
+} from './allied_front_ramp.js';
+
+/**
+ * Live-state handle for the ALLIED-FRONT-RAMP readers (rulings §530): the turn's state (its live
+ * `war_alliance_rbih_hrhb` and Washington state) and the control reverse map.
+ */
+export interface HostileReadContext {
+    state: GameState;
+    reverseMap: OperationalToCanonicalReverseMap;
+}
+
+/**
+ * ALLIED-FRONT-RAMP (§530) reader for the "deep rear vs near front" tests (line holder vs
+ * reserve): does this own cell face an enemy? OFF: `enemy_neighbors.length > 0` (alliance-blind).
+ * ON: a hostile neighbour, or an ally-only border cell counted as allied front (watched, or
+ * weight 1). A missing analysis faces nothing.
+ */
+export function analysisFacesEnemy(
+    analysis: OsidAnalysis | null | undefined,
+    state: GameState,
+    reverseMap: OperationalToCanonicalReverseMap,
+    graphAnalysis: FactionGraphAnalysis,
+): boolean {
+    if (analysis == null || analysis.enemy_neighbors.length === 0) return false;
+    if (!isAlliedFrontRampEnabled()) return true;
+    return rampCellFacesEnemy(state, analysis, graphAnalysis, reverseMap);
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Constants
@@ -97,12 +130,23 @@ export function getAdjacentEnemyOsids(
     faction: FactionId,
     adjacency: Map<Osid, Osid[]>,
     state: GameState,
-    reverseMap: OperationalToCanonicalReverseMap
+    reverseMap: OperationalToCanonicalReverseMap,
+    graphAnalysis?: FactionGraphAnalysis,
 ): Osid[] {
     const result: Osid[] = [];
+    // ALLIED-FRONT-RAMP (§530): ON, an allied neighbour is an enemy only where this cell counts as
+    // allied front (watched ally-only border, or weight 1). Needs the turn's graph analysis.
+    const ramp = graphAnalysis !== undefined && graphAnalysis.faction === faction && isAlliedFrontRampEnabled();
+    let alliedFront: boolean | null = null;
     for (const n of getTacticalAdjacentOsids(state, loc, adjacency)) {
         const c = getPoliticalControllerOSID(state, n, reverseMap);
-        if (c !== null && c !== faction) result.push(n);
+        if (c !== null && c !== faction) {
+            if (ramp && isFriendlyFaction(c, faction, state)) {
+                alliedFront ??= isAlliedFrontCell(state, loc, graphAnalysis!, reverseMap);
+                if (!alliedFront) continue;
+            }
+            result.push(n);
+        }
     }
     return result.sort(strictCompare);
 }
@@ -113,6 +157,7 @@ export function buildAdjacentEnemyOsidsByLoc(
     adjacency: Map<Osid, Osid[]>,
     reverseMap: OperationalToCanonicalReverseMap,
     locs: Iterable<Osid | string | null | undefined>,
+    graphAnalysis?: FactionGraphAnalysis,
 ): AdjacentEnemyOsidsByLoc {
     const uniqueLocs = new Set<Osid>();
     for (const loc of locs) {
@@ -121,7 +166,7 @@ export function buildAdjacentEnemyOsidsByLoc(
 
     const byLoc: AdjacentEnemyOsidsByLoc = new Map();
     for (const loc of [...uniqueLocs].sort(strictCompare)) {
-        byLoc.set(loc, getAdjacentEnemyOsids(loc, faction, adjacency, state, reverseMap));
+        byLoc.set(loc, getAdjacentEnemyOsids(loc, faction, adjacency, state, reverseMap, graphAnalysis));
     }
     return byLoc;
 }
@@ -321,12 +366,23 @@ export function countFactionBrigadesAtOsid(state: GameState, faction: FactionId,
  * Used to avoid sending reinforcements into positions that could be overrun or isolated. */
 export function isMovementDestinationRisky(
     dest: Osid,
-    graphAnalysis: FactionGraphAnalysis
+    graphAnalysis: FactionGraphAnalysis,
+    live?: HostileReadContext,
 ): boolean {
     const analysis = graphAnalysis.osid_analysis.get(dest);
     if (!analysis) return false;
-    const enemyCount = analysis.enemy_neighbors.length;
-    const friendlyCount = analysis.friendly_neighbors.length;
+    let enemyCount = analysis.enemy_neighbors.length;
+    let friendlyCount = analysis.friendly_neighbors.length;
+    // ALLIED-FRONT-RAMP (§530): ON, allied neighbours weigh w as threats and (1 - w) as escape
+    // routes (w = 1: the alliance-blind count; w = 0: hostile-only, allies traversable).
+    if (live && enemyCount > 0 && isAlliedFrontRampEnabled()) {
+        const s = splitHostileAllied(live.state, graphAnalysis.faction, analysis.enemy_neighbors, live.reverseMap);
+        if (s.allied > 0) {
+            const w = alliedFrontWeight(live.state);
+            enemyCount = s.hostile + w * s.allied;
+            friendlyCount = analysis.friendly_neighbors.length + (1 - w) * s.allied;
+        }
+    }
     if (enemyCount >= 3) return true;   // salient — exposed on 3+ sides
     if (friendlyCount <= 1) return true; // cut-off risk — at most one escape route
     return false;

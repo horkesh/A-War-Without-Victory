@@ -43,6 +43,7 @@ import { isMovementDestinationRisky, countFactionBrigadesAtOsid } from './bot_br
 import { filterToRoutineScope, resolveRoutineMovementScope } from './brigade_routine_scope.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { isGapFillHostileOnlyEnabled } from './gap_fill_hostile_only.js';
+import { isAlliedFrontRampEnabled, isAlliedFrontCell, rampCellFacesEnemy, splitHostileAllied } from './allied_front_ramp.js';
 
 /** Subset of OsidBotOrdersResult used by movement functions (avoids circular import). */
 interface MovementOrdersAccumulator {
@@ -100,6 +101,11 @@ export function findAdjacentFrontGap(
     graphAnalysis: FactionGraphAnalysis
 ): Osid | null {
     const neighbors = (adjacency.get(loc) ?? []).slice().sort(strictCompare);
+    // ALLIED-FRONT-RAMP (§530): ON, hostile gaps first, then watched ally-only gaps (garrison
+    // demand on the allied border = weight x hostile demand); it replaces F3 while ON.
+    if (isAlliedFrontRampEnabled()) {
+        return findAdjacentFrontGapRamp(state, neighbors, faction, reverseMap, graphAnalysis);
+    }
     const hostileOnly = isGapFillHostileOnlyEnabled();
     for (const n of neighbors) {
         const ctrl = getPoliticalControllerOSID(state, n, reverseMap);
@@ -114,8 +120,39 @@ export function findAdjacentFrontGap(
             if (hostileOnly && !hasHostileNeighbor(state, faction, analysis.enemy_neighbors, reverseMap)) continue;
             // Don't move to a gap if it already has a faction brigade heading there
             const factionHere = countFactionBrigadesAtOsid(state, faction, n);
-            if (factionHere === 0 && !isMovementDestinationRisky(n, graphAnalysis)) return n;
+            if (factionHere === 0 && !isMovementDestinationRisky(n, graphAnalysis, { state, reverseMap })) return n;
         }
+    }
+    return null;
+}
+
+/** ALLIED-FRONT-RAMP gap fill: pass 1 hostile gaps, pass 2 watched ally-only gaps. */
+function findAdjacentFrontGapRamp(
+    state: GameState,
+    sortedNeighbors: readonly Osid[],
+    faction: FactionId,
+    reverseMap: OperationalToCanonicalReverseMap,
+    graphAnalysis: FactionGraphAnalysis,
+): Osid | null {
+    const live = { state, reverseMap };
+    const alliedGaps: Osid[] = [];
+    for (const n of sortedNeighbors) {
+        const ctrl = getPoliticalControllerOSID(state, n, reverseMap);
+        if (ctrl !== faction) continue;
+        const analysis = graphAnalysis.osid_analysis.get(n);
+        if (!analysis || analysis.enemy_neighbors.length === 0) continue;
+        if (analysis.classification !== 'undefended' && analysis.classification !== 'critical') continue;
+        if (countFactionBrigadesAtOsid(state, faction, n) !== 0) continue;
+        const split = splitHostileAllied(state, faction, analysis.enemy_neighbors, reverseMap);
+        if (split.hostile > 0) {
+            if (!isMovementDestinationRisky(n, graphAnalysis, live)) return n;
+        } else if (split.allied > 0) {
+            alliedGaps.push(n);
+        }
+    }
+    for (const n of alliedGaps) {
+        if (!isAlliedFrontCell(state, n, graphAnalysis, reverseMap)) continue;
+        if (!isMovementDestinationRisky(n, graphAnalysis, live)) return n;
     }
     return null;
 }
@@ -146,6 +183,9 @@ export function findNearestFrontOsid(
     allowedTargets?: Set<Osid>,
 ): Osid | null {
     // BFS from current location through friendly territory toward front
+    // ALLIED-FRONT-RAMP (§530): ON, a target must face an enemy (hostile, or a watched ally-only
+    // border); other ally-only borders are searched through, never chosen.
+    const ramp = isAlliedFrontRampEnabled();
     const controllerCache = new Map<Osid, FactionId | null>();
     const visited = new Set<Osid>([loc]);
     const queue: Array<{ osid: Osid; firstStep: Osid | null }> = [{ osid: loc, firstStep: null }];
@@ -168,9 +208,10 @@ export function findNearestFrontOsid(
 
             const step = firstStep ?? n;
             const analysis = graphAnalysis.osid_analysis.get(n);
-            if (analysis && targetClassifications.includes(analysis.classification)) {
+            if (analysis && targetClassifications.includes(analysis.classification) &&
+                (!ramp || rampCellFacesEnemy(state, analysis, graphAnalysis, reverseMap))) {
                 if (allowedTargets && !allowedTargets.has(n)) continue;
-                if (!isMovementDestinationRisky(n, graphAnalysis)) return step; // safe first step
+                if (!isMovementDestinationRisky(n, graphAnalysis, { state, reverseMap })) return step; // safe first step
             }
             queue.push({ osid: n, firstStep: step });
         }
@@ -231,12 +272,15 @@ export function computeHopsToFront(
     const visited = new Set<Osid>([loc]);
     const queue: Array<{ osid: Osid; depth: number }> = [{ osid: loc, depth: 0 }];
     let head = 0;
+    // ALLIED-FRONT-RAMP (§530): ON, a front faces an enemy (hostile, or a watched ally-only border).
+    const ramp = isAlliedFrontRampEnabled();
 
     while (head < queue.length) {
         const { osid, depth } = queue[head++]!;
         const analysis = graphAnalysis.osid_analysis.get(osid);
         // Front = any OSID with enemy neighbors (not 'interior' or 'quiet' deep)
-        if (depth > 0 && analysis && analysis.enemy_neighbors.length > 0) {
+        if (depth > 0 && analysis && analysis.enemy_neighbors.length > 0 &&
+            (!ramp || rampCellFacesEnemy(state, analysis, graphAnalysis, reverseMap))) {
             return depth;
         }
 
@@ -290,6 +334,9 @@ export function findFrontDestinationForColumnMarch(
 
     /** Max brigades that can march to the same front OSID. */
     const MAX_COLUMN_MARCH_PER_OSID = 2;
+    // ALLIED-FRONT-RAMP (§530): ON, a front faces an enemy (hostile, or a watched ally-only
+    // border); other ally-only borders are expanded through like interior.
+    const ramp = isAlliedFrontRampEnabled();
 
     while (head < queue.length) {
         const { osid, depth } = queue[head++]!;
@@ -300,10 +347,11 @@ export function findFrontDestinationForColumnMarch(
 
         if (depth > 0) {
             const analysis = graphAnalysis.osid_analysis.get(osid);
-            if (analysis && analysis.enemy_neighbors.length > 0) {
+            if (analysis && analysis.enemy_neighbors.length > 0 &&
+                (!ramp || rampCellFacesEnemy(state, analysis, graphAnalysis, reverseMap))) {
                 if (allowedTargets && !allowedTargets.has(osid)) continue;
                 // Skip salient or cut-off destinations — avoid sending brigades into risky positions
-                if (isMovementDestinationRisky(osid, graphAnalysis)) continue;
+                if (isMovementDestinationRisky(osid, graphAnalysis, { state, reverseMap })) continue;
                 // Distribution: skip if too many brigades already assigned here
                 const assigned = assignedDests?.get(osid) ?? 0;
                 if (assigned >= MAX_COLUMN_MARCH_PER_OSID) {

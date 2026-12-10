@@ -1,7 +1,7 @@
 import type { BrigadeEvaluationContext } from './bot_brigade_eval_types.js';
 import { botOrdersPerfTime } from './_perf_profile_bot_orders.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
-import { getAdjacentEnemyOsids } from './bot_brigade_context.js';
+import { getAdjacentEnemyOsids, analysisFacesEnemy } from './bot_brigade_context.js';
 import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
 import { isGatedObjectiveHeld, recordOperationOrderOwner } from './operation_phase_gate.js';
 import { isSafeAreaCapitalClosedToInitiative } from './enclave_resilience.js';
@@ -100,7 +100,7 @@ export function recordAxisOrderGenerationDetail(
 }
 
 export function evaluateHomeDefense(ctx: BrigadeEvaluationContext): boolean {
-    const { brigade, loc, adjacency, result, isActiveSectorOperationParticipant, graphAnalysis, adjEnemy } = ctx;
+    const { brigade, loc, adjacency, result, isActiveSectorOperationParticipant, graphAnalysis, adjEnemy, state, faction, reverseMap } = ctx;
 
     // --- Home-ground brigades: defend or counterattack only, never attack ---
     if (brigade.home_defense_active === true && !isActiveSectorOperationParticipant) {
@@ -109,13 +109,12 @@ export function evaluateHomeDefense(ctx: BrigadeEvaluationContext): boolean {
         // evaluateInteriorMovement instead of sitting idle in the rear.
         if (adjEnemy.length === 0) {
             const shouldFallThroughToInterior = homeDefenseProfileTime('.homeDefense.deepRearNearFront', () => {
+                // ALLIED-FRONT-RAMP (§530): ON, an ally-only border is a front only where watched.
                 const osidAnalysis = graphAnalysis.osid_analysis.get(loc);
-                if (osidAnalysis && osidAnalysis.enemy_neighbors.length > 0) return false;
+                if (analysisFacesEnemy(osidAnalysis, state, reverseMap, graphAnalysis)) return false;
                 const neighbors = adjacency.get(loc as Osid) ?? [];
-                const nearFront = neighbors.some(n => {
-                    const nAnalysis = graphAnalysis.osid_analysis.get(n as Osid);
-                    return nAnalysis != null && nAnalysis.enemy_neighbors.length > 0;
-                });
+                const nearFront = neighbors.some(n =>
+                    analysisFacesEnemy(graphAnalysis.osid_analysis.get(n as Osid), state, reverseMap, graphAnalysis));
                 return !nearFront;
             });
             if (shouldFallThroughToInterior) return false; // deep rear - fall through to interior movement
@@ -723,18 +722,17 @@ export function evaluateSectorAttack(ctx: BrigadeEvaluationContext): boolean {
 }
 
 export function evaluateReorganize(ctx: BrigadeEvaluationContext): boolean {
-    const { brigade, corpsStance, adjEnemy, directive, state, faction, result, chosenTargets, graphAnalysis, loc, adjacency } = ctx;
+    const { brigade, corpsStance, adjEnemy, directive, state, faction, result, chosenTargets, graphAnalysis, loc, adjacency, reverseMap } = ctx;
     // --- Rule 3: Corps stance reorganize → rest, defend in place ---
     if (corpsStance === 'reorganize') {
         // Deep-rear brigades should march toward front, not sit idle in reorganize
         if (adjEnemy.length === 0) {
+            // ALLIED-FRONT-RAMP (§530): ON, an ally-only border is a front only where watched.
             const osidAnalysis = graphAnalysis.osid_analysis.get(loc);
-            if (!osidAnalysis || osidAnalysis.enemy_neighbors.length === 0) {
+            if (!analysisFacesEnemy(osidAnalysis, state, reverseMap, graphAnalysis)) {
                 const neighbors = adjacency.get(loc as Osid) ?? [];
-                const nearFront = neighbors.some(n => {
-                    const nAnalysis = graphAnalysis.osid_analysis.get(n as Osid);
-                    return nAnalysis != null && nAnalysis.enemy_neighbors.length > 0;
-                });
+                const nearFront = neighbors.some(n =>
+                    analysisFacesEnemy(graphAnalysis.osid_analysis.get(n as Osid), state, reverseMap, graphAnalysis));
                 if (!nearFront) return false; // deep rear — fall through to interior movement
             }
         }
@@ -883,13 +881,12 @@ export function evaluateDefensive(ctx: BrigadeEvaluationContext): boolean {
     if (corpsStance === 'defensive') {
         // Deep-rear brigades should march toward front, not sit idle in defensive
         if (adjEnemy.length === 0) {
+            // ALLIED-FRONT-RAMP (§530): ON, an ally-only border is a front only where watched.
             const osidAnalysis = graphAnalysis.osid_analysis.get(loc);
-            if (!osidAnalysis || osidAnalysis.enemy_neighbors.length === 0) {
+            if (!analysisFacesEnemy(osidAnalysis, state, reverseMap, graphAnalysis)) {
                 const neighbors = adjacency.get(loc as Osid) ?? [];
-                const nearFront = defensiveProfileTime('.defensive.deepRearNearFront', () => neighbors.some(n => {
-                    const nAnalysis = graphAnalysis.osid_analysis.get(n as Osid);
-                    return nAnalysis != null && nAnalysis.enemy_neighbors.length > 0;
-                }));
+                const nearFront = defensiveProfileTime('.defensive.deepRearNearFront', () => neighbors.some(n =>
+                    analysisFacesEnemy(graphAnalysis.osid_analysis.get(n as Osid), state, reverseMap, graphAnalysis)));
                 if (!nearFront) return false; // deep rear — fall through to interior movement
             }
         }
