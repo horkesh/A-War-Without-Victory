@@ -1666,7 +1666,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // militia. The Posušje brigade, idle at Stolac Rotimlja from t15 and in no operation
         // roster, stands on Sutina in its home municipality from about t58 to t106. Dated by
         // enqueue_from with no available_from. It attacks only on a decisive forecast. Ordinary
-        // operation: no control write.
+        // operation: no control write. The objective, Mostar Gornja Drežnica, is RBiH-held and
+        // borders Sutina from t56 (§449.3); part 69 named Jablanica Doljani, which is still HRHB
+        // at t56, so the hold was skipped at injection (all_objectives_owned).
         corps: 'hvo_southeast_herzegovina',
         faction: 'HRHB',
         name: 'Sutina Line Hold 1993 (Model)',
@@ -1684,7 +1686,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'sutina_hold_1993',
                 name: 'Sutina 1993',
                 brigades: ['hvo_posusje_brigade'],
-                objectives: ['op:jablanica:doljani_2'],
+                objectives: ['op:mostar:gornja_dreznica'],
                 staging_osid: 'op:posusje:sutina_2',
             },
         ],
