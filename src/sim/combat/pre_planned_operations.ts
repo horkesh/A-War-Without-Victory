@@ -1693,6 +1693,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bt part 71 (lever, §230; rulings §586 HIST-DOLJANI-T75): calibration
+        // assumption (owner directive 2026-11-05), not a sourced roster. With the Posušje brigade on
+        // Sutina only from t71, Duvno Kongora has no HVO brigade on it and Operacija Naprijed takes
+        // it at t77. The Kralj Petar Krešimir IV brigade, idle at Livno from t0 and in no operation
+        // roster before 1995, stands on Kongora in the next municipality from about t71 to t106.
+        // Dated by enqueue_from with no available_from. It attacks only on a decisive forecast.
+        // Ordinary operation: no control write. The objective, Jablanica Doljani, borders Kongora
+        // (§449.3) and is RBiH-held once the 4th Corps takes it (t68); before that the hold skips.
+        corps: 'hvo_tomislavgrad',
+        faction: 'HRHB',
+        name: 'Kongora Line Hold 1993 (Model)',
+        staging_osid: 'op:duvno:kongora',
+        outside_authored_queue: true,
+        enqueue_from: 69,
+        prestage_from: 69,
+        planning_duration: 37, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 106,
+        axes: [
+            {
+                axis_id: 'kongora_hold_1993',
+                name: 'Kongora 1993',
+                brigades: ['hrhb_kralj_petar_kreimir_iv_brigade'],
+                objectives: ['op:jablanica:doljani_2'],
+                staging_osid: 'op:duvno:kongora',
+            },
+        ],
+    },
+    {
         // calib-oct95au M1′ (rulings §445.7, §447): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH) is held by the 374th
         // from Novi Miljanovci alone when the 1st Krajina's Operacija Sjever takes it at t77
