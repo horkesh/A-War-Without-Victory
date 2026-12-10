@@ -825,19 +825,31 @@
     "id": "gv_attack_1993",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
     "image": "event_central_bosnia_front.webp",
-    "title": "HVO attack on Gornji Vakuf",
-    "narrative": "On 18 January 1993, after the ARBiH has refused HVO orders to put its forces under HVO command, HVO forces attack the town of Gornji Vakuf and villages in the municipality. The ICTY trial chamber found that the HVO used tanks, artillery, rockets and mobile anti-aircraft guns against the town.",
+    "title": "The ARBiH refuses HVO command at Gornji Vakuf",
+    "narrative": "In January 1993 the ARBiH in Gornji Vakuf refuses HVO orders to put its forces under HVO command. HVO and ARBiH units hold positions facing each other in the town and in the villages of the municipality.",
+    "staff_assessment": "An attack would try to impose HVO command on the town by force and would deepen the break with the ARBiH. Holding back leaves the town divided and the command dispute open, and the local HVO command will see it as Mostar backing down.",
     "category": "military",
     "source_tier": "icty_icj_un",
-    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348 (Gornji Vakuf, 18 January 1993; para 348: tanks, artillery, rockets and mobile anti-aircraft guns).",
-    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348.",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-341 (Gornji Vakuf, January 1993). What followed is on the record card that fires if the attack is ordered (paras 338-348).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-341 (Gornji Vakuf, January 1993). What followed is on the record card that fires if the attack is ordered (paras 338-348).",
     "localizations": {
       "bcs": {
-        "title": "Napad HVO-a na Gornji Vakuf",
-        "narrative": "Snage HVO-a 18. januara 1993., nakon što je ARBiH odbila naređenja HVO-a da svoje snage podredi komandi HVO-a, napadaju grad Gornji Vakuf i sela u općini. Pretresno vijeće MKSJ-a utvrdilo je da je HVO protiv grada upotrijebio tenkove, artiljeriju, rakete i pokretne protivavionske topove.",
-        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348.",
-        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348 (Gornji Vakuf, 18. januar 1993.; par. 348: tenkovi, artiljerija, rakete i pokretni protivavionski topovi).",
-        "source_tier": "icty_icj_un"
+        "title": "ARBiH odbija komandu HVO-a u Gornjem Vakufu",
+        "narrative": "U januaru 1993. ARBiH u Gornjem Vakufu odbija naređenja HVO-a da svoje snage podredi komandi HVO-a. Jedinice HVO-a i ARBiH drže položaje jedna naspram druge u gradu i u selima općine.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-341 (Gornji Vakuf, januar 1993.). Ono što je uslijedilo nalazi se na kartici zapisa koja se pojavljuje ako se napad naredi (par. 338-348).",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-341 (Gornji Vakuf, januar 1993.). Ono što je uslijedilo nalazi se na kartici zapisa koja se pojavljuje ako se napad naredi (par. 338-348).",
+        "source_tier": "icty_icj_un",
+        "staff_assessment": "Napad bi silom pokušao nametnuti komandu HVO-a gradu i produbio bi raskol s ARBiH. Ako se HVO uzdrži, grad ostaje podijeljen, a spor oko komande otvoren, i lokalna komanda HVO-a će to vidjeti kao povlačenje Mostara.",
+        "response_options": {
+          "order_attack": {
+            "label": "Narediti napad",
+            "description": "Snage HVO-a napast će grad i sela u općini."
+          },
+          "hold_back": {
+            "label": "Uzdržati se",
+            "description": "Snage HVO-a drže svoje položaje u podijeljenom gradu."
+          }
+        }
       }
     },
     "trigger": {
@@ -877,39 +889,123 @@
       "threshold": 1,
       "decay_rate": 0.5
     },
+    "requires_player_response": true,
+    "responding_faction": "HRHB",
+    "bot_response_logic": "historical",
+    "historical_default_response_id": "order_attack",
     "effect": {
-      "kind": "alliance_tension_release",
-      "share": 0.5,
-      "max": 0.06
+      "kind": "narrative",
+      "text": "The ARBiH in Gornji Vakuf refuses HVO command."
     },
-    "effects": [
+    "response_options": [
       {
-        "kind": "bot_priority_shift",
-        "faction": "HRHB",
-        "add_objectives": [
-          "gornji_vakuf"
+        "id": "order_attack",
+        "label": "Order the attack",
+        "description": "HVO forces will attack the town and the villages of the municipality.",
+        "historical_marker": "historical_default",
+        "effects": [
+          {
+            "kind": "alliance_tension_release",
+            "share": 0.5,
+            "max": 0.06
+          },
+          {
+            "kind": "bot_priority_shift",
+            "faction": "HRHB",
+            "add_objectives": [
+              "gornji_vakuf"
+            ],
+            "duration_turns": 2
+          }
         ],
-        "duration_turns": 2
+        "sets_flags": {
+          "gv_attack_ordered_1993": true
+        }
+      },
+      {
+        "id": "hold_back",
+        "label": "Hold back",
+        "description": "HVO forces hold their positions in the divided town.",
+        "historical_marker": "counterfactual",
+        "effects": [],
+        "dimension_shifts": [
+          {
+            "faction": "HRHB",
+            "dimension": "internal_cohesion",
+            "delta": -2
+          }
+        ]
       }
     ]
+  },
+  {
+    "id": "gv_attack_jan_1993",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_central_bosnia_front.webp",
+    "title": "HVO attack on Gornji Vakuf",
+    "narrative": "On 18 January 1993, after the ARBiH has refused HVO orders to put its forces under HVO command, HVO forces attack the town of Gornji Vakuf and villages in the municipality. The ICTY trial chamber found that the HVO used tanks, artillery, rockets and mobile anti-aircraft guns against the town.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348 (Gornji Vakuf, 18 January 1993; para 348: tanks, artillery, rockets and mobile anti-aircraft guns).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348.",
+    "localizations": {
+      "bcs": {
+        "title": "Napad HVO-a na Gornji Vakuf",
+        "narrative": "Snage HVO-a 18. januara 1993., nakon što je ARBiH odbila naređenja HVO-a da svoje snage podredi komandi HVO-a, napadaju grad Gornji Vakuf i sela u općini. Pretresno vijeće MKSJ-a utvrdilo je da je HVO protiv grada upotrijebio tenkove, artiljeriju, rakete i pokretne protivavionske topove.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348.",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348 (Gornji Vakuf, 18. januar 1993.; par. 348: tenkovi, artiljerija, rakete i pokretni protivavionski topovi).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 41,
+      "turn_max": 46,
+      "phase": "war",
+      "requires_events": [
+        "gv_attack_1993"
+      ],
+      "condition": {
+        "type": "flag_equals",
+        "flag": "gv_attack_ordered_1993",
+        "value": true
+      }
+    },
+    "once": true,
+    "same_turn_requires_events": true,
+    "effect": {
+      "kind": "narrative",
+      "text": "HVO forces attack Gornji Vakuf."
+    }
   },
   {
     "id": "busovaca_attack_1993",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
     "image": "event_central_bosnia_front.webp",
-    "title": "Fighting spreads to Busovača",
-    "narrative": "On 20 January 1993, after an altercation at the ARBiH checkpoint at Kačuni, on the road from Busovača to Kiseljak, a Muslim man from Busovača is shot dead at his home. On 24 January two Croats are killed in an exchange of fire at the checkpoint. For days, HVO trucks have been bringing arms and ammunition from Novi Travnik. Early on 25 January, five days after the deadline of the HVO ultimatum of 15 January, the HVO attacks Kadića Strana, the Muslim part of Busovača, and shells Merdani. HVO forces take about 70 Muslim men from the town to Kaonik. The ARBiH blocks the road at Kačuni. The ICTY trial chamber found that the HVO used the Kačuni incidents as a pretext, and that the attack began a pattern of HVO attacks meant to remove or subdue the Muslim population.\n\nOn 26 January, at Dusina in Zenica municipality, soldiers of the ARBiH 7th Muslim Mountain Brigade take the village and kill seven prisoners: six men who had laid down their arms and one civilian. The ICTY trial chamber found these seven murders proven.",
+    "title": "Stand-off at Busovača",
+    "narrative": "The deadline of the HVO ultimatum of 15 January 1993 passed on 20 January. HVO and ARBiH forces face each other in Busovača municipality, and the ARBiH holds a checkpoint at Kačuni, on the road from Busovača to Kiseljak. For days, HVO trucks have been bringing arms and ammunition from Novi Travnik.",
+    "staff_assessment": "An attack would try to settle control of Busovača and the Kačuni road by force and would deepen the break with the ARBiH. Holding back leaves the town divided and the dispute over the road open, and the local HVO command will see it as Mostar backing down.",
     "category": "military",
     "source_tier": "icty_icj_un",
-    "historical_source": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565-576 (Busovača, January 1993; the road block, para 573; the finding, para 576). ICTY, Hadžihasanović and Kubura (IT-01-47-T), Trial Judgment, 15 March 2006, paras 1004-1031 (Dusina, 26 January 1993).",
-    "source_note": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565-576. The Chamber found that the HVO attacked on 25 January, using the Kačuni incidents as a pretext, \"the beginning of a pattern of attacks\", and rejected the Defence case (para 576); the road block is para 573. ICTY, Hadžihasanović and Kubura (IT-01-47-T), Trial Judgment, 15 March 2006, paras 1004-1031 (Dusina, 26 January 1993; seven murders proven; 10 bodies, para 1019). The Chamber did not decide how that day's fighting began (fn. 2086). The Trial Chamber found the murders proven against members of the 7th Brigade, but acquitted Hadžihasanović of them because the matter had been referred to the Zenica military investigating judge (paras 1061-1062). The Prosecution did not appeal his acquittals, so the Appeals Chamber made no finding on Dusina (IT-01-47-A, 22 April 2008, para 4).",
+    "historical_source": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565 and 571 (Busovača, January 1993). What followed is on the record card that fires if the attack is ordered (Kordić and Čerkez paras 565-576; Hadžihasanović and Kubura, IT-01-47-T, paras 1004-1031).",
+    "source_note": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565 and 571 (Busovača, January 1993). What followed is on the record card that fires if the attack is ordered (Kordić and Čerkez paras 565-576; Hadžihasanović and Kubura, IT-01-47-T, paras 1004-1031).",
     "localizations": {
       "bcs": {
-        "title": "Borbe se šire na Busovaču",
-        "narrative": "Dana 20. januara 1993., nakon incidenta na kontrolnom punktu ARBiH u Kačunima, na putu od Busovače prema Kiseljaku, jedan Musliman iz Busovače ubijen je iz vatrenog oružja u svojoj kući. Dana 24. januara u razmjeni vatre na punktu ubijena su dva Hrvata. Kamioni HVO-a danima dovoze oružje i municiju iz Novog Travnika. Rano ujutro 25. januara, pet dana nakon isteka roka ultimatuma HVO-a od 15. januara, HVO napada Kadića Stranu, muslimanski dio Busovače, i granatira Merdane. Snage HVO-a odvode oko 70 muslimanskih muškaraca iz grada u Kaonik. ARBiH blokira put u Kačunima. Pretresno vijeće MKSJ-a utvrdilo je da je HVO incidente u Kačunima iskoristio kao izgovor i da je tim napadom počeo obrazac napada HVO-a s ciljem uklanjanja ili pokoravanja muslimanskog stanovništva.\n\nDana 26. januara, u Dusini u općini Zenica, pripadnici 7. muslimanske brdske brigade ARBiH zauzimaju selo i ubijaju sedam zarobljenika: šest muškaraca koji su položili oružje i jednog civila. Pretresno vijeće MKSJ-a utvrdilo je da su ovih sedam ubistava dokazana.",
-        "source_note": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565-576. Vijeće je utvrdilo da je HVO napao 25. januara, koristeći incidente u Kačunima kao izgovor, \"početak obrasca napada\", i odbacilo tezu odbrane (par. 576); blokada puta je par. 573. MKSJ, Hadžihasanović i Kubura (IT-01-47-T), prvostepena presuda, 15. mart 2006, par. 1004-1031 (Dusina, 26. januar 1993.; dokazano sedam ubistava; 10 tijela, par. 1019). Vijeće nije odlučilo kako su počele borbe tog dana (fn. 2086). Pretresno vijeće je utvrdilo da su ubistva dokazana protiv pripadnika 7. brigade, ali je Hadžihasanovića za njih oslobodilo jer je predmet bio upućen vojnom istražnom sudiji u Zenici (par. 1061-1062). Tužilaštvo se nije žalilo na oslobađajuće dijelove presude, pa Žalbeno vijeće o Dusini nije donijelo nalaz (IT-01-47-A, 22. april 2008, par. 4).",
-        "historical_source": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565-576 (Busovača, januar 1993.; blokada puta, par. 573; nalaz, par. 576). MKSJ, Hadžihasanović i Kubura (IT-01-47-T), prvostepena presuda, 15. mart 2006, par. 1004-1031 (Dusina, 26. januar 1993.).",
-        "source_tier": "icty_icj_un"
+        "title": "Sučeljavanje u Busovači",
+        "narrative": "Rok ultimatuma HVO-a od 15. januara 1993. istekao je 20. januara. Snage HVO-a i ARBiH stoje jedna naspram druge u općini Busovača, a ARBiH drži kontrolni punkt u Kačunima, na putu od Busovače prema Kiseljaku. Kamioni HVO-a danima dovoze oružje i municiju iz Novog Travnika.",
+        "source_note": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565 i 571 (Busovača, januar 1993.). Ono što je uslijedilo nalazi se na kartici zapisa koja se pojavljuje ako se napad naredi (Kordić i Čerkez par. 565-576; Hadžihasanović i Kubura, IT-01-47-T, par. 1004-1031).",
+        "historical_source": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565 i 571 (Busovača, januar 1993.). Ono što je uslijedilo nalazi se na kartici zapisa koja se pojavljuje ako se napad naredi (Kordić i Čerkez par. 565-576; Hadžihasanović i Kubura, IT-01-47-T, par. 1004-1031).",
+        "source_tier": "icty_icj_un",
+        "staff_assessment": "Napad bi silom pokušao riješiti kontrolu nad Busovačom i putem kod Kačuna i produbio bi raskol s ARBiH. Ako se HVO uzdrži, grad ostaje podijeljen, a spor oko puta otvoren, i lokalna komanda HVO-a će to vidjeti kao povlačenje Mostara.",
+        "response_options": {
+          "order_attack": {
+            "label": "Narediti napad",
+            "description": "Snage HVO-a napast će dijelove Busovače koje drži ARBiH."
+          },
+          "hold_back": {
+            "label": "Uzdržati se",
+            "description": "Snage HVO-a drže svoje položaje; spor oko grada i puta ostaje otvoren."
+          }
+        }
       }
     },
     "trigger": {
@@ -949,21 +1045,93 @@
       "threshold": 1,
       "decay_rate": 0.5
     },
+    "requires_player_response": true,
+    "responding_faction": "HRHB",
+    "bot_response_logic": "historical",
+    "historical_default_response_id": "order_attack",
     "effect": {
-      "kind": "alliance_tension_release",
-      "share": 1,
-      "max": 0.08
+      "kind": "narrative",
+      "text": "HVO and ARBiH forces face each other in Busovača municipality."
     },
-    "effects": [
+    "response_options": [
       {
-        "kind": "bot_priority_shift",
-        "faction": "HRHB",
-        "add_objectives": [
-          "busovaca"
+        "id": "order_attack",
+        "label": "Order the attack",
+        "description": "HVO forces will attack the ARBiH-held parts of Busovača.",
+        "historical_marker": "historical_default",
+        "effects": [
+          {
+            "kind": "alliance_tension_release",
+            "share": 1,
+            "max": 0.08
+          },
+          {
+            "kind": "bot_priority_shift",
+            "faction": "HRHB",
+            "add_objectives": [
+              "busovaca"
+            ],
+            "duration_turns": 2
+          }
         ],
-        "duration_turns": 2
+        "sets_flags": {
+          "busovaca_attack_ordered_1993": true
+        }
+      },
+      {
+        "id": "hold_back",
+        "label": "Hold back",
+        "description": "HVO forces hold their positions; the dispute over the town and the road stays open.",
+        "historical_marker": "counterfactual",
+        "effects": [],
+        "dimension_shifts": [
+          {
+            "faction": "HRHB",
+            "dimension": "internal_cohesion",
+            "delta": -2
+          }
+        ]
       }
     ]
+  },
+  {
+    "id": "busovaca_attack_jan_1993",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_central_bosnia_front.webp",
+    "title": "Fighting spreads to Busovača",
+    "narrative": "On 20 January 1993, after an altercation at the ARBiH checkpoint at Kačuni, on the road from Busovača to Kiseljak, a Muslim man from Busovača is shot dead at his home. On 24 January two Croats are killed in an exchange of fire at the checkpoint. For days, HVO trucks have been bringing arms and ammunition from Novi Travnik. Early on 25 January, five days after the deadline of the HVO ultimatum of 15 January, the HVO attacks Kadića Strana, the Muslim part of Busovača, and shells Merdani. HVO forces take about 70 Muslim men from the town to Kaonik. The ARBiH blocks the road at Kačuni. The ICTY trial chamber found that the HVO used the Kačuni incidents as a pretext, and that the attack began a pattern of HVO attacks meant to remove or subdue the Muslim population.\n\nOn 26 January, at Dusina in Zenica municipality, soldiers of the ARBiH 7th Muslim Mountain Brigade take the village and kill seven prisoners: six men who had laid down their arms and one civilian. The ICTY trial chamber found these seven murders proven.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565-576 (Busovača, January 1993; the road block, para 573; the finding, para 576). ICTY, Hadžihasanović and Kubura (IT-01-47-T), Trial Judgment, 15 March 2006, paras 1004-1031 (Dusina, 26 January 1993).",
+    "source_note": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565-576. The Chamber found that the HVO attacked on 25 January, using the Kačuni incidents as a pretext, \"the beginning of a pattern of attacks\", and rejected the Defence case (para 576); the road block is para 573. ICTY, Hadžihasanović and Kubura (IT-01-47-T), Trial Judgment, 15 March 2006, paras 1004-1031 (Dusina, 26 January 1993; seven murders proven; 10 bodies, para 1019). The Chamber did not decide how that day's fighting began (fn. 2086). The Trial Chamber found the murders proven against members of the 7th Brigade, but acquitted Hadžihasanović of them because the matter had been referred to the Zenica military investigating judge (paras 1061-1062). The Prosecution did not appeal his acquittals, so the Appeals Chamber made no finding on Dusina (IT-01-47-A, 22 April 2008, para 4).",
+    "localizations": {
+      "bcs": {
+        "title": "Borbe se šire na Busovaču",
+        "narrative": "Dana 20. januara 1993., nakon incidenta na kontrolnom punktu ARBiH u Kačunima, na putu od Busovače prema Kiseljaku, jedan Musliman iz Busovače ubijen je iz vatrenog oružja u svojoj kući. Dana 24. januara u razmjeni vatre na punktu ubijena su dva Hrvata. Kamioni HVO-a danima dovoze oružje i municiju iz Novog Travnika. Rano ujutro 25. januara, pet dana nakon isteka roka ultimatuma HVO-a od 15. januara, HVO napada Kadića Stranu, muslimanski dio Busovače, i granatira Merdane. Snage HVO-a odvode oko 70 muslimanskih muškaraca iz grada u Kaonik. ARBiH blokira put u Kačunima. Pretresno vijeće MKSJ-a utvrdilo je da je HVO incidente u Kačunima iskoristio kao izgovor i da je tim napadom počeo obrazac napada HVO-a s ciljem uklanjanja ili pokoravanja muslimanskog stanovništva.\n\nDana 26. januara, u Dusini u općini Zenica, pripadnici 7. muslimanske brdske brigade ARBiH zauzimaju selo i ubijaju sedam zarobljenika: šest muškaraca koji su položili oružje i jednog civila. Pretresno vijeće MKSJ-a utvrdilo je da su ovih sedam ubistava dokazana.",
+        "source_note": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565-576. Vijeće je utvrdilo da je HVO napao 25. januara, koristeći incidente u Kačunima kao izgovor, \"početak obrasca napada\", i odbacilo tezu odbrane (par. 576); blokada puta je par. 573. MKSJ, Hadžihasanović i Kubura (IT-01-47-T), prvostepena presuda, 15. mart 2006, par. 1004-1031 (Dusina, 26. januar 1993.; dokazano sedam ubistava; 10 tijela, par. 1019). Vijeće nije odlučilo kako su počele borbe tog dana (fn. 2086). Pretresno vijeće je utvrdilo da su ubistva dokazana protiv pripadnika 7. brigade, ali je Hadžihasanovića za njih oslobodilo jer je predmet bio upućen vojnom istražnom sudiji u Zenici (par. 1061-1062). Tužilaštvo se nije žalilo na oslobađajuće dijelove presude, pa Žalbeno vijeće o Dusini nije donijelo nalaz (IT-01-47-A, 22. april 2008, par. 4).",
+        "historical_source": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565-576 (Busovača, januar 1993.; blokada puta, par. 573; nalaz, par. 576). MKSJ, Hadžihasanović i Kubura (IT-01-47-T), prvostepena presuda, 15. mart 2006, par. 1004-1031 (Dusina, 26. januar 1993.).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 41,
+      "turn_max": 47,
+      "phase": "war",
+      "requires_events": [
+        "busovaca_attack_1993"
+      ],
+      "condition": {
+        "type": "flag_equals",
+        "flag": "busovaca_attack_ordered_1993",
+        "value": true
+      }
+    },
+    "once": true,
+    "same_turn_requires_events": true,
+    "effect": {
+      "kind": "narrative",
+      "text": "HVO forces attack Kadića Strana, the Muslim part of Busovača."
+    }
   },
   {
     "id": "us_envoy_appointed_1993",

@@ -95,6 +95,19 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         en: "HVO forces clear the Ahmići roadblock and disarm the TO in the village.",
         bcs: "Snage HVO-a uklanjaju barikadu u Ahmićima i razoružavaju TO u selu.",
     },
+    // O2 gate 2 (audit 14b): the record cards that fire only when the HRHB decision is "attack".
+    "prozor_attack_oct_1992#0": {
+        en: "The HVO, assisted by the Croatian Army, takes Prozor.",
+        bcs: "HVO uz pomoć Hrvatske vojske zauzima Prozor.",
+    },
+    "gv_attack_jan_1993#0": {
+        en: "HVO forces attack Gornji Vakuf.",
+        bcs: "Snage HVO-a napadaju Gornji Vakuf.",
+    },
+    "busovaca_attack_jan_1993#0": {
+        en: "HVO forces attack Kadića Strana, the Muslim part of Busovača.",
+        bcs: "Snage HVO-a napadaju Kadića Stranu, muslimanski dio Busovače.",
+    },
     "jajce_falls_1992#0": {
         en: "Jajce falls to the VRS. Refugee columns flood central Bosnia; mutual blame between HVO and ARBiH accelerates the breakdown of their alliance.",
         bcs: "Jajce pada u ruke VRS-a. Kolone izbjeglica preplavljuju srednju Bosnu; uzajamno okrivljavanje HVO-a i ARBiH ubrzava raspad njihovog saveza.",

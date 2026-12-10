@@ -193,7 +193,9 @@ describe('1992 event BCS text keeps its diacritics (BC3, ST2)', () => {
             'novi_travnik_fighting_1992.title: Borbe u Novom Travniku',
             'ahmici_roadblock_1992.response_options.let_column_through.label: Propustiti kolonu',
             'ahmici_roadblock_1992.response_options.let_column_through.description: TO uklanja barikadu i kolona prolazi.',
-            'hvo_arbih_tensions_rise_1992__onset.title: HVO zauzima Prozor',
+            'hvo_arbih_tensions_rise_1992__onset.response_options.order_attack.label: Narediti napad',
+            'hvo_arbih_tensions_rise_1992__onset.response_options.hold_back.description: HVO ostaje na kontrolnim punktovima, a pregovori se nastavljaju.',
+            'prozor_attack_oct_1992.title: HVO zauzima Prozor',
             'sarajevo_restraint_1992.source_note: Balkan Battlegrounds, tom I, str. 159.',
         ]);
     });

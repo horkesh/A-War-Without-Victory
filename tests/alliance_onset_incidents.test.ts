@@ -13,7 +13,10 @@ import {
 import { ensureRbihHrhbState } from '../src/sim/early_war/alliance_update.js';
 import { applyEventEffects } from '../src/sim/events/apply_effects.js';
 import { loadEventDefinitions } from '../src/sim/events/event_loader.js';
-import type { EventDefinition, EventEffect } from '../src/sim/events/event_types.js';
+import type { EventDefinition, EventEffect, PendingEventDecision } from '../src/sim/events/event_types.js';
+import { resolveEventDecision } from '../src/sim/events/resolve_decision.js';
+import { warPhases } from '../src/sim/turn_phases/war_phases.js';
+import type { TurnContext } from '../src/sim/turn_pipeline_types.js';
 import type { GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
 
@@ -27,6 +30,16 @@ const NEW_IDS = [
     'central_bosnia_buildup_1992',
     'gv_attack_1993',
     'busovaca_attack_1993',
+    // Gate 2 (audit 14b): record cards that fire only on the HRHB "attack" answer.
+    'prozor_attack_oct_1992',
+    'gv_attack_jan_1993',
+    'busovaca_attack_jan_1993',
+];
+/** Gate 2: the HRHB decisions and their attack record cards. */
+const HRHB_DECISIONS: Array<{ id: string; record: string; flag: string }> = [
+    { id: 'hvo_arbih_tensions_rise_1992', record: 'prozor_attack_oct_1992', flag: 'prozor_attack_ordered_1992' },
+    { id: 'gv_attack_1993', record: 'gv_attack_jan_1993', flag: 'gv_attack_ordered_1993' },
+    { id: 'busovaca_attack_1993', record: 'busovaca_attack_jan_1993', flag: 'busovaca_attack_ordered_1993' },
 ];
 const REPLACED_IDS = ['hvo_arbih_tensions_rise_1992', 'gornji_vakuf_clashes_1993'];
 
@@ -89,8 +102,10 @@ describe('O2 catalog', () => {
         expect(on.some((e) => e.id.endsWith('__onset'))).toBe(false);
 
         const prozor = m.get('hvo_arbih_tensions_rise_1992')!;
-        expect(prozor.title).toBe('The HVO takes Prozor');
-        expect(prozor.effect).toEqual({ kind: 'alliance_tension_release', share: 0.12, max: 0.04 });
+        expect(prozor.title).toBe('Stand-off at Prozor');
+        expect(prozor.effect.kind).toBe('narrative');
+        expect(prozor.response_options!.find((o) => o.id === 'order_attack')!.effects)
+            .toEqual([{ kind: 'alliance_tension_release', share: 0.12, max: 0.04 }]);
         expect(prozor.dimension_shifts).toBeUndefined();
         expect(prozor.sets_flags).toEqual({ hvo_arbih_tensions_rising: true });
 
@@ -176,9 +191,10 @@ describe('I9/I10 priority shift (panel: objective only, no war-crimes or displac
     it('applying the I10 effects writes only the meter, the store and the priority shift', () => {
         setAllianceOnsetIncidentsOverride(true);
         const i10 = byId(loadEventDefinitions(0)).get('busovaca_attack_1993')!;
+        const attack = i10.response_options!.find((o) => o.id === 'order_attack')!;
         const s = makeState(0.1, 0.3, 42);
         const before = JSON.parse(JSON.stringify(s));
-        applyEventEffects(s, [i10.effect, ...(i10.effects ?? [])]);
+        applyEventEffects(s, [i10.effect, ...(i10.effects ?? []), ...attack.effects]);
         const after = JSON.parse(JSON.stringify(s));
         expect(after.political.war_alliance_rbih_hrhb).toBeCloseTo(0.02, 12);
         expect(after.political.rbih_hrhb_state.prewar_tension).toBeCloseTo(0.22, 12);
@@ -188,6 +204,136 @@ describe('I9/I10 priority shift (panel: objective only, no war-crimes or displac
         after.political.war_alliance_rbih_hrhb = before.political.war_alliance_rbih_hrhb;
         after.political.rbih_hrhb_state.prewar_tension = before.political.rbih_hrhb_state.prewar_tension;
         expect(after).toEqual(before);
+    });
+});
+
+describe('Gate 2 (audit 14b, §570/§571): I4, I9 and I10 are HRHB decisions; the attack is narrated only on record cards', () => {
+    const rng = () => { throw new Error('rng'); };
+    const readinessStep = warPhases.find((phase) => phase.name === 'update-event-readiness')!;
+    const step = warPhases.find((phase) => phase.name === 'evaluate-events')!;
+    type PauseHook = (state: GameState, decisions: PendingEventDecision[]) => Promise<void> | void;
+
+    async function runStep(state: GameState, defs: EventDefinition[], hook?: PauseHook): Promise<void> {
+        const context = {
+            state,
+            rng,
+            input: { seed: 's', eventDefinitions: defs, ...(hook ? { onPlayerDecisionsPending: hook } : {}) },
+            report: { seed: 's', phases: [] },
+        } as unknown as TurnContext;
+        await readinessStep.run(context);
+        await step.run(context);
+    }
+
+    function liveState(turn: number, player: string | null): GameState {
+        const s = makeState(0.3, 0.4, turn);
+        (s.meta as any).turn = turn;
+        if (player) {
+            (s.meta as any).player_faction = player;
+            (s.meta as any).autonomy_level = 1;
+        }
+        (s.military as any).fired_event_ids = [];
+        (s as any).displacement = {};
+        return s;
+    }
+
+    /** The shipped decision and record rows, with the decision's trigger reduced to its first turn. */
+    function pair(m: Map<string, EventDefinition>, d: { id: string; record: string }): EventDefinition[] {
+        const dec = m.get(d.id)!;
+        const turn = dec.trigger.turn_min!;
+        const { pressure: _p, ...rest } = dec;
+        return [{ ...rest, trigger: { turn_min: turn, turn_max: turn, phase: 'war' } } as EventDefinition, m.get(d.record)!];
+    }
+
+    it('each is an HRHB decision whose historical default is the attack; hold back releases nothing and costs HRHB cohesion 2', () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const ev = m.get(d.id)!;
+            expect(ev.responding_faction).toBe('HRHB');
+            expect(ev.requires_player_response).toBe(true);
+            expect(ev.historical_default_response_id).toBe('order_attack');
+            expect(ev.effect.kind).toBe('narrative');
+            expect(ev.effects).toBeUndefined();
+            const attack = ev.response_options!.find((o) => o.id === 'order_attack')!;
+            expect(attack.effects.some((e) => e.kind === 'alliance_tension_release')).toBe(true);
+            expect(attack.sets_flags).toEqual({ [d.flag]: true });
+            const hold = ev.response_options!.find((o) => o.id === 'hold_back')!;
+            expect(hold.effects).toEqual([]);
+            expect(hold.sets_flags).toBeUndefined();
+            expect(hold.dimension_shifts).toEqual([{ faction: 'HRHB', dimension: 'internal_cohesion', delta: -2 }]);
+        }
+    });
+
+    it('the record cards carry the attack narration: no options, a narrative effect only, same turn, gated on the attack flag', () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const rec = m.get(d.record)!;
+            expect(rec.response_options).toBeUndefined();
+            expect(rec.effect.kind).toBe('narrative');
+            expect(rec.effects).toBeUndefined();
+            expect(rec.same_turn_requires_events).toBe(true);
+            expect(rec.trigger.requires_events).toEqual([d.id]);
+            expect(rec.trigger.condition).toEqual({ type: 'flag_equals', flag: d.flag, value: true });
+        }
+    });
+
+    it('the pre-choice text narrates no attack, shelling, burning, killing or flight', () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const ev = m.get(d.id)!;
+            const shown = [ev.title, ev.narrative, ...ev.response_options!.map((o) => o.description ?? '')].join(' ');
+            expect(shown).not.toMatch(/shell|burn|kill|flee|fled|arrest|Dusina|Kaonik|attacks /i);
+        }
+    });
+
+    it('headless: the bot answers "attack" and the record card fires the same turn', async () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const defs = pair(m, d);
+            const s = liveState(defs[0].trigger.turn_min!, null);
+            await runStep(s, defs);
+            expect(s.military.fired_event_ids).toEqual([d.id, d.record]);
+            expect(s.military.event_decision_log).toEqual([
+                expect.objectContaining({ event_id: d.id, response_id: 'order_attack', faction: 'HRHB' }),
+            ]);
+            expect(s.political.rbih_hrhb_state!.prewar_tension).toBeLessThan(0.4);
+        }
+    });
+
+    it('a human HRHB who holds back: no release, no record card, HRHB internal_cohesion -2', async () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const defs = pair(m, d);
+            const s = liveState(defs[0].trigger.turn_min!, 'HRHB');
+            let shown: PendingEventDecision | undefined;
+            await runStep(s, defs, (working, decisions) => {
+                shown = decisions.find((x) => x.event_id === d.id);
+                resolveEventDecision(working, d.id, 'hold_back');
+            });
+            expect(shown?.faction).toBe('HRHB');
+            expect(s.military.fired_event_ids).toEqual([d.id]);
+            expect(s.military.event_flags?.[d.flag]).toBeUndefined();
+            expect(s.political.rbih_hrhb_state!.prewar_tension).toBe(0.4);
+            expect(s.political.war_alliance_rbih_hrhb).toBe(0.3);
+        }
+    });
+
+    it('a hands-off human HRHB (silence) gets the historical answer, as headless does', async () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const defs = pair(m, d);
+            const headless = liveState(defs[0].trigger.turn_min!, null);
+            await runStep(headless, defs);
+            const live = liveState(defs[0].trigger.turn_min!, 'HRHB');
+            await runStep(live, defs);
+            expect(live.military.fired_event_ids).toEqual(headless.military.fired_event_ids);
+            expect(live.political.rbih_hrhb_state!.prewar_tension).toBe(headless.political.rbih_hrhb_state!.prewar_tension);
+        }
     });
 });
 
