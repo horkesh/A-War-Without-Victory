@@ -63,6 +63,36 @@ export function setAlliedFrontRampOverride(value: boolean | null): void {
     _override = value;
 }
 
+export type AlliedFrontRampHalf = 'both' | 'pre' | 'post';
+let _halfOverride: AlliedFrontRampHalf | null = null;
+
+/**
+ * §165 split (engine audit 8, §538): `AWWV_ALLIED_FRONT_RAMP_HALF` = 'pre' runs only the
+ * pre-Washington half (after Washington the readers behave as with the flag OFF); 'post' runs
+ * only the post-Washington reserve line (before Washington the readers behave as OFF). Anything
+ * else (unset included) = 'both', the full ramp. Read only while the ramp flag is ON.
+ */
+export function getAlliedFrontRampHalf(): AlliedFrontRampHalf {
+    if (_halfOverride !== null) return _halfOverride;
+    const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
+    const v = (raw ?? '').trim().toLowerCase();
+    return v === 'pre' ? 'pre' : v === 'post' ? 'post' : 'both';
+}
+
+/** Test-only: force the half; `null` falls back to the env. */
+export function setAlliedFrontRampHalfOverride(value: AlliedFrontRampHalf | null): void {
+    _halfOverride = value;
+}
+
+/** True if the ramp readers apply this turn: the flag is ON and the selected half covers it. */
+export function isAlliedFrontRampActive(state: GameState): boolean {
+    if (!isAlliedFrontRampEnabled()) return false;
+    const half = getAlliedFrontRampHalf();
+    if (half === 'both') return true;
+    const signed = state.political?.rbih_hrhb_state?.washington_signed === true;
+    return half === 'pre' ? !signed : signed;
+}
+
 function clamp01(v: number): number {
     return v < 0 ? 0 : v > 1 ? 1 : v;
 }

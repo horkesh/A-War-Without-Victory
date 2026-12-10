@@ -43,7 +43,7 @@ import { isMovementDestinationRisky, countFactionBrigadesAtOsid } from './bot_br
 import { filterToRoutineScope, resolveRoutineMovementScope } from './brigade_routine_scope.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { isGapFillHostileOnlyEnabled } from './gap_fill_hostile_only.js';
-import { isAlliedFrontRampEnabled, isAlliedFrontCell, rampCellFacesEnemy, splitHostileAllied } from './allied_front_ramp.js';
+import { isAlliedFrontRampActive, isAlliedFrontCell, rampCellFacesEnemy, splitHostileAllied } from './allied_front_ramp.js';
 
 /** Subset of OsidBotOrdersResult used by movement functions (avoids circular import). */
 interface MovementOrdersAccumulator {
@@ -103,7 +103,7 @@ export function findAdjacentFrontGap(
     const neighbors = (adjacency.get(loc) ?? []).slice().sort(strictCompare);
     // ALLIED-FRONT-RAMP (§530): ON, hostile gaps first, then watched ally-only gaps (garrison
     // demand on the allied border = weight x hostile demand); it replaces F3 while ON.
-    if (isAlliedFrontRampEnabled()) {
+    if (isAlliedFrontRampActive(state)) {
         return findAdjacentFrontGapRamp(state, neighbors, faction, reverseMap, graphAnalysis);
     }
     const hostileOnly = isGapFillHostileOnlyEnabled();
@@ -185,7 +185,7 @@ export function findNearestFrontOsid(
     // BFS from current location through friendly territory toward front
     // ALLIED-FRONT-RAMP (§530): ON, a target must face an enemy (hostile, or a watched ally-only
     // border); other ally-only borders are searched through, never chosen.
-    const ramp = isAlliedFrontRampEnabled();
+    const ramp = isAlliedFrontRampActive(state);
     const controllerCache = new Map<Osid, FactionId | null>();
     const visited = new Set<Osid>([loc]);
     const queue: Array<{ osid: Osid; firstStep: Osid | null }> = [{ osid: loc, firstStep: null }];
@@ -273,7 +273,7 @@ export function computeHopsToFront(
     const queue: Array<{ osid: Osid; depth: number }> = [{ osid: loc, depth: 0 }];
     let head = 0;
     // ALLIED-FRONT-RAMP (§530): ON, a front faces an enemy (hostile, or a watched ally-only border).
-    const ramp = isAlliedFrontRampEnabled();
+    const ramp = isAlliedFrontRampActive(state);
 
     while (head < queue.length) {
         const { osid, depth } = queue[head++]!;
@@ -336,7 +336,7 @@ export function findFrontDestinationForColumnMarch(
     const MAX_COLUMN_MARCH_PER_OSID = 2;
     // ALLIED-FRONT-RAMP (§530): ON, a front faces an enemy (hostile, or a watched ally-only
     // border); other ally-only borders are expanded through like interior.
-    const ramp = isAlliedFrontRampEnabled();
+    const ramp = isAlliedFrontRampActive(state);
 
     while (head < queue.length) {
         const { osid, depth } = queue[head++]!;

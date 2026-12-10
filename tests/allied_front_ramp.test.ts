@@ -6,7 +6,10 @@ import {
     ALLIED_FRONT_RESERVE_WATCH,
     alliedFrontWeight,
     getWatchedAllyBorderOsids,
+    getAlliedFrontRampHalf,
+    isAlliedFrontRampActive,
     isAlliedFrontRampEnabled,
+    setAlliedFrontRampHalfOverride,
     setAlliedFrontRampOverride,
 } from '../src/sim/combat/allied_front_ramp.js';
 import {
@@ -78,7 +81,61 @@ function graph(faction: FactionId, cells: OsidAnalysis[]): FactionGraphAnalysis 
 
 afterEach(() => {
     setAlliedFrontRampOverride(null);
+    setAlliedFrontRampHalfOverride(null);
     setGapFillHostileOnlyOverride(null);
+});
+
+describe('§165 split: AWWV_ALLIED_FRONT_RAMP_HALF (engine audit 8, §538)', () => {
+    const before = makeState({}, ALLIED_FLOOR, 20);
+    const after = makeState({}, 1, 120, { signed: true, turn: 91 });
+
+    it('half defaults to both; env pre/post parse', () => {
+        const old = process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
+        try {
+            delete process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
+            expect(getAlliedFrontRampHalf()).toBe('both');
+            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = ' PRE ';
+            expect(getAlliedFrontRampHalf()).toBe('pre');
+            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = 'post';
+            expect(getAlliedFrontRampHalf()).toBe('post');
+            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = 'x';
+            expect(getAlliedFrontRampHalf()).toBe('both');
+        } finally {
+            if (old === undefined) delete process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
+            else process.env.AWWV_ALLIED_FRONT_RAMP_HALF = old;
+        }
+    });
+
+    it('flag OFF: inactive whatever the half', () => {
+        setAlliedFrontRampOverride(false);
+        for (const h of ['both', 'pre', 'post'] as const) {
+            setAlliedFrontRampHalfOverride(h);
+            expect(isAlliedFrontRampActive(before)).toBe(false);
+            expect(isAlliedFrontRampActive(after)).toBe(false);
+        }
+    });
+
+    it('flag ON: both = always; pre = before Washington only; post = after Washington only', () => {
+        setAlliedFrontRampOverride(true);
+        setAlliedFrontRampHalfOverride('both');
+        expect([isAlliedFrontRampActive(before), isAlliedFrontRampActive(after)]).toEqual([true, true]);
+        setAlliedFrontRampHalfOverride('pre');
+        expect([isAlliedFrontRampActive(before), isAlliedFrontRampActive(after)]).toEqual([true, false]);
+        setAlliedFrontRampHalfOverride('post');
+        expect([isAlliedFrontRampActive(before), isAlliedFrontRampActive(after)]).toEqual([false, true]);
+    });
+
+    it('post half, before Washington: the gate lists the ally as OFF does', () => {
+        const controllers: Record<string, FactionId> = { P: 'RBiH', H: 'HRHB' };
+        const g = graph('RBiH', [cell('P', 'RBiH', ['H'], [])]);
+        const adj = new Map([['P', ['H']], ['H', ['P']]]);
+        setAlliedFrontRampOverride(true);
+        setAlliedFrontRampHalfOverride('post');
+        const st = makeState(controllers, ALLIED_HIGH, 5);
+        expect(getAdjacentEnemyOsids('P', 'RBiH', adj, st, REVERSE, g)).toEqual(['H']);
+        setAlliedFrontRampHalfOverride('both');
+        expect(getAdjacentEnemyOsids('P', 'RBiH', adj, st, REVERSE, g)).toEqual([]);
+    });
 });
 
 describe('alliedFrontWeight', () => {

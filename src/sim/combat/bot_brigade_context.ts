@@ -25,7 +25,7 @@ import { getTacticalAdjacentOsids } from './tactical_adjacency.js';
 import {
     alliedFrontWeight,
     isAlliedFrontCell,
-    isAlliedFrontRampEnabled,
+    isAlliedFrontRampActive,
     rampCellFacesEnemy,
     splitHostileAllied,
 } from './allied_front_ramp.js';
@@ -52,7 +52,7 @@ export function analysisFacesEnemy(
     graphAnalysis: FactionGraphAnalysis,
 ): boolean {
     if (analysis == null || analysis.enemy_neighbors.length === 0) return false;
-    if (!isAlliedFrontRampEnabled()) return true;
+    if (!isAlliedFrontRampActive(state)) return true;
     return rampCellFacesEnemy(state, analysis, graphAnalysis, reverseMap);
 }
 
@@ -136,7 +136,7 @@ export function getAdjacentEnemyOsids(
     const result: Osid[] = [];
     // ALLIED-FRONT-RAMP (§530): ON, an allied neighbour is an enemy only where this cell counts as
     // allied front (watched ally-only border, or weight 1). Needs the turn's graph analysis.
-    const ramp = graphAnalysis !== undefined && graphAnalysis.faction === faction && isAlliedFrontRampEnabled();
+    const ramp = graphAnalysis !== undefined && graphAnalysis.faction === faction && isAlliedFrontRampActive(state);
     let alliedFront: boolean | null = null;
     for (const n of getTacticalAdjacentOsids(state, loc, adjacency)) {
         const c = getPoliticalControllerOSID(state, n, reverseMap);
@@ -375,7 +375,7 @@ export function isMovementDestinationRisky(
     let friendlyCount = analysis.friendly_neighbors.length;
     // ALLIED-FRONT-RAMP (§530): ON, allied neighbours weigh w as threats and (1 - w) as escape
     // routes (w = 1: the alliance-blind count; w = 0: hostile-only, allies traversable).
-    if (live && enemyCount > 0 && isAlliedFrontRampEnabled()) {
+    if (live && enemyCount > 0 && isAlliedFrontRampActive(live.state)) {
         const s = splitHostileAllied(live.state, graphAnalysis.faction, analysis.enemy_neighbors, live.reverseMap);
         if (s.allied > 0) {
             const w = alliedFrontWeight(live.state);
