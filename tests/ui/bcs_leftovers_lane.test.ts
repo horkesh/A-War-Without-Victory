@@ -188,13 +188,14 @@ describe('1992 event BCS text keeps its diacritics (BC3, ST2)', () => {
             'rs_strategic_goals.response_options.selective.label: Usvojiti ciljeve selektivno',
             'rs_strategic_goals.response_options.aggressive.label: Centralizovati operativnu komandu',
             'hrhb_political_goal.response_options.croat_republic.label: Hrvatska republika - slijediti Zagreb',
-            // O2 (audit 14) rows behind AWWV_ALLIANCE_ONSET_INCIDENTS: these genuinely carry no diacritic.
+            // O2 (audit 14) rows: these genuinely carry no diacritic. I4 (Prozor) is baked in place
+            // under its own id since merge prep (§575), ahead of I2.
             'gv_clash_1992.title: Sukob u Gornjem Vakufu',
+            'hvo_arbih_tensions_rise_1992.response_options.order_attack.label: Narediti napad',
+            'hvo_arbih_tensions_rise_1992.response_options.hold_back.description: HVO ostaje na kontrolnim punktovima, a pregovori se nastavljaju.',
             'novi_travnik_fighting_1992.title: Borbe u Novom Travniku',
             'ahmici_roadblock_1992.response_options.let_column_through.label: Propustiti kolonu',
             'ahmici_roadblock_1992.response_options.let_column_through.description: TO uklanja barikadu i kolona prolazi.',
-            'hvo_arbih_tensions_rise_1992__onset.response_options.order_attack.label: Narediti napad',
-            'hvo_arbih_tensions_rise_1992__onset.response_options.hold_back.description: HVO ostaje na kontrolnim punktovima, a pregovori se nastavljaju.',
             'prozor_attack_oct_1992.title: HVO zauzima Prozor',
             'sarajevo_restraint_1992.source_note: Balkan Battlegrounds, tom I, str. 159.',
         ]);
