@@ -55,6 +55,7 @@ import { buildOsidAdjacency, type Osid } from './osid_adjacency.js';
 import { ensureBrigadeComposition } from './equipment_effects.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { whenReasonCodeTopic } from './reason_code_debug.js';
+import { isTransitNoRestartEnabled } from './transit_no_restart.js';
 import {
     getOperationAuthorizedDestinations,
     isEmptySectorReliefColumnOrder,
@@ -656,6 +657,17 @@ export function processOsidColumnMovement(
         }
         if (destOsid === loc) {
             recordRejection(formationId, 'destination_equals_location', f, loc, destOsid);
+            delete movementOrders[formationId];
+            continue;
+        }
+
+        // TRANSIT-NO-RESTART (§523, flag default OFF): an order to the destination of the live
+        // column transit is consumed; the transit keeps counting down instead of restarting.
+        const liveTransit = movementState[formationId];
+        if (isTransitNoRestartEnabled()
+            && liveTransit?.stance === 'column'
+            && liveTransit.status === 'in_transit'
+            && liveTransit.destination_sids?.[0] === destOsid) {
             delete movementOrders[formationId];
             continue;
         }

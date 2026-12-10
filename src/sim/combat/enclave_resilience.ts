@@ -49,6 +49,7 @@ import { SARAJEVO_CITY_CORE_MUN_IDS } from '../../state/enclave_integrity.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import { isSafeAreaRsRestraintEnabled } from './safe_area_restraint.js';
 import { isFixedHomeEnclaveLockEnabled } from './fixed_home_enclave_lock.js';
+import { ENCLAVE_ENTRY_LOCK_ENCLAVE_IDS, isEnclaveEntryLockEnabled } from './enclave_entry_lock.js';
 
 /** Canonical tag string used to identify enclave brigades in formation tags. */
 export const ENCLAVE_TAG = 'enclave';
@@ -189,7 +190,20 @@ export function isEnclaveMovementDestinationAllowed(
     destinationOsid: string,
 ): boolean {
     const enclave = getFormationEnclaveForMovement(formation, originOsid);
-    if (!enclave) return !isEnclaveBrigade(formation);
+    if (!enclave) {
+        if (isEnclaveBrigade(formation)) return false;
+        // ENCLAVE-ENTRY-LOCK (§523, flag default OFF): no entry from outside into an own-faction
+        // srebrenica / zepa / gorazde enclave. A brigade already inside may move within and leave.
+        if (isEnclaveEntryLockEnabled()) {
+            for (const definition of ENCLAVE_DEFINITIONS) {
+                if (!ENCLAVE_ENTRY_LOCK_ENCLAVE_IDS.includes(definition.id)) continue;
+                if (definition.faction !== formation.faction) continue;
+                if (!osidBelongsToEnclave(destinationOsid, definition)) continue;
+                if (!osidBelongsToEnclave(originOsid, definition)) return false;
+            }
+        }
+        return true;
+    }
     return osidBelongsToEnclave(destinationOsid, enclave);
 }
 
