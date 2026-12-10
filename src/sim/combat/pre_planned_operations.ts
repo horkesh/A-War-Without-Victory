@@ -2371,18 +2371,18 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // not a sourced roster. On tip 28ab802dd the 2nd Corps' Operacija Vidik (t60-65) takes
         // Briješnica Donja from the 2nd Ozren alone once the 240th and 242nd join (t63-65). The
         // 1st Krnjin, idle at Doboj Grapska Gornja from t40 to t110 and in no operation roster
-        // after 1992, stands beside it from about t56 to t104. Dated by enqueue_from with no
-        // available_from, so nothing is reserved before it injects (§453); the t0 reserve set is
-        // unchanged (§496). The objective, Lukavac Dobošnica, borders Briješnica Donja (§449.3).
-        // Decisive-only. Ordinary operation: no control write.
+        // after 1992, stands beside it from t60 (one turn's march) to t104. Dated by enqueue_from
+        // with no available_from, so nothing is reserved before it injects (§453); the t0 reserve
+        // set is unchanged (§496). The objective, Lukavac Dobošnica, borders Briješnica Donja
+        // (§449.3). Decisive-only. Ordinary operation: no control write.
         corps: 'vrs_1st_krajina',
         faction: 'RS',
         name: 'Briješnica Krnjin Hold 1993 (Model)',
         staging_osid: 'op:lukavac:brijesnica_donja_2',
         outside_authored_queue: true,
-        enqueue_from: 54,
-        prestage_from: 54,
-        planning_duration: 50, // a hold stands in planning until its stand-down
+        enqueue_from: 59,
+        prestage_from: 59,
+        planning_duration: 45, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
