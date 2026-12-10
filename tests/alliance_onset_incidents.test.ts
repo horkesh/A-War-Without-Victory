@@ -337,6 +337,50 @@ describe('Gate 2 (audit 14b, §570/§571): I4, I9 and I10 are HRHB decisions; th
         }
     });
 
+    it('a human HRHB who orders the attack at the pause: the record card fires the same turn (panel 14b round 2)', async () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        for (const d of HRHB_DECISIONS) {
+            const defs = pair(m, d);
+            const s = liveState(defs[0].trigger.turn_min!, 'HRHB');
+            await runStep(s, defs, (working) => {
+                resolveEventDecision(working, d.id, 'order_attack');
+            });
+            expect(s.military.fired_event_ids).toEqual([d.id, d.record]);
+            expect(s.military.event_flags?.[d.flag]).toBe(true);
+            expect(s.military.event_decision_log).toEqual([
+                expect.objectContaining({ event_id: d.id, response_id: 'order_attack', faction: 'HRHB' }),
+            ]);
+            expect(s.political.rbih_hrhb_state!.prewar_tension).toBeLessThan(0.4);
+        }
+    });
+
+    it('I8 "negotiate" leaves no enforced-ultimatum flag, so the I9 decision and its record never fire; "escalate" lets them fire', async () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        // I8 reduced to fire at t41 (its pressure and requires_enabled opener gate are not under test here).
+        const { pressure: _p8, requires_enabled: _r8, ...i8rest } = m.get('gornji_vakuf_clashes_1993')!;
+        const i8 = { ...i8rest, trigger: { turn_min: 41, turn_max: 41, phase: 'war' } } as EventDefinition;
+        const { pressure: _p9, ...i9rest } = m.get('gv_attack_1993')!;
+        // The shipped I9 trigger, keeping its I8 link and flag gate (the territory and week clauses are not under test here).
+        const i9 = {
+            ...i9rest,
+            trigger: {
+                turn_min: 42, turn_max: 42, phase: 'war', requires_events: ['gornji_vakuf_clashes_1993'],
+                condition: { type: 'flag_equals', flag: 'gv_ultimatum_enforced_1993', value: true },
+            },
+        } as EventDefinition;
+        for (const answer of ['negotiate', 'escalate'] as const) {
+            const s = liveState(41, 'HRHB');
+            await runStep(s, [i8], (working) => { resolveEventDecision(working, 'gornji_vakuf_clashes_1993', answer); });
+            (s.meta as any).turn = 42;
+            await runStep(s, [i9, m.get('gv_attack_jan_1993')!]);
+            expect(s.military.fired_event_ids).toEqual(answer === 'negotiate'
+                ? ['gornji_vakuf_clashes_1993']
+                : ['gornji_vakuf_clashes_1993', 'gv_attack_1993', 'gv_attack_jan_1993']);
+        }
+    });
+
     it('a hands-off human HRHB (silence) gets the historical answer, as headless does', async () => {
         setAllianceOnsetIncidentsOverride(true);
         const m = byId(loadEventDefinitions(0));
