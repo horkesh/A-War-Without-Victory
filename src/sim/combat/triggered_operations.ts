@@ -64,6 +64,7 @@ import { resolveOperationFormation } from './operation_formation_resolver.js';
 import { isOperationObjectiveHostile } from './operation_objective_hostility.js';
 import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { corpsHoldForbidsNewPlans } from './stance_matter_holds.js';
+import { isPrestageEndsWithOpEnabled } from './prestage_ends_with_op.js';
 
 const MIN_OPERATION_PARTICIPANTS = 2;
 
@@ -1323,10 +1324,25 @@ function issueTriggeredStagingMarch(state: GameState, brigadeId: FormationId, st
     } as { destination_sids: SettlementId[] };
 }
 
-/** Begin the historical concentration march while elites remain at Army HQ. */
-function prestageReservedTriggeredElites(state: GameState, def: TriggeredOpDef, turn: number): void {
+/**
+ * True when a triggered def's prestage is over: the def was accepted and no operation of its name
+ * is live in any corps' `active_operations` (PRESTAGE-ENDS-WITH-OP, F5, rulings §528).
+ */
+export function isTriggeredPrestageOver(state: GameState, defName: string): boolean {
+    if (!state.military.triggered_operations_accepted?.[defName]) return false;
+    const cc = state.military.corps_command ?? {};
+    for (const cid of Object.keys(cc).sort(strictCompare)) {
+        if (cc[cid]?.active_operations?.some((op) => op.name === defName)) return false;
+    }
+    return true;
+}
+
+/** Begin the historical concentration march while elites remain at Army HQ. Exported for tests. */
+export function prestageReservedTriggeredElites(state: GameState, def: TriggeredOpDef, turn: number): void {
     if (def.prestage_from == null || turn < def.prestage_from) return;
     if (!selectStaffControlledFactions(state).includes(def.faction)) return;
+    // PRESTAGE-ENDS-WITH-OP (F5, §528): ON, no concentration march once the operation has ended.
+    if (isPrestageEndsWithOpEnabled() && isTriggeredPrestageOver(state, def.name)) return;
     const formations = state.military.formations ?? {};
     const movementState = state.military.brigade_movement_state ?? {};
     for (const axis of def.axes) {
