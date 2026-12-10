@@ -201,6 +201,7 @@ import {
     buildDefenderContributions,
 } from './attack_casualty_distribution.js';
 import { applyMilitiaBattleCasualties, type MilitiaBattleCasualtyResult } from './militia_casualties.js';
+import { applyCellMilitiaFloor } from './hollow_defender_floor.js';
 
 // ── Post-battle effects (extracted to attack_post_battle_effects.ts) ──
 import { OFFICER_LOSS_OWN_SHARE } from './bot_constants.js';
@@ -841,9 +842,8 @@ export function resolveAttackOrdersOsid(
                     minFloor,
                     contributingBrigadeCount,
                 );
-                if (defenderFormations.length === 0) {
-                    defenderPower = Math.max(defenderPower, localMilitiaDefensePower);
-                }
+                // P3 (§543.3, AWWV_HOLLOW_DEFENDER_MILITIA_FLOOR): ON floors a held cell too.
+                defenderPower = applyCellMilitiaFloor(defenderPower, localMilitiaDefensePower, defenderFormations.length > 0);
                 // REASON-CODE INSTRUMENTATION (topic `battle_power`): mirror the
                 // decomposition out of this block's scope. No engine value changes.
                 dbgDefenderPowerPath = 'sector';
@@ -878,7 +878,7 @@ export function resolveAttackOrdersOsid(
             } else if (defenderFormations.length > 0) {
                 // Brigade at OSID but not in any sector (edge case: garrison, enclave)
                 const { primary, totalPower } = rankDefendersByPower(defenderFormations, state, targetOsid, terrainMultByOsid, artSuppression, supplyStateByOsid, ethBonus);
-                defenderPower = totalPower;
+                defenderPower = applyCellMilitiaFloor(totalPower, localMilitiaDefensePower, true);
                 // REASON-CODE INSTRUMENTATION (topic `battle_power`): no sector, so the
                 // whole denominator is physical — there is no reactive term to report.
                 dbgDefenderPowerPath = 'osid_brigades';
