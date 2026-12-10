@@ -1,6 +1,6 @@
 /**
  * GAP-FILL-HOSTILE-ONLY (engine audit 4, rulings §526, 2026-12-10; defect fix, §205.4 flag,
- * DEFAULT OFF).
+ * JOINED §526, DEFAULT ON).
  *
  * `findAdjacentFrontGap` (bot_brigade_movement_ai.ts) takes `enemy_neighbors` from
  * `osid_graph_analysis`, which counts every non-own, non-null controller as an enemy and has no
@@ -15,8 +15,8 @@
  * RBiH neighbour is hostile to HRHB and the reverse, so the gap is accepted as before.
  * OFF: the pre-fix behaviour.
  *
- * Reads `process.env.AWWV_GAP_FILL_HOSTILE_ONLY` unless a test override is set. DEFAULT OFF:
- * '1' / 'true' / 'on' / 'yes' => ON; anything else (unset included) => OFF.
+ * Reads `process.env.AWWV_GAP_FILL_HOSTILE_ONLY` unless a test override is set. DEFAULT ON (§526):
+ * unset => ON; '0' / 'false' / 'off' / 'no' => OFF; any other value => ON.
  */
 
 let _override: boolean | null = null;
@@ -24,9 +24,9 @@ let _override: boolean | null = null;
 export function isGapFillHostileOnlyEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_GAP_FILL_HOSTILE_ONLY;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

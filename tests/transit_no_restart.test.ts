@@ -139,19 +139,19 @@ describe('TRANSIT-NO-RESTART', () => {
         expect(results[1].report.column_starts).toBe(1);
     });
 
-    it('default (env unset) is OFF; explicit on values turn it ON', () => {
+    it('default (env unset) is ON (§526); explicit off values turn it OFF; any other value is ON', () => {
         setTransitNoRestartOverride(null);
         const prev = process.env.AWWV_TRANSIT_NO_RESTART;
         try {
             delete process.env.AWWV_TRANSIT_NO_RESTART;
-            expect(isTransitNoRestartEnabled()).toBe(false);
-            for (const on of ['1', 'true', 'on', 'yes', ' ON ']) {
-                process.env.AWWV_TRANSIT_NO_RESTART = on;
-                expect(isTransitNoRestartEnabled()).toBe(true);
-            }
-            for (const off of ['0', 'false', 'off', 'no', '']) {
+            expect(isTransitNoRestartEnabled()).toBe(true);
+            for (const off of ['0', 'false', 'off', 'no', ' OFF ']) {
                 process.env.AWWV_TRANSIT_NO_RESTART = off;
                 expect(isTransitNoRestartEnabled()).toBe(false);
+            }
+            for (const on of ['1', 'true', 'on', 'yes', '', 'banana']) {
+                process.env.AWWV_TRANSIT_NO_RESTART = on;
+                expect(isTransitNoRestartEnabled()).toBe(true);
             }
         } finally {
             if (prev === undefined) delete process.env.AWWV_TRANSIT_NO_RESTART;

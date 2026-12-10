@@ -192,7 +192,7 @@ export function isEnclaveMovementDestinationAllowed(
     const enclave = getFormationEnclaveForMovement(formation, originOsid);
     if (!enclave) {
         if (isEnclaveBrigade(formation)) return false;
-        // ENCLAVE-ENTRY-LOCK (§523, flag default OFF): no entry from outside into an own-faction
+        // ENCLAVE-ENTRY-LOCK (§523; JOINED §525, flag default ON): no entry from outside into an own-faction
         // srebrenica / zepa / gorazde enclave. A brigade already inside may move within and leave.
         if (isEnclaveEntryLockEnabled()) {
             for (const definition of ENCLAVE_DEFINITIONS) {

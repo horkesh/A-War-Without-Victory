@@ -1,6 +1,6 @@
 /**
  * ENCLAVE-ENTRY-LOCK (engine audit 3, rulings §523, 2026-12-10; owner-identified defect fix,
- * §205.4 flag, DEFAULT OFF).
+ * §205.4 flag; JOINED §525, DEFAULT ON).
  *
  * The missing half of §517. FIXED-HOME-ENCLAVE-LOCK stops a brigade that does not belong to an
  * enclave from being locked inside one, but nothing stopped it marching in. The ARBiH 165th
@@ -16,8 +16,8 @@
  * brigades with an enclave anchor are unchanged. Retreats and operations do not ask this check.
  * OFF: the pre-fix behaviour.
  *
- * Reads `process.env.AWWV_ENCLAVE_ENTRY_LOCK` unless a test override is set. DEFAULT OFF:
- * '1' / 'true' / 'on' / 'yes' => ON; anything else (unset included) => OFF.
+ * Reads `process.env.AWWV_ENCLAVE_ENTRY_LOCK` unless a test override is set. DEFAULT ON (§525):
+ * unset => ON; '0' / 'false' / 'off' / 'no' => OFF; any other value => ON.
  */
 
 let _override: boolean | null = null;
@@ -28,9 +28,9 @@ export const ENCLAVE_ENTRY_LOCK_ENCLAVE_IDS: readonly string[] = ['gorazde', 'sr
 export function isEnclaveEntryLockEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ENCLAVE_ENTRY_LOCK;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

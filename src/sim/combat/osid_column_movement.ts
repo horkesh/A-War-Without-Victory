@@ -661,7 +661,7 @@ export function processOsidColumnMovement(
             continue;
         }
 
-        // TRANSIT-NO-RESTART (§523, flag default OFF): an order to the destination of the live
+        // TRANSIT-NO-RESTART (§523; JOINED §526, flag default ON): an order to the destination of the live
         // column transit is consumed; the transit keeps counting down instead of restarting.
         const liveTransit = movementState[formationId];
         if (isTransitNoRestartEnabled()

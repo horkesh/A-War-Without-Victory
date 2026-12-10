@@ -116,19 +116,19 @@ describe('ENCLAVE-ENTRY-LOCK', () => {
         }
     });
 
-    it('default (env unset) is OFF; explicit on values turn it ON', () => {
+    it('default (env unset) is ON (§525); explicit off values turn it OFF; any other value is ON', () => {
         setEnclaveEntryLockOverride(null);
         const prev = process.env.AWWV_ENCLAVE_ENTRY_LOCK;
         try {
             delete process.env.AWWV_ENCLAVE_ENTRY_LOCK;
-            expect(isEnclaveEntryLockEnabled()).toBe(false);
-            for (const on of ['1', 'true', 'on', 'yes', ' ON ']) {
-                process.env.AWWV_ENCLAVE_ENTRY_LOCK = on;
-                expect(isEnclaveEntryLockEnabled()).toBe(true);
-            }
-            for (const off of ['0', 'false', 'off', 'no', '']) {
+            expect(isEnclaveEntryLockEnabled()).toBe(true);
+            for (const off of ['0', 'false', 'off', 'no', ' OFF ']) {
                 process.env.AWWV_ENCLAVE_ENTRY_LOCK = off;
                 expect(isEnclaveEntryLockEnabled()).toBe(false);
+            }
+            for (const on of ['1', 'true', 'on', 'yes', '', 'banana']) {
+                process.env.AWWV_ENCLAVE_ENTRY_LOCK = on;
+                expect(isEnclaveEntryLockEnabled()).toBe(true);
             }
         } finally {
             if (prev === undefined) delete process.env.AWWV_ENCLAVE_ENTRY_LOCK;

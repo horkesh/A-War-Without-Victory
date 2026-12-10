@@ -112,18 +112,19 @@ describe('GAP-FILL-HOSTILE-ONLY', () => {
         expect(gap('HRHB', { X: 'RBiH', Y: 'RS' }, 1)).toBe('G');
     });
 
-    it('flag parsing: default OFF; 1/true/on/yes ON', () => {
+    it('default (env unset) is ON (§526); explicit off values turn it OFF; any other value is ON', () => {
+        setGapFillHostileOnlyOverride(null);
         const prev = process.env.AWWV_GAP_FILL_HOSTILE_ONLY;
         try {
             delete process.env.AWWV_GAP_FILL_HOSTILE_ONLY;
-            expect(isGapFillHostileOnlyEnabled()).toBe(false);
-            for (const v of ['1', 'true', 'ON', ' yes ']) {
-                process.env.AWWV_GAP_FILL_HOSTILE_ONLY = v;
-                expect(isGapFillHostileOnlyEnabled()).toBe(true);
-            }
-            for (const v of ['0', 'false', 'off', 'no', '']) {
-                process.env.AWWV_GAP_FILL_HOSTILE_ONLY = v;
+            expect(isGapFillHostileOnlyEnabled()).toBe(true);
+            for (const off of ['0', 'false', 'off', 'no', ' OFF ']) {
+                process.env.AWWV_GAP_FILL_HOSTILE_ONLY = off;
                 expect(isGapFillHostileOnlyEnabled()).toBe(false);
+            }
+            for (const on of ['1', 'true', 'on', 'yes', '', 'banana']) {
+                process.env.AWWV_GAP_FILL_HOSTILE_ONLY = on;
+                expect(isGapFillHostileOnlyEnabled()).toBe(true);
             }
         } finally {
             if (prev === undefined) delete process.env.AWWV_GAP_FILL_HOSTILE_ONLY;
