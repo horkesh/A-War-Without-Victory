@@ -20,6 +20,7 @@ import {
     isRefugeeCompactActive,
     REFUGEE_COMPACT_FLIP_SUSPENSION_TURNS,
 } from './refugee_compact.js';
+import { prewarAllianceFloor } from './alliance_prewar_floor.js';
 
 // ── Tunable constants (all canon-referenced, version-controlled) ──
 
@@ -314,7 +315,8 @@ export function updateAllianceValue(state: GameState): AllianceUpdateReport {
     const earliestTurn = state.meta.rbih_hrhb_war_earliest_turn
         ?? DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN;
     if (state.meta.turn < earliestTurn) {
-        newValue = Math.max(newValue, ALLIANCE_FLOOR_BEFORE_WAR);
+        // ALLIANCE-PREWAR-FLOOR (§534, default OFF): ON lowers this floor to 0.21.
+        newValue = Math.max(newValue, prewarAllianceFloor(ALLIANCE_FLOOR_BEFORE_WAR));
     }
     const currentTurn = state.meta.turn ?? 0;
     const bounds = getActiveAllianceBounds(state, currentTurn);
