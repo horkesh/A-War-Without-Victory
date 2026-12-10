@@ -169,6 +169,11 @@ import {
     shouldStallAxisForRecentCatastrophicObjective,
 } from './sector_offensive_launch_helpers.js';
 import type { OpeningAttackPredictionContext } from './sector_offensive_launch_helpers.js';
+import {
+    ODDS_REFUSED_STALL_TURNS,
+    axisBrigadesInContactWithObjective,
+    isOddsRefusedStallEnabled,
+} from './odds_refused_stall.js';
 
 export {
     assignBrigadeRoles,
@@ -2612,6 +2617,9 @@ function updateMultiAxisResults(
         return { idx, remaining };
     });
 
+    // Built at most once per call, and only when ODDS-REFUSED-STALL is ON and an axis idles.
+    let oddsRefusedAdjacency: Map<string, string[]> | undefined;
+
     // Second pass: advance each axis
     for (const [axisIndex, axis] of axes.entries()) {
         if (axis.status !== 'executing') continue;
@@ -2765,7 +2773,17 @@ function updateMultiAxisResults(
                     const hasAdvancingSiblingOnSameObjective = eligibleSiblingPaths.some(entry =>
                         entry !== null && entry.idx !== axisIndex && entry.remaining.includes(currentObjective));
 
-                    const idleStallThreshold = op.type === 'probe' ? 1 : 4;
+                    // ODDS-REFUSED-STALL (§584, default OFF): brigades already in contact with the
+                    // objective need no march grace; their idle turns are refusals on the odds.
+                    const inContactRefusal = op.type !== 'probe'
+                        && isOddsRefusedStallEnabled()
+                        && axisBrigadesInContactWithObjective(
+                            state,
+                            axis.assigned_brigades,
+                            currentObjective,
+                            (oddsRefusedAdjacency ??= buildOsidAdjacencyFromFrontEdges(state)),
+                        );
+                    const idleStallThreshold = op.type === 'probe' ? 1 : (inContactRefusal ? ODDS_REFUSED_STALL_TURNS : 4);
                     const wouldIdleStall = !anyMoved && axis.attack_attempt_count === 0
                         && axis.idle_execution_turn_streak >= idleStallThreshold;
 
