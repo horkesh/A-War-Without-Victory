@@ -1,6 +1,6 @@
 /**
  * ALLIANCE-PREWAR-TENSION (engine audit 14, O1; rulings §534, §560, §564; defect fix, §205.4 flag,
- * DEFAULT OFF).
+ * DEFAULT ON since the §566 flip).
  *
  * Before `rbih_hrhb_war_earliest_turn` the RBiH-HRHB meter was clamped to
  * `max(prev + delta, ALLIANCE_FLOOR_BEFORE_WAR)` (alliance_update.ts). That clamp threw away about
@@ -22,7 +22,7 @@
  * Design: AWWV-coordination evidence/engine_audit_12/onset_design.md §2 and §7.
  *
  * Reads `process.env.AWWV_ALLIANCE_PREWAR_TENSION` unless a test override is set.
- * DEFAULT OFF: unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; any other value => OFF.
+ * DEFAULT ON (§566 flip): unset => ON; '0' / 'false' / 'off' / 'no' => OFF; anything else => ON.
  */
 
 let _override: boolean | null = null;
@@ -30,9 +30,9 @@ let _override: boolean | null = null;
 export function isAlliancePrewarTensionEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ALLIANCE_PREWAR_TENSION;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

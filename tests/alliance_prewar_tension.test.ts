@@ -21,6 +21,11 @@ import type { GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
 import { validateGameStateShape } from '../src/state/validateGameState.js';
 
+function shapeErrors(state: unknown): string[] {
+    const r = validateGameStateShape(state);
+    return r.ok ? [] : r.errors;
+}
+
 /** Minimal state; earliest war turn 40 (the default). patron 0.6 => drag 0.0108, appeasement 0.003. */
 function makeState(allianceValue: number, turn: number, patronCommitment = 0.6): GameState {
     const state = {
@@ -54,14 +59,16 @@ function runTurns(state: GameState, fromTurn: number, toTurn: number, perTurn?: 
 afterEach(() => setAlliancePrewarTensionOverride(null));
 
 describe('O1 flag', () => {
-    it('is default OFF and reads the env', () => {
+    it('is default ON (§566 flip) and reads the env', () => {
         const prev = process.env.AWWV_ALLIANCE_PREWAR_TENSION;
         delete process.env.AWWV_ALLIANCE_PREWAR_TENSION;
+        expect(isAlliancePrewarTensionEnabled()).toBe(true);
+        process.env.AWWV_ALLIANCE_PREWAR_TENSION = '0';
+        expect(isAlliancePrewarTensionEnabled()).toBe(false);
+        process.env.AWWV_ALLIANCE_PREWAR_TENSION = 'off';
         expect(isAlliancePrewarTensionEnabled()).toBe(false);
         process.env.AWWV_ALLIANCE_PREWAR_TENSION = '1';
         expect(isAlliancePrewarTensionEnabled()).toBe(true);
-        process.env.AWWV_ALLIANCE_PREWAR_TENSION = 'nope';
-        expect(isAlliancePrewarTensionEnabled()).toBe(false);
         if (prev === undefined) delete process.env.AWWV_ALLIANCE_PREWAR_TENSION;
         else process.env.AWWV_ALLIANCE_PREWAR_TENSION = prev;
     });
@@ -221,7 +228,7 @@ describe('O1 saves', () => {
         setAlliancePrewarTensionOverride(true);
         const s = makeState(0.40, 20);
         expect('prewar_tension' in s.political.rbih_hrhb_state!).toBe(false);
-        const errs = validateGameStateShape(s).errors.filter((e) => e.includes('prewar_tension'));
+        const errs = shapeErrors(s).filter((e) => e.includes('prewar_tension'));
         expect(errs).toEqual([]);
         runTurns(s, 20, 20);
         expect(s.political.rbih_hrhb_state!.prewar_tension!).toBeGreaterThan(0);
@@ -230,8 +237,8 @@ describe('O1 saves', () => {
     it('the validator rejects a negative or non-finite store', () => {
         const s = makeState(0.40, 20);
         s.political.rbih_hrhb_state!.prewar_tension = -0.1;
-        expect(validateGameStateShape(s).errors.some((e) => e.includes('prewar_tension'))).toBe(true);
+        expect(shapeErrors(s).some((e) => e.includes('prewar_tension'))).toBe(true);
         s.political.rbih_hrhb_state!.prewar_tension = Number.NaN;
-        expect(validateGameStateShape(s).errors.some((e) => e.includes('prewar_tension'))).toBe(true);
+        expect(shapeErrors(s).some((e) => e.includes('prewar_tension'))).toBe(true);
     });
 });

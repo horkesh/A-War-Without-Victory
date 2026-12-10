@@ -135,7 +135,11 @@ describe('alliance update', () => {
         // delta = 0.003 - 0.0075 = -0.0045
         expect(report.delta < 0).toBeTruthy();
         expect(report.previous_value).toBe(0.35);
-        expect(report.new_value).toBe(ALLIANCE_FLOOR_BEFORE_WAR);
+        // O1 AWWV_ALLIANCE_PREWAR_TENSION (default ON, §566): pre-war, a meter already below 0.40
+        // is not re-clamped up to ALLIANCE_FLOOR_BEFORE_WAR; the forces cannot lower it either, and
+        // the pressure they would add goes to the pre-war tension store.
+        expect(report.new_value).toBe(0.35);
+        expect(state.political.rbih_hrhb_state!.prewar_tension).toBeCloseTo(-report.delta, 12);
     });
 
     test('updateAllianceValue includes ceasefire recovery', () => {
