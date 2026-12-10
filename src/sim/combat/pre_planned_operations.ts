@@ -1724,6 +1724,41 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bu part 72 (lever, §230): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Ilijaš Srednje (painted RS at April 1995) has no RS
+        // brigade on it: it is covered from Dragoradi/Krivajevići by the 1st Romanija and 3rd
+        // Sarajevo, and the Srednje Attack (Model) takes it at t139 (147th, 1.77 against the 1st
+        // Romanija) while both are in an SRK planner operation. The 65th Protection Regiment,
+        // idle at Han Pijesak Godjenje t90-114 and then at Centar Sarajevo Radava t119-188 in no
+        // operation in either mode, stands on Srednje from about t113 to t160. Dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t113
+        // (§453). It attacks only on a decisive forecast. The objective, Breza Podgora, borders
+        // Srednje (§449.3) and is RBiH-held. Hosted on the SRK (the Main Staff regiment is loaned
+        // at injection, as in Lukavac 93); outside the queue it takes no SRK operation slot
+        // (HOLD-FREES-COMMANDER). Ordinary operation: no control write.
+        corps: 'vrs_sarajevo_romanija',
+        faction: 'RS',
+        name: 'Srednje Line Hold 1995 (Model)',
+        staging_osid: 'op:ilijas:srednje',
+        outside_authored_queue: true,
+        enqueue_from: 113,
+        prestage_from: 113,
+        planning_duration: 47, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 160,
+        axes: [
+            {
+                axis_id: 'srednje_hold_1995',
+                name: 'Srednje 1995',
+                brigades: ['rs_65th_protection_motorized_regiment'],
+                objectives: ['op:breza:podgora'],
+                staging_osid: 'op:ilijas:srednje',
+            },
+        ],
+    },
+    {
         // calib-oct95au M1′ (rulings §445.7, §447): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH) is held by the 374th
         // from Novi Miljanovci alone when the 1st Krajina's Operacija Sjever takes it at t77
@@ -3190,6 +3225,42 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             },
             {
                 axis_id: 'dzepi_glavaticevo_raid',
+                name: 'Džepi–Glavatičevo (444th)',
+                brigades: ['arbih_444th_mountain'],
+                objectives: ['op:konjic:glavaticevo_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
+        // calib-oct95bu part 72 (lever, §230): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. In h the Kalinovik brigade (2000) stands on Bijela
+        // t100-145 in no operation, is refilled to 2000 within 2-4 turns of each battle and
+        // defends Glavatičevo from next door; the Glavatičevo Attack (Model) reads 0.87 at t135
+        // with the 441st and 447th. The 444th, idle at Džepi t133-136 in h after the Glavatičevo
+        // Raid, joins that attack as its own plan (battles on one cell merge). Not a roster add:
+        // the attack's roster and dates are unchanged (§337). Džepi borders Glavatičevo
+        // (§449.3). Outside the queue and dated by enqueue_from/prestage_from with no
+        // available_from, so nothing is reserved before t133 (§453). In i Glavatičevo is RBiH from
+        // t130, so it does not inject. Quality 1.5 (§457). Ordinary combat; no control write.
+        // Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Glavatičevo Support 1994 (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 133,
+        prestage_from: 133,
+        stand_down_from: 137,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'dzepi_glavaticevo_support',
                 name: 'Džepi–Glavatičevo (444th)',
                 brigades: ['arbih_444th_mountain'],
                 objectives: ['op:konjic:glavaticevo_2'],
