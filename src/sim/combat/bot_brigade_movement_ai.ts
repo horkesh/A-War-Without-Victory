@@ -41,6 +41,8 @@ import type { Osid } from './osid_adjacency.js';
 import type { FactionGraphAnalysis } from './osid_graph_analysis.js';
 import { isMovementDestinationRisky, countFactionBrigadesAtOsid } from './bot_brigade_context.js';
 import { filterToRoutineScope, resolveRoutineMovementScope } from './brigade_routine_scope.js';
+import { isFriendlyFaction } from '../early_war/alliance_update.js';
+import { isGapFillHostileOnlyEnabled } from './gap_fill_hostile_only.js';
 
 /** Subset of OsidBotOrdersResult used by movement functions (avoids circular import). */
 interface MovementOrdersAccumulator {
@@ -98,6 +100,7 @@ export function findAdjacentFrontGap(
     graphAnalysis: FactionGraphAnalysis
 ): Osid | null {
     const neighbors = (adjacency.get(loc) ?? []).slice().sort(strictCompare);
+    const hostileOnly = isGapFillHostileOnlyEnabled();
     for (const n of neighbors) {
         const ctrl = getPoliticalControllerOSID(state, n, reverseMap);
         if (ctrl !== faction) continue;
@@ -106,12 +109,29 @@ export function findAdjacentFrontGap(
         // Must be a front OSID (has enemy neighbors) AND undefended/critical (no or few defenders)
         if (analysis.enemy_neighbors.length > 0 &&
             (analysis.classification === 'undefended' || analysis.classification === 'critical')) {
+            // GAP-FILL-HOSTILE-ONLY (§526): a gap must face at least one hostile neighbour by the
+            // turn's live alliance state; an ally-only "front" is not a gap.
+            if (hostileOnly && !hasHostileNeighbor(state, faction, analysis.enemy_neighbors, reverseMap)) continue;
             // Don't move to a gap if it already has a faction brigade heading there
             const factionHere = countFactionBrigadesAtOsid(state, faction, n);
             if (factionHere === 0 && !isMovementDestinationRisky(n, graphAnalysis)) return n;
         }
     }
     return null;
+}
+
+/** True if any of `neighbors` is held by a faction hostile to `faction` (live alliance state). */
+function hasHostileNeighbor(
+    state: GameState,
+    faction: FactionId,
+    neighbors: readonly Osid[],
+    reverseMap: OperationalToCanonicalReverseMap
+): boolean {
+    for (const en of neighbors) {
+        const ctrl = getPoliticalControllerOSID(state, en, reverseMap);
+        if (ctrl !== null && ctrl !== faction && !isFriendlyFaction(ctrl, faction, state)) return true;
+    }
+    return false;
 }
 
 /** Find the nearest front OSID with a given classification for movement. */
