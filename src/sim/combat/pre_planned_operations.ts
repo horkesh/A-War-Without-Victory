@@ -1759,6 +1759,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bv part 73 (lever, §230): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Kalesija Seher (painted RS at April 1995) is held by
+        // the 2nd Majevica (800) alone; the 2nd Corps' Operacija Prevoj 2 takes it at t116-118
+        // (1.56, 1.59, then 4.88). The 1st Birač (2000), idle at Šekovići Kastijelj t100-125 in no
+        // operation in either mode, stands on Seher from about t110 to t160, as it stood on
+        // Gojčin in the Gojčin Line Hold (Model). Dated by enqueue_from/prestage_from with no
+        // available_from, so nothing is reserved before t108 (§453). It attacks only on a
+        // decisive forecast. The objective, Kalesija Selo, borders Seher (§449.3) and is
+        // RBiH-held. Outside the queue it takes no Drina Corps operation slot
+        // (HOLD-FREES-COMMANDER). Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Seher Line Hold 1995 (Model)',
+        staging_osid: 'op:kalesija:seher_2',
+        outside_authored_queue: true,
+        enqueue_from: 108,
+        prestage_from: 108,
+        planning_duration: 52, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 160,
+        axes: [
+            {
+                axis_id: 'seher_hold_1995',
+                name: 'Seher 1995',
+                brigades: ['rs_1st_birac'],
+                objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:seher_2',
+            },
+        ],
+    },
+    {
         // calib-oct95au M1′ (rulings §445.7, §447): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH) is held by the 374th
         // from Novi Miljanovci alone when the 1st Krajina's Operacija Sjever takes it at t77
