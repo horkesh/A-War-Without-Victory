@@ -5361,44 +5361,76 @@
   {
     "id": "hvo_arbih_tensions_rise_1992",
     "image": "event_lasva_valley_checkpoint.webp",
-    "title": "HVO-ARBiH Clash at Prozor",
-    "narrative": "The fragile alliance between the HVO and ARBiH fractures openly at Prozor in central Bosnia. HVO forces attack Bosniak civilians and ARBiH positions in a calculated bid to assert Croat control over the town. Further clashes erupt near Novi Travnik. The incidents mark the first serious military confrontation between the two nominal allies.",
-    "source_note": "Existing event/essay/project sources ground the row's institutional and operational context. This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
+    "title": "Stand-off at Prozor",
+    "narrative": "Since May, HVO checkpoints have stood on the road from Prozor to Herzegovina, and violence in the town has grown through the autumn. From 19 October, HVO and Croatian Army troops, with armoured vehicles and tanks, build up in the Prozor area. On 21 October 1992, 100 men of the HVO's 2nd Military Police Battalion arrive in Prozor municipality. On 23 October, in talks with the Muslim authorities, the local HDZ asks them to accept the authority of Herceg-Bosna and the HVO.",
+    "staff_assessment": "An attack would try to put Prozor under HVO control by force and would deepen the break with the ARBiH. Holding back keeps the talks going and the HVO at its checkpoints, but the local HDZ and HVO command will see it as backing down, and the dispute over the town stays open.",
     "category": "political",
-    "historical_source": "ICTY Prlić et al. Trial Judgment (IT-04-74-T), Prozor findings; ICTY Kordić Trial Judgment (IT-95-14/2-T), Novi Travnik",
     "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 31, 33 and 38 (Prozor, May-October 1992). What followed is on the record card that fires if the attack is ordered (paras 38-45, 50, 68 and 72).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 31, 33 and 38 (Prozor, May-October 1992). This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
+    "localizations": {
+      "bcs": {
+        "title": "Sučeljavanje u Prozoru",
+        "narrative": "Od maja na putu od Prozora prema Hercegovini stoje kontrolni punktovi HVO-a, a nasilje u gradu tokom jeseni raste. Od 19. oktobra na području Prozora jačaju snage HVO-a i Hrvatske vojske, s oklopnim vozilima i tenkovima. Dana 21. oktobra 1992. u općinu Prozor stiže 100 pripadnika 2. bataljona Vojne policije HVO-a. Dana 23. oktobra mjesni HDZ na pregovorima traži od muslimanskih vlasti da prihvate vlast Herceg-Bosne i HVO-a.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 31, 33 i 38 (Prozor, maj-oktobar 1992.). Ova napomena ne dodaje brojeve žrtava, uzročne tvrdnje, zabranjene izbore igrača niti okvir sprječavanja alternativnog ishoda.",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 31, 33 i 38 (Prozor, maj-oktobar 1992.). Ono što je uslijedilo nalazi se na kartici zapisa koja se pojavljuje ako se napad naredi (par. 38-45, 50, 68 i 72).",
+        "source_tier": "icty_icj_un",
+        "staff_assessment": "Napad bi silom pokušao staviti Prozor pod kontrolu HVO-a i produbio bi raskol s ARBiH. Ako se HVO uzdrži, pregovori se nastavljaju, a HVO ostaje na kontrolnim punktovima, ali će mjesni HDZ i komanda HVO-a to vidjeti kao popuštanje, a spor oko grada ostaje otvoren.",
+        "response_options": {
+          "order_attack": {
+            "label": "Narediti napad",
+            "description": "Snage HVO-a, uz pomoć Hrvatske vojske, napast će grad."
+          },
+          "hold_back": {
+            "label": "Uzdržati se",
+            "description": "HVO ostaje na kontrolnim punktovima, a pregovori se nastavljaju."
+          }
+        }
+      }
+    },
     "trigger": {
-      "turn_min": 20,
-      "turn_max": 35,
+      "turn_min": 27,
+      "turn_max": 31,
       "phase": "war",
       "condition": {
-        "type": "alliance_below",
-        "value": 0.7
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "municipality": "prozor",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "prozor",
+            "faction": "HRHB",
+            "threshold": 0.25
+          },
+          {
+            "type": "alliance_below",
+            "value": 0.45
+          },
+          {
+            "type": "alliance_tension_above",
+            "value": 0.15
+          }
+        ]
       }
     },
     "once": true,
-    "effect": {
-      "kind": "alliance_change",
-      "delta": -0.1
-    },
-    "effects": [
-      {
-        "kind": "narrative",
-        "text": "HVO and ARBiH forces clash at Prozor and Novi Travnik. The fragile alliance between Croats and Bosniaks shows deepening cracks."
-      }
-    ],
     "pressure": {
       "base_rate": 1,
-      "threshold": 5,
+      "threshold": 3,
       "decay_rate": 0.5,
       "modifiers": [
         {
           "condition": {
-            "type": "flag_equals",
-            "flag": "mostar_liberated",
-            "value": true
+            "type": "event_fire_count",
+            "event_id": "novi_travnik_fighting_1992",
+            "min_count": 1
           },
-          "rate_bonus": 0.5
+          "rate_bonus": 1
         },
         {
           "condition": {
@@ -5406,29 +5438,56 @@
             "flag": "jajce_fell",
             "value": true
           },
-          "rate_bonus": 1.5
+          "rate_bonus": 1
         }
       ]
     },
-    "dimension_shifts": [
-      {
-        "faction": "RBiH",
-        "dimension": "internal_cohesion",
-        "delta": -5
-      },
-      {
-        "faction": "HRHB",
-        "dimension": "internal_cohesion",
-        "delta": -5
-      }
-    ],
     "sets_flags": {
       "hvo_arbih_tensions_rising": true
-    }
+    },
+    "requires_player_response": true,
+    "responding_faction": "HRHB",
+    "bot_response_logic": "historical",
+    "historical_default_response_id": "order_attack",
+    "effect": {
+      "kind": "narrative",
+      "text": "The local HDZ asks Prozor's Muslim authorities to accept the authority of Herceg-Bosna and the HVO."
+    },
+    "response_options": [
+      {
+        "id": "order_attack",
+        "label": "Order the attack",
+        "description": "HVO forces, assisted by the Croatian Army, will attack the town.",
+        "historical_marker": "historical_default",
+        "effects": [
+          {
+            "kind": "alliance_tension_release",
+            "share": 0.12,
+            "max": 0.04
+          }
+        ],
+        "sets_flags": {
+          "prozor_attack_ordered_1992": true
+        }
+      },
+      {
+        "id": "hold_back",
+        "label": "Hold back",
+        "description": "The HVO stays at its checkpoints and the talks go on.",
+        "historical_marker": "counterfactual",
+        "effects": [],
+        "dimension_shifts": [
+          {
+            "faction": "HRHB",
+            "dimension": "internal_cohesion",
+            "delta": -2
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "novi_travnik_fighting_1992",
-    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
     "image": "event_lasva_valley_checkpoint.webp",
     "title": "Fighting in Novi Travnik",
     "narrative": "On 19 October 1992 fighting breaks out again in Novi Travnik. One witness told the court that the cause was an HVO demand to take over the Bratstvo arms factory, which the ARBiH refused. The next day fighting spreads to Vitez, where a truce is arranged on 22 October. On 23 October UNPROFOR arranges a ceasefire around Novi Travnik.",
@@ -5608,136 +5667,6 @@
         "dimension_shifts": [
           {
             "faction": "RBiH",
-            "dimension": "internal_cohesion",
-            "delta": -2
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "hvo_arbih_tensions_rise_1992__onset",
-    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "replaces_event_id": "hvo_arbih_tensions_rise_1992",
-    "image": "event_lasva_valley_checkpoint.webp",
-    "title": "Stand-off at Prozor",
-    "narrative": "Since May, HVO checkpoints have stood on the road from Prozor to Herzegovina, and violence in the town has grown through the autumn. From 19 October, HVO and Croatian Army troops, with armoured vehicles and tanks, build up in the Prozor area. On 21 October 1992, 100 men of the HVO's 2nd Military Police Battalion arrive in Prozor municipality. On 23 October, in talks with the Muslim authorities, the local HDZ asks them to accept the authority of Herceg-Bosna and the HVO.",
-    "staff_assessment": "An attack would try to put Prozor under HVO control by force and would deepen the break with the ARBiH. Holding back keeps the talks going and the HVO at its checkpoints, but the local HDZ and HVO command will see it as backing down, and the dispute over the town stays open.",
-    "category": "political",
-    "source_tier": "icty_icj_un",
-    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 31, 33 and 38 (Prozor, May-October 1992). What followed is on the record card that fires if the attack is ordered (paras 38-45, 50, 68 and 72).",
-    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 31, 33 and 38 (Prozor, May-October 1992). This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
-    "localizations": {
-      "bcs": {
-        "title": "Sučeljavanje u Prozoru",
-        "narrative": "Od maja na putu od Prozora prema Hercegovini stoje kontrolni punktovi HVO-a, a nasilje u gradu tokom jeseni raste. Od 19. oktobra na području Prozora jačaju snage HVO-a i Hrvatske vojske, s oklopnim vozilima i tenkovima. Dana 21. oktobra 1992. u općinu Prozor stiže 100 pripadnika 2. bataljona Vojne policije HVO-a. Dana 23. oktobra mjesni HDZ na pregovorima traži od muslimanskih vlasti da prihvate vlast Herceg-Bosne i HVO-a.",
-        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 31, 33 i 38 (Prozor, maj-oktobar 1992.). Ova napomena ne dodaje brojeve žrtava, uzročne tvrdnje, zabranjene izbore igrača niti okvir sprječavanja alternativnog ishoda.",
-        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 31, 33 i 38 (Prozor, maj-oktobar 1992.). Ono što je uslijedilo nalazi se na kartici zapisa koja se pojavljuje ako se napad naredi (par. 38-45, 50, 68 i 72).",
-        "source_tier": "icty_icj_un",
-        "staff_assessment": "Napad bi silom pokušao staviti Prozor pod kontrolu HVO-a i produbio bi raskol s ARBiH. Ako se HVO uzdrži, pregovori se nastavljaju, a HVO ostaje na kontrolnim punktovima, ali će mjesni HDZ i komanda HVO-a to vidjeti kao popuštanje, a spor oko grada ostaje otvoren.",
-        "response_options": {
-          "order_attack": {
-            "label": "Narediti napad",
-            "description": "Snage HVO-a, uz pomoć Hrvatske vojske, napast će grad."
-          },
-          "hold_back": {
-            "label": "Uzdržati se",
-            "description": "HVO ostaje na kontrolnim punktovima, a pregovori se nastavljaju."
-          }
-        }
-      }
-    },
-    "trigger": {
-      "turn_min": 27,
-      "turn_max": 31,
-      "phase": "war",
-      "condition": {
-        "type": "and",
-        "conditions": [
-          {
-            "type": "territory_control",
-            "municipality": "prozor",
-            "faction": "RBiH",
-            "threshold": 0.25
-          },
-          {
-            "type": "territory_control",
-            "municipality": "prozor",
-            "faction": "HRHB",
-            "threshold": 0.25
-          },
-          {
-            "type": "alliance_below",
-            "value": 0.45
-          },
-          {
-            "type": "alliance_tension_above",
-            "value": 0.15
-          }
-        ]
-      }
-    },
-    "once": true,
-    "pressure": {
-      "base_rate": 1,
-      "threshold": 3,
-      "decay_rate": 0.5,
-      "modifiers": [
-        {
-          "condition": {
-            "type": "event_fire_count",
-            "event_id": "novi_travnik_fighting_1992",
-            "min_count": 1
-          },
-          "rate_bonus": 1
-        },
-        {
-          "condition": {
-            "type": "flag_equals",
-            "flag": "jajce_fell",
-            "value": true
-          },
-          "rate_bonus": 1
-        }
-      ]
-    },
-    "sets_flags": {
-      "hvo_arbih_tensions_rising": true
-    },
-    "requires_player_response": true,
-    "responding_faction": "HRHB",
-    "bot_response_logic": "historical",
-    "historical_default_response_id": "order_attack",
-    "effect": {
-      "kind": "narrative",
-      "text": "The local HDZ asks Prozor's Muslim authorities to accept the authority of Herceg-Bosna and the HVO."
-    },
-    "response_options": [
-      {
-        "id": "order_attack",
-        "label": "Order the attack",
-        "description": "HVO forces, assisted by the Croatian Army, will attack the town.",
-        "historical_marker": "historical_default",
-        "effects": [
-          {
-            "kind": "alliance_tension_release",
-            "share": 0.12,
-            "max": 0.04
-          }
-        ],
-        "sets_flags": {
-          "prozor_attack_ordered_1992": true
-        }
-      },
-      {
-        "id": "hold_back",
-        "label": "Hold back",
-        "description": "The HVO stays at its checkpoints and the talks go on.",
-        "historical_marker": "counterfactual",
-        "effects": [],
-        "dimension_shifts": [
-          {
-            "faction": "HRHB",
             "dimension": "internal_cohesion",
             "delta": -2
           }
