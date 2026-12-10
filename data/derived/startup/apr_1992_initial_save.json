@@ -31381,7 +31381,7 @@
           "charges": "Genocide, conspiracy to commit genocide, crimes against humanity",
           "court": "ICTY",
           "sentence": "Life imprisonment",
-          "summary": "VRS intelligence chief convicted for role in Srebrenica genocide and forcible transfer of Zepa population",
+          "summary": "VRS intelligence chief convicted for role in Srebrenica genocide and forcible transfer of Žepa population",
           "verdict": "convicted"
         }
       },
@@ -31407,7 +31407,7 @@
           "charges": "Crimes against humanity (persecution, forcible transfer, murder)",
           "court": "ICTY",
           "sentence": "18 years",
-          "summary": "VRS Main Staff operations chief convicted for orchestrating forcible transfer from Srebrenica and Zepa",
+          "summary": "VRS Main Staff operations chief convicted for orchestrating forcible transfer from Srebrenica and Žepa",
           "verdict": "convicted"
         }
       },
@@ -32000,7 +32000,7 @@
         "war_crimes_record": {
           "charges": "Violations of laws of war (murder, cruel treatment, wanton destruction)",
           "court": "ICTY",
-          "summary": "Indicted jointly with Hadzihasanovic; died before trial concluded 2003",
+          "summary": "Indicted jointly with Hadžihasanović; died before trial concluded 2003",
           "verdict": "died_before_trial"
         }
       },
@@ -32056,7 +32056,7 @@
         "aggressiveness": 3,
         "available_from_turn": 0,
         "available_until_turn": 174,
-        "bio_short": "JNA-background officer assigned to 5th Corps in the Bihac pocket.",
+        "bio_short": "JNA-background officer assigned to 5th Corps in the Bihać pocket.",
         "can_improve": true,
         "casualty_vulnerability": 0.1,
         "command_style": "Defensive, enclave-oriented command",
@@ -32111,7 +32111,7 @@
         "war_crimes_record": {
           "charges": "Crimes against humanity (murder, persecution of Serb civilians)",
           "court": "BiH State Court",
-          "summary": "5th Corps commander indicted 2018 for crimes against Serb civilians in Bihac area; trial ongoing",
+          "summary": "5th Corps commander indicted 2018 for crimes against Serb civilians in Bihać area; trial ongoing",
           "verdict": "indicted"
         }
       },
@@ -33015,7 +33015,7 @@
           "charges": "Crimes against humanity (persecution, murder, deportation), unlawful attacks on civilians, wanton destruction",
           "court": "ICTY",
           "sentence": "25 years",
-          "summary": "Vice-president of Herceg-Bosna who exercised de facto military command in Lašva Valley; ordered Bušovača and Ahmići attacks",
+          "summary": "Vice-president of Herceg-Bosna and a leading Bosnian Croat politician in central Bosnia. A civilian outside the HVO's formal command, he at times issued orders to its forces. Convicted of planning, instigating and ordering crimes in the 1993 HVO attacks in the Lašva Valley and Kiseljak area, including Busovača (January 1993) and Ahmići (16 April 1993), where Bosniak civilians were killed; the 25-year sentence was affirmed on appeal in 2004.",
           "verdict": "convicted"
         }
       },
@@ -33157,10 +33157,10 @@
         "rank": "tactical_commander",
         "stubbornness": 3,
         "war_crimes_record": {
-          "charges": "Crimes against humanity (persecution), violations of laws of war",
+          "charges": "Persecution and imprisonment (crimes against humanity); unlawful confinement of civilians (grave breach of the Geneva Conventions)",
           "court": "ICTY",
           "sentence": "6 years",
-          "summary": "Viteska Brigade commander convicted for attacks on Bosniak civilians in Vitez; many convictions overturned on appeal",
+          "summary": "Commander of the HVO Viteška Brigade in Vitez from March 1993. Acquitted at trial of the charges over Ahmići; the acquittal stood on appeal. On appeal in 2004 his convictions for the April 1993 attacks on Vitez, Stari Vitez and Večeriska were reversed, as were all findings of command responsibility. His convictions for persecution, imprisonment and unlawful confinement of Bosniak civilians detained in the Vitez cinema and SDK building in April 1993 were upheld, and his sentence was cut from 15 years to 6.",
           "verdict": "convicted"
         }
       },

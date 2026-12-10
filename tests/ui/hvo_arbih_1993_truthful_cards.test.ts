@@ -19,6 +19,13 @@ import {
 } from '../../src/ui/map/data/eventDisplayCopy';
 import { getTickerEventsForTurn, PHASE0_TICKER_EVENTS } from '../../src/ui/warroom/content/ticker_events';
 
+/** Ticker turn of the row whose headline starts with `prefix` (rows are keyed by real date via onDate). */
+const turnOf = (prefix: string): number => {
+    const row = PHASE0_TICKER_EVENTS.find((event) => event.text.startsWith(prefix));
+    if (!row) throw new Error(`no ticker row starts with ${prefix}`);
+    return row.turn;
+};
+
 type Row = {
     id: string;
     title?: string;
@@ -186,14 +193,14 @@ describe('war-room ticker: 1993 HVO-ARBiH rows', () => {
     });
 
     it('shows the Mostar, Ahmići, Stupni Do and Stari Most rows only after their events fire', () => {
-        expect(headlines(110)).not.toContain('MOSTAR DIVIDED');
-        expect(headlines(110)).not.toContain('AHMICI MASSACRE');
-        expect(headlines(110)).not.toContain('STUPNI DO MASSACRE');
-        expect(headlines(110)).not.toContain('STARI MOST');
+        expect(headlines(turnOf('STARI MOST'))).not.toContain('MOSTAR DIVIDED');
+        expect(headlines(turnOf('STARI MOST'))).not.toContain('AHMICI MASSACRE');
+        expect(headlines(turnOf('STARI MOST'))).not.toContain('STUPNI DO MASSACRE');
+        expect(headlines(turnOf('STARI MOST'))).not.toContain('STARI MOST');
         // The ticker shows the eight most recent eligible rows, so probe near each row's turn.
-        expect(headlines(86, ['east_mostar_siege_1993'])).toContain('MOSTAR DIVIDED BETWEEN HVO AND ARBIH');
-        expect(headlines(80, ['ahmici_massacre_1993'])).toContain('AHMICI MASSACRE');
-        expect(headlines(105, ['stupni_do_massacre_1993', 'mostar_bridge_destroyed_1993'])).toContain('STUPNI DO MASSACRE');
-        expect(headlines(105, ['stupni_do_massacre_1993', 'mostar_bridge_destroyed_1993'])).toContain('STARI MOST');
+        expect(headlines(turnOf('MOSTAR DIVIDED'), ['east_mostar_siege_1993'])).toContain('MOSTAR DIVIDED BETWEEN HVO AND ARBIH');
+        expect(headlines(turnOf('AHMICI MASSACRE'), ['ahmici_massacre_1993'])).toContain('AHMICI MASSACRE');
+        expect(headlines(turnOf('STARI MOST'), ['stupni_do_massacre_1993', 'mostar_bridge_destroyed_1993'])).toContain('STUPNI DO MASSACRE');
+        expect(headlines(turnOf('STARI MOST'), ['stupni_do_massacre_1993', 'mostar_bridge_destroyed_1993'])).toContain('STARI MOST');
     });
 });

@@ -93,7 +93,13 @@ const PINNED_WAR_CRIMES_RECORDS: Readonly<Record<string, PinnedRecord>> = {
     "officer:arbih_oric": { name: "Naser Orić", court: "ICTY", verdict: "acquitted", charges: "Violations of laws of war (murder and cruel treatment of Serb prisoners)" },
     "officer:hvo_blaskic": { name: "Tihomir Blaškić", court: "ICTY", verdict: "convicted", charges: "Crimes against humanity (persecution), violations of laws of war" },
     "officer:hvo_blaskic_2": { name: "Tihomir Blaškić (army)", court: "ICTY", verdict: "convicted", charges: "Crimes against humanity (persecution), violations of laws of war" },
-    "officer:hvo_cerkez": { name: "Mario Čerkez", court: "ICTY", verdict: "convicted", charges: "Crimes against humanity (persecution), violations of laws of war" },
+    // CORRECTED 2026-12-10 (content-fix-1; Kordić and Čerkez appeal judgement IT-95-14/2-A,
+    // 17 Dec 2004, disposition and ¶1092). On appeal every conviction for violations of the
+    // laws or customs of war was reversed, with the Vitez and Stari Vitez attack convictions.
+    // Upheld: persecution (Count 2) and imprisonment (Count 29) as crimes against humanity, and
+    // unlawful confinement of civilians (Count 30) as a grave breach, all for the detention of
+    // Bosniak civilians in Vitez. The old pin kept the reversed laws-of-war convictions.
+    "officer:hvo_cerkez": { name: "Mario Čerkez", court: "ICTY", verdict: "convicted", charges: "Persecution and imprisonment (crimes against humanity); unlawful confinement of civilians (grave breach of the Geneva Conventions)" },
     "officer:hvo_kordic": { name: "Dario Kordić", court: "ICTY", verdict: "convicted", charges: "Crimes against humanity (persecution, murder, deportation), unlawful attacks on civilians, wanton destruction" },
     "officer:hvo_naletlic": { name: "Mladen Naletilić \"Tuta\"", court: "ICTY", verdict: "convicted", charges: "Crimes against humanity (persecution, murder, rape), grave breaches of Geneva Conventions" },
     "officer:hvo_orsolc": { name: "Ivo Oršolić", court: "BiH State Court", verdict: "indicted", charges: "Crimes against Serbian civilians in Orašje area 1992-1993" },

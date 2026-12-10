@@ -8,4 +8,4 @@ In this campaign, that fracture did not occur. The federation that history achie
 
 The historical record of the fracture remains intact. The Trial Chamber in *Prosecutor v. Prlić et al.* (IT-04-74-T) found a joint criminal enterprise within the leadership of Herceg-Bosna directed at the ethnic restructuring of designated municipalities. Those convictions stand and are not displaced by counterfactual divergence in this campaign.
 
-What is recorded here is narrower: in this run, the formations that historically faced one another at Ahmići and Stupni Do remained pointed outward. The internal front that history opened was not opened. The cost of the war that did continue is recorded in its own ledger.
+What is recorded here is narrower: in this run, the HVO and ARBiH formations that historically fought one another in central Bosnia remained pointed outward. The internal front that history opened was not opened. At Ahmići on 16 April 1993 and at Stupni Do on 23 October 1993, HVO forces killed Bosniak civilians in their villages; the ICTY recorded both, and this run does not alter that record. The cost of the war that did continue is recorded in its own ledger.

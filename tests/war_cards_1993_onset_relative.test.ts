@@ -15,7 +15,7 @@ import type { EventCondition, EventDefinition } from '../src/sim/events/event_ty
 import { evaluateCondition, triggerMatches } from '../src/sim/events/event_types.js';
 import type { GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
-import { effectiveTickerTurn, getTickerEventsForTurn, PHASE0_TICKER_EVENTS } from '../src/ui/warroom/content/ticker_events.js';
+import { effectiveTickerTurn, getTickerEventsForTurn, onDate, PHASE0_TICKER_EVENTS } from '../src/ui/warroom/content/ticker_events.js';
 import { withoutComments } from './helpers/sourceComments.js';
 
 const ONSET = 'croat_bosniak_war_begins_1993';
@@ -228,21 +228,21 @@ describe('ticker: the Ahmići row is dated by its receipt (display only)', () =>
     const row = PHASE0_TICKER_EVENTS.find((event) => event.requiresEventId === 'ahmici_massacre_1993');
 
     it('is anchored on the Ahmići card\'s hands-off turn', () => {
-        expect(row?.turn).toBe(78);
+        expect(row?.turn).toBe(onDate(1993, 4, 16));
         expect(row?.receiptAnchorTurn).toBe(54);
     });
 
-    it('stays at ticker turn 78 when Ahmići fires on its historical turn', () => {
-        expect(effectiveTickerTurn(row!, { firedEventIds: ['ahmici_massacre_1993'], firedEventTurns: { ahmici_massacre_1993: 54 } })).toBe(78);
-        const shown = getTickerEventsForTurn(78, { firedEventIds: ['ahmici_massacre_1993'], firedEventTurns: { ahmici_massacre_1993: 54 } });
+    it('stays at its 16 April 1993 ticker turn when Ahmići fires on its historical turn', () => {
+        expect(effectiveTickerTurn(row!, { firedEventIds: ['ahmici_massacre_1993'], firedEventTurns: { ahmici_massacre_1993: 54 } })).toBe(row!.turn);
+        const shown = getTickerEventsForTurn(row!.turn, { firedEventIds: ['ahmici_massacre_1993'], firedEventTurns: { ahmici_massacre_1993: 54 } });
         expect(shown.map((event) => event.text)).toContain(row!.text);
     });
 
     it('moves with a late receipt and is hidden until then', () => {
         const ctx = { firedEventIds: ['ahmici_massacre_1993'], firedEventTurns: { ahmici_massacre_1993: 81 } };
-        expect(effectiveTickerTurn(row!, ctx)).toBe(78 + 27);
-        expect(getTickerEventsForTurn(104, ctx).map((event) => event.text)).not.toContain(row!.text);
-        expect(getTickerEventsForTurn(105, ctx).map((event) => event.text)).toContain(row!.text);
+        expect(effectiveTickerTurn(row!, ctx)).toBe(row!.turn + 27);
+        expect(getTickerEventsForTurn(row!.turn + 26, ctx).map((event) => event.text)).not.toContain(row!.text);
+        expect(getTickerEventsForTurn(row!.turn + 27, ctx).map((event) => event.text)).toContain(row!.text);
     });
 
     it('never writes state from the ticker', () => {
