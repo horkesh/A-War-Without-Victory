@@ -3155,6 +3155,49 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bt part 71 (lever, §230): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Glavatičevo (painted RBiH at April 1995) stays RS on
+        // the p70 tip: Bijela is RS at April 1994, so the Konjic September Offensive opens on
+        // Bijela against the Kalinovik brigade and ends in planning (defender_too_strong, t128-129),
+        // and the Čajniče brigade (800) on Glavatičevo is never attacked in September. The 447th,
+        // idle at Trnovo Tušila t120-130 in both modes, and the 444th at Džepi attack Glavatičevo
+        // in the renewed Borci–Glavatičevo offensive of late September 1994 (BB I p.239). Each
+        // staging cell borders Glavatičevo (§449.3). Outside the queue and dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t127
+        // (§453). Stands down at t131, before the Glavatičevo Attack (Model) prestages the 447th.
+        // Quality 1.5 (§457). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Glavatičevo Raid 1994 (Model)',
+        staging_osid: 'op:trnovo:tusila',
+        outside_authored_queue: true,
+        enqueue_from: 127,
+        prestage_from: 127,
+        stand_down_from: 131,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 1.5,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'tusila_glavaticevo',
+                name: 'Tušila–Glavatičevo',
+                brigades: ['arbih_447th_liberation'],
+                objectives: ['op:konjic:glavaticevo_2'],
+                staging_osid: 'op:trnovo:tusila',
+            },
+            {
+                axis_id: 'dzepi_glavaticevo_raid',
+                name: 'Džepi–Glavatičevo (444th)',
+                brigades: ['arbih_444th_mountain'],
+                objectives: ['op:konjic:glavaticevo_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
         // calib-oct95bo K1 (part 67, §509, lever; §230 op data, calibration assumption (owner
         // directive 2026-11-05), not a sourced roster). On the wide-relief-guard tip 14a66dfbb the
         // 441st leaves Mostar Istok at t126 and the 449th arrives only at t129, so at t127 the 448th
