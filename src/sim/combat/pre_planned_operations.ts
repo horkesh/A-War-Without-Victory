@@ -1600,36 +1600,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
-        // calib-oct95br part 69 (lever, §230): calibration assumption (owner directive 2026-11-05),
-        // not a sourced roster. Posušje Sutina (painted HRHB) has no HVO brigade on it once the
-        // 4th Corps takes Jablanica Doljani (t69): its probes find it empty (t70, t73) and
-        // Operacija Naprijed takes it at t77 (1.36) against reserve militia. The Posušje brigade,
-        // idle at Stolac Rotimlja from t15 and in no operation roster, stands on Sutina in its home
-        // municipality from about t66 to t106. Dated by enqueue_from with no available_from.
-        // It attacks only on a decisive forecast. Ordinary operation: no control write.
-        corps: 'hvo_southeast_herzegovina',
-        faction: 'HRHB',
-        name: 'Sutina Line Hold 1993 (Model)',
-        staging_osid: 'op:posusje:sutina_2',
-        outside_authored_queue: true,
-        enqueue_from: 56,
-        prestage_from: 56,
-        planning_duration: 50, // a hold stands in planning until its stand-down
-        min_attack_outcome: 'decisive_victory',
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        stand_down_from: 106,
-        axes: [
-            {
-                axis_id: 'sutina_hold_1993',
-                name: 'Sutina 1993',
-                brigades: ['hvo_posusje_brigade'],
-                objectives: ['op:jablanica:doljani_2'],
-                staging_osid: 'op:posusje:sutina_2',
-            },
-        ],
-    },
-    {
         // calib-oct95au M1′ (rulings §445.7, §447): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. Doboj Matuzići (painted RBiH) is held by the 374th
         // from Novi Miljanovci alone when the 1st Krajina's Operacija Sjever takes it at t77
