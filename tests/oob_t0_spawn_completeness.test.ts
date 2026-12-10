@@ -79,11 +79,6 @@ const DOCUMENTED_T0_ABSENCES: ReadonlyArray<{ id: string; cause: 'pool_below_cos
             'tests/nw_bosnia_oob_correctness.test.ts for why the row carries the Odžak value.',
     },
     {
-        id: 'hvo_nikola_subic_zrinski_brigade',
-        cause: 'pool_below_cost',
-        note: 'Busovača HRHB pool exhausted by earlier draws. Recovers on turn 1 and ends the campaign active.',
-    },
-    {
         id: 'rs_2nd_herzegovina_light_infantry',
         cause: 'pool_below_cost',
         note: 'Bileća RS pool exhausted by earlier draws. Recovers on turn 22 — twenty weeks late, unexplained.',

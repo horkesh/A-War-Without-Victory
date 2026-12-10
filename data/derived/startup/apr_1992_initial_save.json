@@ -1228,7 +1228,7 @@
         "corps_exhaustion": 0,
         "og_slots": 2,
         "stance": "balanced",
-        "subordinate_count": 6
+        "subordinate_count": 7
       },
       "hvo_northwest_bosnia": {
         "active_ogs": [],
@@ -20600,6 +20600,76 @@
           "mun:mostar"
         ]
       },
+      "hvo_nikola_subic_zrinski_brigade": {
+        "activation_gated": false,
+        "activation_turn": null,
+        "assignment": null,
+        "cohesion": 55,
+        "composition": {
+          "aa_systems": 0,
+          "artillery": 1,
+          "artillery_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "infantry": 800,
+          "tank_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "tanks": 0
+        },
+        "corps_id": "hvo_central_bosnia",
+        "created_turn": 0,
+        "doctrine_state": {
+          "active": null,
+          "active_turns": 0,
+          "eligible": {
+            "ARTILLERY_COUNTER": false,
+            "ATTACK": false,
+            "COORDINATED_STRIKE": false,
+            "DEFEND": false,
+            "INFILTRATE": false,
+            "STATIC_DEFENSE": false
+          }
+        },
+        "equipment_class": "light_infantry",
+        "equipment_state": {
+          "degraded_heavy": 0,
+          "last_maintenance": null,
+          "maintenance_deficit": 0,
+          "non_operational_heavy": 0,
+          "operational_heavy": 29,
+          "total_heavy": 29
+        },
+        "faction": "HRHB",
+        "force_label": "HVO",
+        "home_osid": "op:busovaca:buselji_2",
+        "hq_sid": "op:busovaca:bare_2",
+        "id": "hvo_nikola_subic_zrinski_brigade",
+        "kind": "brigade",
+        "location_osid": "op:busovaca:buselji_2",
+        "max_personnel": 3000,
+        "morale": 60,
+        "name": "Nikola Šubić Zrinski Brigade",
+        "officer_quality": 0.225,
+        "ops": {
+          "fatigue": 0,
+          "last_supplied_turn": null
+        },
+        "origin_mun": "busovaca",
+        "personnel": 2000,
+        "readiness": "active",
+        "status": "active",
+        "tags": [
+          "corps:hvo_central_bosnia",
+          "equip:light_infantry",
+          "mun:busovaca",
+          "placement:fixed_home_osid"
+        ]
+      },
       "hvo_northwest_bosnia": {
         "activation_gated": false,
         "activation_turn": null,
@@ -28093,8 +28163,8 @@
         "wounded_pending": 0
       },
       "busovaca:HRHB": {
-        "available": 650,
-        "committed": 0,
+        "available": 0,
+        "committed": 2000,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -33865,6 +33935,7 @@
         "hrhb_travnik_brigade",
         "hrhb_vitezovi_brigade_vitez",
         "hvo_eugen_kvaternik_brigade",
+        "hvo_nikola_subic_zrinski_brigade",
         "hvo_posusje_brigade",
         "hvo_rama_brigade",
         "arbih_101st_mountain",

@@ -3591,6 +3591,7 @@
     "kind": "brigade",
     "default_equipment_class": "light_infantry",
     "available_from": 0,
+    "mandatory": true,
     "initial_personnel": 2000,
     "max_personnel": 3000,
     "initial_cohesion": 55
