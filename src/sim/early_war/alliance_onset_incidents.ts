@@ -7,12 +7,12 @@
  * catalog rows marked `engine_flag: "AWWV_ALLIANCE_ONSET_INCIDENTS"`. The loader
  * resolves the marker before any validation:
  *  - flag OFF: every marked row is dropped. Since the flip, the O2 rewrite of
- *    `gornji_vakuf_clashes_1993` (I8) is baked into the catalog. The Prozor
- *    rewrite (`hvo_arbih_tensions_rise_1992__onset`, I4) stays a marked
- *    replacement: its pressure reads `novi_travnik_fighting_1992` (I2, a marked
- *    row), and an unmarked row may not reference a marked one, or the OFF
- *    catalog fails `validateEventReferences`. So OFF = no incident rows, the
- *    pre-O2 Prozor row, and the O2 Gornji Vakuf row;
+ *    `gornji_vakuf_clashes_1993` (I8) is baked into the catalog. Since merge
+ *    prep (§575), the Prozor rewrite (I4) is baked in place as
+ *    `hvo_arbih_tensions_rise_1992`, together with the row its pressure reads,
+ *    `novi_travnik_fighting_1992` (I2, now unmarked): an unmarked row may not
+ *    reference a marked one, or the OFF catalog fails `validateEventReferences`.
+ *    So OFF = no incident rows except I2, and the O2 Prozor and Gornji Vakuf rows;
  *  - flag ON: a marked row with `replaces_event_id` takes the replaced row's id
  *    and its place in the catalog (the replaced row is dropped); a marked row
  *    without it is kept where it stands.

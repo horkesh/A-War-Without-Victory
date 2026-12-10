@@ -44,6 +44,8 @@ const HRHB_DECISIONS: Array<{ id: string; record: string; flag: string }> = [
     { id: 'busovaca_attack_1993', record: 'busovaca_attack_jan_1993', flag: 'busovaca_attack_ordered_1993' },
 ];
 const REPLACED_IDS = ['hvo_arbih_tensions_rise_1992', 'gornji_vakuf_clashes_1993'];
+/** Merge prep (§575): I2 is baked unmarked with I4, whose pressure reads it, so it loads with the flag OFF too. */
+const BAKED_NEW_IDS = ['novi_travnik_fighting_1992'];
 
 function byId(events: EventDefinition[]): Map<string, EventDefinition> {
     return new Map(events.map((e) => [e.id, e]));
@@ -85,28 +87,34 @@ describe('O2 flag', () => {
 });
 
 describe('O2 catalog', () => {
-    it('OFF: no incident row loads; Prozor is the pre-O2 row, Gornji Vakuf stays the baked O2 row (§574 flip)', () => {
+    it('OFF: no incident row loads except the baked I2; Prozor and Gornji Vakuf are the baked O2 rows (§574 flip, §575 bake)', () => {
         setAllianceOnsetIncidentsOverride(false);
         const events = loadEventDefinitions(0);
         const m = byId(events);
-        for (const id of NEW_IDS) expect(m.has(id)).toBe(false);
+        for (const id of NEW_IDS) expect(m.has(id)).toBe(BAKED_NEW_IDS.includes(id));
         expect(events.some((e) => e.engine_flag !== undefined)).toBe(false);
-        expect(m.get('hvo_arbih_tensions_rise_1992')!.effect).toEqual({ kind: 'alliance_change', delta: -0.1 });
+        const prozor = m.get('hvo_arbih_tensions_rise_1992')!;
+        expect(prozor.title).toBe('Stand-off at Prozor');
+        expect(prozor.effect.kind).toBe('narrative');
         const gv = m.get('gornji_vakuf_clashes_1993')!;
         expect(gv.title).toBe('Ultimatum at Gornji Vakuf');
         expect(gv.effect.kind).toBe('narrative');
     });
 
-    it('the flip baked I8 in place; I4 stays a marked replacement (its pressure reads the marked I2 row)', () => {
+    it('the flip baked I8 in place; merge prep baked I4 in place with I2, the row its pressure reads (§575)', () => {
         const file = (f: string) => readFileSync(resolve(__dirname, '..', 'data', 'scenarios', 'events', `${f}.json`), 'utf8');
-        expect(file('war_1993')).not.toContain('__onset');
-        expect(file('war_1993')).not.toContain('replaces_event_id');
+        for (const f of ['war_1992', 'war_1993']) {
+            expect(file(f)).not.toContain('__onset');
+            expect(file(f)).not.toContain('replaces_event_id');
+        }
         const w92 = JSON.parse(file('war_1992'));
         const rows: EventDefinition[] = Array.isArray(w92) ? w92 : (w92.events ?? Object.values(w92).find(Array.isArray));
-        const i4 = rows.find((e) => e.id === 'hvo_arbih_tensions_rise_1992__onset')!;
-        expect(i4.engine_flag).toBe(ALLIANCE_ONSET_INCIDENTS_FLAG);
-        expect(i4.replaces_event_id).toBe('hvo_arbih_tensions_rise_1992');
+        const i4 = rows.find((e) => e.id === 'hvo_arbih_tensions_rise_1992')!;
+        expect(i4.engine_flag).toBeUndefined();
         expect(JSON.stringify((i4 as any).pressure)).toContain('novi_travnik_fighting_1992');
+        const i2 = rows.find((e) => e.id === 'novi_travnik_fighting_1992')!;
+        expect(i2.engine_flag).toBeUndefined();
+        expect(rows.findIndex((e) => e.id === 'novi_travnik_fighting_1992')).toBe(rows.indexOf(i4) + 1);
     });
 
     it('ON: the incidents load, and the two replaced ids carry the O2 rows', () => {
@@ -114,7 +122,7 @@ describe('O2 catalog', () => {
         const off = loadEventDefinitions(0);
         setAllianceOnsetIncidentsOverride(true);
         const on = loadEventDefinitions(0);
-        expect(on.length).toBe(off.length + NEW_IDS.length);
+        expect(on.length).toBe(off.length + NEW_IDS.length - BAKED_NEW_IDS.length);
         const m = byId(on);
         for (const id of [...NEW_IDS, ...REPLACED_IDS]) expect(m.has(id)).toBe(true);
         expect(on.some((e) => e.id.endsWith('__onset'))).toBe(false);

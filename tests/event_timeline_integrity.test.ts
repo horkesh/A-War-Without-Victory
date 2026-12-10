@@ -364,7 +364,10 @@ describe('Event timeline historical integrity', () => {
         // tests/alliance_onset_incidents.test.ts pins them (9 new + audit 14b's 3 attack record
         // cards + the I4 Prozor replacement = 13). The §574 flip baked the I8 replacement into
         // gornji_vakuf_clashes_1993, so it is in the 164.
-        expect(allEvents.filter((e: any) => e.engine_flag === undefined).length).toBe(164);
-        expect(allEvents.filter((e: any) => e.engine_flag !== undefined).length).toBe(13);
+        // 164 -> 165 and 13 -> 11 at merge prep (§575): I4 is baked in place into
+        // hvo_arbih_tensions_rise_1992 (same count), and I2 novi_travnik_fighting_1992, the row
+        // its pressure reads, is baked unmarked beside it (+1).
+        expect(allEvents.filter((e: any) => e.engine_flag === undefined).length).toBe(165);
+        expect(allEvents.filter((e: any) => e.engine_flag !== undefined).length).toBe(11);
     });
 });
