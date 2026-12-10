@@ -16,19 +16,19 @@ describe('HOLLOW-DEFENDER-MILITIA-FLOOR flag (P3, §543.3)', () => {
         else process.env[ENV] = saved;
     });
 
-    it('is OFF by default (unset env)', () => {
+    it('is ON by default (unset env; §547 flip)', () => {
         delete process.env[ENV];
-        expect(isHollowDefenderMilitiaFloorEnabled()).toBe(false);
+        expect(isHollowDefenderMilitiaFloorEnabled()).toBe(true);
     });
 
-    it('reads 1/true/on/yes as ON and anything else as OFF', () => {
-        for (const v of ['1', 'true', 'ON', ' yes ']) {
-            process.env[ENV] = v;
-            expect(isHollowDefenderMilitiaFloorEnabled()).toBe(true);
-        }
-        for (const v of ['0', 'false', 'off', 'no', '', 'maybe']) {
+    it('reads 0/false/off/no as OFF and anything else as ON', () => {
+        for (const v of ['0', 'false', 'OFF', ' no ']) {
             process.env[ENV] = v;
             expect(isHollowDefenderMilitiaFloorEnabled()).toBe(false);
+        }
+        for (const v of ['1', 'true', 'on', 'yes', '', 'maybe']) {
+            process.env[ENV] = v;
+            expect(isHollowDefenderMilitiaFloorEnabled()).toBe(true);
         }
     });
 

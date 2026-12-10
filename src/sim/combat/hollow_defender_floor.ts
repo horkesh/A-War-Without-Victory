@@ -1,6 +1,6 @@
 /**
  * HOLLOW-DEFENDER-MILITIA-FLOOR (engine audit 9, P3, rulings §543.3; defect fix, §205.4 flag,
- * DEFAULT OFF).
+ * DEFAULT ON since the §547 flip).
  *
  * The cell's militia floor (`computeMilitiaDefensePower`, max(5000, pop) x 0.0125) was applied only
  * when no formation stood in the cell. A brigade bled to 100 men in the cell therefore switched the
@@ -15,7 +15,7 @@
  * OFF: the pre-fix behaviour.
  *
  * Reads `process.env.AWWV_HOLLOW_DEFENDER_MILITIA_FLOOR` unless a test override is set.
- * DEFAULT OFF: unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; anything else => OFF.
+ * DEFAULT ON (§547 flip): unset => ON; '0' / 'false' / 'off' / 'no' => OFF; anything else => ON.
  */
 
 let _override: boolean | null = null;
@@ -23,9 +23,9 @@ let _override: boolean | null = null;
 export function isHollowDefenderMilitiaFloorEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_HOLLOW_DEFENDER_MILITIA_FLOOR;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */
