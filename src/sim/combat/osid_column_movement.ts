@@ -52,6 +52,7 @@ import { strictCompare } from '../../state/validateGameState.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
 import type { EdgeRecord } from '../../map/settlements.js';
 import { buildOsidAdjacency, type Osid } from './osid_adjacency.js';
+import { isMovementNoDistanceEdgesEnabled, movementEdges } from './movement_no_distance_edges.js';
 import { ensureBrigadeComposition } from './equipment_effects.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { whenReasonCodeTopic } from './reason_code_debug.js';
@@ -695,7 +696,9 @@ export function processOsidColumnMovement(
 
         // Compute a terrain-weighted path through friendly territory. Corps sectors constrain
         // routine destinations above; they are frontage context, not physical route ownership.
-        const result = dijkstraFriendlyPath(loc, destOsid, factionId, adjacency, state, reverseMap, terrainData);
+        // MOVEMENT-NO-DISTANCE-EDGES (§549.3, default OFF): ON routes over real borders only.
+        const pathAdjacency = isMovementNoDistanceEdgesEnabled() ? buildOsidAdjacency(movementEdges(edges)) : adjacency;
+        const result = dijkstraFriendlyPath(loc, destOsid, factionId, pathAdjacency, state, reverseMap, terrainData);
         if (!result || result.path.length <= 1) {
             report.column_blocked += 1;
             recordRejection(formationId, 'no_friendly_path', f, loc, destOsid);

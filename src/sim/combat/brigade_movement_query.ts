@@ -12,6 +12,7 @@ import {
 } from './brigade_movement.js';
 import { clamp } from '../../utils/math.js';
 import { buildAdjacencyFromEdges } from './war_adjacency.js';
+import { movementEdges } from './movement_no_distance_edges.js';
 
 export interface MovementRangeQuery {
     start_sid: SettlementId | null;
@@ -77,7 +78,8 @@ function computeReachable(
     const startSid = getStartSid(state, brigadeId);
     if (!startSid || pc[startSid] !== factionId) return [];
 
-    const adjacency = buildAdjacencyFromEdges(edges);
+    // MOVEMENT-NO-DISTANCE-EDGES (§549.3, default OFF): ON drops distance-only edges.
+    const adjacency = buildAdjacencyFromEdges(movementEdges(edges));
     const budget = mode === 'column' ? getColumnMovementRate(state, brigadeId) : MOVEMENT_RATE;
     const bestCost = new Map<SettlementId, number>();
     const queue: Array<{ sid: SettlementId; cost: number }> = [{ sid: startSid, cost: 0 }];

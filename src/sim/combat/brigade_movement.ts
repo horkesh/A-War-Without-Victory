@@ -12,6 +12,7 @@ import { strictCompare } from '../../state/validateGameState.js';
 import { clamp } from '../../utils/math.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { buildAdjacencyFromEdges } from './war_adjacency.js';
+import { movementEdges } from './movement_no_distance_edges.js';
 
 /** Settlements per turn (infantry march rate). Study: 3 settlements per turn. */
 export const MOVEMENT_RATE = 3;
@@ -77,7 +78,8 @@ export function shortestPathThroughFriendly(
     factionId: FactionId
 ): SettlementId[] | null {
     const pc = state.political.political_controllers ?? {};
-    const adj = buildAdjacencyFromEdges(edges);
+    // MOVEMENT-NO-DISTANCE-EDGES (§549.3, default OFF): ON drops distance-only edges.
+    const adj = buildAdjacencyFromEdges(movementEdges(edges));
     const goalSet = new Set(toSids);
     if (goalSet.has(fromSid)) return [fromSid];
 
