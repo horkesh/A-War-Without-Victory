@@ -25,6 +25,7 @@ import sourceTierContract from './source_tiers.json';
 import patronSupportAllowlist from './patron_support_allowlist.json';
 import { DAYTON_PLAN, PEACE_PLANS } from '../negotiation/peace_plan_data.js';
 import { ANSWER_AHEAD_EVENT_IDS } from './answer_ahead_of_firing.js';
+import { resolveEngineFlagRows } from '../early_war/alliance_onset_incidents.js';
 
 /** §6 E4 round 3: plan ids a `peace_plan_response` condition may name. */
 const KNOWN_PEACE_PLAN_IDS: ReadonlySet<string> = new Set<string>([...PEACE_PLANS.map((plan) => plan.id), DAYTON_PLAN.id]);
@@ -190,6 +191,13 @@ function validateKindedObject(value: unknown, path: string, filename: string, ro
         }
         if (typeof max !== 'number' || !Number.isFinite(max) || max <= 0) {
             failRow(filename, rowIndex, `${path}.max must be a finite number > 0: ${String(max)}`);
+        }
+    }
+    if (value.kind === 'alliance_tension_ease') {
+        // O2 (audit 14): amount finite > 0.
+        const amount = value.amount;
+        if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+            failRow(filename, rowIndex, `${path}.amount must be a finite number > 0: ${String(amount)}`);
         }
     }
 }
@@ -856,7 +864,7 @@ function validateImpossiblePrerequisiteWindows(rows: EventDefinition[]): void {
  *  `alliance_lock` act only on the RBiH-HRHB alliance (event_types.ts, EventEffectAllianceChange
  *  and EventEffectAllianceLock; applyAllianceChange / applyAllianceLock take no faction). */
 const ALLIANCE_PARTIES: ReadonlySet<string> = new Set(['RBiH', 'HRHB']);
-const ALLIANCE_EFFECT_KINDS: ReadonlySet<string> = new Set(['alliance_change', 'alliance_lock', 'alliance_tension_release']);
+const ALLIANCE_EFFECT_KINDS: ReadonlySet<string> = new Set(['alliance_change', 'alliance_lock', 'alliance_tension_release', 'alliance_tension_ease']);
 
 /**
  * Closed allowlist for `validateAllianceEffectParties`: three authored RS choice options whose
@@ -1839,12 +1847,15 @@ function loadRequiredEventFile(eventsDir: string, filename: string): EventDefini
  * @param scenarioStartWeek - The scenario's start week (0 = April 6, 1992). Events before this are excluded.
  */
 export function loadEventDefinitionsFromDir(scenarioStartWeek: number, eventsDir: string): EventDefinition[] {
-    const allEvents: EventDefinition[] = [];
+    const loaded: EventDefinition[] = [];
 
     for (const filename of EVENT_FILES) {
         const events = loadRequiredEventFile(eventsDir, filename);
-        allEvents.push(...events);
+        loaded.push(...events);
     }
+    // O2 (audit 14): resolve engine-flag rows before any catalog pass. With no flag ON this is
+    // the loaded catalog minus the flagged rows, in the same order.
+    const allEvents = resolveEngineFlagRows(loaded);
     validateUniqueEventIds(allEvents);
     validateEventReferences(allEvents);
     validateImpossiblePrerequisiteWindows(allEvents);

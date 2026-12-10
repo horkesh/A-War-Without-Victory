@@ -651,6 +651,321 @@
     ]
   },
   {
+    "id": "gornji_vakuf_clashes_1993__onset",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "replaces_event_id": "gornji_vakuf_clashes_1993",
+    "image": "event_central_bosnia_front.webp",
+    "title": "HVO-ARBiH Fighting Erupts at Gornji Vakuf",
+    "narrative": "The HVO has ordered the ARBiH units in Gornji Vakuf to place themselves under HVO command. The Vance-Owen map puts the town in a province that Herceg-Bosna claims as Croat, and Mostar treats that as settling who commands there. The ARBiH refuses, and local commanders on both sides wait for orders. In the historical record Mostar's ultimatum of 15 January 1993 ordered ARBiH units in the provinces it claimed, Gornji Vakuf among them, to submit to HVO command, and on 18 January the HVO attacked the town (ICTY, Prlić et al.).",
+    "localizations": {
+      "en": {
+        "title": "Ultimatum at Gornji Vakuf",
+        "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 336-355 (Gornji Vakuf Municipality, January 1993).",
+        "source_tier": "icty_icj_un",
+        "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 336-355 (Gornji Vakuf Municipality, January 1993).",
+        "notifications_to_other_factions": {
+          "escalate": {
+            "RBiH": {
+              "headline": "HVO enforces its Gornji Vakuf ultimatum",
+              "body": "Mostar backs its local command and orders the ultimatum enforced. Sarajevo staff read a sharper break in local cooperation."
+            },
+            "RS": {
+              "headline": "Mostar hardens its line at Gornji Vakuf",
+              "body": "Herceg-Bosna backs its ultimatum at Gornji Vakuf. Pale analysts see the Vance-Owen provincial map turning into a command dispute between the two former allies."
+            }
+          }
+        }
+      },
+      "bcs": {
+        "title": "Ultimatum u Gornjem Vakufu",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 336-355 (općina Gornji Vakuf, januar 1993.).",
+        "source_tier": "icty_icj_un",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 336-355 (općina Gornji Vakuf, januar 1993.).",
+        "narrative": "HVO je naredio jedinicama ARBiH u Gornjem Vakufu da se stave pod komandu HVO-a. Vance-Owenova mapa smješta grad u provinciju koju Herceg-Bosna smatra hrvatskom, a Mostar to tumači kao odgovor na pitanje ko tu komanduje. ARBiH odbija, a lokalni komandanti na obje strane čekaju naređenja. U historijskom zapisu ultimatum Mostara od 15. januara 1993. naložio je jedinicama ARBiH u provincijama na koje je polagao pravo, među njima i u Gornjem Vakufu, da se potčine komandi HVO-a, a 18. januara HVO je napao grad (MKSJ, Prlić i drugi).",
+        "staff_assessment": "Provođenje ultimatuma daje podršku lokalnoj komandi HVO-a i produbljuje raskol s ARBiH. Lokalno primirje zasad ublažava raskol, po cijenu morala HVO-a, a spor oko grada ostaje otvoren.",
+        "trigger_evidence": [
+          "Kohezija saveza pala je ispod praga saradnje.",
+          "Vance-Owenova mapa provincija učinila je komandne granice u srednjoj Bosni spornim.",
+          "Jedinice HVO-a i ARBiH stoje jedna naspram druge u općini Gornji Vakuf."
+        ],
+        "response_options": {
+          "escalate": {
+            "label": "Provesti ultimatum",
+            "description": "Narediti HVO-u u Gornjem Vakufu da nametne svoju komandu u gradu. Raskol s ARBiH se produbljuje. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim prestaje zauvijek: napetost u savezu zbog raseljavanja i zagrebački pritisak se vraćaju; regrutacija se oporavlja."
+          },
+          "negotiate": {
+            "label": "Tražiti lokalno primirje",
+            "description": "Narediti lokalne pregovore s ARBiH. Raskol zasad slabi; spor oko grada ostaje otvoren. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim se obnavlja: važit će još najmanje 30 sedmica."
+          }
+        }
+      }
+    },
+    "category": "military",
+    "family": "hrhb_central_bosnia_war",
+    "source_tier": "icty_icj_un",
+    "emergence_class": "compound",
+    "trigger": {
+      "turn_min": 40,
+      "turn_max": 60,
+      "phase": "war",
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "flag_equals",
+            "flag": "hrhb_1992_cooperation_state",
+            "value": "friction_emerges"
+          },
+          {
+            "type": "alliance_below",
+            "value": 0.45
+          }
+        ]
+      }
+    },
+    "requires_enabled": true,
+    "once": true,
+    "requires_player_response": true,
+    "responding_faction": "HRHB",
+    "bot_response_logic": "historical",
+    "historical_source": "ICTY Prlić et al. IT-04-74-T Trial Judgment (29 May 2013) Vol. 2 paras 336-355 (Gornji Vakuf Municipality, January 1993; corrected 2026-11-15 from \"§§221-310\", which did not match). Historian check 2026-11-15: whether the Prlić Appeals Judgment changed these findings was not checked; the other ranges listed here before (Vol. 4 §§44-67, Appeals §§601-650 (the earlier cite is imprecise: Appeals §§601-650 sits in the chapter on the ultimate purpose of the JCE (Tudjman and the Banovina, paras 592-599 and 661-675; Trial Chamber finding Vol. 4 §§22 and 24) and holds nothing on detention, officer secondments or the Dayton channel), Blaškić §§161-220 (the earlier cite: blaskic §§161-220 was not among the ranges checked in the batch-2 audit; paragraph not verified), Kordić §§560-650 (the earlier cite: kordic §§560-650 was not among the ranges checked in the batch-2 audit; paragraph not verified)) were not re-verified and are dropped; Balkan Battlegrounds Vol. II pp. 429 and 433 and 452 are the Bugojno and Konjic-Jablanica annexes, which mention Gornji Vakuf only in passing and do not support the dated claims, so they are dropped. docs/40_reports/1993_EVENT_RESEARCH.md. O2 (audit 14): the fixed alliance hits (-0.15 on the event, -0.20 on escalate) are replaced by a release of the built-up tension (0.40 x store, at most 0.12).",
+    "source_note": "The Prlić Trial Judgment (Vol. 2 paras 336-355) records HVO-ARBiH fighting at Gornji Vakuf in January 1993 around the Vance-Owen provincial map (BB Vol. II mentions the town only in passing; historian check 2026-11-15); the local response choice is a command-posture abstraction. Per Sensitive History Gate §1.5 #11 the escalate posture is operational-tempo only — specific atrocities (Dusa, Bistrica, Ždrimci) emerge from Ring 1 combat / paramilitary / displacement engines and Ring 2 essays, not from this row's effects.",
+    "staff_assessment": "Enforcing the ultimatum backs the local HVO command and deepens the break with the ARBiH. A local ceasefire eases the break for now, at a cost to HVO morale, and leaves the dispute over the town open.",
+    "trigger_evidence": [
+      "Alliance cohesion has fallen below the cooperation threshold.",
+      "The Vance-Owen provincial map has made central Bosnia command boundaries contested.",
+      "HVO and ARBiH units face each other inside Gornji Vakuf municipality."
+    ],
+    "historical_default_response_id": "escalate",
+    "pressure": {
+      "base_rate": 2,
+      "threshold": 4,
+      "decay_rate": 0.5,
+      "modifiers": [
+        {
+          "condition": {
+            "type": "flag_equals",
+            "flag": "hvo_arbih_tensions_rising",
+            "value": true
+          },
+          "rate_bonus": 1
+        }
+      ]
+    },
+    "effect": {
+      "kind": "narrative",
+      "text": "Mostar presses its claim to command in Gornji Vakuf, citing the Vance-Owen provincial map."
+    },
+    "response_options": [
+      {
+        "id": "escalate",
+        "branch_tag": "hrhb_central_bosnia_war",
+        "label": "Enforce the ultimatum",
+        "description": "Order the HVO in Gornji Vakuf to impose its command on the town. The break with the ARBiH deepens. If your refugee compact is in force, this ends it for good: displacement strain and Zagreb's pull on the alliance return, and HVO recruitment recovers.",
+        "historical_marker": "historical_default",
+        "aggression_affinity": 0.7,
+        "risk_level": 0.7,
+        "effects": [
+          {
+            "kind": "alliance_tension_release",
+            "share": 0.4,
+            "max": 0.12
+          },
+          {
+            "kind": "morale_change",
+            "faction": "HRHB",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "id": "negotiate",
+        "branch_tag": "hrhb_central_bosnia_ceasefire",
+        "label": "Seek a local ceasefire",
+        "description": "Order local talks with the ARBiH. The break eases for now; the dispute over the town stays open. If your refugee compact is in force, this renews it for at least 30 more weeks.",
+        "aggression_affinity": -0.5,
+        "risk_level": 0.4,
+        "effects": [
+          {
+            "kind": "alliance_change",
+            "delta": -0.05
+          },
+          {
+            "kind": "morale_change",
+            "faction": "HRHB",
+            "delta": -2
+          }
+        ]
+      }
+    ],
+    "notifications_to_other_factions": {
+      "escalate": {
+        "RBiH": {
+          "headline": "HVO reinforces Gornji Vakuf fight",
+          "body": "Herceg-Bosna sends reinforcements into the Gornji Vakuf clashes. Sarajevo staff see a significant escalation in the HVO-ARBiH confrontation and a sharper break in local cooperation."
+        },
+        "RS": {
+          "headline": "HVO and ARBiH fighting intensifies",
+          "body": "Herceg-Bosna answers the Gornji Vakuf clashes with force. Pale analysts see the Vance-Owen provincial map becoming a boundary dispute for deeper Croat-Bosniak fighting."
+        }
+      },
+      "negotiate": {
+        "RBiH": {
+          "headline": "HVO seeks a local Gornji Vakuf ceasefire",
+          "body": "Herceg-Bosna seeks local talks with the ARBiH over Gornji Vakuf. Sarajevo sees the dispute eased for now, though the territorial question remains open."
+        },
+        "RS": {
+          "headline": "Gornji Vakuf dispute is contained for now",
+          "body": "Herceg-Bosna moves toward a local ceasefire rather than enforcing its ultimatum. Pale reads the alliance strain as real, but not yet a full rupture."
+        }
+      }
+    }
+  },
+  {
+    "id": "gv_attack_1993",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_central_bosnia_front.webp",
+    "title": "HVO attack on Gornji Vakuf",
+    "narrative": "On 18 January 1993, after the ARBiH has refused HVO orders to put its forces under HVO command, HVO forces attack the town of Gornji Vakuf and villages in the municipality. The ICTY trial chamber found that the HVO used tanks, artillery, rockets and mobile anti-aircraft guns against the town.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348 (Gornji Vakuf, 18 January 1993; para 348: tanks, artillery, rockets and mobile anti-aircraft guns).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348.",
+    "localizations": {
+      "bcs": {
+        "title": "Napad HVO-a na Gornji Vakuf",
+        "narrative": "Snage HVO-a 18. januara 1993., nakon što je ARBiH odbila naređenja HVO-a da svoje snage podredi komandi HVO-a, napadaju grad Gornji Vakuf i sela u općini. Pretresno vijeće MKSJ-a utvrdilo je da je HVO protiv grada upotrijebio tenkove, artiljeriju, rakete i pokretne protivavionske topove.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348.",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348 (Gornji Vakuf, 18. januar 1993.; par. 348: tenkovi, artiljerija, rakete i pokretni protivavionski topovi).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 41,
+      "turn_max": 43,
+      "phase": "war",
+      "requires_events": [
+        "gornji_vakuf_clashes_1993"
+      ],
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "week_since_event",
+            "event_id": "gornji_vakuf_clashes_1993",
+            "min_weeks": 0,
+            "max_weeks": 2
+          },
+          {
+            "type": "territory_control",
+            "municipality": "gornji_vakuf",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "gornji_vakuf",
+            "faction": "HRHB",
+            "threshold": 0.25
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 1,
+      "decay_rate": 0.5
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 0.5,
+      "max": 0.06
+    },
+    "effects": [
+      {
+        "kind": "bot_priority_shift",
+        "faction": "HRHB",
+        "add_objectives": [
+          "gornji_vakuf"
+        ],
+        "duration_turns": 2
+      }
+    ]
+  },
+  {
+    "id": "busovaca_attack_1993",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_central_bosnia_front.webp",
+    "title": "Fighting spreads to Busovača",
+    "narrative": "On 20 January 1993, after an altercation at the ARBiH checkpoint at Kačuni, on the road from Busovača to Kiseljak, a Muslim man from Busovača is shot dead at his home. On 24 January two Croats are killed in an exchange of fire at the checkpoint. For days, HVO trucks have been bringing arms and ammunition from Novi Travnik. Early on 25 January, five days after the deadline of the HVO ultimatum of 15 January, the HVO attacks Kadića Strana, the Muslim part of Busovača, and shells Merdani. HVO forces take about 70 Muslim men from the town to Kaonik. The ARBiH blocks the road at Kačuni. The ICTY trial chamber found that the HVO used the Kačuni incidents as a pretext, and that the attack began a pattern of HVO attacks meant to remove or subdue the Muslim population.\n\nOn 26 January, at Dusina in Zenica municipality, soldiers of the ARBiH 7th Muslim Mountain Brigade take the village and kill seven prisoners: six men who had laid down their arms and one civilian. The ICTY trial chamber found these seven murders proven.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565-576 (Busovača, January 1993; the road block, para 573; the finding, para 576). ICTY, Hadžihasanović and Kubura (IT-01-47-T), Trial Judgment, 15 March 2006, paras 1004-1031 (Dusina, 26 January 1993).",
+    "source_note": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, paras 565-576. The Chamber found that the HVO attacked on 25 January, using the Kačuni incidents as a pretext, \"the beginning of a pattern of attacks\", and rejected the Defence case (para 576); the road block is para 573. ICTY, Hadžihasanović and Kubura (IT-01-47-T), Trial Judgment, 15 March 2006, paras 1004-1031 (Dusina, 26 January 1993; seven murders proven; 10 bodies, para 1019). The Chamber did not decide how that day's fighting began (fn. 2086). The Trial Chamber found the murders proven against members of the 7th Brigade, but acquitted Hadžihasanović of them because the matter had been referred to the Zenica military investigating judge (paras 1061-1062). The Prosecution did not appeal his acquittals, so the Appeals Chamber made no finding on Dusina (IT-01-47-A, 22 April 2008, para 4).",
+    "localizations": {
+      "bcs": {
+        "title": "Borbe se šire na Busovaču",
+        "narrative": "Dana 20. januara 1993., nakon incidenta na kontrolnom punktu ARBiH u Kačunima, na putu od Busovače prema Kiseljaku, jedan Musliman iz Busovače ubijen je iz vatrenog oružja u svojoj kući. Dana 24. januara u razmjeni vatre na punktu ubijena su dva Hrvata. Kamioni HVO-a danima dovoze oružje i municiju iz Novog Travnika. Rano ujutro 25. januara, pet dana nakon isteka roka ultimatuma HVO-a od 15. januara, HVO napada Kadića Stranu, muslimanski dio Busovače, i granatira Merdane. Snage HVO-a odvode oko 70 muslimanskih muškaraca iz grada u Kaonik. ARBiH blokira put u Kačunima. Pretresno vijeće MKSJ-a utvrdilo je da je HVO incidente u Kačunima iskoristio kao izgovor i da je tim napadom počeo obrazac napada HVO-a s ciljem uklanjanja ili pokoravanja muslimanskog stanovništva.\n\nDana 26. januara, u Dusini u općini Zenica, pripadnici 7. muslimanske brdske brigade ARBiH zauzimaju selo i ubijaju sedam zarobljenika: šest muškaraca koji su položili oružje i jednog civila. Pretresno vijeće MKSJ-a utvrdilo je da su ovih sedam ubistava dokazana.",
+        "source_note": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565-576. Vijeće je utvrdilo da je HVO napao 25. januara, koristeći incidente u Kačunima kao izgovor, \"početak obrasca napada\", i odbacilo tezu odbrane (par. 576); blokada puta je par. 573. MKSJ, Hadžihasanović i Kubura (IT-01-47-T), prvostepena presuda, 15. mart 2006, par. 1004-1031 (Dusina, 26. januar 1993.; dokazano sedam ubistava; 10 tijela, par. 1019). Vijeće nije odlučilo kako su počele borbe tog dana (fn. 2086). Pretresno vijeće je utvrdilo da su ubistva dokazana protiv pripadnika 7. brigade, ali je Hadžihasanovića za njih oslobodilo jer je predmet bio upućen vojnom istražnom sudiji u Zenici (par. 1061-1062). Tužilaštvo se nije žalilo na oslobađajuće dijelove presude, pa Žalbeno vijeće o Dusini nije donijelo nalaz (IT-01-47-A, 22. april 2008, par. 4).",
+        "historical_source": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 565-576 (Busovača, januar 1993.; blokada puta, par. 573; nalaz, par. 576). MKSJ, Hadžihasanović i Kubura (IT-01-47-T), prvostepena presuda, 15. mart 2006, par. 1004-1031 (Dusina, 26. januar 1993.).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 41,
+      "turn_max": 44,
+      "phase": "war",
+      "requires_events": [
+        "gornji_vakuf_clashes_1993"
+      ],
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "week_since_event",
+            "event_id": "gornji_vakuf_clashes_1993",
+            "min_weeks": 1,
+            "max_weeks": 3
+          },
+          {
+            "type": "territory_control",
+            "municipality": "busovaca",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "busovaca",
+            "faction": "HRHB",
+            "threshold": 0.25
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 1,
+      "decay_rate": 0.5
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 1,
+      "max": 0.08
+    },
+    "effects": [
+      {
+        "kind": "bot_priority_shift",
+        "faction": "HRHB",
+        "add_objectives": [
+          "busovaca"
+        ],
+        "duration_turns": 2
+      }
+    ]
+  },
+  {
     "id": "us_envoy_appointed_1993",
     "image": "event_us_envoy_engagement.webp",
     "title": "US Special Envoy — American Engagement Begins",

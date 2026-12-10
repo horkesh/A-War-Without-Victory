@@ -188,6 +188,13 @@ describe('1992 event BCS text keeps its diacritics (BC3, ST2)', () => {
             'rs_strategic_goals.response_options.selective.label: Usvojiti ciljeve selektivno',
             'rs_strategic_goals.response_options.aggressive.label: Centralizovati operativnu komandu',
             'hrhb_political_goal.response_options.croat_republic.label: Hrvatska republika - slijediti Zagreb',
+            // O2 (audit 14) rows behind AWWV_ALLIANCE_ONSET_INCIDENTS: these genuinely carry no diacritic.
+            'gv_clash_1992.title: Sukob u Gornjem Vakufu',
+            'novi_travnik_fighting_1992.title: Borbe u Novom Travniku',
+            'ahmici_roadblock_1992.response_options.let_column_through.label: Propustiti kolonu',
+            'ahmici_roadblock_1992.response_options.let_column_through.description: TO uklanja barikadu i kolona prolazi.',
+            'hvo_arbih_tensions_rise_1992__onset.title: HVO zauzima Prozor',
+            'sarajevo_restraint_1992.source_note: Balkan Battlegrounds, tom I, str. 159.',
         ]);
     });
 

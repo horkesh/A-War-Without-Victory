@@ -183,6 +183,14 @@ export interface EventEffectAllianceTensionRelease {
     max: number;
 }
 
+/** Effect (O2, audit 14): ease the pre-war tension store without moving the meter. The store
+ *  loses min(amount, store). Used by the historical restraint after Prozor (I6). No-op on an
+ *  empty store. */
+export interface EventEffectAllianceTensionEase {
+    kind: 'alliance_tension_ease';
+    amount: number;
+}
+
 /** Effect: grant equipment (tanks/artillery) to a faction's best-equipped brigade.
  *  Zero-sum when paired with another faction's loss. Equipment starts degraded. */
 export interface EventEffectEquipmentGrant {
@@ -383,6 +391,7 @@ export type EventEffect =
     | EventEffectPatronSupport
     | EventEffectAllianceChange
     | EventEffectAllianceTensionRelease
+    | EventEffectAllianceTensionEase
     | EventEffectEquipmentGrant
     | EventEffectAggressionModifier
     | EventEffectControlChange
@@ -669,6 +678,14 @@ export interface EventDefinition {
      * anywhere in catalog).
      */
     requires_enabled?: boolean;
+    /**
+     * O2 (audit 14): an engine flag that gates this row at load time
+     * (`resolveEngineFlagRows`, src/sim/early_war/alliance_onset_incidents.ts). OFF: the row
+     * is dropped before validation. ON: the row is kept, or replaces `replaces_event_id`.
+     */
+    engine_flag?: string;
+    /** O2 (audit 14): with `engine_flag` ON, this row takes this id and its catalog place. */
+    replaces_event_id?: string;
     /**
      * Phase B Sub-slice B1 (schema-only) — branch family classification for
      * diagnostics. Vocabulary in `event_families.ts`. Loader does not

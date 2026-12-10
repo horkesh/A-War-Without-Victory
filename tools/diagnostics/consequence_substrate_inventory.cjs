@@ -38,6 +38,18 @@ const SUBSTRATE_OWNERS = {
     consumer: 'alliance_change clamp via active_modifiers',
     status: 'live',
   },
+  alliance_tension_release: {
+    class: 'mechanical',
+    writer: 'applyEventEffects -> political alliance state + rbih_hrhb_state.prewar_tension (O1 store)',
+    consumer: 'alliance / war-onset transition logic (meter moved from the built-up store)',
+    status: 'live',
+  },
+  alliance_tension_ease: {
+    class: 'mechanical',
+    writer: 'applyEventEffects -> rbih_hrhb_state.prewar_tension (O1 store)',
+    consumer: 'stepPrewarTension (store drains into the meter)',
+    status: 'live',
+  },
   bot_priority_shift: {
     class: 'mechanical',
     writer: 'applyEventEffects -> state.military.bot_priority_shifts',

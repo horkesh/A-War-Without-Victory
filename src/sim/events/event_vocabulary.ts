@@ -12,6 +12,8 @@ export const KNOWN_EVENT_EFFECT_KINDS = [
     'alliance_lock',
     // O1 (audit 14, §564): spends the pre-war tension store (alliance_prewar_tension.ts).
     'alliance_tension_release',
+    // O2 (audit 14): eases the store without moving the meter (I6 restraint).
+    'alliance_tension_ease',
     'bot_priority_shift',
     'cohesion_change',
     'control_change',

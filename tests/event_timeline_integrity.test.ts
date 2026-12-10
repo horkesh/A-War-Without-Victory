@@ -360,6 +360,9 @@ describe('Event timeline historical integrity', () => {
         // (data only; fires when the RBiH-HRHB war begins; carries no control_change).
         // 163 -> 164 on 2026-12-08 (rulings §410.4/§415, commit 2): zepa_ambush_1992, tag-scoped
         // morale/cohesion on the 2nd Romanija and the 285th; carries no control_change.
-        expect(allEvents.length).toBe(164);
+        // O2 (audit 14): rows behind `engine_flag` (default OFF) are not shipped rows and are not
+        // counted here; tests/alliance_onset_incidents.test.ts pins them (9 new, 2 replacements).
+        expect(allEvents.filter((e: any) => e.engine_flag === undefined).length).toBe(164);
+        expect(allEvents.filter((e: any) => e.engine_flag !== undefined).length).toBe(11);
     });
 });

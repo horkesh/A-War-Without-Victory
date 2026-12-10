@@ -25,7 +25,8 @@ const REPO_EVENTS_DIR = resolve(__dirname, '..', 'data', 'scenarios', 'events');
 function catalogEntryCountOnDisk(): number {
     return REQUIRED_EVENT_FILES.reduce((total, file) => {
         const parsed = JSON.parse(readFileSync(join(REPO_EVENTS_DIR, file), 'utf8')) as unknown[];
-        return total + parsed.length;
+        // Rows behind an engine_flag (O2, default OFF) load only when their flag is on.
+        return total + (parsed as Array<{ engine_flag?: unknown }>).filter((row) => row.engine_flag === undefined).length;
     }, 0);
 }
 

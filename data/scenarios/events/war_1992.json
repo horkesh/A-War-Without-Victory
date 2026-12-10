@@ -4290,6 +4290,80 @@
     ]
   },
   {
+    "id": "gv_clash_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_central_bosnia_front.webp",
+    "title": "Clash at Gornji Vakuf",
+    "narrative": "On 20 June 1992 HVO and Territorial Defence forces clash in Gornji Vakuf. On 24 June the presidency of the municipal assembly bans the raising of flags anywhere in the municipality except over religious buildings and barracks, to calm the situation after the clash.",
+    "category": "political",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, para 332 and fn. 786 (the clash of 20 June 1992; the flag ban of 24 June 1992).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, para 332 and fn. 786 (the clash of 20 June 1992; the flag ban of 24 June 1992).",
+    "localizations": {
+      "bcs": {
+        "title": "Sukob u Gornjem Vakufu",
+        "narrative": "Snage HVO-a i Teritorijalne odbrane 20. juna 1992. sukobljavaju se u Gornjem Vakufu. Predsjedništvo Skupštine općine 24. juna zabranjuje isticanje zastava bilo gdje u općini, osim na vjerskim objektima i kasarnama, kako bi se situacija nakon sukoba smirila.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 332 i fn. 786 (sukob 20. juna 1992.; zabrana zastava 24. juna 1992.).",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 332 i fn. 786 (sukob 20. juna 1992.; zabrana zastava 24. juna 1992.).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 9,
+      "turn_max": 13,
+      "phase": "war",
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "municipality": "gornji_vakuf",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "gornji_vakuf",
+            "faction": "HRHB",
+            "threshold": 0.25
+          },
+          {
+            "type": "alliance_below",
+            "value": 0.5
+          },
+          {
+            "type": "flag_equals",
+            "flag": "hrhb_1992_cooperation_state",
+            "value": "friction_emerges"
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 2,
+      "decay_rate": 0.5,
+      "modifiers": [
+        {
+          "condition": {
+            "type": "alliance_tension_above",
+            "value": 0.1
+          },
+          "rate_bonus": 1
+        }
+      ]
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 0.1,
+      "max": 0.03
+    },
+    "sets_flags": {
+      "gv_clash_1992": true
+    }
+  },
+  {
     "id": "visegrad_1992",
     "title": "Višegrad: The Bridge on the Drina, 1992",
     "narrative": "The historical record of the takeover of Višegrad, beneath the Mehmed Pasa Sokolovic bridge, is documented here. In the Lukić & Lukić and Vasiljević judgments, the International Criminal Tribunal for the former Yugoslavia established the legal findings on the mass killings in the town between June and October 1992, including the house-burnings on Pionirska street and at Bikavac, which the chamber found were the operational expression of a campaign to eliminate Bosniaks from the municipality. The pre-war Bosniak community was reduced to a few hundred survivors.",
@@ -5354,6 +5428,278 @@
     }
   },
   {
+    "id": "novi_travnik_fighting_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_lasva_valley_checkpoint.webp",
+    "title": "Fighting in Novi Travnik",
+    "narrative": "On 19 October 1992 fighting breaks out again in Novi Travnik. One witness told the court that the cause was an HVO demand to take over the Bratstvo arms factory, which the ARBiH refused. The next day fighting spreads to Vitez, where a truce is arranged on 22 October. On 23 October UNPROFOR arranges a ceasefire around Novi Travnik.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, para 526 (Novi Travnik, 19-26 October 1992; the Bratstvo factory). Balkan Battlegrounds, Vol. I, p. 159 (Novi Travnik 19 October, Vitez 20 October, the Vitez truce of 22 October, the UNPROFOR ceasefire of 23 October).",
+    "source_note": "ICTY, Kordić and Čerkez (IT-95-14/2-T), Trial Judgment, 26 February 2001, para 526. Balkan Battlegrounds, Vol. I, p. 159.",
+    "localizations": {
+      "bcs": {
+        "title": "Borbe u Novom Travniku",
+        "narrative": "U Novom Travniku 19. oktobra 1992. ponovo izbijaju borbe. Jedan svjedok je pred sudom izjavio da je uzrok bio zahtjev HVO-a da preuzme fabriku oružja Bratstvo, što je ARBiH odbila. Sutradan se borbe šire na Vitez, gdje je 22. oktobra dogovoreno primirje. UNPROFOR 23. oktobra dogovara prekid vatre oko Novog Travnika.",
+        "source_note": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 526. Balkan Battlegrounds, tom I, str. 159.",
+        "historical_source": "MKSJ, Kordić i Čerkez (IT-95-14/2-T), prvostepena presuda, 26. februar 2001, par. 526 (Novi Travnik, 19-26. oktobar 1992.; fabrika Bratstvo). Balkan Battlegrounds, tom I, str. 159 (Novi Travnik 19. oktobra, Vitez 20. oktobra, primirje u Vitezu 22. oktobra, prekid vatre UNPROFOR-a 23. oktobra).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 27,
+      "turn_max": 30,
+      "phase": "war",
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "municipality": "novi_travnik",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "novi_travnik",
+            "faction": "HRHB",
+            "threshold": 0.25
+          },
+          {
+            "type": "alliance_below",
+            "value": 0.45
+          },
+          {
+            "type": "alliance_tension_above",
+            "value": 0.15
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 2,
+      "decay_rate": 0.5,
+      "modifiers": [
+        {
+          "condition": {
+            "type": "flag_equals",
+            "flag": "jajce_fell",
+            "value": true
+          },
+          "rate_bonus": 1
+        }
+      ]
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 0.1,
+      "max": 0.03
+    },
+    "sets_flags": {
+      "nt_line_1992": true
+    }
+  },
+  {
+    "id": "ahmici_roadblock_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_lasva_valley_checkpoint.webp",
+    "title": "Roadblock on the Lašva road",
+    "narrative": "On 19 October 1992 roadblocks go up on the main road from Busovača to Vitez and Travnik. One, at Ahmići, is set up by about twenty local Muslim TO soldiers on orders from TO headquarters. On 20 October they try to block HVO troops coming from Busovača. Blaškić's defence later said the troops were reinforcements for the Jajce front. The TO fears they are going to Novi Travnik, where HVO and TO forces clashed the day before.",
+    "staff_assessment": "Holding the road stops the column, and the HVO will try to clear it by force. Letting the column through avoids a fight at Ahmići, but the TO's standing suffers and the RBiH leadership is divided over it.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Blaškić (IT-95-14-T), Trial Judgment, 3 March 2000, paras 350-351 and 353 (the October 1992 roadblock at Ahmići; distinct from the massacre at Ahmići on 16 April 1993). Balkan Battlegrounds, Vol. I, p. 159.",
+    "source_note": "ICTY, Blaškić (IT-95-14-T), Trial Judgment, 3 March 2000, paras 350-351 and 353; Balkan Battlegrounds, Vol. I, p. 159. This is the October 1992 roadblock. It is distinct from the massacre at Ahmići on 16 April 1993 (Kupreškić, Blaškić, Kordić).",
+    "localizations": {
+      "bcs": {
+        "title": "Barikada na lašvanskom putu",
+        "narrative": "Na glavnom putu od Busovače prema Vitezu i Travniku 19. oktobra 1992. postavljaju se barikade. Jednu, u Ahmićima, postavlja dvadesetak mjesnih muslimanskih pripadnika TO-a po naređenju štaba TO-a. Oni 20. oktobra pokušavaju zaustaviti jedinice HVO-a koje dolaze iz Busovače. Blaškićeva odbrana je kasnije tvrdila da su te jedinice bile pojačanje za jajački front. TO strahuje da idu u Novi Travnik, gdje su se snage HVO-a i TO-a sukobile dan ranije.",
+        "staff_assessment": "Ako se put drži, kolona je zaustavljena, a HVO će barikadu pokušati ukloniti silom. Ako se kolona propusti, borba u Ahmićima se izbjegava, ali ugled TO-a trpi, a rukovodstvo RBiH je oko toga podijeljeno.",
+        "source_note": "MKSJ, Blaškić (IT-95-14-T), prvostepena presuda, 3. mart 2000, par. 350-351 i 353; Balkan Battlegrounds, tom I, str. 159. Riječ je o barikadi iz oktobra 1992. To je drugi događaj od masakra u Ahmićima 16. aprila 1993. (Kupreškić, Blaškić, Kordić).",
+        "historical_source": "MKSJ, Blaškić (IT-95-14-T), prvostepena presuda, 3. mart 2000, par. 350-351 i 353 (barikada u Ahmićima, oktobar 1992.; drugi događaj od masakra u Ahmićima 16. aprila 1993.). Balkan Battlegrounds, tom I, str. 159.",
+        "source_tier": "icty_icj_un",
+        "response_options": {
+          "hold_roadblock": {
+            "label": "Držati barikadu",
+            "description": "Snage HVO-a će barikadu pokušati ukloniti silom."
+          },
+          "let_column_through": {
+            "label": "Propustiti kolonu",
+            "description": "TO uklanja barikadu i kolona prolazi."
+          }
+        }
+      }
+    },
+    "trigger": {
+      "turn_min": 27,
+      "turn_max": 30,
+      "phase": "war",
+      "requires_events": [
+        "novi_travnik_fighting_1992"
+      ],
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "municipality": "busovaca",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "busovaca",
+            "faction": "HRHB",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "vitez",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "vitez",
+            "faction": "HRHB",
+            "threshold": 0.25
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 1,
+      "decay_rate": 0.5
+    },
+    "requires_player_response": true,
+    "responding_faction": "RBiH",
+    "bot_response_logic": "historical",
+    "historical_default_response_id": "hold_roadblock",
+    "effect": {
+      "kind": "narrative",
+      "text": "TO roadblocks on the Lašva road stop HVO troops coming from Busovača."
+    },
+    "response_options": [
+      {
+        "id": "hold_roadblock",
+        "label": "Hold the roadblock",
+        "description": "HVO forces will try to clear the roadblock by force.",
+        "historical_marker": "historical_default",
+        "effects": [
+          {
+            "kind": "alliance_tension_release",
+            "share": 0.08,
+            "max": 0.02
+          }
+        ],
+        "sets_flags": {
+          "ahmici_roadblock_held_1992": true
+        }
+      },
+      {
+        "id": "let_column_through",
+        "label": "Let the column through",
+        "description": "The TO lifts the roadblock and the column drives on.",
+        "historical_marker": "counterfactual",
+        "effects": [],
+        "dimension_shifts": [
+          {
+            "faction": "RBiH",
+            "dimension": "internal_cohesion",
+            "delta": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hvo_arbih_tensions_rise_1992__onset",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "replaces_event_id": "hvo_arbih_tensions_rise_1992",
+    "image": "event_lasva_valley_checkpoint.webp",
+    "title": "The HVO takes Prozor",
+    "narrative": "Since May, HVO checkpoints have stood on the road from Prozor to Herzegovina, and violence in the town has grown through the autumn. On 21 October, 100 men of the HVO's 2nd Military Police Battalion arrive in Prozor municipality. On the afternoon of 23 October 1992, during a break in talks where the local HDZ asks the Muslim authorities to accept the authority of Herceg-Bosna and the HVO, the HVO, assisted by the Croatian Army, attacks the town. The ICTY trial chamber could not establish which side began the fighting, but found that the HVO attacked. More than 1,500 shells fall, aimed at the Muslim quarters and the Territorial Defence posts. By the next evening the HVO holds Prozor. Many Muslims flee, about 5,000 by one account. HVO soldiers arrest many Muslim TO members and hold them at Ripci school for up to a week. From 24 to at least 30 October, HVO soldiers and HVO military police burn about 75 Muslim houses.",
+    "category": "political",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 31-45, 50, 68 and 72 (Prozor, October 1992). The Chamber could not establish who began the fighting, but found that the HVO attacked the town on 23 October (para 41). Balkan Battlegrounds, Vol. I, p. 159 (about 5,000 fled).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 31-45, 50, 68 and 72. The Chamber could not establish who began the fighting, but found that the HVO attacked the town on 23 October (para 41). Balkan Battlegrounds, Vol. I, p. 159 (about 5,000 fled).",
+    "localizations": {
+      "bcs": {
+        "title": "HVO zauzima Prozor",
+        "narrative": "Od maja na putu od Prozora prema Hercegovini stoje kontrolni punktovi HVO-a, a nasilje u gradu tokom jeseni raste. Dana 21. oktobra u općinu Prozor stiže 100 pripadnika 2. bataljona Vojne policije HVO-a. Poslijepodne 23. oktobra 1992., tokom prekida pregovora na kojima mjesni HDZ traži od muslimanskih vlasti da prihvate vlast Herceg-Bosne i HVO-a, HVO uz pomoć Hrvatske vojske napada grad. Pretresno vijeće MKSJ-a nije moglo utvrditi koja je strana počela borbe, ali je utvrdilo da je HVO napao. Na muslimanske dijelove grada i položaje Teritorijalne odbrane pada više od 1.500 granata. Do sljedeće večeri HVO drži Prozor. Mnogi Muslimani bježe, prema jednom izvoru oko 5.000. Vojnici HVO-a hapse mnoge muslimanske pripadnike TO-a i drže ih u školi u Ripcima do sedmicu dana. Od 24. do najmanje 30. oktobra vojnici HVO-a i vojna policija HVO-a pale oko 75 muslimanskih kuća.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 31-45, 50, 68 i 72. Vijeće nije moglo utvrditi ko je počeo borbe, ali je utvrdilo da je HVO 23. oktobra napao grad (par. 41). Balkan Battlegrounds, tom I, str. 159 (pobjeglo oko 5.000).",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 31-45, 50, 68 i 72 (Prozor, oktobar 1992.). Vijeće nije moglo utvrditi ko je počeo borbe, ali je utvrdilo da je HVO 23. oktobra napao grad (par. 41). Balkan Battlegrounds, tom I, str. 159 (pobjeglo oko 5.000).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 27,
+      "turn_max": 31,
+      "phase": "war",
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "municipality": "prozor",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "prozor",
+            "faction": "HRHB",
+            "threshold": 0.25
+          },
+          {
+            "type": "alliance_below",
+            "value": 0.45
+          },
+          {
+            "type": "alliance_tension_above",
+            "value": 0.15
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 3,
+      "decay_rate": 0.5,
+      "modifiers": [
+        {
+          "condition": {
+            "type": "event_fire_count",
+            "event_id": "novi_travnik_fighting_1992",
+            "min_count": 1
+          },
+          "rate_bonus": 1
+        },
+        {
+          "condition": {
+            "type": "flag_equals",
+            "flag": "jajce_fell",
+            "value": true
+          },
+          "rate_bonus": 1
+        }
+      ]
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 0.12,
+      "max": 0.04
+    },
+    "sets_flags": {
+      "hvo_arbih_tensions_rising": true
+    }
+  },
+  {
     "id": "jajce_falls_1992",
     "image": "event_highland_offensive.webp",
     "title": "Jajce Falls to VRS Forces",
@@ -5428,6 +5774,195 @@
     ],
     "sets_flags": {
       "jajce_fell": true
+    }
+  },
+  {
+    "id": "ahmici_attack_oct_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_lasva_valley_checkpoint.webp",
+    "title": "HVO attack at Ahmići, 20 October 1992",
+    "narrative": "HVO forces clear the roadblock and attack Ahmići on 20 October 1992. Blaškić's own report says the TO was driven out, one HVO and one TO soldier were killed, and buildings near the roadblock burned. A villager told the court that the HVO set four houses and ten stables alight, that most of the village fled and that a boy was killed. The HVO then disarms the TO in Ahmići and nearby villages.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Blaškić (IT-95-14-T), Trial Judgment, 3 March 2000, paras 351 and 353 (Blaškić's report of 21 October 1992 and the testimony of Abdullah Ahmić, both recorded in para 351; distinct from the massacre at Ahmići on 16 April 1993).",
+    "source_note": "ICTY, Blaškić (IT-95-14-T), Trial Judgment, 3 March 2000, paras 351 and 353 (Blaškić's report and the testimony of Abdullah Ahmić). This is October 1992, distinct from the massacre at Ahmići on 16 April 1993.",
+    "localizations": {
+      "bcs": {
+        "title": "Napad HVO-a na Ahmiće, 20. oktobar 1992.",
+        "narrative": "Snage HVO-a 20. oktobra 1992. uklanjaju barikadu i napadaju Ahmiće. Prema Blaškićevom izvještaju, TO je protjeran, poginuli su jedan vojnik HVO-a i jedan vojnik TO-a, a zgrade kod barikade su izgorjele. Jedan mještanin je pred sudom izjavio da je HVO zapalio četiri kuće i deset štala, da je većina sela pobjegla i da je ubijen jedan dječak. HVO zatim razoružava TO u Ahmićima i okolnim selima.",
+        "source_note": "MKSJ, Blaškić (IT-95-14-T), prvostepena presuda, 3. mart 2000, par. 351 i 353 (Blaškićev izvještaj i svjedočenje Abdulaha Ahmića). Riječ je o oktobru 1992., drugom događaju od masakra u Ahmićima 16. aprila 1993.",
+        "historical_source": "MKSJ, Blaškić (IT-95-14-T), prvostepena presuda, 3. mart 2000, par. 351 i 353 (Blaškićev izvještaj od 21. oktobra 1992. i svjedočenje Abdulaha Ahmića, oboje navedeni u par. 351; drugi događaj od masakra u Ahmićima 16. aprila 1993.).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 28,
+      "turn_max": 33,
+      "phase": "war",
+      "requires_events": [
+        "ahmici_roadblock_1992"
+      ],
+      "condition": {
+        "type": "flag_equals",
+        "flag": "ahmici_roadblock_held_1992",
+        "value": true
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 1,
+      "decay_rate": 0.5
+    },
+    "effect": {
+      "kind": "narrative",
+      "text": "HVO forces clear the Ahmići roadblock and disarm the TO in the village."
+    }
+  },
+  {
+    "id": "gv_split_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_central_bosnia_front.webp",
+    "title": "Gornji Vakuf cut in two",
+    "narrative": "On 24 and 25 October 1992 HVO and ARBiH forces clash in the town of Gornji Vakuf. Several ceasefires contain the fighting. The town is cut in two: the upper part, towards Prozor, is held by the ARBiH and the rest by the HVO. From 24 October all HVO forces in the municipality come under the Ante Starčević Brigade. The town is calm again after 27 October.",
+    "category": "military",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 320 and 328-330 (Gornji Vakuf, 24-27 October 1992). Balkan Battlegrounds, Vol. I, p. 159 says Gornji Vakuf did not erupt in October; the ICTY finding is followed here.",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 320 and 328-330. Balkan Battlegrounds, Vol. I, p. 159 says Gornji Vakuf did not erupt in October; the ICTY finding is followed here.",
+    "localizations": {
+      "bcs": {
+        "title": "Gornji Vakuf presječen na dva dijela",
+        "narrative": "Snage HVO-a i ARBiH 24. i 25. oktobra 1992. sukobljavaju se u gradu Gornji Vakuf. Nekoliko prekida vatre obuzdava borbe. Grad je presječen na dva dijela: gornji dio, prema Prozoru, drži ARBiH, a ostatak HVO. Od 24. oktobra sve snage HVO-a u općini potpadaju pod brigadu Ante Starčević. Nakon 27. oktobra u gradu je ponovo mirno.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 320 i 328-330. Balkan Battlegrounds, tom I, str. 159 navodi da u Gornjem Vakufu u oktobru nije došlo do otvorenog nasilja; ovdje se slijedi nalaz MKSJ-a.",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 320 i 328-330 (Gornji Vakuf, 24-27. oktobar 1992.). Balkan Battlegrounds, tom I, str. 159 navodi da u Gornjem Vakufu u oktobru nije došlo do otvorenog nasilja; ovdje se slijedi nalaz MKSJ-a.",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 28,
+      "turn_max": 31,
+      "phase": "war",
+      "requires_events": [
+        "hvo_arbih_tensions_rise_1992"
+      ],
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "territory_control",
+            "municipality": "gornji_vakuf",
+            "faction": "RBiH",
+            "threshold": 0.25
+          },
+          {
+            "type": "territory_control",
+            "municipality": "gornji_vakuf",
+            "faction": "HRHB",
+            "threshold": 0.25
+          }
+        ]
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 1,
+      "decay_rate": 0.5
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 0.08,
+      "max": 0.02
+    },
+    "sets_flags": {
+      "gv_split_1992": true
+    }
+  },
+  {
+    "id": "sarajevo_restraint_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_political_session.webp",
+    "title": "Sarajevo holds back",
+    "narrative": "After Prozor, ARBiH commander Sefer Halilović reportedly argues for a forceful military response against the HVO. Presidency President Alija Izetbegović and the senior government leaders overrule him after a closely contested vote. Izetbegović writes to Mate Boban asking him to end the \"systematic destruction\" of the republic, and on 1 November meets Croatian President Tuđman to discuss Croat-Muslim cooperation. Both sides back away.",
+    "category": "political",
+    "source_tier": "balkan_battlegrounds",
+    "historical_source": "Balkan Battlegrounds, Vol. I, p. 159 (Halilović overruled; the letter to Boban; the meeting with Tuđman on 1 November 1992; \"both sides backed away\").",
+    "source_note": "Balkan Battlegrounds, Vol. I, p. 159.",
+    "localizations": {
+      "bcs": {
+        "title": "Sarajevo se uzdržava",
+        "narrative": "Nakon Prozora komandant ARBiH Sefer Halilović, prema navodima, zagovara snažan vojni odgovor HVO-u. Predsjednik Predsjedništva Alija Izetbegović i najviši državni rukovodioci ga nadglasavaju nakon tijesnog glasanja. Izetbegović piše Mati Bobanu i traži od njega da prekine \"sistematsko uništavanje\" republike, a 1. novembra se sastaje s hrvatskim predsjednikom Tuđmanom kako bi razgovarali o hrvatsko-muslimanskoj saradnji. Obje strane popuštaju.",
+        "source_note": "Balkan Battlegrounds, tom I, str. 159.",
+        "historical_source": "Balkan Battlegrounds, tom I, str. 159 (Halilović nadglasan; pismo Bobanu; sastanak s Tuđmanom 1. novembra 1992.; \"obje strane su se povukle\").",
+        "source_tier": "balkan_battlegrounds"
+      }
+    },
+    "trigger": {
+      "turn_min": 29,
+      "turn_max": 31,
+      "phase": "war",
+      "requires_events": [
+        "hvo_arbih_tensions_rise_1992"
+      ]
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 2,
+      "decay_rate": 0.5
+    },
+    "effect": {
+      "kind": "alliance_change",
+      "delta": 0.02
+    },
+    "effects": [
+      {
+        "kind": "alliance_tension_ease",
+        "amount": 0.05
+      }
+    ]
+  },
+  {
+    "id": "central_bosnia_buildup_1992",
+    "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
+    "image": "event_lasva_valley_checkpoint.webp",
+    "title": "Tension returns at Gornji Vakuf",
+    "narrative": "From mid-November 1992 tension between the HVO and the ARBiH rises again around Gornji Vakuf. Part of the town is shelled from the area of the Makljen heights, and the HVO checkpoint at Makljen is reinforced with a T-55 tank. Incidents over flags follow at Christmas, and on 6 January 1993 the HVO, with HOS members, takes over a Muslim school in the town and raises the Croatian flag outside it.",
+    "category": "political",
+    "source_tier": "icty_icj_un",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 330-334 (Gornji Vakuf, November 1992 - January 1993).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 330-334.",
+    "localizations": {
+      "bcs": {
+        "title": "Napetost se vraća u Gornji Vakuf",
+        "narrative": "Od sredine novembra 1992. napetost između HVO-a i ARBiH oko Gornjeg Vakufa ponovo raste. Dio grada se granatira s područja Makljena, a kontrolni punkt HVO-a na Makljenu pojačan je tenkom T-55. Za Božić slijede incidenti oko zastava, a 6. januara 1993. HVO, uz pripadnike HOS-a, zauzima jednu muslimansku školu u gradu i ispred nje ističe hrvatsku zastavu.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 330-334.",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 330-334 (Gornji Vakuf, novembar 1992. - januar 1993.).",
+        "source_tier": "icty_icj_un"
+      }
+    },
+    "trigger": {
+      "turn_min": 32,
+      "turn_max": 39,
+      "phase": "war",
+      "requires_events": [
+        "gv_split_1992"
+      ],
+      "condition": {
+        "type": "alliance_tension_above",
+        "value": 0.2
+      }
+    },
+    "once": true,
+    "pressure": {
+      "base_rate": 1,
+      "threshold": 3,
+      "decay_rate": 0.5
+    },
+    "effect": {
+      "kind": "alliance_tension_release",
+      "share": 0.05,
+      "max": 0.02
     }
   }
 ]

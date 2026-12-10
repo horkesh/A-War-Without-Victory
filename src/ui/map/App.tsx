@@ -204,6 +204,8 @@ type AcknowledgementEventEffect = {
   multiplier?: number;
   mode?: string;
   value?: number;
+  // O2 (audit 14): alliance_tension_release cap.
+  max?: number;
 };
 
 function formatSignedEventDelta(delta: number | undefined): string {
@@ -256,6 +258,10 @@ export function formatAcknowledgementEventEffect(
       return t('eventModal.effect.patronSupport', { faction: statePrefix, delta });
     case 'alliance_change':
       return t('eventModal.effect.allianceChange', { delta: formatSignedEventShare(effect.delta) });
+    case 'alliance_tension_release':
+      return t('eventModal.effect.allianceTensionRelease', { delta: formatSignedEventShare(typeof effect.max === 'number' ? -effect.max : undefined) });
+    case 'alliance_tension_ease':
+      return t('eventModal.effect.allianceTensionEase');
     case 'equipment_grant':
       return t('eventModal.effect.equipmentGrant', { faction: factionPrefix });
     case 'aggression_modifier':

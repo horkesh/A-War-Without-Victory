@@ -332,6 +332,15 @@ function describeEffect(effect: EventEffect): string {
             hrhb: eventDecisionStateShortLabel('HRHB'),
             delta: signedDelta(shareToPoints(effect.delta)),
         });
+        case 'alliance_tension_release': return t('eventDecision.effect.allianceTensionRelease', {
+            rbih: eventDecisionStateShortLabel('RBiH'),
+            hrhb: eventDecisionStateShortLabel('HRHB'),
+            delta: signedDelta(shareToPoints(-effect.max)),
+        });
+        case 'alliance_tension_ease': return t('eventDecision.effect.allianceTensionEase', {
+            rbih: eventDecisionStateShortLabel('RBiH'),
+            hrhb: eventDecisionStateShortLabel('HRHB'),
+        });
         case 'equipment_grant': {
             const granted = [
                 effect.tanks ? t('eventDecision.equipment.tanks', { count: effect.tanks }) : '',

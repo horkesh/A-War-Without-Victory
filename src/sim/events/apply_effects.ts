@@ -54,6 +54,8 @@ const EFFECT_KIND_ORDER: Record<string, number> = {
     patron_supply_cut: 20,
     // O1 (audit 14, §564): appended, so every existing relative order holds.
     alliance_tension_release: 21,
+    // O2 (audit 14): appended.
+    alliance_tension_ease: 22,
 };
 
 /** Robustness audit P1-B (task #95): clamp traps non-finite input (NaN/±Infinity)
@@ -146,6 +148,9 @@ function applySingleEffect(state: GameState, effect: EventEffect, targetFormatio
             break;
         case 'alliance_tension_release':
             applyAllianceTensionRelease(state, effect.share, effect.max);
+            break;
+        case 'alliance_tension_ease':
+            applyAllianceTensionEase(state, effect.amount);
             break;
         case 'equipment_grant':
             applyEquipmentGrant(state, effect.faction, effect.tanks, effect.artillery, effect.aa_systems, effect.target_municipality);
@@ -583,6 +588,19 @@ function applyAllianceTensionRelease(state: GameState, share: number, max: numbe
     if (!(applied > 0)) return;
     state.political.war_alliance_rbih_hrhb = next;
     rhs.prewar_tension = Math.max(0, store - applied);
+}
+
+/** O2 (audit 14): ease the pre-war tension store by min(amount, store); the meter does not move.
+ *  No-op with an empty store (always so with O1 OFF). */
+function applyAllianceTensionEase(state: GameState, amount: number): void {
+    if (!Number.isFinite(amount)) {
+        recordNonFiniteEffectAnomaly(state, 'alliance_tension_ease', null, amount);
+        return;
+    }
+    const rhs = state.political.rbih_hrhb_state;
+    const store = rhs?.prewar_tension ?? 0;
+    if (!rhs || !(store > 0) || amount <= 0) return;
+    rhs.prewar_tension = Math.max(0, store - Math.min(amount, store));
 }
 
 /** Grant equipment to a faction's best-equipped brigade (or one in target municipality).
