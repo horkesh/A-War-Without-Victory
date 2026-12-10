@@ -10,6 +10,8 @@ export const KNOWN_EVENT_EFFECT_KINDS = [
     'aggression_modifier',
     'alliance_change',
     'alliance_lock',
+    // O1 (audit 14, §564): spends the pre-war tension store (alliance_prewar_tension.ts).
+    'alliance_tension_release',
     'bot_priority_shift',
     'cohesion_change',
     'control_change',
@@ -45,6 +47,8 @@ export const KNOWN_EVENT_CONDITION_TYPES = [
     'alliance_above',
     'alliance_below',
     'alliance_drift',
+    // O1 (audit 14, §564): reads rbih_hrhb_state.prewar_tension.
+    'alliance_tension_above',
     'and',
     'dimension_above',
     'dimension_below',

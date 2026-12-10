@@ -18,6 +18,8 @@ import { applyPatronSupportDelta } from '../negotiation/patron_pressure.js';
 // The cached OSID contact adjacency (operational_contact_graph.json), the same graph the turn uses.
 import { getSettlementAdjacency } from '../negotiation/peace_settlement.js';
 import { ENCLAVE_DEFINITIONS, osidBelongsToEnclave } from '../combat/enclave_resilience.js';
+import { DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN } from '../early_war/alliance_update.js';
+import { PREWAR_RELEASE_METER_FLOOR } from '../early_war/alliance_prewar_tension.js';
 
 /** Deterministic kind ordering for effect application (alphabetical).
  *  NOTE: alphabetic insertion shifts indices of every kind sorted after the
@@ -50,6 +52,8 @@ const EFFECT_KIND_ORDER: Record<string, number> = {
     // 19 was supply_delta (retired, #810). The gap is kept, as for 15.
     // Patron-defiance panel (2026-11-17): appended, so every existing relative order holds.
     patron_supply_cut: 20,
+    // O1 (audit 14, §564): appended, so every existing relative order holds.
+    alliance_tension_release: 21,
 };
 
 /** Robustness audit P1-B (task #95): clamp traps non-finite input (NaN/±Infinity)
@@ -139,6 +143,9 @@ function applySingleEffect(state: GameState, effect: EventEffect, targetFormatio
             break;
         case 'alliance_change':
             applyAllianceChange(state, effect.delta);
+            break;
+        case 'alliance_tension_release':
+            applyAllianceTensionRelease(state, effect.share, effect.max);
             break;
         case 'equipment_grant':
             applyEquipmentGrant(state, effect.faction, effect.tanks, effect.artillery, effect.aa_systems, effect.target_municipality);
@@ -545,6 +552,37 @@ function applyAllianceChange(state: GameState, delta: number): void {
     if (bounds.ceiling != null && next > bounds.ceiling) next = bounds.ceiling;
     if (bounds.floor != null && next < bounds.floor) next = bounds.floor;
     state.political.war_alliance_rbih_hrhb = next;
+}
+
+/** O1 (audit 14, §564): spend the pre-war tension store on the meter.
+ *  amount = min(max, share x store, store). Before the earliest war turn the meter may go no lower
+ *  than PREWAR_RELEASE_METER_FLOOR; what is not spent stays in the store. Active alliance locks
+ *  bound the meter as for `alliance_change`, and the store loses only what the meter actually
+ *  moved, so meter - store is conserved. No-op with an empty store (always so with O1 OFF). */
+function applyAllianceTensionRelease(state: GameState, share: number, max: number): void {
+    if (!Number.isFinite(share) || !Number.isFinite(max)) {
+        recordNonFiniteEffectAnomaly(state, 'alliance_tension_release', null, Number.isFinite(share) ? max : share);
+        return;
+    }
+    const rhs = state.political.rbih_hrhb_state;
+    const store = rhs?.prewar_tension ?? 0;
+    if (!rhs || !(store > 0) || share <= 0 || max <= 0) return;
+    const current = state.political.war_alliance_rbih_hrhb ?? 0;
+    let amount = Math.min(max, share * store, store);
+    const currentTurn = state.meta.turn ?? 0;
+    const earliestTurn = state.meta.rbih_hrhb_war_earliest_turn ?? DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN;
+    if (currentTurn < earliestTurn) {
+        amount = Math.min(amount, Math.max(0, current - PREWAR_RELEASE_METER_FLOOR));
+    }
+    if (!(amount > 0)) return;
+    let next = clamp(current - amount, -1, 1);
+    const bounds = getActiveAllianceBounds(state, currentTurn);
+    if (bounds.ceiling != null && next > bounds.ceiling) next = bounds.ceiling;
+    if (bounds.floor != null && next < bounds.floor) next = bounds.floor;
+    const applied = current - next;
+    if (!(applied > 0)) return;
+    state.political.war_alliance_rbih_hrhb = next;
+    rhs.prewar_tension = Math.max(0, store - applied);
 }
 
 /** Grant equipment to a faction's best-equipped brigade (or one in target municipality).

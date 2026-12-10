@@ -13,6 +13,8 @@ export type EventCondition =
     | { type: 'territory_control'; municipality?: string; osid?: string; faction: string; threshold?: number }
     | { type: 'alliance_below'; value: number }
     | { type: 'alliance_above'; value: number }
+    /** O1 (audit 14): true when `rbih_hrhb_state.prewar_tension` (absent = 0) is above `value`. */
+    | { type: 'alliance_tension_above'; value: number }
     /** B5 A2: true when the RBiH-HRHB war has started (`rbih_hrhb_state.war_started_turn` set), the engine's own record of it. */
     | { type: 'rbih_hrhb_war_started'; value: boolean }
     | { type: 'faction_controls_municipality'; faction: string; municipality: string; threshold?: number }
@@ -169,6 +171,16 @@ export interface EventEffectPatronSupport {
 export interface EventEffectAllianceChange {
     kind: 'alliance_change';
     delta: number;
+}
+
+/** Effect (O1, audit 14): spend the pre-war tension store on the meter. The meter falls by
+ *  min(max, share x store) and the same amount leaves the store. Before the earliest war turn the
+ *  meter may go no lower than PREWAR_RELEASE_METER_FLOOR (0.22); the rest stays in the store.
+ *  Active alliance locks still bound the meter. No-op when the store is empty. */
+export interface EventEffectAllianceTensionRelease {
+    kind: 'alliance_tension_release';
+    share: number;
+    max: number;
 }
 
 /** Effect: grant equipment (tanks/artillery) to a faction's best-equipped brigade.
@@ -370,6 +382,7 @@ export type EventEffect =
     | EventEffectHumanitarianImpact
     | EventEffectPatronSupport
     | EventEffectAllianceChange
+    | EventEffectAllianceTensionRelease
     | EventEffectEquipmentGrant
     | EventEffectAggressionModifier
     | EventEffectControlChange
@@ -855,6 +868,8 @@ export function evaluateCondition(condition: EventCondition, state: GameState): 
             return (state.political?.war_alliance_rbih_hrhb ?? 1.0) < condition.value;
         case 'alliance_above':
             return (state.political?.war_alliance_rbih_hrhb ?? 1.0) > condition.value;
+        case 'alliance_tension_above':
+            return (state.political?.rbih_hrhb_state?.prewar_tension ?? 0) > condition.value;
         case 'rbih_hrhb_war_started':
             return (state.political?.rbih_hrhb_state?.war_started_turn != null) === condition.value;
         case 'faction_controls_municipality': {

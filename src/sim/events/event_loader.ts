@@ -181,6 +181,17 @@ function validateKindedObject(value: unknown, path: string, filename: string, ro
     if (!KNOWN_EVENT_EFFECT_KIND_SET.has(value.kind)) {
         failRow(filename, rowIndex, `${path}.kind must be a known event effect kind: ${value.kind}`);
     }
+    if (value.kind === 'alliance_tension_release') {
+        // O1 (audit 14): share in (0, 1], max finite > 0.
+        const share = value.share;
+        const max = value.max;
+        if (typeof share !== 'number' || !Number.isFinite(share) || share <= 0 || share > 1) {
+            failRow(filename, rowIndex, `${path}.share must be a number in (0, 1]: ${String(share)}`);
+        }
+        if (typeof max !== 'number' || !Number.isFinite(max) || max <= 0) {
+            failRow(filename, rowIndex, `${path}.max must be a finite number > 0: ${String(max)}`);
+        }
+    }
 }
 
 function validateKindedArray(value: unknown, path: string, filename: string, rowIndex: number): void {
@@ -357,6 +368,12 @@ function validateCondition(value: unknown, path: string, filename: string, rowIn
     }
     if (!KNOWN_EVENT_CONDITION_TYPE_SET.has(value.type)) {
         failRow(filename, rowIndex, `${path}.type must be a known event condition type: ${value.type}`);
+    }
+    if (value.type === 'alliance_tension_above') {
+        const v = value.value;
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) {
+            failRow(filename, rowIndex, `${path}.value must be a finite number >= 0: ${String(v)}`);
+        }
     }
     if (value.type === 'operation_attacked') {
         if (!isNonEmptyString(value.operation_name_pattern)) {
@@ -839,7 +856,7 @@ function validateImpossiblePrerequisiteWindows(rows: EventDefinition[]): void {
  *  `alliance_lock` act only on the RBiH-HRHB alliance (event_types.ts, EventEffectAllianceChange
  *  and EventEffectAllianceLock; applyAllianceChange / applyAllianceLock take no faction). */
 const ALLIANCE_PARTIES: ReadonlySet<string> = new Set(['RBiH', 'HRHB']);
-const ALLIANCE_EFFECT_KINDS: ReadonlySet<string> = new Set(['alliance_change', 'alliance_lock']);
+const ALLIANCE_EFFECT_KINDS: ReadonlySet<string> = new Set(['alliance_change', 'alliance_lock', 'alliance_tension_release']);
 
 /**
  * Closed allowlist for `validateAllianceEffectParties`: three authored RS choice options whose

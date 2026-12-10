@@ -2223,6 +2223,13 @@ export interface RbihHrhbState {
      * Optional and written only while a compact is active, so saves without one never carry it.
      */
     refugee_compact_suspended_until?: number;
+    /**
+     * O1 AWWV_ALLIANCE_PREWAR_TENSION (src/sim/early_war/alliance_prewar_tension.ts): pre-war
+     * structural pressure the force floor kept off the meter, carried until an incident
+     * (`alliance_tension_release`) spends it. Finite, >= 0. Written only with the flag ON and only
+     * before the war; deleted when `war_started_turn` is set. Absent = 0 (old saves load as is).
+     */
+    prewar_tension?: number;
 }
 
 export interface NegotiationStatus {
