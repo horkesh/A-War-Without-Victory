@@ -4355,9 +4355,8 @@
       ]
     },
     "effect": {
-      "kind": "alliance_tension_release",
-      "share": 0.1,
-      "max": 0.03
+      "kind": "alliance_change",
+      "delta": -0.03
     },
     "sets_flags": {
       "gv_clash_1992": true
