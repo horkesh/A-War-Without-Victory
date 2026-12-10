@@ -1664,19 +1664,20 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // HVO brigade on it once the 4th Corps takes Jablanica Doljani (t69): its probes find it
         // empty, and with Kreševo and Briješnica held, Operacija Naprijed takes it against reserve
         // militia. The Posušje brigade, idle at Stolac Rotimlja from t15 and in no operation
-        // roster, stands on Sutina in its home municipality from about t58 to t106. Dated by
+        // roster, stands on Sutina in its home municipality from about t71 to t106: it leaves
+        // after Doljani falls (t68, late July 1993), so it never defends Doljani. Dated by
         // enqueue_from with no available_from. It attacks only on a decisive forecast. Ordinary
         // operation: no control write. The objective, Mostar Gornja Drežnica, is RBiH-held and
-        // borders Sutina from t56 (§449.3); part 69 named Jablanica Doljani, which is still HRHB
-        // at t56, so the hold was skipped at injection (all_objectives_owned).
+        // borders Sutina (§449.3); part 69 named Jablanica Doljani, which is still HRHB at t56,
+        // so the hold was skipped at injection (all_objectives_owned).
         corps: 'hvo_southeast_herzegovina',
         faction: 'HRHB',
         name: 'Sutina Line Hold 1993 (Model)',
         staging_osid: 'op:posusje:sutina_2',
         outside_authored_queue: true,
-        enqueue_from: 56,
-        prestage_from: 56,
-        planning_duration: 50, // a hold stands in planning until its stand-down
+        enqueue_from: 69,
+        prestage_from: 69,
+        planning_duration: 37, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
