@@ -74,11 +74,14 @@ function runTurns(state: GameState, n: number): OperationAxis {
 afterEach(() => setOddsRefusedStallOverride(null));
 
 describe('ODDS-REFUSED-STALL flag', () => {
-    it('is OFF by default (env unset)', () => {
+    it('is ON by default (env unset, §585) and OFF only on an explicit off value', () => {
         const prev = process.env.AWWV_ODDS_REFUSED_STALL;
         delete process.env.AWWV_ODDS_REFUSED_STALL;
         try {
+            expect(isOddsRefusedStallEnabled()).toBe(true);
+            process.env.AWWV_ODDS_REFUSED_STALL = '0';
             expect(isOddsRefusedStallEnabled()).toBe(false);
+            delete process.env.AWWV_ODDS_REFUSED_STALL;
         } finally {
             if (prev !== undefined) process.env.AWWV_ODDS_REFUSED_STALL = prev;
         }

@@ -1,6 +1,6 @@
 /**
  * ODDS-REFUSED-STALL (recalibration part 70, rulings §584, 2026-12-10; defect fix, §205.4 flag,
- * DEFAULT OFF).
+ * JOINED §585, DEFAULT ON).
  *
  * A sector attack whose brigades all stand in contact with the current objective, and none of
  * them attacks or moves, is "truly idle" in `updateMultiAxisResults`. The axis then waits out the
@@ -17,8 +17,8 @@
  * Launch is untouched; a brigade still marching or not yet in contact keeps the march grace.
  * OFF: the pre-fix behaviour.
  *
- * Reads `process.env.AWWV_ODDS_REFUSED_STALL` unless a test override is set. DEFAULT OFF:
- * unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; any other value => OFF.
+ * Reads `process.env.AWWV_ODDS_REFUSED_STALL` unless a test override is set. JOINED §585, DEFAULT
+ * ON: unset => ON; '0' / 'false' / 'off' / 'no' => OFF; any other value => ON.
  */
 
 import type { FormationId, GameState } from '../../state/game_state.js';
@@ -33,9 +33,9 @@ let _override: boolean | null = null;
 export function isOddsRefusedStallEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ODDS_REFUSED_STALL;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */
