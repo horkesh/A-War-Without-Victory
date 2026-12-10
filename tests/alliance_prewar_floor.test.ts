@@ -49,11 +49,16 @@ function step(turn: number, alliance: number): { state: GameState; value: number
 afterEach(() => setAlliancePrewarFloorOverride(null));
 
 describe('AWWV_ALLIANCE_PREWAR_FLOOR', () => {
-    test('is OFF by default; the lowered floor sits just above the allied line', () => {
+    test('is ON by default (audit 12 flip); the lowered floor sits just above the allied line', () => {
         const saved = process.env.AWWV_ALLIANCE_PREWAR_FLOOR;
         delete process.env.AWWV_ALLIANCE_PREWAR_FLOOR;
-        try { expect(isAlliancePrewarFloorEnabled()).toBe(false); } finally {
+        try {
+            expect(isAlliancePrewarFloorEnabled()).toBe(true);
+            process.env.AWWV_ALLIANCE_PREWAR_FLOOR = '0';
+            expect(isAlliancePrewarFloorEnabled()).toBe(false);
+        } finally {
             if (saved !== undefined) process.env.AWWV_ALLIANCE_PREWAR_FLOOR = saved;
+            else delete process.env.AWWV_ALLIANCE_PREWAR_FLOOR;
         }
         expect(ALLIANCE_PREWAR_FLOOR_LOWERED).toBe(0.21);
         expect(ALLIANCE_PREWAR_FLOOR_LOWERED).toBeGreaterThan(ALLIED_THRESHOLD);

@@ -135,7 +135,10 @@ describe('alliance update', () => {
         // delta = 0.003 - 0.0075 = -0.0045
         expect(report.delta < 0).toBeTruthy();
         expect(report.previous_value).toBe(0.35);
-        expect(report.new_value).toBe(ALLIANCE_FLOOR_BEFORE_WAR);
+        // ALLIANCE-PREWAR-FLOOR (default ON since audit 12): the pre-war floor is 0.21, so the
+        // pressure moves the meter below 0.35 instead of being lifted to the legacy 0.40.
+        expect(report.new_value).toBeCloseTo(0.35 + report.delta, 10);
+        expect(report.new_value).toBeLessThan(ALLIANCE_FLOOR_BEFORE_WAR);
     });
 
     test('updateAllianceValue includes ceasefire recovery', () => {

@@ -315,7 +315,7 @@ export function updateAllianceValue(state: GameState): AllianceUpdateReport {
     const earliestTurn = state.meta.rbih_hrhb_war_earliest_turn
         ?? DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN;
     if (state.meta.turn < earliestTurn) {
-        // ALLIANCE-PREWAR-FLOOR (§534, default OFF): ON lowers this floor to 0.21.
+        // ALLIANCE-PREWAR-FLOOR (§534, default ON since audit 12): the floor is 0.21.
         newValue = Math.max(newValue, prewarAllianceFloor(ALLIANCE_FLOOR_BEFORE_WAR));
     }
     const currentTurn = state.meta.turn ?? 0;

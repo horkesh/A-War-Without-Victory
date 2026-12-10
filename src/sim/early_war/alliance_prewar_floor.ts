@@ -1,6 +1,6 @@
 /**
  * ALLIANCE-PREWAR-FLOOR (engine audit 12, rulings §534 / §559; defect fix, §205.4 flag,
- * DEFAULT OFF).
+ * DEFAULT ON since the audit 12 flip: health 0 on 509aafede, §559).
  *
  * `updateAllianceValue` clamps the RBiH-HRHB meter to ALLIANCE_FLOOR_BEFORE_WAR (0.40) until
  * rbih_hrhb_war_earliest_turn (default 40). The weekly pressure reaches that floor by about t11,
@@ -17,7 +17,7 @@
  * (it can never bind: its raw value is at least 0.40).
  *
  * Reads `process.env.AWWV_ALLIANCE_PREWAR_FLOOR` unless a test override is set.
- * DEFAULT OFF: unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; any other value => OFF.
+ * DEFAULT ON (audit 12 flip): unset => ON; '0' / 'false' / 'off' / 'no' => OFF; anything else => ON.
  */
 
 /** The lowered pre-war floor: just above ALLIED_THRESHOLD (0.20). */
@@ -28,9 +28,9 @@ let _override: boolean | null = null;
 export function isAlliancePrewarFloorEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ALLIANCE_PREWAR_FLOOR;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */
