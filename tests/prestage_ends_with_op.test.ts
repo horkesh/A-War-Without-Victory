@@ -93,16 +93,16 @@ describe('PRESTAGE-ENDS-WITH-OP', () => {
         expect(ordered(s)).toEqual([]);
     });
 
-    it('AWWV_PRESTAGE_ENDS_WITH_OP: unset is OFF; 1/true/on/yes are ON; anything else is OFF', () => {
+    it('AWWV_PRESTAGE_ENDS_WITH_OP (§533 default ON): unset is ON; 0/false/off/no are OFF; anything else is ON', () => {
         const prev = process.env.AWWV_PRESTAGE_ENDS_WITH_OP;
         try {
             delete process.env.AWWV_PRESTAGE_ENDS_WITH_OP;
-            expect(isPrestageEndsWithOpEnabled()).toBe(false);
-            for (const v of ['1', 'true', 'on', 'yes']) {
+            expect(isPrestageEndsWithOpEnabled()).toBe(true);
+            for (const v of ['1', 'true', 'on', 'yes', '', 'x']) {
                 process.env.AWWV_PRESTAGE_ENDS_WITH_OP = v;
                 expect(isPrestageEndsWithOpEnabled()).toBe(true);
             }
-            for (const v of ['0', 'off', '', 'x']) {
+            for (const v of ['0', 'false', 'off', 'no', ' OFF ']) {
                 process.env.AWWV_PRESTAGE_ENDS_WITH_OP = v;
                 expect(isPrestageEndsWithOpEnabled()).toBe(false);
             }
