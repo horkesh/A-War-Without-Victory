@@ -1,4 +1,5 @@
 import {buildSlopeByOsid} from './attack_retreat_displacement.js';
+import { mergeReplacementMovementOrders } from './movement_merge_preserved_wins.js';
 /**
  * OSID-native bot brigade AI — directive-based execution (HoI-style).
  *
@@ -1581,7 +1582,8 @@ export function generateAllBotOrdersOsid(
         }
         state.military.brigade_movement_orders = options.mergeWithExistingOrders
             ? { ...mergedMovement, ...(state.military.brigade_movement_orders ?? {}) }
-            : { ...preservedMovementOrders, ...mergedMovement };
+            // MOVEMENT-MERGE-PRESERVED-WINS (§549.5, default OFF): ON lets preserved orders win.
+            : mergeReplacementMovementOrders(preservedMovementOrders, mergedMovement);
     }
 
     return {
