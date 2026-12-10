@@ -78,12 +78,6 @@ const sourceReviewAllowlistedEliteCommanderGaps = [
       'is restored in apr1992_officers.json: the PERSON stands, the elite-commander ' +
       'PAIRING does not.',
   },
-  {
-    id: 'hrhb_vitezovi_brigade_vitez',
-    basis:
-      'Pre-existing gap, unrelated to the R7 Phase 2 pass: the brigade-vs-PPN source ' +
-      'review is still open. Pinned in detail by the two tests below.',
-  },
 ] as const;
 
 const sourceReviewAllowlistedEliteCommanderGapIds = sourceReviewAllowlistedEliteCommanderGaps
@@ -118,26 +112,30 @@ describe('OOB elite commander metadata contract', () => {
     expect(byId.get('arbih_guards_brigade')?.elite_commander).toBeUndefined();
   });
 
-  test('keeps the Vitezovi gap explicit until the brigade-vs-PPN source review is resolved', () => {
+  test('the Vitez row is the territorial Viteška brigade, not the PPN Vitezovi (brigade-vs-PPN review resolved)', () => {
+    // Kordić TJ ¶595-599 and BB2 p.437-438: the Viteška brigade (Čerkez) was the draftee defensive
+    // force of about 1,500; the Vitezovi (Kraljević) were a small special-purpose unit below brigade
+    // grain. Engine audit 11, rulings §550.2 D1.
     const row = oobRows.find((candidate) => candidate.id === 'hrhb_vitezovi_brigade_vitez');
 
     expect(row).toMatchObject({
       faction: 'HRHB',
       kind: 'brigade',
-      is_elite: true,
-      name: '"Vitezovi" Brigade (Vitez)',
+      name: 'Viteška Brigade (Vitez)',
+      default_equipment_class: 'light_infantry',
     });
+    expect(row?.is_elite).toBeUndefined();
     expect(row?.elite_commander).toBeUndefined();
     expect(row?.war_crimes_record).toBeUndefined();
   });
 
-  test('keeps Vitezovi localization tied to the unresolved source-reviewed OOB row', () => {
+  test('keeps the Viteška localization tied to the OOB row', () => {
     const row = oobRows.find((candidate) => candidate.id === 'hrhb_vitezovi_brigade_vitez');
     expect(row).toBeDefined();
 
     const designation = getFormationDesignation('hrhb_vitezovi_brigade_vitez');
     expect(designation?.english_gloss).toBe(row?.name);
-    expect(designation?.official_bcs).toBe('Brigada "Vitezovi" (Vitez)');
+    expect(designation?.official_bcs).toBe('Viteška brigada (Vitez)');
     expect(getLocalizedFormationName({
       id: 'hrhb_vitezovi_brigade_vitez',
       kind: 'brigade',

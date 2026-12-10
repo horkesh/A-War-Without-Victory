@@ -503,9 +503,13 @@ test('baked April 1992 startup sector roster and sectorless brigades are structu
         'rs_1st_guards_motorized',
         'rs_65th_protection_motorized_regiment',
     ]);
+    // Engine audit 11 (rulings §550.2): in the snapshot rebaked with the HVO Central Bosnia OOB
+    // bundle, Tomašević (Novi Travnik) and Viteška (Vitez) join Frankopan as interior at t0.
     assert.deepStrictEqual(interiorOrAlliedIds.sort(), [
         'hrhb_herceg_stjepan_brigade',
+        'hrhb_stjepan_tomaevi_brigade',
         'hrhb_travnik_brigade',
+        'hrhb_vitezovi_brigade_vitez',
     ]);
     assert.deepStrictEqual(unresolvedIds.sort(), []);
     // RESOLVED by the Engine Invariants 14.9 no-teleport construction (054da07e7):

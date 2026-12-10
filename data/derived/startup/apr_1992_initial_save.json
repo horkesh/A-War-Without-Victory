@@ -1228,7 +1228,7 @@
         "corps_exhaustion": 0,
         "og_slots": 2,
         "stance": "balanced",
-        "subordinate_count": 10
+        "subordinate_count": 6
       },
       "hvo_northwest_bosnia": {
         "active_ogs": [],
@@ -1261,7 +1261,7 @@
           "Prozor–Rama Line Counterattack"
         ],
         "stance": "balanced",
-        "subordinate_count": 2
+        "subordinate_count": 3
       },
       "jna_herzegovina_command": {
         "active_ogs": [],
@@ -2240,7 +2240,7 @@
           "op:trnovo:trnovo",
           "op:trnovo:tusila"
         ],
-        "threat_ratio": 136.8421052631579
+        "threat_ratio": 94.73684210526316
       },
       "sector:arbih_1st_corps:12": {
         "assigned_brigade_ids": [
@@ -2882,7 +2882,8 @@
           "op:gorazde:zorovici",
           "op:pale:podgrab"
         ],
-        "threat_ratio": 0
+        "threat_ratio": 0,
+        "unstaffed_front": true
       },
       "sector:arbih_1st_corps:5": {
         "assigned_brigade_ids": [
@@ -2941,7 +2942,7 @@
           "op:novo_sarajevo:sarajevo_dio_novo_sarajevo",
           "op:stari_grad_sarajevo:sarajevo_dio_stari_grad_sarajevo"
         ],
-        "threat_ratio": 0
+        "threat_ratio": 5.555555555555555
       },
       "sector:arbih_1st_corps:6": {
         "assigned_brigade_ids": [],
@@ -6662,65 +6663,13 @@
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
-      "sector:hvo_central_bosnia:10": {
+      "sector:hvo_central_bosnia:2": {
         "assigned_brigade_ids": [],
         "corps_id": "hvo_central_bosnia",
         "defensive_power": 0,
         "density": 0,
         "edge_ids": [
-          "op:bugojno:medini__op:donji_vakuf:komar_2"
-        ],
-        "faction": "HRHB",
-        "length_edges": 1,
-        "opposing_factions": [
-          "RS"
-        ],
-        "rear_brigade_ids": [
-          "hrhb_jure_franceti_brigade",
-          "hrhb_stjepan_tomaevi_brigade",
-          "hrhb_vitezovi_brigade_vitez"
-        ],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:hvo_central_bosnia:10",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:bugojno:medini__op:donji_vakuf:komar_2"
-            ],
-            "enemy_osids": [
-              "op:donji_vakuf:komar_2"
-            ],
-            "friendly_osids": [
-              "op:bugojno:medini"
-            ],
-            "length_edges": 1,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_central_bosnia:10:0"
-          }
-        ],
-        "territory_osids": [
-          "op:bugojno:medini",
-          "op:busovaca:bare_2",
-          "op:busovaca:buselji_2",
-          "op:busovaca:busovaca_2",
-          "op:busovaca:polje_2",
-          "op:novi_travnik:rankovici_2",
-          "op:novi_travnik:ruda_2",
-          "op:travnik:puticevo_2",
-          "op:vitez:vitez_2"
-        ],
-        "threat_ratio": 9999,
-        "unstaffed_front": true
-      },
-      "sector:hvo_central_bosnia:11": {
-        "assigned_brigade_ids": [],
-        "corps_id": "hvo_central_bosnia",
-        "defensive_power": 0,
-        "density": 0,
-        "edge_ids": [
-          "op:bugojno:udurlije__op:donji_vakuf:jemanlici"
+          "op:jajce:barevo_2__op:jajce:bravnice"
         ],
         "faction": "HRHB",
         "length_edges": 1,
@@ -6729,32 +6678,72 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:hvo_central_bosnia:11",
+        "sector_id": "sector:hvo_central_bosnia:2",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
           {
             "edge_ids": [
-              "op:bugojno:udurlije__op:donji_vakuf:jemanlici"
+              "op:jajce:barevo_2__op:jajce:bravnice"
             ],
             "enemy_osids": [
-              "op:donji_vakuf:jemanlici"
+              "op:jajce:bravnice"
             ],
             "friendly_osids": [
-              "op:bugojno:udurlije"
+              "op:jajce:barevo_2"
             ],
             "length_edges": 1,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_central_bosnia:11:0"
+            "sub_segment_id": "subseg:sector:hvo_central_bosnia:2:0"
           }
         ],
         "territory_osids": [
-          "op:bugojno:udurlije"
+          "op:jajce:barevo_2"
         ],
         "threat_ratio": 0,
         "unstaffed_front": true
       },
-      "sector:hvo_central_bosnia:2": {
+      "sector:hvo_central_bosnia:3": {
+        "assigned_brigade_ids": [],
+        "corps_id": "hvo_central_bosnia",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:jajce:grdovo__op:skender_vakuf:donji_koricani"
+        ],
+        "faction": "HRHB",
+        "length_edges": 1,
+        "opposing_factions": [
+          "RS"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:hvo_central_bosnia:3",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:jajce:grdovo__op:skender_vakuf:donji_koricani"
+            ],
+            "enemy_osids": [
+              "op:jajce:grdovo"
+            ],
+            "friendly_osids": [
+              "op:skender_vakuf:donji_koricani"
+            ],
+            "length_edges": 1,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:hvo_central_bosnia:3:0"
+          }
+        ],
+        "territory_osids": [
+          "op:skender_vakuf:donji_koricani"
+        ],
+        "threat_ratio": 0,
+        "unstaffed_front": true
+      },
+      "sector:hvo_central_bosnia:4": {
         "assigned_brigade_ids": [],
         "corps_id": "hvo_central_bosnia",
         "defensive_power": 0,
@@ -6776,7 +6765,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:hvo_central_bosnia:2",
+        "sector_id": "sector:hvo_central_bosnia:4",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -6806,7 +6795,7 @@
             ],
             "length_edges": 8,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_central_bosnia:2:0"
+            "sub_segment_id": "subseg:sector:hvo_central_bosnia:4:0"
           }
         ],
         "territory_osids": [
@@ -6815,12 +6804,12 @@
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
-      "sector:hvo_central_bosnia:3": {
+      "sector:hvo_central_bosnia:5": {
         "assigned_brigade_ids": [
           "hrhb_ban_jelai_brigade"
         ],
         "corps_id": "hvo_central_bosnia",
-        "defensive_power": 115.50000000000001,
+        "defensive_power": 346.5,
         "density": 0.5,
         "edge_ids": [
           "op:hadzici:misevici_2__op:kiseljak:azapovici_2",
@@ -6831,15 +6820,11 @@
         "opposing_factions": [
           "RS"
         ],
-        "rear_brigade_ids": [
-          "hrhb_94th_brigade",
-          "hrhb_95th_brigade",
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [
           "hrhb_kreevo_brigade"
         ],
-        "reserve_brigade_ids": [
-          "hrhb_kiseljak_brigade"
-        ],
-        "sector_id": "sector:hvo_central_bosnia:3",
+        "sector_id": "sector:hvo_central_bosnia:5",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -6857,7 +6842,7 @@
             ],
             "length_edges": 2,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_central_bosnia:3:0"
+            "sub_segment_id": "subseg:sector:hvo_central_bosnia:5:0"
           }
         ],
         "territory_osids": [
@@ -6870,86 +6855,6 @@
           "op:kresevo:polje_2"
         ],
         "threat_ratio": 0
-      },
-      "sector:hvo_central_bosnia:4": {
-        "assigned_brigade_ids": [],
-        "corps_id": "hvo_central_bosnia",
-        "defensive_power": 0,
-        "density": 0,
-        "edge_ids": [
-          "op:jajce:barevo_2__op:jajce:bravnice"
-        ],
-        "faction": "HRHB",
-        "length_edges": 1,
-        "opposing_factions": [
-          "RS"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:hvo_central_bosnia:4",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:jajce:barevo_2__op:jajce:bravnice"
-            ],
-            "enemy_osids": [
-              "op:jajce:bravnice"
-            ],
-            "friendly_osids": [
-              "op:jajce:barevo_2"
-            ],
-            "length_edges": 1,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_central_bosnia:4:0"
-          }
-        ],
-        "territory_osids": [
-          "op:jajce:barevo_2"
-        ],
-        "threat_ratio": 0,
-        "unstaffed_front": true
-      },
-      "sector:hvo_central_bosnia:5": {
-        "assigned_brigade_ids": [],
-        "corps_id": "hvo_central_bosnia",
-        "defensive_power": 0,
-        "density": 0,
-        "edge_ids": [
-          "op:jajce:grdovo__op:skender_vakuf:donji_koricani"
-        ],
-        "faction": "HRHB",
-        "length_edges": 1,
-        "opposing_factions": [
-          "RS"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:hvo_central_bosnia:5",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:jajce:grdovo__op:skender_vakuf:donji_koricani"
-            ],
-            "enemy_osids": [
-              "op:jajce:grdovo"
-            ],
-            "friendly_osids": [
-              "op:skender_vakuf:donji_koricani"
-            ],
-            "length_edges": 1,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_central_bosnia:5:0"
-          }
-        ],
-        "territory_osids": [
-          "op:skender_vakuf:donji_koricani"
-        ],
-        "threat_ratio": 0,
-        "unstaffed_front": true
       },
       "sector:hvo_central_bosnia:6": {
         "assigned_brigade_ids": [],
@@ -7818,6 +7723,87 @@
       },
       "sector:hvo_tomislavgrad:3": {
         "assigned_brigade_ids": [
+          "hvo_eugen_kvaternik_brigade"
+        ],
+        "corps_id": "hvo_tomislavgrad",
+        "defensive_power": 330,
+        "density": 1,
+        "edge_ids": [
+          "op:bugojno:medini__op:donji_vakuf:komar_2"
+        ],
+        "faction": "HRHB",
+        "length_edges": 1,
+        "opposing_factions": [
+          "RS"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:hvo_tomislavgrad:3",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:bugojno:medini__op:donji_vakuf:komar_2"
+            ],
+            "enemy_osids": [
+              "op:donji_vakuf:komar_2"
+            ],
+            "friendly_osids": [
+              "op:bugojno:medini"
+            ],
+            "length_edges": 1,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:hvo_tomislavgrad:3:0"
+          }
+        ],
+        "territory_osids": [
+          "op:bugojno:medini"
+        ],
+        "threat_ratio": 3.0303030303030303
+      },
+      "sector:hvo_tomislavgrad:4": {
+        "assigned_brigade_ids": [],
+        "corps_id": "hvo_tomislavgrad",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:bugojno:udurlije__op:donji_vakuf:jemanlici"
+        ],
+        "faction": "HRHB",
+        "length_edges": 1,
+        "opposing_factions": [
+          "RS"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:hvo_tomislavgrad:4",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:bugojno:udurlije__op:donji_vakuf:jemanlici"
+            ],
+            "enemy_osids": [
+              "op:donji_vakuf:jemanlici"
+            ],
+            "friendly_osids": [
+              "op:bugojno:udurlije"
+            ],
+            "length_edges": 1,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:hvo_tomislavgrad:4:0"
+          }
+        ],
+        "territory_osids": [
+          "op:bugojno:udurlije"
+        ],
+        "threat_ratio": 0,
+        "unstaffed_front": true
+      },
+      "sector:hvo_tomislavgrad:5": {
+        "assigned_brigade_ids": [
           "hrhb_kralj_petar_kreimir_iv_brigade"
         ],
         "corps_id": "hvo_tomislavgrad",
@@ -7843,7 +7829,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:hvo_tomislavgrad:3",
+        "sector_id": "sector:hvo_tomislavgrad:5",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -7879,7 +7865,7 @@
             ],
             "length_edges": 11,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:hvo_tomislavgrad:3:0"
+            "sub_segment_id": "subseg:sector:hvo_tomislavgrad:5:0"
           }
         ],
         "territory_osids": [
@@ -7890,12 +7876,14 @@
           "op:duvno:suica_2",
           "op:duvno:tomislavgrad_2",
           "op:gornji_vakuf:vaganjac",
+          "op:gornji_vakuf:zdrimci",
           "op:livno:livno_2",
           "op:livno:misi_2",
           "op:livno:priluka_2",
           "op:livno:prolog_2",
           "op:livno:zabljak_2",
           "op:livno:zastinje",
+          "op:novi_travnik:rat_2",
           "op:prozor:jaklici",
           "op:prozor:ljubunci_2",
           "op:prozor:prozor_2",
@@ -8922,7 +8910,7 @@
           "op:travnik:paklarevo",
           "op:travnik:varosluk"
         ],
-        "threat_ratio": 86.0349415712137
+        "threat_ratio": 134.9184311003124
       },
       "sector:vrs_1st_krajina:22": {
         "assigned_brigade_ids": [
@@ -10239,19 +10227,29 @@
         "unstaffed_front": true
       },
       "sector:vrs_drina:1": {
-        "assigned_brigade_ids": [],
+        "assigned_brigade_ids": [
+          "rs_1st_vlasenica"
+        ],
         "corps_id": "vrs_drina",
-        "defensive_power": 0,
-        "density": 0,
+        "defensive_power": 30.685207100591715,
+        "density": 0.07692307692307693,
         "edge_ids": [
-          "op:ilijas:sirovine__op:sokolac:sasevci_2",
-          "op:kladanj:staric_2__op:olovo:slivnje",
-          "op:kladanj:vucinici_2__op:olovo:slivnje",
-          "op:olovo:gurdici_2__op:olovo:slivnje",
-          "op:olovo:gurdici_2__op:sokolac:sasevci_2"
+          "op:bratunac:jezestica_2__op:bratunac:pobudje_2",
+          "op:bratunac:pobudje_2__op:bratunac:polom",
+          "op:bratunac:pobudje_2__op:vlasenica:milici_2",
+          "op:bratunac:pobudje_2__op:vlasenica:sebiocina",
+          "op:bratunac:polom__op:zvornik:novo_selo",
+          "op:kalesija:seher_2__op:sekovici:udbina_2",
+          "op:sekovici:udbina_2__op:vlasenica:cerska_2",
+          "op:sekovici:udbina_2__op:zvornik:krizevici",
+          "op:vlasenica:bacici__op:vlasenica:vlasenica_2",
+          "op:vlasenica:cerska_2__op:vlasenica:grabovica",
+          "op:vlasenica:cerska_2__op:vlasenica:milici_2",
+          "op:vlasenica:grabovica__op:vlasenica:vlasenica_2",
+          "op:vlasenica:milici_2__op:vlasenica:vlasenica_2"
         ],
         "faction": "RS",
-        "length_edges": 5,
+        "length_edges": 13,
         "opposing_factions": [
           "RBiH"
         ],
@@ -10263,87 +10261,54 @@
         "sub_segments": [
           {
             "edge_ids": [
-              "op:ilijas:sirovine__op:sokolac:sasevci_2",
-              "op:kladanj:staric_2__op:olovo:slivnje",
-              "op:kladanj:vucinici_2__op:olovo:slivnje",
-              "op:olovo:gurdici_2__op:olovo:slivnje",
-              "op:olovo:gurdici_2__op:sokolac:sasevci_2"
+              "op:bratunac:jezestica_2__op:bratunac:pobudje_2",
+              "op:bratunac:pobudje_2__op:bratunac:polom",
+              "op:bratunac:pobudje_2__op:vlasenica:milici_2",
+              "op:bratunac:pobudje_2__op:vlasenica:sebiocina",
+              "op:bratunac:polom__op:zvornik:novo_selo",
+              "op:kalesija:seher_2__op:sekovici:udbina_2",
+              "op:sekovici:udbina_2__op:vlasenica:cerska_2",
+              "op:sekovici:udbina_2__op:zvornik:krizevici",
+              "op:vlasenica:bacici__op:vlasenica:vlasenica_2",
+              "op:vlasenica:cerska_2__op:vlasenica:grabovica",
+              "op:vlasenica:cerska_2__op:vlasenica:milici_2",
+              "op:vlasenica:grabovica__op:vlasenica:vlasenica_2",
+              "op:vlasenica:milici_2__op:vlasenica:vlasenica_2"
             ],
             "enemy_osids": [
-              "op:ilijas:sirovine",
-              "op:kladanj:staric_2",
-              "op:kladanj:vucinici_2",
-              "op:olovo:gurdici_2"
+              "op:bratunac:pobudje_2",
+              "op:kalesija:seher_2",
+              "op:vlasenica:cerska_2",
+              "op:vlasenica:vlasenica_2",
+              "op:zvornik:krizevici",
+              "op:zvornik:novo_selo"
             ],
             "friendly_osids": [
-              "op:olovo:slivnje",
-              "op:sokolac:sasevci_2"
+              "op:bratunac:jezestica_2",
+              "op:bratunac:polom",
+              "op:sekovici:udbina_2",
+              "op:vlasenica:bacici",
+              "op:vlasenica:grabovica",
+              "op:vlasenica:milici_2",
+              "op:vlasenica:sebiocina"
             ],
-            "length_edges": 5,
+            "length_edges": 13,
             "primary_brigade_ids": [],
             "sub_segment_id": "subseg:sector:vrs_drina:1:0"
           }
         ],
         "territory_osids": [
-          "op:olovo:slivnje",
-          "op:sokolac:sasevci_2"
-        ],
-        "threat_ratio": 9999,
-        "unstaffed_front": true
-      },
-      "sector:vrs_drina:10": {
-        "assigned_brigade_ids": [
-          "rs_visegrad_brigade"
-        ],
-        "corps_id": "vrs_drina",
-        "defensive_power": 132,
-        "density": 0.25,
-        "edge_ids": [
-          "op:visegrad:donji_dobrun_2__op:visegrad:velji_lug",
-          "op:visegrad:drinsko__op:visegrad:okrugla",
-          "op:visegrad:okrugla__op:visegrad:velji_lug",
-          "op:visegrad:okrugla__op:visegrad:visegrad_2"
-        ],
-        "faction": "RS",
-        "length_edges": 4,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_drina:10",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:visegrad:donji_dobrun_2__op:visegrad:velji_lug",
-              "op:visegrad:drinsko__op:visegrad:okrugla",
-              "op:visegrad:okrugla__op:visegrad:velji_lug",
-              "op:visegrad:okrugla__op:visegrad:visegrad_2"
-            ],
-            "enemy_osids": [
-              "op:visegrad:drinsko",
-              "op:visegrad:velji_lug",
-              "op:visegrad:visegrad_2"
-            ],
-            "friendly_osids": [
-              "op:visegrad:donji_dobrun_2",
-              "op:visegrad:okrugla"
-            ],
-            "length_edges": 4,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_drina:10:0"
-          }
-        ],
-        "territory_osids": [
-          "op:rudo:rudo_2",
-          "op:visegrad:donji_dobrun_2",
-          "op:visegrad:okrugla"
+          "op:bratunac:jezestica_2",
+          "op:bratunac:polom",
+          "op:sekovici:udbina_2",
+          "op:vlasenica:bacici",
+          "op:vlasenica:grabovica",
+          "op:vlasenica:milici_2",
+          "op:vlasenica:sebiocina"
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_drina:2": {
+      "sector:vrs_drina:10": {
         "assigned_brigade_ids": [
           "rs_1st_birac",
           "rs_1st_zvornik"
@@ -10367,7 +10332,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_drina:2",
+        "sector_id": "sector:vrs_drina:10",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -10394,7 +10359,7 @@
             ],
             "length_edges": 7,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_drina:2:0"
+            "sub_segment_id": "subseg:sector:vrs_drina:10:0"
           }
         ],
         "territory_osids": [
@@ -10404,20 +10369,97 @@
         ],
         "threat_ratio": 3.318254462713656
       },
-      "sector:vrs_drina:3": {
+      "sector:vrs_drina:2": {
         "assigned_brigade_ids": [
-          "rs_1st_vlasenica",
-          "rs_5th_podrinje"
+          "rs_1st_podrinje"
         ],
         "corps_id": "vrs_drina",
-        "defensive_power": 31.597655954631385,
-        "density": 0.08695652173913043,
+        "defensive_power": 28.304081632653062,
+        "density": 0.07142857142857142,
         "edge_ids": [
-          "op:bratunac:jezestica_2__op:bratunac:pobudje_2",
-          "op:bratunac:pobudje_2__op:bratunac:polom",
-          "op:bratunac:pobudje_2__op:vlasenica:milici_2",
-          "op:bratunac:pobudje_2__op:vlasenica:sebiocina",
-          "op:bratunac:polom__op:zvornik:novo_selo",
+          "op:rogatica:brcigovo__op:rogatica:stara_gora",
+          "op:rogatica:kovanj__op:rogatica:pljesevica",
+          "op:rogatica:kovanj__op:sokolac:donji_kalimanici",
+          "op:rogatica:kovanj__op:sokolac:vidrici",
+          "op:rogatica:kramer_selo_2__op:sokolac:sokolac_2",
+          "op:rogatica:kramer_selo_2__op:sokolac:vidrici",
+          "op:rogatica:pljesevica__op:rogatica:rogatica_2",
+          "op:rogatica:pljesevica__op:rogatica:zepa_2",
+          "op:rogatica:rogatica_2__op:rogatica:stara_gora",
+          "op:rogatica:stara_gora__op:rogatica:zepa_2",
+          "op:rogatica:stara_gora__op:visegrad:drinsko",
+          "op:rogatica:stara_gora__op:visegrad:kamenica_2",
+          "op:rogatica:stara_gora__op:visegrad:medjedja_2",
+          "op:rogatica:stara_gora__op:visegrad:prelovo_2"
+        ],
+        "faction": "RS",
+        "length_edges": 14,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_drina:2",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:rogatica:brcigovo__op:rogatica:stara_gora",
+              "op:rogatica:kovanj__op:rogatica:pljesevica",
+              "op:rogatica:kovanj__op:sokolac:donji_kalimanici",
+              "op:rogatica:kovanj__op:sokolac:vidrici",
+              "op:rogatica:kramer_selo_2__op:sokolac:sokolac_2",
+              "op:rogatica:kramer_selo_2__op:sokolac:vidrici",
+              "op:rogatica:pljesevica__op:rogatica:rogatica_2",
+              "op:rogatica:pljesevica__op:rogatica:zepa_2",
+              "op:rogatica:rogatica_2__op:rogatica:stara_gora",
+              "op:rogatica:stara_gora__op:rogatica:zepa_2",
+              "op:rogatica:stara_gora__op:visegrad:drinsko",
+              "op:rogatica:stara_gora__op:visegrad:kamenica_2",
+              "op:rogatica:stara_gora__op:visegrad:medjedja_2",
+              "op:rogatica:stara_gora__op:visegrad:prelovo_2"
+            ],
+            "enemy_osids": [
+              "op:rogatica:brcigovo",
+              "op:rogatica:kovanj",
+              "op:rogatica:kramer_selo_2",
+              "op:rogatica:rogatica_2",
+              "op:rogatica:zepa_2",
+              "op:visegrad:drinsko",
+              "op:visegrad:kamenica_2",
+              "op:visegrad:medjedja_2",
+              "op:visegrad:prelovo_2"
+            ],
+            "friendly_osids": [
+              "op:rogatica:pljesevica",
+              "op:rogatica:stara_gora",
+              "op:sokolac:donji_kalimanici",
+              "op:sokolac:sokolac_2",
+              "op:sokolac:vidrici"
+            ],
+            "length_edges": 14,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_drina:2:0"
+          }
+        ],
+        "territory_osids": [
+          "op:rogatica:pljesevica",
+          "op:rogatica:stara_gora",
+          "op:sokolac:donji_kalimanici",
+          "op:sokolac:sokolac_2",
+          "op:sokolac:vidrici"
+        ],
+        "threat_ratio": 52.99589011464417
+      },
+      "sector:vrs_drina:3": {
+        "assigned_brigade_ids": [
+          "rs_1st_milii"
+        ],
+        "corps_id": "vrs_drina",
+        "defensive_power": 24.54816568047337,
+        "density": 0.07692307692307693,
+        "edge_ids": [
           "op:kalesija:gojcin_2__op:kalesija:kalesija_grad_2",
           "op:kalesija:gojcin_2__op:kalesija:kalesija_selo",
           "op:kalesija:gojcin_2__op:kalesija:seher_2",
@@ -10425,20 +10467,15 @@
           "op:kalesija:gojcin_2__op:kladanj:brgule",
           "op:kalesija:gojcin_2__op:zivinice:gracanica_2",
           "op:kalesija:seher_2__op:sekovici:sekovici_2",
-          "op:kalesija:seher_2__op:sekovici:udbina_2",
           "op:kladanj:brgule__op:sekovici:kastijelj_2",
+          "op:kladanj:staric_2__op:olovo:slivnje",
           "op:kladanj:staric_2__op:sekovici:kastijelj_2",
           "op:kladanj:staric_2__op:vlasenica:grabovica",
-          "op:sekovici:udbina_2__op:vlasenica:cerska_2",
-          "op:sekovici:udbina_2__op:zvornik:krizevici",
-          "op:vlasenica:bacici__op:vlasenica:vlasenica_2",
-          "op:vlasenica:cerska_2__op:vlasenica:grabovica",
-          "op:vlasenica:cerska_2__op:vlasenica:milici_2",
-          "op:vlasenica:grabovica__op:vlasenica:vlasenica_2",
-          "op:vlasenica:milici_2__op:vlasenica:vlasenica_2"
+          "op:kladanj:vucinici_2__op:olovo:slivnje",
+          "op:olovo:gurdici_2__op:olovo:slivnje"
         ],
         "faction": "RS",
-        "length_edges": 23,
+        "length_edges": 13,
         "opposing_factions": [
           "RBiH"
         ],
@@ -10450,11 +10487,6 @@
         "sub_segments": [
           {
             "edge_ids": [
-              "op:bratunac:jezestica_2__op:bratunac:pobudje_2",
-              "op:bratunac:pobudje_2__op:bratunac:polom",
-              "op:bratunac:pobudje_2__op:vlasenica:milici_2",
-              "op:bratunac:pobudje_2__op:vlasenica:sebiocina",
-              "op:bratunac:polom__op:zvornik:novo_selo",
               "op:kalesija:gojcin_2__op:kalesija:kalesija_grad_2",
               "op:kalesija:gojcin_2__op:kalesija:kalesija_selo",
               "op:kalesija:gojcin_2__op:kalesija:seher_2",
@@ -10462,70 +10494,50 @@
               "op:kalesija:gojcin_2__op:kladanj:brgule",
               "op:kalesija:gojcin_2__op:zivinice:gracanica_2",
               "op:kalesija:seher_2__op:sekovici:sekovici_2",
-              "op:kalesija:seher_2__op:sekovici:udbina_2",
               "op:kladanj:brgule__op:sekovici:kastijelj_2",
+              "op:kladanj:staric_2__op:olovo:slivnje",
               "op:kladanj:staric_2__op:sekovici:kastijelj_2",
               "op:kladanj:staric_2__op:vlasenica:grabovica",
-              "op:sekovici:udbina_2__op:vlasenica:cerska_2",
-              "op:sekovici:udbina_2__op:zvornik:krizevici",
-              "op:vlasenica:bacici__op:vlasenica:vlasenica_2",
-              "op:vlasenica:cerska_2__op:vlasenica:grabovica",
-              "op:vlasenica:cerska_2__op:vlasenica:milici_2",
-              "op:vlasenica:grabovica__op:vlasenica:vlasenica_2",
-              "op:vlasenica:milici_2__op:vlasenica:vlasenica_2"
+              "op:kladanj:vucinici_2__op:olovo:slivnje",
+              "op:olovo:gurdici_2__op:olovo:slivnje"
             ],
             "enemy_osids": [
-              "op:bratunac:pobudje_2",
               "op:kalesija:kalesija_grad_2",
               "op:kalesija:kalesija_selo",
               "op:kalesija:seher_2",
               "op:kalesija:tojsici_2",
               "op:kladanj:brgule",
               "op:kladanj:staric_2",
-              "op:vlasenica:cerska_2",
-              "op:vlasenica:vlasenica_2",
-              "op:zivinice:gracanica_2",
-              "op:zvornik:krizevici",
-              "op:zvornik:novo_selo"
+              "op:kladanj:vucinici_2",
+              "op:olovo:gurdici_2",
+              "op:zivinice:gracanica_2"
             ],
             "friendly_osids": [
-              "op:bratunac:jezestica_2",
-              "op:bratunac:polom",
               "op:kalesija:gojcin_2",
+              "op:olovo:slivnje",
               "op:sekovici:kastijelj_2",
               "op:sekovici:sekovici_2",
-              "op:sekovici:udbina_2",
-              "op:vlasenica:bacici",
-              "op:vlasenica:grabovica",
-              "op:vlasenica:milici_2",
-              "op:vlasenica:sebiocina"
+              "op:vlasenica:grabovica"
             ],
-            "length_edges": 23,
+            "length_edges": 13,
             "primary_brigade_ids": [],
             "sub_segment_id": "subseg:sector:vrs_drina:3:0"
           }
         ],
         "territory_osids": [
-          "op:bratunac:jezestica_2",
-          "op:bratunac:polom",
           "op:kalesija:gojcin_2",
+          "op:olovo:slivnje",
           "op:sekovici:kastijelj_2",
           "op:sekovici:sekovici_2",
-          "op:sekovici:udbina_2",
-          "op:vlasenica:bacici",
-          "op:vlasenica:grabovica",
-          "op:vlasenica:milici_2",
-          "op:vlasenica:sebiocina"
+          "op:vlasenica:grabovica"
         ],
-        "threat_ratio": 0
+        "threat_ratio": 16.294496509699567
       },
       "sector:vrs_drina:4": {
-        "assigned_brigade_ids": [
-          "rs_1st_milii"
-        ],
+        "assigned_brigade_ids": [],
         "corps_id": "vrs_drina",
-        "defensive_power": 73.32480000000001,
-        "density": 0.2,
+        "defensive_power": 0,
+        "density": 0,
         "edge_ids": [
           "op:hanpijesak:han_pijesak_2__op:hanpijesak:nevacka_3",
           "op:hanpijesak:nevacka_3__op:olovo:slivnje",
@@ -10571,19 +10583,20 @@
           "op:hanpijesak:han_pijesak_2",
           "op:olovo:slivnje",
           "op:sokolac:knezina_2",
-          "op:sokolac:sahbegovici",
           "op:sokolac:sasevci_2",
           "op:vlasenica:grabovica"
         ],
-        "threat_ratio": 0
+        "threat_ratio": 0,
+        "unstaffed_front": true
       },
       "sector:vrs_drina:5": {
         "assigned_brigade_ids": [
-          "rs_1st_bratunac"
+          "rs_1st_bratunac",
+          "rs_5th_podrinje"
         ],
         "corps_id": "vrs_drina",
-        "defensive_power": 33.96489795918367,
-        "density": 0.07142857142857142,
+        "defensive_power": 61.53061224489796,
+        "density": 0.14285714285714285,
         "edge_ids": [
           "op:bratunac:bratunac_2__op:bratunac:slapasnica",
           "op:bratunac:glogova__op:bratunac:jezestica_2",
@@ -10661,7 +10674,7 @@
           "op:vlasenica:bacici",
           "op:vlasenica:sebiocina"
         ],
-        "threat_ratio": 44.16324176220348
+        "threat_ratio": 24.378109452736318
       },
       "sector:vrs_drina:6": {
         "assigned_brigade_ids": [
@@ -10719,89 +10732,6 @@
         "threat_ratio": 0
       },
       "sector:vrs_drina:7": {
-        "assigned_brigade_ids": [
-          "rs_1st_podrinje"
-        ],
-        "corps_id": "vrs_drina",
-        "defensive_power": 28.304081632653062,
-        "density": 0.07142857142857142,
-        "edge_ids": [
-          "op:rogatica:brcigovo__op:rogatica:stara_gora",
-          "op:rogatica:kovanj__op:rogatica:pljesevica",
-          "op:rogatica:kovanj__op:sokolac:donji_kalimanici",
-          "op:rogatica:kovanj__op:sokolac:vidrici",
-          "op:rogatica:kramer_selo_2__op:sokolac:sokolac_2",
-          "op:rogatica:kramer_selo_2__op:sokolac:vidrici",
-          "op:rogatica:pljesevica__op:rogatica:rogatica_2",
-          "op:rogatica:pljesevica__op:rogatica:zepa_2",
-          "op:rogatica:rogatica_2__op:rogatica:stara_gora",
-          "op:rogatica:stara_gora__op:rogatica:zepa_2",
-          "op:rogatica:stara_gora__op:visegrad:drinsko",
-          "op:rogatica:stara_gora__op:visegrad:kamenica_2",
-          "op:rogatica:stara_gora__op:visegrad:medjedja_2",
-          "op:rogatica:stara_gora__op:visegrad:prelovo_2"
-        ],
-        "faction": "RS",
-        "length_edges": 14,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_drina:7",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:rogatica:brcigovo__op:rogatica:stara_gora",
-              "op:rogatica:kovanj__op:rogatica:pljesevica",
-              "op:rogatica:kovanj__op:sokolac:donji_kalimanici",
-              "op:rogatica:kovanj__op:sokolac:vidrici",
-              "op:rogatica:kramer_selo_2__op:sokolac:sokolac_2",
-              "op:rogatica:kramer_selo_2__op:sokolac:vidrici",
-              "op:rogatica:pljesevica__op:rogatica:rogatica_2",
-              "op:rogatica:pljesevica__op:rogatica:zepa_2",
-              "op:rogatica:rogatica_2__op:rogatica:stara_gora",
-              "op:rogatica:stara_gora__op:rogatica:zepa_2",
-              "op:rogatica:stara_gora__op:visegrad:drinsko",
-              "op:rogatica:stara_gora__op:visegrad:kamenica_2",
-              "op:rogatica:stara_gora__op:visegrad:medjedja_2",
-              "op:rogatica:stara_gora__op:visegrad:prelovo_2"
-            ],
-            "enemy_osids": [
-              "op:rogatica:brcigovo",
-              "op:rogatica:kovanj",
-              "op:rogatica:kramer_selo_2",
-              "op:rogatica:rogatica_2",
-              "op:rogatica:zepa_2",
-              "op:visegrad:drinsko",
-              "op:visegrad:kamenica_2",
-              "op:visegrad:medjedja_2",
-              "op:visegrad:prelovo_2"
-            ],
-            "friendly_osids": [
-              "op:rogatica:pljesevica",
-              "op:rogatica:stara_gora",
-              "op:sokolac:donji_kalimanici",
-              "op:sokolac:sokolac_2",
-              "op:sokolac:vidrici"
-            ],
-            "length_edges": 14,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_drina:7:0"
-          }
-        ],
-        "territory_osids": [
-          "op:rogatica:pljesevica",
-          "op:rogatica:stara_gora",
-          "op:sokolac:donji_kalimanici",
-          "op:sokolac:sokolac_2",
-          "op:sokolac:vidrici"
-        ],
-        "threat_ratio": 52.99589011464417
-      },
-      "sector:vrs_drina:8": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_drina",
         "defensive_power": 0,
@@ -10819,7 +10749,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_drina:8",
+        "sector_id": "sector:vrs_drina:7",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -10841,7 +10771,7 @@
             ],
             "length_edges": 4,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_drina:8:0"
+            "sub_segment_id": "subseg:sector:vrs_drina:7:0"
           }
         ],
         "territory_osids": [
@@ -10850,7 +10780,7 @@
         "threat_ratio": 0,
         "unstaffed_front": true
       },
-      "sector:vrs_drina:9": {
+      "sector:vrs_drina:8": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_drina",
         "defensive_power": 0,
@@ -10868,7 +10798,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_drina:9",
+        "sector_id": "sector:vrs_drina:8",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -10890,7 +10820,7 @@
             ],
             "length_edges": 4,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_drina:9:0"
+            "sub_segment_id": "subseg:sector:vrs_drina:8:0"
           }
         ],
         "territory_osids": [
@@ -10898,6 +10828,58 @@
         ],
         "threat_ratio": 0,
         "unstaffed_front": true
+      },
+      "sector:vrs_drina:9": {
+        "assigned_brigade_ids": [
+          "rs_visegrad_brigade"
+        ],
+        "corps_id": "vrs_drina",
+        "defensive_power": 132,
+        "density": 0.25,
+        "edge_ids": [
+          "op:visegrad:donji_dobrun_2__op:visegrad:velji_lug",
+          "op:visegrad:drinsko__op:visegrad:okrugla",
+          "op:visegrad:okrugla__op:visegrad:velji_lug",
+          "op:visegrad:okrugla__op:visegrad:visegrad_2"
+        ],
+        "faction": "RS",
+        "length_edges": 4,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_drina:9",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:visegrad:donji_dobrun_2__op:visegrad:velji_lug",
+              "op:visegrad:drinsko__op:visegrad:okrugla",
+              "op:visegrad:okrugla__op:visegrad:velji_lug",
+              "op:visegrad:okrugla__op:visegrad:visegrad_2"
+            ],
+            "enemy_osids": [
+              "op:visegrad:drinsko",
+              "op:visegrad:velji_lug",
+              "op:visegrad:visegrad_2"
+            ],
+            "friendly_osids": [
+              "op:visegrad:donji_dobrun_2",
+              "op:visegrad:okrugla"
+            ],
+            "length_edges": 4,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_drina:9:0"
+          }
+        ],
+        "territory_osids": [
+          "op:rudo:rudo_2",
+          "op:visegrad:donji_dobrun_2",
+          "op:visegrad:okrugla"
+        ],
+        "threat_ratio": 0
       },
       "sector:vrs_east_bosnian:0": {
         "assigned_brigade_ids": [],
@@ -11479,94 +11461,7 @@
         ],
         "threat_ratio": 0
       },
-      "sector:vrs_herzegovina:2": {
-        "assigned_brigade_ids": [
-          "rs_kalinovik_brigade"
-        ],
-        "corps_id": "vrs_herzegovina",
-        "defensive_power": 18.869387755102043,
-        "density": 0.07142857142857142,
-        "edge_ids": [
-          "op:foca:izbisno__op:kalinovik:varos_2",
-          "op:foca:izbisno__op:kalinovik:vlaholje",
-          "op:foca:mazlina__op:kalinovik:varos_2",
-          "op:foca:miljevina_2__op:kalinovik:kalinovik_2",
-          "op:foca:miljevina_2__op:kalinovik:tomislja",
-          "op:foca:miljevina_2__op:kalinovik:vlaholje",
-          "op:foca:tjentiste_2__op:gacko:izgori",
-          "op:gacko:bahori__op:gacko:gradina",
-          "op:gacko:bahori__op:gacko:izgori",
-          "op:gacko:bahori__op:gacko:nadinici",
-          "op:gacko:bahori__op:kalinovik:tomislja",
-          "op:kalinovik:varos_2__op:trnovo:delijas",
-          "op:trnovo:delijas__op:trnovo:tosici",
-          "op:trnovo:kijevo_2__op:trnovo:tosici"
-        ],
-        "faction": "RS",
-        "length_edges": 14,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_herzegovina:2",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:foca:izbisno__op:kalinovik:varos_2",
-              "op:foca:izbisno__op:kalinovik:vlaholje",
-              "op:foca:mazlina__op:kalinovik:varos_2",
-              "op:foca:miljevina_2__op:kalinovik:kalinovik_2",
-              "op:foca:miljevina_2__op:kalinovik:tomislja",
-              "op:foca:miljevina_2__op:kalinovik:vlaholje",
-              "op:foca:tjentiste_2__op:gacko:izgori",
-              "op:gacko:bahori__op:gacko:gradina",
-              "op:gacko:bahori__op:gacko:izgori",
-              "op:gacko:bahori__op:gacko:nadinici",
-              "op:gacko:bahori__op:kalinovik:tomislja",
-              "op:kalinovik:varos_2__op:trnovo:delijas",
-              "op:trnovo:delijas__op:trnovo:tosici",
-              "op:trnovo:kijevo_2__op:trnovo:tosici"
-            ],
-            "enemy_osids": [
-              "op:foca:izbisno",
-              "op:foca:mazlina",
-              "op:foca:miljevina_2",
-              "op:foca:tjentiste_2",
-              "op:gacko:bahori",
-              "op:trnovo:delijas",
-              "op:trnovo:kijevo_2"
-            ],
-            "friendly_osids": [
-              "op:gacko:gradina",
-              "op:gacko:izgori",
-              "op:gacko:nadinici",
-              "op:kalinovik:kalinovik_2",
-              "op:kalinovik:tomislja",
-              "op:kalinovik:varos_2",
-              "op:kalinovik:vlaholje",
-              "op:trnovo:tosici"
-            ],
-            "length_edges": 14,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_herzegovina:2:0"
-          }
-        ],
-        "territory_osids": [
-          "op:gacko:gradina",
-          "op:gacko:izgori",
-          "op:gacko:nadinici",
-          "op:kalinovik:kalinovik_2",
-          "op:kalinovik:tomislja",
-          "op:kalinovik:varos_2",
-          "op:kalinovik:vlaholje",
-          "op:trnovo:tosici"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_herzegovina:3": {
+      "sector:vrs_herzegovina:10": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_herzegovina",
         "defensive_power": 0,
@@ -11582,23 +11477,20 @@
           "op:mostar:blagaj_2__op:mostar:hodbina_2",
           "op:mostar:hodbina_2__op:mostar:jasenica",
           "op:mostar:hodbina_2__op:mostar:vranjevici_2",
-          "op:mostar:kruzanj_2__op:nevesinje:hrusta_2",
-          "op:mostar:vranjevici_2__op:nevesinje:hrusta_2",
-          "op:mostar:vranjevici_2__op:nevesinje:sopilja",
           "op:mostar:vranjevici_2__op:stolac:rotimlja_2",
           "op:stolac:pjesivac_kula_2__op:stolac:prenj",
           "op:stolac:prenj__op:stolac:rotimlja_2",
           "op:stolac:prenj__op:stolac:stolac_2"
         ],
         "faction": "RS",
-        "length_edges": 17,
+        "length_edges": 14,
         "opposing_factions": [
           "HRHB",
           "RBiH"
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_herzegovina:3",
+        "sector_id": "sector:vrs_herzegovina:10",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -11614,9 +11506,6 @@
               "op:mostar:blagaj_2__op:mostar:hodbina_2",
               "op:mostar:hodbina_2__op:mostar:jasenica",
               "op:mostar:hodbina_2__op:mostar:vranjevici_2",
-              "op:mostar:kruzanj_2__op:nevesinje:hrusta_2",
-              "op:mostar:vranjevici_2__op:nevesinje:hrusta_2",
-              "op:mostar:vranjevici_2__op:nevesinje:sopilja",
               "op:mostar:vranjevici_2__op:stolac:rotimlja_2",
               "op:stolac:pjesivac_kula_2__op:stolac:prenj",
               "op:stolac:prenj__op:stolac:rotimlja_2",
@@ -11628,7 +11517,6 @@
               "op:citluk:krehin_gradac_2",
               "op:mostar:blagaj_2",
               "op:mostar:jasenica",
-              "op:mostar:kruzanj_2",
               "op:mostar:vranjevici_2",
               "op:neum:gornje_hrasno_2",
               "op:stolac:prenj"
@@ -11637,23 +11525,19 @@
               "op:capljina:tasovcici_2",
               "op:ljubinje:bancici",
               "op:mostar:hodbina_2",
-              "op:nevesinje:hrusta_2",
-              "op:nevesinje:sopilja",
               "op:stolac:pjesivac_kula_2",
               "op:stolac:rotimlja_2",
               "op:stolac:stolac_2"
             ],
-            "length_edges": 17,
+            "length_edges": 14,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_herzegovina:3:0"
+            "sub_segment_id": "subseg:sector:vrs_herzegovina:10:0"
           }
         ],
         "territory_osids": [
           "op:capljina:tasovcici_2",
           "op:ljubinje:bancici",
           "op:mostar:hodbina_2",
-          "op:nevesinje:hrusta_2",
-          "op:nevesinje:sopilja",
           "op:stolac:pjesivac_kula_2",
           "op:stolac:rotimlja_2",
           "op:stolac:stolac_2"
@@ -11661,20 +11545,160 @@
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
+      "sector:vrs_herzegovina:2": {
+        "assigned_brigade_ids": [
+          "rs_foa_brigade"
+        ],
+        "corps_id": "vrs_herzegovina",
+        "defensive_power": 48.99375,
+        "density": 0.0625,
+        "edge_ids": [
+          "op:cajnice:batotici__op:foca:prevrac",
+          "op:foca:brod_3__op:foca:izbisno",
+          "op:foca:brod_3__op:foca:kosman",
+          "op:foca:brod_3__op:foca:miljevina_2",
+          "op:foca:brod_3__op:foca:patkovina",
+          "op:foca:brod_3__op:foca:tjentiste_2",
+          "op:foca:brusna_2__op:foca:foca_3",
+          "op:foca:brusna_2__op:foca:prevrac",
+          "op:foca:brusna_2__op:foca:velenici_2",
+          "op:foca:brusna_2__op:foca:zavait_3",
+          "op:foca:foca_3__op:foca:patkovina",
+          "op:foca:kosman__op:foca:zavait_3",
+          "op:foca:patkovina__op:foca:prevrac",
+          "op:foca:patkovina__op:foca:zavait_3",
+          "op:foca:prevrac__op:foca:ustikolina",
+          "op:foca:prevrac__op:gorazde:kolovarice"
+        ],
+        "faction": "RS",
+        "length_edges": 16,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_herzegovina:2",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:cajnice:batotici__op:foca:prevrac",
+              "op:foca:brod_3__op:foca:izbisno",
+              "op:foca:brod_3__op:foca:kosman",
+              "op:foca:brod_3__op:foca:miljevina_2",
+              "op:foca:brod_3__op:foca:patkovina",
+              "op:foca:brod_3__op:foca:tjentiste_2",
+              "op:foca:brusna_2__op:foca:foca_3",
+              "op:foca:brusna_2__op:foca:prevrac",
+              "op:foca:brusna_2__op:foca:velenici_2",
+              "op:foca:brusna_2__op:foca:zavait_3",
+              "op:foca:foca_3__op:foca:patkovina",
+              "op:foca:kosman__op:foca:zavait_3",
+              "op:foca:patkovina__op:foca:prevrac",
+              "op:foca:patkovina__op:foca:zavait_3",
+              "op:foca:prevrac__op:foca:ustikolina",
+              "op:foca:prevrac__op:gorazde:kolovarice"
+            ],
+            "enemy_osids": [
+              "op:cajnice:batotici",
+              "op:foca:brusna_2",
+              "op:foca:izbisno",
+              "op:foca:kosman",
+              "op:foca:miljevina_2",
+              "op:foca:patkovina",
+              "op:foca:tjentiste_2",
+              "op:foca:ustikolina",
+              "op:gorazde:kolovarice"
+            ],
+            "friendly_osids": [
+              "op:foca:brod_3",
+              "op:foca:foca_3",
+              "op:foca:prevrac",
+              "op:foca:velenici_2",
+              "op:foca:zavait_3"
+            ],
+            "length_edges": 16,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_herzegovina:2:0"
+          }
+        ],
+        "territory_osids": [
+          "op:foca:brod_3",
+          "op:foca:foca_3",
+          "op:foca:prevrac",
+          "op:foca:velenici_2",
+          "op:foca:zavait_3"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_herzegovina:3": {
+        "assigned_brigade_ids": [],
+        "corps_id": "vrs_herzegovina",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:foca:miljevina_2__op:kalinovik:tomislja",
+          "op:foca:tjentiste_2__op:gacko:izgori",
+          "op:gacko:bahori__op:gacko:gradina",
+          "op:gacko:bahori__op:gacko:izgori",
+          "op:gacko:bahori__op:gacko:nadinici",
+          "op:gacko:bahori__op:kalinovik:tomislja"
+        ],
+        "faction": "RS",
+        "length_edges": 6,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_herzegovina:3",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:foca:miljevina_2__op:kalinovik:tomislja",
+              "op:foca:tjentiste_2__op:gacko:izgori",
+              "op:gacko:bahori__op:gacko:gradina",
+              "op:gacko:bahori__op:gacko:izgori",
+              "op:gacko:bahori__op:gacko:nadinici",
+              "op:gacko:bahori__op:kalinovik:tomislja"
+            ],
+            "enemy_osids": [
+              "op:foca:miljevina_2",
+              "op:foca:tjentiste_2",
+              "op:gacko:bahori"
+            ],
+            "friendly_osids": [
+              "op:gacko:gradina",
+              "op:gacko:izgori",
+              "op:gacko:nadinici",
+              "op:kalinovik:tomislja"
+            ],
+            "length_edges": 6,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_herzegovina:3:0"
+          }
+        ],
+        "territory_osids": [
+          "op:gacko:gradina",
+          "op:gacko:izgori",
+          "op:gacko:nadinici",
+          "op:kalinovik:tomislja"
+        ],
+        "threat_ratio": 0,
+        "unstaffed_front": true
+      },
       "sector:vrs_herzegovina:4": {
         "assigned_brigade_ids": [
           "rs_nevesinje_brigade"
         ],
         "corps_id": "vrs_herzegovina",
-        "defensive_power": 12.214965986394557,
-        "density": 0.047619047619047616,
+        "defensive_power": 14.392592592592592,
+        "density": 0.05555555555555555,
         "edge_ids": [
           "op:gacko:gradina__op:kalinovik:sela_2",
-          "op:kalinovik:golubici_2__op:kalinovik:obalj",
-          "op:kalinovik:golubici_2__op:kalinovik:vlaholje",
-          "op:kalinovik:golubici_2__op:trnovo:tosici",
-          "op:kalinovik:obalj__op:kalinovik:sela_2",
-          "op:kalinovik:obalj__op:konjic:ljuta",
           "op:kalinovik:sela_2__op:kalinovik:tomislja",
           "op:kalinovik:sela_2__op:konjic:sitnik",
           "op:kalinovik:sela_2__op:nevesinje:hrusta_2",
@@ -11689,10 +11713,12 @@
           "op:konjic:bijela_2__op:mostar:potoci",
           "op:konjic:glavaticevo_2__op:konjic:sitnik",
           "op:konjic:ljuta__op:konjic:sitnik",
-          "op:trnovo:tosici__op:trnovo:trnovo"
+          "op:mostar:kruzanj_2__op:nevesinje:hrusta_2",
+          "op:mostar:vranjevici_2__op:nevesinje:hrusta_2",
+          "op:mostar:vranjevici_2__op:nevesinje:sopilja"
         ],
         "faction": "RS",
-        "length_edges": 21,
+        "length_edges": 18,
         "opposing_factions": [
           "HRHB",
           "RBiH"
@@ -11706,11 +11732,6 @@
           {
             "edge_ids": [
               "op:gacko:gradina__op:kalinovik:sela_2",
-              "op:kalinovik:golubici_2__op:kalinovik:obalj",
-              "op:kalinovik:golubici_2__op:kalinovik:vlaholje",
-              "op:kalinovik:golubici_2__op:trnovo:tosici",
-              "op:kalinovik:obalj__op:kalinovik:sela_2",
-              "op:kalinovik:obalj__op:konjic:ljuta",
               "op:kalinovik:sela_2__op:kalinovik:tomislja",
               "op:kalinovik:sela_2__op:konjic:sitnik",
               "op:kalinovik:sela_2__op:nevesinje:hrusta_2",
@@ -11725,10 +11746,11 @@
               "op:konjic:bijela_2__op:mostar:potoci",
               "op:konjic:glavaticevo_2__op:konjic:sitnik",
               "op:konjic:ljuta__op:konjic:sitnik",
-              "op:trnovo:tosici__op:trnovo:trnovo"
+              "op:mostar:kruzanj_2__op:nevesinje:hrusta_2",
+              "op:mostar:vranjevici_2__op:nevesinje:hrusta_2",
+              "op:mostar:vranjevici_2__op:nevesinje:sopilja"
             ],
             "enemy_osids": [
-              "op:kalinovik:golubici_2",
               "op:kalinovik:sela_2",
               "op:konjic:celebici_2",
               "op:konjic:dzepi_2",
@@ -11738,39 +11760,33 @@
               "op:konjic:turija",
               "op:mostar:kruzanj_2",
               "op:mostar:potoci",
-              "op:trnovo:trnovo"
+              "op:mostar:vranjevici_2"
             ],
             "friendly_osids": [
               "op:gacko:gradina",
-              "op:kalinovik:obalj",
               "op:kalinovik:tomislja",
-              "op:kalinovik:vlaholje",
               "op:konjic:bijela_2",
               "op:konjic:sitnik",
               "op:nevesinje:hrusta_2",
               "op:nevesinje:krekovi_2",
-              "op:nevesinje:sopilja",
-              "op:trnovo:tosici"
+              "op:nevesinje:sopilja"
             ],
-            "length_edges": 21,
+            "length_edges": 18,
             "primary_brigade_ids": [],
             "sub_segment_id": "subseg:sector:vrs_herzegovina:4:0"
           }
         ],
         "territory_osids": [
           "op:gacko:gradina",
-          "op:kalinovik:obalj",
           "op:kalinovik:tomislja",
-          "op:kalinovik:vlaholje",
           "op:konjic:bijela_2",
           "op:konjic:sitnik",
           "op:nevesinje:hrusta_2",
           "op:nevesinje:krekovi_2",
           "op:nevesinje:nevesinje_2",
-          "op:nevesinje:sopilja",
-          "op:trnovo:tosici"
+          "op:nevesinje:sopilja"
         ],
-        "threat_ratio": 72.0427712185342
+        "threat_ratio": 61.142563046834795
       },
       "sector:vrs_herzegovina:5": {
         "assigned_brigade_ids": [
@@ -11885,143 +11901,6 @@
         "unstaffed_front": true
       },
       "sector:vrs_herzegovina:7": {
-        "assigned_brigade_ids": [
-          "rs_trebinje_brigade"
-        ],
-        "corps_id": "vrs_herzegovina",
-        "defensive_power": 116.13333333333334,
-        "density": 0.3333333333333333,
-        "edge_ids": [
-          "op:trebinje:ivanica__op:trebinje:trebimlja_2",
-          "op:trebinje:trebimlja_2__op:trebinje:velicani",
-          "op:trebinje:trebimlja_2__op:trebinje:zakovo_2"
-        ],
-        "faction": "RS",
-        "length_edges": 3,
-        "opposing_factions": [
-          "HRHB"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_herzegovina:7",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:trebinje:ivanica__op:trebinje:trebimlja_2",
-              "op:trebinje:trebimlja_2__op:trebinje:velicani",
-              "op:trebinje:trebimlja_2__op:trebinje:zakovo_2"
-            ],
-            "enemy_osids": [
-              "op:trebinje:trebimlja_2"
-            ],
-            "friendly_osids": [
-              "op:trebinje:ivanica",
-              "op:trebinje:velicani",
-              "op:trebinje:zakovo_2"
-            ],
-            "length_edges": 3,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_herzegovina:7:0"
-          }
-        ],
-        "territory_osids": [
-          "op:trebinje:bihovo_2",
-          "op:trebinje:ivanica",
-          "op:trebinje:velicani",
-          "op:trebinje:zakovo_2"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_herzegovina:8": {
-        "assigned_brigade_ids": [
-          "rs_foa_brigade"
-        ],
-        "corps_id": "vrs_herzegovina",
-        "defensive_power": 48.99375,
-        "density": 0.0625,
-        "edge_ids": [
-          "op:cajnice:batotici__op:foca:prevrac",
-          "op:foca:brod_3__op:foca:izbisno",
-          "op:foca:brod_3__op:foca:kosman",
-          "op:foca:brod_3__op:foca:miljevina_2",
-          "op:foca:brod_3__op:foca:patkovina",
-          "op:foca:brod_3__op:foca:tjentiste_2",
-          "op:foca:brusna_2__op:foca:foca_3",
-          "op:foca:brusna_2__op:foca:prevrac",
-          "op:foca:brusna_2__op:foca:velenici_2",
-          "op:foca:brusna_2__op:foca:zavait_3",
-          "op:foca:foca_3__op:foca:patkovina",
-          "op:foca:kosman__op:foca:zavait_3",
-          "op:foca:patkovina__op:foca:prevrac",
-          "op:foca:patkovina__op:foca:zavait_3",
-          "op:foca:prevrac__op:foca:ustikolina",
-          "op:foca:prevrac__op:gorazde:kolovarice"
-        ],
-        "faction": "RS",
-        "length_edges": 16,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_herzegovina:8",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:cajnice:batotici__op:foca:prevrac",
-              "op:foca:brod_3__op:foca:izbisno",
-              "op:foca:brod_3__op:foca:kosman",
-              "op:foca:brod_3__op:foca:miljevina_2",
-              "op:foca:brod_3__op:foca:patkovina",
-              "op:foca:brod_3__op:foca:tjentiste_2",
-              "op:foca:brusna_2__op:foca:foca_3",
-              "op:foca:brusna_2__op:foca:prevrac",
-              "op:foca:brusna_2__op:foca:velenici_2",
-              "op:foca:brusna_2__op:foca:zavait_3",
-              "op:foca:foca_3__op:foca:patkovina",
-              "op:foca:kosman__op:foca:zavait_3",
-              "op:foca:patkovina__op:foca:prevrac",
-              "op:foca:patkovina__op:foca:zavait_3",
-              "op:foca:prevrac__op:foca:ustikolina",
-              "op:foca:prevrac__op:gorazde:kolovarice"
-            ],
-            "enemy_osids": [
-              "op:cajnice:batotici",
-              "op:foca:brusna_2",
-              "op:foca:izbisno",
-              "op:foca:kosman",
-              "op:foca:miljevina_2",
-              "op:foca:patkovina",
-              "op:foca:tjentiste_2",
-              "op:foca:ustikolina",
-              "op:gorazde:kolovarice"
-            ],
-            "friendly_osids": [
-              "op:foca:brod_3",
-              "op:foca:foca_3",
-              "op:foca:prevrac",
-              "op:foca:velenici_2",
-              "op:foca:zavait_3"
-            ],
-            "length_edges": 16,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_herzegovina:8:0"
-          }
-        ],
-        "territory_osids": [
-          "op:foca:brod_3",
-          "op:foca:foca_3",
-          "op:foca:prevrac",
-          "op:foca:velenici_2",
-          "op:foca:zavait_3"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_herzegovina:9": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_herzegovina",
         "defensive_power": 0,
@@ -12042,7 +11921,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_herzegovina:9",
+        "sector_id": "sector:vrs_herzegovina:7",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -12070,7 +11949,7 @@
             ],
             "length_edges": 7,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_herzegovina:9:0"
+            "sub_segment_id": "subseg:sector:vrs_herzegovina:7:0"
           }
         ],
         "territory_osids": [
@@ -12078,6 +11957,140 @@
         ],
         "threat_ratio": 0,
         "unstaffed_front": true
+      },
+      "sector:vrs_herzegovina:8": {
+        "assigned_brigade_ids": [
+          "rs_trebinje_brigade"
+        ],
+        "corps_id": "vrs_herzegovina",
+        "defensive_power": 116.13333333333334,
+        "density": 0.3333333333333333,
+        "edge_ids": [
+          "op:trebinje:ivanica__op:trebinje:trebimlja_2",
+          "op:trebinje:trebimlja_2__op:trebinje:velicani",
+          "op:trebinje:trebimlja_2__op:trebinje:zakovo_2"
+        ],
+        "faction": "RS",
+        "length_edges": 3,
+        "opposing_factions": [
+          "HRHB"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_herzegovina:8",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:trebinje:ivanica__op:trebinje:trebimlja_2",
+              "op:trebinje:trebimlja_2__op:trebinje:velicani",
+              "op:trebinje:trebimlja_2__op:trebinje:zakovo_2"
+            ],
+            "enemy_osids": [
+              "op:trebinje:trebimlja_2"
+            ],
+            "friendly_osids": [
+              "op:trebinje:ivanica",
+              "op:trebinje:velicani",
+              "op:trebinje:zakovo_2"
+            ],
+            "length_edges": 3,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_herzegovina:8:0"
+          }
+        ],
+        "territory_osids": [
+          "op:trebinje:bihovo_2",
+          "op:trebinje:ivanica",
+          "op:trebinje:velicani",
+          "op:trebinje:zakovo_2"
+        ],
+        "threat_ratio": 0
+      },
+      "sector:vrs_herzegovina:9": {
+        "assigned_brigade_ids": [
+          "rs_kalinovik_brigade"
+        ],
+        "corps_id": "vrs_herzegovina",
+        "defensive_power": 18.869387755102043,
+        "density": 0.07142857142857142,
+        "edge_ids": [
+          "op:foca:izbisno__op:kalinovik:varos_2",
+          "op:foca:izbisno__op:kalinovik:vlaholje",
+          "op:foca:mazlina__op:kalinovik:varos_2",
+          "op:foca:miljevina_2__op:kalinovik:kalinovik_2",
+          "op:foca:miljevina_2__op:kalinovik:vlaholje",
+          "op:kalinovik:golubici_2__op:kalinovik:obalj",
+          "op:kalinovik:golubici_2__op:kalinovik:vlaholje",
+          "op:kalinovik:golubici_2__op:trnovo:tosici",
+          "op:kalinovik:obalj__op:kalinovik:sela_2",
+          "op:kalinovik:obalj__op:konjic:ljuta",
+          "op:kalinovik:varos_2__op:trnovo:delijas",
+          "op:trnovo:delijas__op:trnovo:tosici",
+          "op:trnovo:kijevo_2__op:trnovo:tosici",
+          "op:trnovo:tosici__op:trnovo:trnovo"
+        ],
+        "faction": "RS",
+        "length_edges": 14,
+        "opposing_factions": [
+          "HRHB",
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_herzegovina:9",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:foca:izbisno__op:kalinovik:varos_2",
+              "op:foca:izbisno__op:kalinovik:vlaholje",
+              "op:foca:mazlina__op:kalinovik:varos_2",
+              "op:foca:miljevina_2__op:kalinovik:kalinovik_2",
+              "op:foca:miljevina_2__op:kalinovik:vlaholje",
+              "op:kalinovik:golubici_2__op:kalinovik:obalj",
+              "op:kalinovik:golubici_2__op:kalinovik:vlaholje",
+              "op:kalinovik:golubici_2__op:trnovo:tosici",
+              "op:kalinovik:obalj__op:kalinovik:sela_2",
+              "op:kalinovik:obalj__op:konjic:ljuta",
+              "op:kalinovik:varos_2__op:trnovo:delijas",
+              "op:trnovo:delijas__op:trnovo:tosici",
+              "op:trnovo:kijevo_2__op:trnovo:tosici",
+              "op:trnovo:tosici__op:trnovo:trnovo"
+            ],
+            "enemy_osids": [
+              "op:foca:izbisno",
+              "op:foca:mazlina",
+              "op:foca:miljevina_2",
+              "op:kalinovik:golubici_2",
+              "op:kalinovik:sela_2",
+              "op:konjic:ljuta",
+              "op:trnovo:delijas",
+              "op:trnovo:kijevo_2",
+              "op:trnovo:trnovo"
+            ],
+            "friendly_osids": [
+              "op:kalinovik:kalinovik_2",
+              "op:kalinovik:obalj",
+              "op:kalinovik:varos_2",
+              "op:kalinovik:vlaholje",
+              "op:trnovo:tosici"
+            ],
+            "length_edges": 14,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_herzegovina:9:0"
+          }
+        ],
+        "territory_osids": [
+          "op:kalinovik:kalinovik_2",
+          "op:kalinovik:obalj",
+          "op:kalinovik:varos_2",
+          "op:kalinovik:vlaholje",
+          "op:trnovo:tosici"
+        ],
+        "threat_ratio": 0
       },
       "sector:vrs_sarajevo_romanija:0": {
         "assigned_brigade_ids": [],
@@ -12149,13 +12162,15 @@
           "op:ilijas:medojevici__op:vares:toljenak",
           "op:ilijas:sirovine__op:ilijas:visojevica",
           "op:ilijas:sirovine__op:sokolac:meljine_2",
+          "op:ilijas:sirovine__op:sokolac:sasevci_2",
           "op:ilijas:srednje__op:vares:budozelje_2",
+          "op:olovo:gurdici_2__op:sokolac:sasevci_2",
           "op:vares:budozelje_2__op:vares:toljenak",
           "op:vares:ravne__op:vares:toljenak",
           "op:vares:toljenak__op:vares:vares_2"
         ],
         "faction": "RS",
-        "length_edges": 13,
+        "length_edges": 15,
         "opposing_factions": [
           "HRHB",
           "RBiH"
@@ -12177,7 +12192,9 @@
               "op:ilijas:medojevici__op:vares:toljenak",
               "op:ilijas:sirovine__op:ilijas:visojevica",
               "op:ilijas:sirovine__op:sokolac:meljine_2",
+              "op:ilijas:sirovine__op:sokolac:sasevci_2",
               "op:ilijas:srednje__op:vares:budozelje_2",
+              "op:olovo:gurdici_2__op:sokolac:sasevci_2",
               "op:vares:budozelje_2__op:vares:toljenak",
               "op:vares:ravne__op:vares:toljenak",
               "op:vares:toljenak__op:vares:vares_2"
@@ -12188,6 +12205,7 @@
               "op:ilijas:krivajevici",
               "op:ilijas:medojevici",
               "op:ilijas:sirovine",
+              "op:olovo:gurdici_2",
               "op:vares:budozelje_2",
               "op:vares:ravne",
               "op:vares:vares_2"
@@ -12197,9 +12215,10 @@
               "op:ilijas:srednje",
               "op:ilijas:visojevica",
               "op:sokolac:meljine_2",
+              "op:sokolac:sasevci_2",
               "op:vares:toljenak"
             ],
-            "length_edges": 13,
+            "length_edges": 15,
             "primary_brigade_ids": [],
             "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:1:0"
           }
@@ -12209,61 +12228,13 @@
           "op:ilijas:srednje",
           "op:ilijas:visojevica",
           "op:sokolac:meljine_2",
+          "op:sokolac:sasevci_2",
           "op:vares:toljenak"
         ],
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
       "sector:vrs_sarajevo_romanija:2": {
-        "assigned_brigade_ids": [
-          "rs_3rd_sarajevo_infantry"
-        ],
-        "corps_id": "vrs_sarajevo_romanija",
-        "defensive_power": 149.76,
-        "density": 0.3333333333333333,
-        "edge_ids": [
-          "op:ilijas:podlugovi__op:vogosca:svrake",
-          "op:novi_grad_sarajevo:recica__op:vogosca:svrake",
-          "op:vogosca:svrake__op:vogosca:vogosca_3"
-        ],
-        "faction": "RS",
-        "length_edges": 3,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:2",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:ilijas:podlugovi__op:vogosca:svrake",
-              "op:novi_grad_sarajevo:recica__op:vogosca:svrake",
-              "op:vogosca:svrake__op:vogosca:vogosca_3"
-            ],
-            "enemy_osids": [
-              "op:vogosca:svrake"
-            ],
-            "friendly_osids": [
-              "op:ilijas:podlugovi",
-              "op:novi_grad_sarajevo:recica",
-              "op:vogosca:vogosca_3"
-            ],
-            "length_edges": 3,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:2:0"
-          }
-        ],
-        "territory_osids": [
-          "op:ilijas:podlugovi",
-          "op:novi_grad_sarajevo:recica",
-          "op:vogosca:vogosca_3"
-        ],
-        "threat_ratio": 0
-      },
-      "sector:vrs_sarajevo_romanija:3": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_sarajevo_romanija",
         "defensive_power": 0,
@@ -12290,7 +12261,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:3",
+        "sector_id": "sector:vrs_sarajevo_romanija:2",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -12327,7 +12298,7 @@
             ],
             "length_edges": 12,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:3:0"
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:2:0"
           }
         ],
         "territory_osids": [
@@ -12338,7 +12309,7 @@
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
-      "sector:vrs_sarajevo_romanija:4": {
+      "sector:vrs_sarajevo_romanija:3": {
         "assigned_brigade_ids": [
           "rs_1st_romanija_infantry",
           "rs_1st_sarajevo_mechanized",
@@ -12381,7 +12352,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:4",
+        "sector_id": "sector:vrs_sarajevo_romanija:3",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -12437,7 +12408,7 @@
             ],
             "length_edges": 24,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:4:0"
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:3:0"
           }
         ],
         "territory_osids": [
@@ -12452,7 +12423,108 @@
         ],
         "threat_ratio": 250.36302638826297
       },
+      "sector:vrs_sarajevo_romanija:4": {
+        "assigned_brigade_ids": [
+          "rs_3rd_sarajevo_infantry"
+        ],
+        "corps_id": "vrs_sarajevo_romanija",
+        "defensive_power": 149.76,
+        "density": 0.3333333333333333,
+        "edge_ids": [
+          "op:ilijas:podlugovi__op:vogosca:svrake",
+          "op:novi_grad_sarajevo:recica__op:vogosca:svrake",
+          "op:vogosca:svrake__op:vogosca:vogosca_3"
+        ],
+        "faction": "RS",
+        "length_edges": 3,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_sarajevo_romanija:4",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:ilijas:podlugovi__op:vogosca:svrake",
+              "op:novi_grad_sarajevo:recica__op:vogosca:svrake",
+              "op:vogosca:svrake__op:vogosca:vogosca_3"
+            ],
+            "enemy_osids": [
+              "op:vogosca:svrake"
+            ],
+            "friendly_osids": [
+              "op:ilijas:podlugovi",
+              "op:novi_grad_sarajevo:recica",
+              "op:vogosca:vogosca_3"
+            ],
+            "length_edges": 3,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:4:0"
+          }
+        ],
+        "territory_osids": [
+          "op:ilijas:podlugovi",
+          "op:novi_grad_sarajevo:recica",
+          "op:vogosca:vogosca_3"
+        ],
+        "threat_ratio": 0
+      },
       "sector:vrs_sarajevo_romanija:5": {
+        "assigned_brigade_ids": [],
+        "corps_id": "vrs_sarajevo_romanija",
+        "defensive_power": 0,
+        "density": 0,
+        "edge_ids": [
+          "op:kakanj:biljesevo__op:kakanj:donja_papratnica",
+          "op:kakanj:biljesevo__op:kakanj:sopotnica",
+          "op:kakanj:biljesevo__op:kakanj:ticici_2",
+          "op:kakanj:biljesevo__op:zenica:briznik_2",
+          "op:kakanj:biljesevo__op:zenica:janjici"
+        ],
+        "faction": "RS",
+        "length_edges": 5,
+        "opposing_factions": [
+          "RBiH"
+        ],
+        "rear_brigade_ids": [],
+        "reserve_brigade_ids": [],
+        "sector_id": "sector:vrs_sarajevo_romanija:5",
+        "sector_stance": "defend",
+        "stance_source": "bot",
+        "sub_segments": [
+          {
+            "edge_ids": [
+              "op:kakanj:biljesevo__op:kakanj:donja_papratnica",
+              "op:kakanj:biljesevo__op:kakanj:sopotnica",
+              "op:kakanj:biljesevo__op:kakanj:ticici_2",
+              "op:kakanj:biljesevo__op:zenica:briznik_2",
+              "op:kakanj:biljesevo__op:zenica:janjici"
+            ],
+            "enemy_osids": [
+              "op:kakanj:donja_papratnica",
+              "op:kakanj:sopotnica",
+              "op:kakanj:ticici_2",
+              "op:zenica:briznik_2",
+              "op:zenica:janjici"
+            ],
+            "friendly_osids": [
+              "op:kakanj:biljesevo"
+            ],
+            "length_edges": 5,
+            "primary_brigade_ids": [],
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:5:0"
+          }
+        ],
+        "territory_osids": [
+          "op:kakanj:biljesevo"
+        ],
+        "threat_ratio": 9999,
+        "unstaffed_front": true
+      },
+      "sector:vrs_sarajevo_romanija:6": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_sarajevo_romanija",
         "defensive_power": 0,
@@ -12473,7 +12545,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:5",
+        "sector_id": "sector:vrs_sarajevo_romanija:6",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -12501,7 +12573,7 @@
             ],
             "length_edges": 7,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:5:0"
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:6:0"
           }
         ],
         "territory_osids": [
@@ -12510,7 +12582,7 @@
         "threat_ratio": 9999,
         "unstaffed_front": true
       },
-      "sector:vrs_sarajevo_romanija:6": {
+      "sector:vrs_sarajevo_romanija:7": {
         "assigned_brigade_ids": [],
         "corps_id": "vrs_sarajevo_romanija",
         "defensive_power": 0,
@@ -12530,7 +12602,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:6",
+        "sector_id": "sector:vrs_sarajevo_romanija:7",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -12556,19 +12628,20 @@
             ],
             "length_edges": 6,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:6:0"
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:7:0"
           }
         ],
         "territory_osids": [
           "op:pale:gornje_pale",
           "op:pale:hotocina",
           "op:pale:mokro",
-          "op:pale:pale"
+          "op:pale:pale",
+          "op:sokolac:sahbegovici"
         ],
         "threat_ratio": 0,
         "unstaffed_front": true
       },
-      "sector:vrs_sarajevo_romanija:7": {
+      "sector:vrs_sarajevo_romanija:8": {
         "assigned_brigade_ids": [
           "rs_4th_sarajevo_light_infantry"
         ],
@@ -12607,7 +12680,7 @@
         ],
         "rear_brigade_ids": [],
         "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:7",
+        "sector_id": "sector:vrs_sarajevo_romanija:8",
         "sector_stance": "defend",
         "stance_source": "bot",
         "sub_segments": [
@@ -12662,7 +12735,7 @@
             ],
             "length_edges": 23,
             "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:7:0"
+            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:8:0"
           }
         ],
         "territory_osids": [
@@ -12674,58 +12747,6 @@
           "op:rogatica:varosiste_2"
         ],
         "threat_ratio": 230.64909944190768
-      },
-      "sector:vrs_sarajevo_romanija:8": {
-        "assigned_brigade_ids": [],
-        "corps_id": "vrs_sarajevo_romanija",
-        "defensive_power": 0,
-        "density": 0,
-        "edge_ids": [
-          "op:kakanj:biljesevo__op:kakanj:donja_papratnica",
-          "op:kakanj:biljesevo__op:kakanj:sopotnica",
-          "op:kakanj:biljesevo__op:kakanj:ticici_2",
-          "op:kakanj:biljesevo__op:zenica:briznik_2",
-          "op:kakanj:biljesevo__op:zenica:janjici"
-        ],
-        "faction": "RS",
-        "length_edges": 5,
-        "opposing_factions": [
-          "RBiH"
-        ],
-        "rear_brigade_ids": [],
-        "reserve_brigade_ids": [],
-        "sector_id": "sector:vrs_sarajevo_romanija:8",
-        "sector_stance": "defend",
-        "stance_source": "bot",
-        "sub_segments": [
-          {
-            "edge_ids": [
-              "op:kakanj:biljesevo__op:kakanj:donja_papratnica",
-              "op:kakanj:biljesevo__op:kakanj:sopotnica",
-              "op:kakanj:biljesevo__op:kakanj:ticici_2",
-              "op:kakanj:biljesevo__op:zenica:briznik_2",
-              "op:kakanj:biljesevo__op:zenica:janjici"
-            ],
-            "enemy_osids": [
-              "op:kakanj:donja_papratnica",
-              "op:kakanj:sopotnica",
-              "op:kakanj:ticici_2",
-              "op:zenica:briznik_2",
-              "op:zenica:janjici"
-            ],
-            "friendly_osids": [
-              "op:kakanj:biljesevo"
-            ],
-            "length_edges": 5,
-            "primary_brigade_ids": [],
-            "sub_segment_id": "subseg:sector:vrs_sarajevo_romanija:8:0"
-          }
-        ],
-        "territory_osids": [
-          "op:kakanj:biljesevo"
-        ],
-        "threat_ratio": 9999,
-        "unstaffed_front": true
       }
     },
     "cost_ledger_annotations": [],
@@ -19383,161 +19404,13 @@
           "placement:fixed_home_osid"
         ]
       },
-      "hrhb_94th_brigade": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "rear",
-          "sector_id": "sector:hvo_central_bosnia:3"
-        },
-        "cohesion": 55,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 1,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "infantry": 800,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "tanks": 0
-        },
-        "corps_id": "hvo_central_bosnia",
-        "created_turn": 0,
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 29,
-          "total_heavy": 29
-        },
-        "faction": "HRHB",
-        "force_label": "HVO",
-        "home_osid": "op:kiseljak:kiseljak_2",
-        "hq_sid": "op:kiseljak:azapovici_2",
-        "id": "hrhb_94th_brigade",
-        "kind": "brigade",
-        "location_osid": "op:kiseljak:kiseljak_2",
-        "max_personnel": 1500,
-        "morale": 60,
-        "name": "94th Brigade",
-        "officer_quality": 0.225,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "kiseljak",
-        "personnel": 700,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:hvo_central_bosnia",
-          "equip:light_infantry",
-          "mun:kiseljak",
-          "placement:fixed_home_osid"
-        ]
-      },
-      "hrhb_95th_brigade": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "rear",
-          "sector_id": "sector:hvo_central_bosnia:3"
-        },
-        "cohesion": 55,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 1,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "infantry": 800,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "tanks": 0
-        },
-        "corps_id": "hvo_central_bosnia",
-        "created_turn": 0,
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 29,
-          "total_heavy": 29
-        },
-        "faction": "HRHB",
-        "force_label": "HVO",
-        "home_osid": "op:kresevo:kresevo_2",
-        "hq_sid": "op:kresevo:kresevo_2",
-        "id": "hrhb_95th_brigade",
-        "kind": "brigade",
-        "location_osid": "op:kresevo:kresevo_2",
-        "max_personnel": 1500,
-        "morale": 60,
-        "name": "95th Brigade",
-        "officer_quality": 0.225,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "kresevo",
-        "personnel": 700,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:hvo_central_bosnia",
-          "equip:light_infantry",
-          "mun:kresevo",
-          "placement:fixed_home_osid"
-        ]
-      },
       "hrhb_ban_jelai_brigade": {
         "activation_gated": false,
         "activation_turn": null,
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:hvo_central_bosnia:3"
+          "sector_id": "sector:hvo_central_bosnia:5"
         },
         "cohesion": 55,
         "composition": {
@@ -19586,7 +19459,7 @@
         "id": "hrhb_ban_jelai_brigade",
         "kind": "brigade",
         "location_osid": "op:kiseljak:azapovici_2",
-        "max_personnel": 1500,
+        "max_personnel": 4500,
         "morale": 60,
         "name": "Ban Jelačić Brigade",
         "officer_quality": 0.225,
@@ -19595,7 +19468,7 @@
           "last_supplied_turn": null
         },
         "origin_mun": "kiseljak",
-        "personnel": 700,
+        "personnel": 2100,
         "readiness": "active",
         "status": "active",
         "tags": [
@@ -19748,161 +19621,13 @@
           "placement:fixed_home_osid"
         ]
       },
-      "hrhb_jure_franceti_brigade": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "rear",
-          "sector_id": "sector:hvo_central_bosnia:10"
-        },
-        "cohesion": 55,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 1,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "infantry": 800,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "tanks": 0
-        },
-        "corps_id": "hvo_central_bosnia",
-        "created_turn": 0,
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 29,
-          "total_heavy": 29
-        },
-        "faction": "HRHB",
-        "force_label": "HVO",
-        "home_osid": "op:busovaca:bare_2",
-        "hq_sid": "op:busovaca:bare_2",
-        "id": "hrhb_jure_franceti_brigade",
-        "kind": "brigade",
-        "location_osid": "op:busovaca:bare_2",
-        "max_personnel": 1500,
-        "morale": 60,
-        "name": "\"Jure Francetić\" Brigade",
-        "officer_quality": 0.225,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "busovaca",
-        "personnel": 700,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:hvo_central_bosnia",
-          "equip:light_infantry",
-          "mun:busovaca",
-          "placement:fixed_home_osid"
-        ]
-      },
-      "hrhb_kiseljak_brigade": {
-        "activation_gated": false,
-        "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "reserve",
-          "sector_id": "sector:hvo_central_bosnia:3"
-        },
-        "cohesion": 55,
-        "composition": {
-          "aa_systems": 0,
-          "artillery": 1,
-          "artillery_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "infantry": 800,
-          "tank_condition": {
-            "degraded": 0,
-            "non_operational": 0,
-            "operational": 1
-          },
-          "tanks": 0
-        },
-        "corps_id": "hvo_central_bosnia",
-        "created_turn": 0,
-        "doctrine_state": {
-          "active": null,
-          "active_turns": 0,
-          "eligible": {
-            "ARTILLERY_COUNTER": false,
-            "ATTACK": false,
-            "COORDINATED_STRIKE": false,
-            "DEFEND": false,
-            "INFILTRATE": false,
-            "STATIC_DEFENSE": false
-          }
-        },
-        "equipment_class": "light_infantry",
-        "equipment_state": {
-          "degraded_heavy": 0,
-          "last_maintenance": null,
-          "maintenance_deficit": 0,
-          "non_operational_heavy": 0,
-          "operational_heavy": 29,
-          "total_heavy": 29
-        },
-        "faction": "HRHB",
-        "force_label": "HVO",
-        "home_osid": "op:kiseljak:brnjaci_2",
-        "hq_sid": "op:kiseljak:azapovici_2",
-        "id": "hrhb_kiseljak_brigade",
-        "kind": "brigade",
-        "location_osid": "op:kiseljak:brnjaci_2",
-        "max_personnel": 1500,
-        "morale": 60,
-        "name": "Kiseljak Brigade",
-        "officer_quality": 0.225,
-        "ops": {
-          "fatigue": 0,
-          "last_supplied_turn": null
-        },
-        "origin_mun": "kiseljak",
-        "personnel": 700,
-        "readiness": "active",
-        "status": "active",
-        "tags": [
-          "corps:hvo_central_bosnia",
-          "equip:light_infantry",
-          "mun:kiseljak",
-          "placement:fixed_home_osid"
-        ]
-      },
       "hrhb_kralj_petar_kreimir_iv_brigade": {
         "activation_gated": false,
         "activation_turn": null,
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:hvo_tomislavgrad:3"
+          "sector_id": "sector:hvo_tomislavgrad:5"
         },
         "cohesion": 58,
         "composition": {
@@ -19975,8 +19700,8 @@
         "activation_turn": null,
         "assignment": {
           "kind": "sector",
-          "role": "rear",
-          "sector_id": "sector:hvo_central_bosnia:3"
+          "role": "reserve",
+          "sector_id": "sector:hvo_central_bosnia:5"
         },
         "cohesion": 55,
         "composition": {
@@ -20025,7 +19750,7 @@
         "id": "hrhb_kreevo_brigade",
         "kind": "brigade",
         "location_osid": "op:kresevo:polje_2",
-        "max_personnel": 1500,
+        "max_personnel": 3000,
         "morale": 60,
         "name": "Kreševo Brigade",
         "officer_quality": 0.225,
@@ -20034,7 +19759,7 @@
           "last_supplied_turn": null
         },
         "origin_mun": "kresevo",
-        "personnel": 700,
+        "personnel": 1400,
         "readiness": "active",
         "status": "active",
         "tags": [
@@ -20269,11 +19994,7 @@
       "hrhb_stjepan_tomaevi_brigade": {
         "activation_gated": false,
         "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "rear",
-          "sector_id": "sector:hvo_central_bosnia:10"
-        },
+        "assignment": null,
         "cohesion": 55,
         "composition": {
           "aa_systems": 0,
@@ -20460,54 +20181,50 @@
         },
         "faction": "HRHB",
         "force_label": "HVO",
-        "home_osid": "op:novi_travnik:rat_2",
-        "hq_sid": "op:novi_travnik:rankovici_2",
+        "home_osid": "op:travnik:puticevo_2",
+        "hq_sid": "op:travnik:puticevo_2",
         "id": "hrhb_travnik_brigade",
         "kind": "brigade",
-        "location_osid": "op:novi_travnik:rat_2",
+        "location_osid": "op:travnik:puticevo_2",
         "max_personnel": 1500,
         "morale": 60,
-        "name": "Travnik Brigade",
+        "name": "Frankopan Brigade (Travnik)",
         "officer_quality": 0.225,
         "ops": {
           "fatigue": 0,
           "last_supplied_turn": null
         },
-        "origin_mun": "novi_travnik",
+        "origin_mun": "travnik",
         "personnel": 700,
         "readiness": "active",
         "status": "active",
         "tags": [
           "corps:hvo_central_bosnia",
           "equip:light_infantry",
-          "mun:novi_travnik",
+          "mun:travnik",
           "placement:fixed_home_osid"
         ]
       },
       "hrhb_vitezovi_brigade_vitez": {
         "activation_gated": false,
         "activation_turn": null,
-        "assignment": {
-          "kind": "sector",
-          "role": "rear",
-          "sector_id": "sector:hvo_central_bosnia:10"
-        },
+        "assignment": null,
         "cohesion": 55,
         "composition": {
-          "aa_systems": 1,
-          "artillery": 4,
+          "aa_systems": 0,
+          "artillery": 1,
           "artillery_condition": {
             "degraded": 0,
             "non_operational": 0,
             "operational": 1
           },
-          "infantry": 850,
+          "infantry": 800,
           "tank_condition": {
             "degraded": 0,
             "non_operational": 0,
             "operational": 1
           },
-          "tanks": 4
+          "tanks": 0
         },
         "corps_id": "hvo_central_bosnia",
         "created_turn": 0,
@@ -20523,16 +20240,7 @@
             "STATIC_DEFENSE": false
           }
         },
-        "elite_loan_state": {
-          "current_episode_id": null,
-          "last_recall_turn": null,
-          "loan_start_personnel": null,
-          "loan_start_turn": null,
-          "loaned_to_corps": null,
-          "on_loan": false,
-          "permanently_degraded": false
-        },
-        "equipment_class": "motorized",
+        "equipment_class": "light_infantry",
         "equipment_state": {
           "degraded_heavy": 0,
           "last_maintenance": null,
@@ -20548,9 +20256,9 @@
         "id": "hrhb_vitezovi_brigade_vitez",
         "kind": "brigade",
         "location_osid": "op:vitez:vitez_2",
-        "max_personnel": 2200,
+        "max_personnel": 1500,
         "morale": 60,
-        "name": "\"Vitezovi\" Brigade (Vitez)",
+        "name": "Viteška Brigade (Vitez)",
         "officer_quality": 0.225,
         "ops": {
           "fatigue": 0,
@@ -20562,7 +20270,7 @@
         "status": "active",
         "tags": [
           "corps:hvo_central_bosnia",
-          "equip:motorized",
+          "equip:light_infantry",
           "mun:vitez",
           "placement:fixed_home_osid"
         ]
@@ -20791,6 +20499,80 @@
         "strategic_depth": 0.6,
         "tags": [
           "mun:vitez"
+        ]
+      },
+      "hvo_eugen_kvaternik_brigade": {
+        "activation_gated": false,
+        "activation_turn": null,
+        "assignment": {
+          "kind": "sector",
+          "role": "front",
+          "sector_id": "sector:hvo_tomislavgrad:3"
+        },
+        "cohesion": 55,
+        "composition": {
+          "aa_systems": 0,
+          "artillery": 1,
+          "artillery_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "infantry": 800,
+          "tank_condition": {
+            "degraded": 0,
+            "non_operational": 0,
+            "operational": 1
+          },
+          "tanks": 0
+        },
+        "corps_id": "hvo_tomislavgrad",
+        "created_turn": 0,
+        "doctrine_state": {
+          "active": null,
+          "active_turns": 0,
+          "eligible": {
+            "ARTILLERY_COUNTER": false,
+            "ATTACK": false,
+            "COORDINATED_STRIKE": false,
+            "DEFEND": false,
+            "INFILTRATE": false,
+            "STATIC_DEFENSE": false
+          }
+        },
+        "equipment_class": "light_infantry",
+        "equipment_state": {
+          "degraded_heavy": 0,
+          "last_maintenance": null,
+          "maintenance_deficit": 0,
+          "non_operational_heavy": 0,
+          "operational_heavy": 29,
+          "total_heavy": 29
+        },
+        "faction": "HRHB",
+        "force_label": "HVO",
+        "home_osid": "op:bugojno:medini",
+        "hq_sid": "op:bugojno:medini",
+        "id": "hvo_eugen_kvaternik_brigade",
+        "kind": "brigade",
+        "location_osid": "op:bugojno:medini",
+        "max_personnel": 1200,
+        "morale": 60,
+        "name": "Eugen Kvaternik Brigade (Bugojno)",
+        "officer_quality": 0.225,
+        "ops": {
+          "fatigue": 0,
+          "last_supplied_turn": null
+        },
+        "origin_mun": "bugojno",
+        "personnel": 1000,
+        "readiness": "active",
+        "status": "active",
+        "tags": [
+          "corps:hvo_tomislavgrad",
+          "equip:light_infantry",
+          "mun:bugojno",
+          "placement:fixed_home_osid"
         ]
       },
       "hvo_main_staff": {
@@ -22712,7 +22494,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:2"
+          "sector_id": "sector:vrs_drina:10"
         },
         "cohesion": 67,
         "composition": {
@@ -23457,7 +23239,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:4"
+          "sector_id": "sector:vrs_drina:3"
         },
         "cohesion": 67,
         "composition": {
@@ -23679,7 +23461,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:7"
+          "sector_id": "sector:vrs_drina:2"
         },
         "cohesion": 67,
         "composition": {
@@ -23901,7 +23683,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_sarajevo_romanija:4"
+          "sector_id": "sector:vrs_sarajevo_romanija:3"
         },
         "cohesion": 72,
         "composition": {
@@ -23945,11 +23727,11 @@
         },
         "faction": "RS",
         "force_label": "VRS",
-        "home_osid": "op:trnovo:gornja_presjenica",
-        "hq_sid": "op:trnovo:gornja_presjenica",
+        "home_osid": "op:stari_grad_sarajevo:faletici",
+        "hq_sid": "op:stari_grad_sarajevo:faletici",
         "id": "rs_1st_romanija_infantry",
         "kind": "brigade",
-        "location_osid": "op:trnovo:gornja_presjenica",
+        "location_osid": "op:stari_grad_sarajevo:faletici",
         "max_personnel": 2200,
         "morale": 60,
         "name": "1st Romanija Infantry",
@@ -23958,14 +23740,14 @@
           "fatigue": 0,
           "last_supplied_turn": null
         },
-        "origin_mun": "trnovo",
+        "origin_mun": "stari_grad_sarajevo",
         "personnel": 1200,
         "readiness": "active",
         "status": "active",
         "tags": [
           "corps:vrs_sarajevo_romanija",
           "equip:motorized",
-          "mun:trnovo",
+          "mun:stari_grad_sarajevo",
           "placement:fixed_home_osid"
         ]
       },
@@ -23975,7 +23757,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_sarajevo_romanija:4"
+          "sector_id": "sector:vrs_sarajevo_romanija:3"
         },
         "cohesion": 75,
         "composition": {
@@ -24421,7 +24203,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:3"
+          "sector_id": "sector:vrs_drina:1"
         },
         "cohesion": 67,
         "composition": {
@@ -24569,7 +24351,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:2"
+          "sector_id": "sector:vrs_drina:10"
         },
         "cohesion": 67,
         "composition": {
@@ -25236,7 +25018,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_sarajevo_romanija:4"
+          "sector_id": "sector:vrs_sarajevo_romanija:3"
         },
         "cohesion": 72,
         "composition": {
@@ -25902,7 +25684,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_sarajevo_romanija:2"
+          "sector_id": "sector:vrs_sarajevo_romanija:4"
         },
         "cohesion": 72,
         "composition": {
@@ -26273,7 +26055,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_sarajevo_romanija:7"
+          "sector_id": "sector:vrs_sarajevo_romanija:8"
         },
         "cohesion": 72,
         "composition": {
@@ -26495,7 +26277,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:3"
+          "sector_id": "sector:vrs_drina:5"
         },
         "cohesion": 67,
         "composition": {
@@ -27018,7 +26800,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_herzegovina:8"
+          "sector_id": "sector:vrs_herzegovina:2"
         },
         "cohesion": 67,
         "composition": {
@@ -27166,7 +26948,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_herzegovina:2"
+          "sector_id": "sector:vrs_herzegovina:9"
         },
         "cohesion": 67,
         "composition": {
@@ -27389,7 +27171,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_herzegovina:7"
+          "sector_id": "sector:vrs_herzegovina:8"
         },
         "cohesion": 67,
         "composition": {
@@ -27464,7 +27246,7 @@
         "assignment": {
           "kind": "sector",
           "role": "front",
-          "sector_id": "sector:vrs_drina:10"
+          "sector_id": "sector:vrs_drina:9"
         },
         "cohesion": 55,
         "composition": {
@@ -28281,8 +28063,8 @@
         "wounded_pending": 0
       },
       "bugojno:HRHB": {
-        "available": 597,
-        "committed": 0,
+        "available": 0,
+        "committed": 1000,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -28301,7 +28083,7 @@
         "wounded_pending": 0
       },
       "bugojno:RS": {
-        "available": 127,
+        "available": 136,
         "committed": 0,
         "exhausted": 0,
         "faction": "RS",
@@ -28311,8 +28093,8 @@
         "wounded_pending": 0
       },
       "busovaca:HRHB": {
-        "available": 0,
-        "committed": 700,
+        "available": 650,
+        "committed": 0,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -29771,8 +29553,8 @@
         "wounded_pending": 0
       },
       "novi_travnik:HRHB": {
-        "available": 0,
-        "committed": 1400,
+        "available": 169,
+        "committed": 700,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -30381,8 +30163,8 @@
         "wounded_pending": 0
       },
       "stari_grad_sarajevo:RS": {
-        "available": 125,
-        "committed": 0,
+        "available": 0,
+        "committed": 1200,
         "exhausted": 0,
         "faction": "RS",
         "fatigue": 0,
@@ -30501,8 +30283,8 @@
         "wounded_pending": 0
       },
       "travnik:HRHB": {
-        "available": 1304,
-        "committed": 0,
+        "available": 997,
+        "committed": 700,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -30581,8 +30363,8 @@
         "wounded_pending": 0
       },
       "trnovo:RS": {
-        "available": 0,
-        "committed": 1200,
+        "available": 32,
+        "committed": 0,
         "exhausted": 0,
         "faction": "RS",
         "fatigue": 0,
@@ -30751,8 +30533,8 @@
         "wounded_pending": 0
       },
       "vitez:HRHB": {
-        "available": 906,
-        "committed": 0,
+        "available": 206,
+        "committed": 700,
         "exhausted": 0,
         "faction": "HRHB",
         "fatigue": 0,
@@ -34070,13 +33852,9 @@
         "hrhb_1st_herzegovina_brigade_knez_domagoj",
         "hrhb_2nd_brigade_mostar",
         "hrhb_6th_brigade_ranko_boban",
-        "hrhb_94th_brigade",
-        "hrhb_95th_brigade",
         "hrhb_ban_jelai_brigade",
         "hrhb_herceg_stjepan_brigade",
         "hrhb_itluk_brigade",
-        "hrhb_jure_franceti_brigade",
-        "hrhb_kiseljak_brigade",
         "hrhb_kralj_petar_kreimir_iv_brigade",
         "hrhb_kreevo_brigade",
         "hrhb_ljubuki_brigade",
@@ -34086,6 +33864,7 @@
         "hrhb_stolac_units",
         "hrhb_travnik_brigade",
         "hrhb_vitezovi_brigade_vitez",
+        "hvo_eugen_kvaternik_brigade",
         "hvo_posusje_brigade",
         "hvo_rama_brigade",
         "arbih_101st_mountain",
@@ -38649,9 +38428,9 @@
         "RS": 28.7
       },
       "bugojno": {
-        "HRHB": 27.3,
-        "RBiH": 16,
-        "RS": 23
+        "HRHB": 41.4,
+        "RBiH": 30.1,
+        "RS": 25.9
       },
       "busovaca": {
         "HRHB": 52.4,
@@ -39006,7 +38785,7 @@
       "stari_grad_sarajevo": {
         "HRHB": 29,
         "RBiH": 46.8,
-        "RS": 28.7
+        "RS": 40
       },
       "stolac": {
         "HRHB": 41.4,
@@ -39029,7 +38808,7 @@
         "RS": 52.1
       },
       "travnik": {
-        "HRHB": 37.1,
+        "HRHB": 48.3,
         "RBiH": 46.8,
         "RS": 28.7
       },
@@ -39041,7 +38820,7 @@
       "trnovo": {
         "HRHB": 26.2,
         "RBiH": 25,
-        "RS": 37.1
+        "RS": 25.9
       },
       "tuzla": {
         "HRHB": 0,
@@ -41454,14 +41233,14 @@
         "control": "consolidated",
         "control_status": "SECURE",
         "organizational_penetration": {
-          "hdz_penetration": 55,
-          "paramilitary_hrhb": 5,
+          "hdz_penetration": 65,
+          "paramilitary_hrhb": 40,
           "paramilitary_rs": 5,
           "patriotska_liga": 60,
-          "police_loyalty": "hostile",
+          "police_loyalty": "mixed",
           "sda_penetration": 50,
           "sds_penetration": 20,
-          "to_control": "lost"
+          "to_control": "contested"
         }
       },
       "busovaca": {
@@ -42450,11 +42229,11 @@
         "organizational_penetration": {
           "hdz_penetration": 20,
           "paramilitary_hrhb": 5,
-          "paramilitary_rs": 5,
+          "paramilitary_rs": 40,
           "patriotska_liga": 60,
           "police_loyalty": "loyal",
           "sda_penetration": 85,
-          "sds_penetration": 20,
+          "sds_penetration": 30,
           "to_control": "controlled"
         }
       },
@@ -42518,8 +42297,8 @@
         "control": "consolidated",
         "control_status": "SECURE",
         "organizational_penetration": {
-          "hdz_penetration": 40,
-          "paramilitary_hrhb": 25,
+          "hdz_penetration": 50,
+          "paramilitary_hrhb": 60,
           "paramilitary_rs": 5,
           "patriotska_liga": 60,
           "police_loyalty": "loyal",
@@ -42548,11 +42327,11 @@
         "organizational_penetration": {
           "hdz_penetration": 20,
           "paramilitary_hrhb": 5,
-          "paramilitary_rs": 40,
+          "paramilitary_rs": 5,
           "patriotska_liga": 25,
           "police_loyalty": "mixed",
           "sda_penetration": 75,
-          "sds_penetration": 30,
+          "sds_penetration": 20,
           "to_control": "contested"
         }
       },

@@ -63,7 +63,7 @@ test('loadOobBrigades preserves elite commander metadata from source rows', asyn
     assert.strictEqual(
         byId.get('hrhb_vitezovi_brigade_vitez')?.elite_commander,
         undefined,
-        'Vitezovi commander metadata remains unset until the regular-brigade vs PPN modeling decision is resolved',
+        'the Vitez row is the territorial Viteška brigade (rulings §550.2 D1): no elite commander',
     );
 });
 
