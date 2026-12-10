@@ -283,9 +283,24 @@ describe('Gate 2 (audit 14b, §570/§571): I4, I9 and I10 are HRHB decisions; th
         const m = byId(loadEventDefinitions(0));
         for (const d of HRHB_DECISIONS) {
             const ev = m.get(d.id)!;
-            const shown = [ev.title, ev.narrative, ...ev.response_options!.map((o) => o.description ?? '')].join(' ');
-            expect(shown).not.toMatch(/shell|burn|kill|flee|fled|arrest|Dusina|Kaonik|attacks /i);
+            const shown = [ev.title, ev.narrative, ev.staff_assessment ?? '', ev.source_note ?? '',
+                ...ev.response_options!.map((o) => o.description ?? '')].join(' ');
+            expect(shown).not.toMatch(/shell|burn|kill|flee|fled|arrest|Dusina|Kaonik|attacks |attacked|record card/i);
         }
+        // I8 (panel 14b Q5): its pre-choice text no longer narrates the 18 January attack.
+        const i8 = m.get('gornji_vakuf_clashes_1993')!;
+        expect([i8.title, i8.narrative, i8.staff_assessment ?? ''].join(' ')).not.toMatch(/18 January|attacked|Fighting Erupts/i);
+    });
+
+    it('I6 follows the Prozor attack record and I9 follows an enforced ultimatum (I8 "escalate")', () => {
+        setAllianceOnsetIncidentsOverride(true);
+        const m = byId(loadEventDefinitions(0));
+        expect(m.get('sarajevo_restraint_1992')!.trigger.requires_events).toEqual(['prozor_attack_oct_1992']);
+        const escalate = m.get('gornji_vakuf_clashes_1993')!.response_options!.find((o) => o.id === 'escalate')!;
+        expect(escalate.sets_flags).toEqual({ gv_ultimatum_enforced_1993: true });
+        expect(JSON.stringify(m.get('gv_attack_1993')!.trigger.condition))
+            .toContain('{"type":"flag_equals","flag":"gv_ultimatum_enforced_1993","value":true}');
+        expect(JSON.stringify(m.get('busovaca_attack_1993')!.trigger.condition)).not.toContain('gv_ultimatum_enforced_1993');
     });
 
     it('headless: the bot answers "attack" and the record card fires the same turn', async () => {
