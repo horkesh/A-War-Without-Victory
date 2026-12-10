@@ -951,17 +951,17 @@
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
     "image": "event_central_bosnia_front.webp",
     "title": "HVO attack on Gornji Vakuf",
-    "narrative": "On 18 January 1993, after the ARBiH has refused HVO orders to put its forces under HVO command, HVO forces attack the town of Gornji Vakuf and the villages of Duša, Hrasnica, Uzričje and Ždrimci. The ICTY trial chamber found that the HVO used tanks, artillery, rockets and mobile anti-aircraft guns against the town, and that in Duša several inhabitants who were not taking part in the fighting were killed and Muslim houses were destroyed.",
+    "narrative": "On 18 January 1993, after the ARBiH has refused HVO orders to put its forces under HVO command, HVO forces attack the town of Gornji Vakuf and the villages of Duša, Hrasnica, Uzričje and Ždrimci with tanks, artillery, rockets and mobile anti-aircraft guns. In Duša, seven civilians sheltering in a house die when it is hit by shells. In 2017 the ICTY Appeals Chamber found that the house lay in the line of fire between the HVO and the village's defenders, and reversed the murder convictions for these deaths. After taking Duša and Uzričje, HVO forces burn Muslim houses there.",
     "category": "military",
     "source_tier": "icty_icj_un",
-    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348, 357 and 368 (Gornji Vakuf, 18 January 1993; para 348: tanks, artillery, rockets and mobile anti-aircraft guns).",
-    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348, 357 and 368.",
+    "historical_source": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348, 357 and 368 (Gornji Vakuf, 18 January 1993; para 348: tanks, artillery, rockets and mobile anti-aircraft guns); Appeals Judgement, 29 November 2017, paras 434-443 (Duša: the \"indiscriminate\" finding and the murder convictions reversed; para 439: the house in the line of fire) and 452-463 (destruction during the attack reversed; burning after the takeover upheld).",
+    "source_note": "ICTY, Prlić et al. (IT-04-74), Trial Judgment, 29 May 2013, Vol. 2, paras 338-348, 357 and 368; Appeals Judgement, 29 November 2017, paras 434-443 and 452-463.",
     "localizations": {
       "bcs": {
         "title": "Napad HVO-a na Gornji Vakuf",
-        "narrative": "Snage HVO-a 18. januara 1993., nakon što je ARBiH odbila naređenja HVO-a da svoje snage podredi komandi HVO-a, napadaju grad Gornji Vakuf i sela Dušu, Hrasnicu, Uzričje i Ždrimce. Pretresno vijeće MKSJ-a utvrdilo je da je HVO protiv grada upotrijebio tenkove, artiljeriju, rakete i pokretne protivavionske topove, te da je u Duši ubijeno nekoliko stanovnika koji nisu učestvovali u borbama i da su uništene muslimanske kuće.",
-        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348, 357 i 368.",
-        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348, 357 i 368 (Gornji Vakuf, 18. januar 1993.; par. 348: tenkovi, artiljerija, rakete i pokretni protivavionski topovi).",
+        "narrative": "Snage HVO-a 18. januara 1993., nakon što je ARBiH odbila naređenja HVO-a da svoje snage podredi komandi HVO-a, napadaju grad Gornji Vakuf i sela Dušu, Hrasnicu, Uzričje i Ždrimce tenkovima, artiljerijom, raketama i pokretnim protivavionskim topovima. U Duši sedam civila koji su se sklonili u jednu kuću gine kada kuću pogode granate. Žalbeno vijeće MKSJ-a utvrdilo je 2017. da se kuća nalazila na liniji vatre između HVO-a i branilaca sela, te je ukinulo osuđujuće presude za ubistvo za ove smrti. Nakon zauzimanja Duše i Uzričja snage HVO-a tamo pale muslimanske kuće.",
+        "source_note": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348, 357 i 368; drugostepena presuda, 29. novembar 2017, par. 434-443 i 452-463.",
+        "historical_source": "MKSJ, Prlić i drugi (IT-04-74), prvostepena presuda, 29. maj 2013, tom 2, par. 338-348, 357 i 368 (Gornji Vakuf, 18. januar 1993.; par. 348: tenkovi, artiljerija, rakete i pokretni protivavionski topovi); drugostepena presuda, 29. novembar 2017, par. 434-443 (Duša: ukinuti nalaz o „neselektivnom“ granatiranju i osuđujuće presude za ubistvo; par. 439: kuća na liniji vatre) i 452-463 (ukinuto razaranje tokom napada; potvrđeno paljenje nakon zauzimanja).",
         "source_tier": "icty_icj_un"
       }
     },
