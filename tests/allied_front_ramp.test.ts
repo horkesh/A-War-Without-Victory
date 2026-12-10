@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { OperationalToCanonicalReverseMap } from '../src/data/operational_data.js';
 import type { FactionId, GameState } from '../src/state/game_state.js';
@@ -79,6 +79,12 @@ function graph(faction: FactionId, cells: OsidAnalysis[]): FactionGraphAnalysis 
     return { faction, osid_analysis: new Map(cells.map((c) => [c.osid, c])) } as unknown as FactionGraphAnalysis;
 }
 
+// The reader tests below cover both halves of the ramp, so they pin half = 'both'
+// (the env default is 'post' since the §543 flip); the split tests set their own half.
+beforeEach(() => {
+    setAlliedFrontRampHalfOverride('both');
+});
+
 afterEach(() => {
     setAlliedFrontRampOverride(null);
     setAlliedFrontRampHalfOverride(null);
@@ -89,17 +95,18 @@ describe('§165 split: AWWV_ALLIED_FRONT_RAMP_HALF (engine audit 8, §538)', () 
     const before = makeState({}, ALLIED_FLOOR, 20);
     const after = makeState({}, 1, 120, { signed: true, turn: 91 });
 
-    it('half defaults to both; env pre/post parse', () => {
+    it('half defaults to post (§543); env pre/both/post parse', () => {
         const old = process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
+        setAlliedFrontRampHalfOverride(null);
         try {
             delete process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
-            expect(getAlliedFrontRampHalf()).toBe('both');
+            expect(getAlliedFrontRampHalf()).toBe('post');
             process.env.AWWV_ALLIED_FRONT_RAMP_HALF = ' PRE ';
             expect(getAlliedFrontRampHalf()).toBe('pre');
-            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = 'post';
-            expect(getAlliedFrontRampHalf()).toBe('post');
-            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = 'x';
+            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = 'both';
             expect(getAlliedFrontRampHalf()).toBe('both');
+            process.env.AWWV_ALLIED_FRONT_RAMP_HALF = 'x';
+            expect(getAlliedFrontRampHalf()).toBe('post');
         } finally {
             if (old === undefined) delete process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
             else process.env.AWWV_ALLIED_FRONT_RAMP_HALF = old;
@@ -378,18 +385,18 @@ describe('gap fill (findAdjacentFrontGap): hostile gaps first, then watched ally
     });
 });
 
-describe('AWWV_ALLIED_FRONT_RAMP default OFF (§205.4)', () => {
-    it("unset is OFF; '1'/'true'/'on'/'yes' are ON; anything else is OFF", () => {
+describe('AWWV_ALLIED_FRONT_RAMP default ON (§543 flip)', () => {
+    it("unset is ON; '0'/'false'/'off'/'no' are OFF; anything else is ON", () => {
         const env = 'AWWV_ALLIED_FRONT_RAMP';
         const prev = process.env[env];
         try {
             delete process.env[env];
-            expect(isAlliedFrontRampEnabled()).toBe(false);
-            for (const on of ['1', 'true', 'on', 'yes', ' ON ']) {
+            expect(isAlliedFrontRampEnabled()).toBe(true);
+            for (const on of ['1', 'true', 'on', 'yes', ' ON ', 'banana']) {
                 process.env[env] = on;
                 expect(isAlliedFrontRampEnabled()).toBe(true);
             }
-            for (const off of ['0', 'false', 'off', '', 'banana']) {
+            for (const off of ['0', 'false', 'off', 'no', ' OFF ']) {
                 process.env[env] = off;
                 expect(isAlliedFrontRampEnabled()).toBe(false);
             }

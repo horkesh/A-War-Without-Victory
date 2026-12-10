@@ -1,6 +1,6 @@
 /**
  * ALLIED-FRONT-RAMP (engine audit 7, owner design rulings §530, historian anchors §531,
- * 2026-12-10; §205.4 flag, DEFAULT OFF).
+ * 2026-12-10; §205.4 flag; DEFAULT ON for the POST half since §543).
  *
  * The RBiH-HRHB alliance was always uneasy (owner §529). While allied, the border between them is
  * neither a full enemy front nor a safe rear: in 1992 it was a watched secondary line (posts and
@@ -29,8 +29,9 @@
  *    it is F3 GAP-FILL-HOSTILE-ONLY, which it replaces while ON.
  * RS has no ally and is never affected. OFF: every reader as before (F3 as its own flag says).
  *
- * Reads `process.env.AWWV_ALLIED_FRONT_RAMP` unless a test override is set. DEFAULT OFF:
- * '1' / 'true' / 'on' / 'yes' => ON; anything else (unset included) => OFF.
+ * Reads `process.env.AWWV_ALLIED_FRONT_RAMP` unless a test override is set. DEFAULT ON since the
+ * §543 flip (POST half only, see AWWV_ALLIED_FRONT_RAMP_HALF): '0' / 'false' / 'off' / 'no' => OFF;
+ * anything else (unset included) => ON.
  * Deterministic: pure function of state; sorted iteration; per-turn cache keyed on the turn's
  * graph analysis object (not state).
  */
@@ -53,9 +54,10 @@ let _override: boolean | null = null;
 export function isAlliedFrontRampEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ALLIED_FRONT_RAMP;
-    if (raw === undefined) return false;
+    // §543 flip (POST half joins): unset => ON; '0'/'false'/'off'/'no' => OFF; anything else => ON.
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */
@@ -75,8 +77,10 @@ let _halfOverride: AlliedFrontRampHalf | null = null;
 export function getAlliedFrontRampHalf(): AlliedFrontRampHalf {
     if (_halfOverride !== null) return _halfOverride;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_ALLIED_FRONT_RAMP_HALF;
+    // §543 flip: unset (or anything else) => 'post' (the joined half); 'pre' and 'both' stay
+    // explicit; the PRE half is held until the §534 alliance-floor fix.
     const v = (raw ?? '').trim().toLowerCase();
-    return v === 'pre' ? 'pre' : v === 'post' ? 'post' : 'both';
+    return v === 'pre' ? 'pre' : v === 'both' ? 'both' : 'post';
 }
 
 /** Test-only: force the half; `null` falls back to the env. */
