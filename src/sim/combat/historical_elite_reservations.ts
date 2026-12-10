@@ -29,7 +29,10 @@ const HISTORICAL_ELITE_RESERVATIONS: ReadonlyArray<{
     {
         brigadeId: 'rs_65th_protection_motorized_regiment' as FormationId,
         releaseTurn: 113,
-        operationNames: ['Operation Cerska-Kamenica', 'Operation Lukavac 93', 'Operation Zvezda 94'],
+        // calib-oct95bu part 72 (lever, §230): the Srednje Line Hold 1995 (Model) names the
+        // 65th, which is on an SRK defend loan from t114; without its name here the hold reads
+        // elite_loaned_elsewhere (t119-160) and never forms.
+        operationNames: ['Operation Cerska-Kamenica', 'Operation Lukavac 93', 'Operation Zvezda 94', 'Srednje Line Hold 1995 (Model)'],
     },
     // [065]/[066] made these formations available; [067] then observed n1 Vjetar
     // pre-emption. Hold the exact live roster through Mistral 1's t160 window.

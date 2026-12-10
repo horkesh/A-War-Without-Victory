@@ -3234,24 +3234,23 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
     },
     {
         // calib-oct95bu part 72 (lever, §230): calibration assumption (owner directive
-        // 2026-11-05), not a sourced roster. In h the Kalinovik brigade (2000) stands on Bijela
-        // t100-145 in no operation, is refilled to 2000 within 2-4 turns of each battle and
-        // defends Glavatičevo from next door; the Glavatičevo Attack (Model) reads 0.87 at t135
-        // with the 441st and 447th. The 444th, idle at Džepi t133-136 in h after the Glavatičevo
-        // Raid, joins that attack as its own plan (battles on one cell merge). Not a roster add:
-        // the attack's roster and dates are unchanged (§337). Džepi borders Glavatičevo
-        // (§449.3). Outside the queue and dated by enqueue_from/prestage_from with no
-        // available_from, so nothing is reserved before t133 (§453). In i Glavatičevo is RBiH from
-        // t130, so it does not inject. Quality 1.5 (§457). Ordinary combat; no control write.
-        // Injected at runtime.
-        corps: 'arbih_4th_corps',
+        // 2026-11-05), not a sourced roster. Gornje Krčevine (painted RBiH at April 1995) stays
+        // RS: the Paklarevo Attack (Model) takes Paklarevo at t134, then the 712th attacks
+        // Krčevine alone at t135-136 (0.53 / 0.26 against the 1st Gradiška) and with the 727th
+        // at t137 (0.75 stalemate). The 737th, idle at Turbe from t136 in both modes, joins the
+        // t137 attack as its own plan (battles on one cell merge). Not a roster add: the
+        // attack's roster and dates are unchanged (§337). Paklarevo borders Krčevine (§449.3)
+        // and is RBiH from t134; Turbe borders Paklarevo. Outside the queue and dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t136
+        // (§453). Quality 1.5 (§457). Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_7th_corps',
         faction: 'RBiH',
-        name: 'Glavatičevo Support 1994 (Model)',
-        staging_osid: 'op:konjic:dzepi_2',
+        name: 'Krčevine Support 1995 (Model)',
+        staging_osid: 'op:travnik:paklarevo',
         outside_authored_queue: true,
-        enqueue_from: 133,
-        prestage_from: 133,
-        stand_down_from: 137,
+        enqueue_from: 136,
+        prestage_from: 136,
+        stand_down_from: 140,
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
         execution_attack_power_mult: 1.5,
@@ -3260,11 +3259,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         minimum_assembled_participants: 1,
         axes: [
             {
-                axis_id: 'dzepi_glavaticevo_support',
-                name: 'Džepi–Glavatičevo (444th)',
-                brigades: ['arbih_444th_mountain'],
-                objectives: ['op:konjic:glavaticevo_2'],
-                staging_osid: 'op:konjic:dzepi_2',
+                axis_id: 'paklarevo_krcevine_support',
+                name: 'Paklarevo–Gornje Krčevine (737th)',
+                brigades: ['arbih_737th_muslim_light'],
+                objectives: ['op:travnik:gornje_krcevine'],
+                staging_osid: 'op:travnik:paklarevo',
             },
         ],
     },
