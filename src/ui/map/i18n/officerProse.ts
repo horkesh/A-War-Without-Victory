@@ -32,7 +32,7 @@ export const OFFICER_PROSE_BCS: Readonly<Record<string, string>> = {
         'Oficir školovan u JNA, raspoređen u 1. korpus oko Sarajeva na početku rata.',
     'JNA-background officer assigned to 2nd Corps in the opening OOB.':
         'Oficir porijeklom iz JNA, raspoređen u 2. korpus na početku rata.',
-    'JNA-background officer assigned to 5th Corps in the Bihac pocket.':
+    'JNA-background officer assigned to 5th Corps in the Bihać pocket.':
         'Oficir porijeklom iz JNA, raspoređen u 5. korpus u bihaćkom džepu.',
     'JNA-background officer leading HVO army command at scenario start.':
         'Oficir porijeklom iz JNA na čelu komande HVO-a na početku rata.',
@@ -113,7 +113,7 @@ export const OFFICER_PROSE_EN: Readonly<Record<string, string>> = {
         'JNA-trained officer with the 1st Corps around Sarajevo when the war began.',
     'JNA-background officer assigned to 2nd Corps in the opening OOB.':
         'Former JNA officer with the 2nd Corps when the war began.',
-    'JNA-background officer assigned to 5th Corps in the Bihac pocket.':
+    'JNA-background officer assigned to 5th Corps in the Bihać pocket.':
         'Former JNA officer with the 5th Corps in the Bihać pocket.',
     'JNA-background officer leading HVO army command at scenario start.':
         'Former JNA officer at the head of the HVO command when the war began.',

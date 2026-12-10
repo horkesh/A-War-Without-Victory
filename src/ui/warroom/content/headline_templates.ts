@@ -41,7 +41,9 @@ export function getUrgencyLevel(maxPressure: number): UrgencyLevel {
 const FACTION_NAMES: Record<string, string> = {
     RS: 'Republika Srpska',
     RBiH: 'Republic of Bosnia and Herzegovina',
-    HRHB: 'Croatian Republic of Herceg-Bosna',
+    // Not "Croatian Republic": the Community (HZ H-B, 18 Nov 1991) became a Republic only on
+    // 28 Aug 1993 (Prlić et al. TJ, IT-04-74-T, Vol. 1 paras 420-421, 483).
+    HRHB: 'Herceg-Bosna',
 };
 
 const FACTION_SHORT: Record<string, string> = {
@@ -80,7 +82,8 @@ export const HEADLINE_TEMPLATES: HeadlineTemplate[] = [
             ? 'Croatian people in Bosnia organize for collective defense'
             : 'HDZ establishes parallel political structures in Herzegovina',
         body: (_e, pf) => pf === 'HRHB'
-            ? 'The Croatian Defence Council has established the Croatian Community of Herceg-Bosna to protect the interests of Croats in Bosnia-Herzegovina.'
+            // The Community founded the HVO (8 Apr 1992), not the reverse (Prlić et al. TJ Vol. 1 para 436).
+            ? 'Bosnian Croat leaders of the HDZ have established the Croatian Community of Herceg-Bosna to protect the interests of Croats in Bosnia-Herzegovina.'
             : 'Croatian Democratic Union leaders in Herzegovina have declared an autonomous community, further fragmenting the republic\'s political landscape.',
     },
 

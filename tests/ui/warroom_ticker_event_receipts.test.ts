@@ -2,13 +2,46 @@ import { describe, expect, it } from 'vitest';
 
 import {
     getTickerEventsForTurn,
+    onDate,
     PHASE0_TICKER_EVENTS,
 } from '../../src/ui/warroom/content/ticker_events.js';
 import { generateTickerWarEvents } from '../../src/ui/warroom/content/ticker_war_events.js';
 
+/** Ticker turn of the row whose headline starts with `prefix` (rows are keyed by real date via onDate). */
+const turnOf = (prefix: string): number => {
+    const row = PHASE0_TICKER_EVENTS.find((event) => event.text.startsWith(prefix));
+    if (!row) throw new Error(`no ticker row starts with ${prefix}`);
+    return row.turn;
+};
+
+describe('Warroom ticker rows are keyed by their real dates', () => {
+    it('maps a date to the week it falls in from 1 September 1991', () => {
+        expect(onDate(1991, 9, 1)).toBe(0);
+        expect(onDate(1991, 9, 7)).toBe(0);
+        expect(onDate(1991, 9, 8)).toBe(1);
+    });
+
+    it('lists rows in date order, so no row sits ahead of a later one', () => {
+        for (let i = 1; i < PHASE0_TICKER_EVENTS.length; i++) {
+            expect(PHASE0_TICKER_EVENTS[i].turn, PHASE0_TICKER_EVENTS[i].text).toBeGreaterThanOrEqual(PHASE0_TICKER_EVENTS[i - 1].turn);
+        }
+    });
+
+    it('never prints Jajce or Markale before the real week, and only with their event receipts', () => {
+        expect(turnOf('JAJCE FALLS')).toBe(onDate(1992, 10, 29));
+        expect(turnOf('MARKALE MARKETPLACE MASSACRE')).toBe(onDate(1994, 2, 5));
+        const jajceEve = getTickerEventsForTurn(onDate(1992, 10, 29) - 1, { firedEventIds: ['jajce_falls_1992'] });
+        expect(jajceEve.map((event) => event.text).join('\n')).not.toContain('JAJCE FALLS');
+        expect(getTickerEventsForTurn(onDate(1992, 10, 29), {}).map((event) => event.text).join('\n')).not.toContain('JAJCE FALLS');
+        expect(getTickerEventsForTurn(onDate(1994, 2, 5), {}).map((event) => event.text).join('\n')).not.toContain('MARKALE');
+        expect(getTickerEventsForTurn(onDate(1994, 2, 5), { firedEventIds: ['markale_massacre_1994'] })
+            .map((event) => event.text).join('\n')).toContain('MARKALE MARKETPLACE MASSACRE');
+    });
+});
+
 describe('Warroom ticker event-owned safe-area receipts', () => {
     it('does not publish Srebrenica and Zepa fall headlines without live event receipts', () => {
-        const events = getTickerEventsForTurn(186, {});
+        const events = getTickerEventsForTurn(turnOf('VRS ATTACKS ZEPA SAFE AREA'), {});
         const headlines = events.map((event) => event.text).join('\n');
 
         expect(headlines).not.toContain('VRS OVERRUNS SREBRENICA SAFE AREA');
@@ -17,7 +50,7 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
     });
 
     it('publishes safe-area fall headlines only when the matching receipts exist', () => {
-        const events = getTickerEventsForTurn(186, {
+        const events = getTickerEventsForTurn(turnOf('VRS ATTACKS ZEPA SAFE AREA'), {
             firedEventIds: ['srebrenica_falls_1995', 'zepa_falls_1995'],
             ruptureIds: ['srebrenica_genocide_1995'],
         });
@@ -44,36 +77,36 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
     });
 
     it('does not publish peace-plan and Dayton headlines without live event receipts', () => {
-        expect(getTickerEventsForTurn(53, {}).map((event) => event.text).join('\n'))
+        expect(getTickerEventsForTurn(turnOf('VANCE-OWEN PEACE PLAN PROPOSED'), {}).map((event) => event.text).join('\n'))
             .not.toContain('VANCE-OWEN');
-        expect(getTickerEventsForTurn(84, {}).map((event) => event.text).join('\n'))
+        expect(getTickerEventsForTurn(turnOf('OWEN-STOLTENBERG PLAN PROPOSED'), {}).map((event) => event.text).join('\n'))
             .not.toContain('OWEN-STOLTENBERG');
-        expect(getTickerEventsForTurn(132, {}).map((event) => event.text).join('\n'))
+        expect(getTickerEventsForTurn(turnOf('CONTACT GROUP PLAN PRESENTED'), {}).map((event) => event.text).join('\n'))
             .not.toContain('CONTACT GROUP PLAN');
-        expect(getTickerEventsForTurn(200, {}).map((event) => event.text).join('\n'))
+        expect(getTickerEventsForTurn(turnOf('DAYTON PEACE TALKS BEGIN'), {}).map((event) => event.text).join('\n'))
             .not.toContain('DAYTON');
-        expect(getTickerEventsForTurn(204, {}).map((event) => event.text).join('\n'))
+        expect(getTickerEventsForTurn(turnOf('DAYTON AGREEMENT FORMALLY SIGNED'), {}).map((event) => event.text).join('\n'))
             .not.toContain('DAYTON');
     });
 
     it('publishes peace-plan and Dayton headlines only when the matching receipts exist', () => {
-        expect(getTickerEventsForTurn(53, {
+        expect(getTickerEventsForTurn(turnOf('VANCE-OWEN PEACE PLAN PROPOSED'), {
             firedEventIds: ['vance_owen_plan_1993'],
         }).map((event) => event.text).join('\n')).toContain('VANCE-OWEN PEACE PLAN PROPOSED');
 
-        expect(getTickerEventsForTurn(84, {
+        expect(getTickerEventsForTurn(turnOf('OWEN-STOLTENBERG PLAN PROPOSED'), {
             firedEventIds: ['owen_stoltenberg_plan_1993'],
         }).map((event) => event.text).join('\n')).toContain('OWEN-STOLTENBERG PLAN PROPOSED');
 
-        expect(getTickerEventsForTurn(132, {
+        expect(getTickerEventsForTurn(turnOf('CONTACT GROUP PLAN PRESENTED'), {
             firedEventIds: ['contact_group_plan_1994'],
         }).map((event) => event.text).join('\n')).toContain('CONTACT GROUP PLAN PRESENTED');
 
-        expect(getTickerEventsForTurn(200, {
+        expect(getTickerEventsForTurn(turnOf('DAYTON PEACE TALKS BEGIN'), {
             firedEventIds: ['dayton_talks_begin_1995'],
         }).map((event) => event.text).join('\n')).toContain('DAYTON PEACE TALKS BEGIN');
 
-        expect(getTickerEventsForTurn(204, {
+        expect(getTickerEventsForTurn(turnOf('DAYTON AGREEMENT FORMALLY SIGNED'), {
             firedEventIds: ['dayton_talks_begin_1995', 'dayton_signed_1995'],
         }).map((event) => event.text).join('\n')).toContain('DAYTON AGREEMENT FORMALLY SIGNED');
     });
@@ -101,7 +134,7 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
     });
 
     it('does not publish safe-area setup headlines without live event receipts', () => {
-        const headlines = [59, 72, 74, 77, 80]
+        const headlines = [turnOf('SREBRENICA UNDER SIEGE'), turnOf('SREBRENICA OFFENSIVE'), turnOf('GENERAL MORILLON ENTERS'), turnOf('SREBRENICA DECLARED SAFE AREA'), turnOf('FIVE MORE SAFE AREAS')]
             .flatMap((turn) => getTickerEventsForTurn(turn, {}).map((event) => event.text))
             .join('\n');
 
@@ -114,17 +147,17 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
     });
 
     it('publishes safe-area setup headlines only when matching receipts exist', () => {
-        expect(getTickerEventsForTurn(77, {
+        expect(getTickerEventsForTurn(turnOf('SREBRENICA DECLARED SAFE AREA'), {
             firedEventIds: ['srebrenica_demilitarization_1993'],
         }).map((event) => event.text).join('\n')).toContain('SREBRENICA DECLARED SAFE AREA');
 
-        expect(getTickerEventsForTurn(80, {
+        expect(getTickerEventsForTurn(turnOf('FIVE MORE SAFE AREAS'), {
             firedEventIds: ['un_safe_areas_declared_1993'],
         }).map((event) => event.text).join('\n')).toContain('FIVE MORE SAFE AREAS DECLARED');
     });
 
     it('does not publish Washington and Dayton-adjacent endgame headlines without receipts', () => {
-        const headlines = [120, 121, 122, 196, 197, 205, 206, 207]
+        const headlines = [turnOf('WASHINGTON AGREEMENT SIGNED'), turnOf('HVO-ARBIH CEASEFIRE'), turnOf('FEDERATION OF BOSNIA AND HERZEGOVINA'), turnOf('CEASEFIRE TAKES EFFECT ACROSS'), turnOf('FEDERATION OFFENSIVE HALTED'), turnOf('NATO DEPLOYS IFOR'), turnOf('UNPROFOR MANDATE ENDS'), turnOf('DEMILITARIZED ZONES')]
             .flatMap((turn) => getTickerEventsForTurn(turn, {}).map((event) => event.text))
             .join('\n');
 
@@ -139,19 +172,19 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
     });
 
     it('publishes Washington and Dayton-adjacent endgame headlines only with matching receipts', () => {
-        expect(getTickerEventsForTurn(122, {
+        expect(getTickerEventsForTurn(turnOf('FEDERATION OF BOSNIA AND HERZEGOVINA'), {
             firedEventIds: ['hrhb_washington_agreement_1994'],
         }).map((event) => event.text).join('\n')).toContain('FEDERATION OF BOSNIA AND HERZEGOVINA');
 
-        expect(getTickerEventsForTurn(196, {
+        expect(getTickerEventsForTurn(turnOf('CEASEFIRE TAKES EFFECT ACROSS'), {
             firedEventIds: ['ceasefire_1995'],
         }).map((event) => event.text).join('\n')).toContain('CEASEFIRE TAKES EFFECT ACROSS BOSNIA');
 
-        expect(getTickerEventsForTurn(197, {
+        expect(getTickerEventsForTurn(turnOf('FEDERATION OFFENSIVE HALTED'), {
             firedEventIds: ['us_halts_federation_advance_1995'],
         }).map((event) => event.text).join('\n')).toContain('51% TERRITORY LINE');
 
-        expect(getTickerEventsForTurn(207, {
+        expect(getTickerEventsForTurn(turnOf('DEMILITARIZED ZONES'), {
             firedEventIds: ['dayton_signed_1995'],
         }).map((event) => event.text).join('\n')).toContain('ENTITY BOUNDARIES');
     });
