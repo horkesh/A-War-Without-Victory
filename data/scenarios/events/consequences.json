@@ -2420,12 +2420,6 @@
     },
     "effects": [
       {
-        "kind": "alliance_lock",
-        "mode": "floor",
-        "value": 0.15,
-        "duration_turns": 25
-      },
-      {
         "kind": "cost_ledger_annotation",
         "tag": "back_channel_communication",
         "text": "Back-channel communication established under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5 and soft alliance floor 0.15 for 25 turns; reflects deconflicting cooperation rather than partnership revival."
@@ -3148,12 +3142,6 @@
       "text": "A back-channel communication line opens with the patron capital (HRHB variant); leverage accrues quietly."
     },
     "effects": [
-      {
-        "kind": "alliance_lock",
-        "mode": "floor",
-        "value": 0.15,
-        "duration_turns": 25
-      },
       {
         "kind": "cost_ledger_annotation",
         "tag": "back_channel_communication_HRHB",
