@@ -19,13 +19,13 @@ const generated = {
 describe('MOVEMENT-MERGE-PRESERVED-WINS', () => {
     afterEach(() => setMovementMergePreservedWinsOverride(null));
 
-    it('is default OFF (env unset)', () => {
+    it('is default ON (env unset; audit 12 flip)', () => {
         const prev = process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS;
         delete process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS;
         try {
-            expect(isMovementMergePreservedWinsEnabled()).toBe(false);
-            process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS = 'on';
             expect(isMovementMergePreservedWinsEnabled()).toBe(true);
+            process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS = '0';
+            expect(isMovementMergePreservedWinsEnabled()).toBe(false);
         } finally {
             if (prev === undefined) delete process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS;
             else process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS = prev;

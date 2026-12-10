@@ -1,6 +1,6 @@
 /**
  * MOVEMENT-MERGE-PRESERVED-WINS (engine audit 10, rulings §549.5, 2026-12-10; defect fix,
- * §205.4 flag, DEFAULT OFF).
+ * §205.4 flag, DEFAULT ON since the audit 12 flip: health 0 on tip 6d4b710e2, §556.2).
  *
  * In replacement mode, `generateAllBotOrdersOsid` keeps every untagged movement order
  * (player / operation / reserve systems) as "authoritative", then merges
@@ -14,7 +14,7 @@
  * Attack orders are not touched (no live receipt; audit 9 §6 counted 0 ATTACK_RETARGET).
  *
  * Reads `process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS` unless a test override is set.
- * DEFAULT OFF: unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; any other value => OFF.
+ * DEFAULT ON (audit 12 flip): unset => ON; '0' / 'false' / 'off' / 'no' => OFF; anything else => ON.
  */
 
 let _override: boolean | null = null;
@@ -22,9 +22,9 @@ let _override: boolean | null = null;
 export function isMovementMergePreservedWinsEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_MOVEMENT_MERGE_PRESERVED_WINS;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

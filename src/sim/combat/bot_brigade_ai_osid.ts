@@ -1582,7 +1582,7 @@ export function generateAllBotOrdersOsid(
         }
         state.military.brigade_movement_orders = options.mergeWithExistingOrders
             ? { ...mergedMovement, ...(state.military.brigade_movement_orders ?? {}) }
-            // MOVEMENT-MERGE-PRESERVED-WINS (§549.5, default OFF): ON lets preserved orders win.
+            // MOVEMENT-MERGE-PRESERVED-WINS (§549.5, default ON since audit 12): preserved orders win.
             : mergeReplacementMovementOrders(preservedMovementOrders, mergedMovement);
     }
 
