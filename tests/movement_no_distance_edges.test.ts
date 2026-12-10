@@ -67,15 +67,17 @@ function makeState(destination: string): GameState {
 describe('MOVEMENT-NO-DISTANCE-EDGES', () => {
     afterEach(() => setMovementNoDistanceEdgesOverride(null));
 
-    it('is default OFF (env unset)', () => {
+    it('is default ON (env unset; §551 flip)', () => {
         const prev = process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES;
         delete process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES;
         try {
-            expect(isMovementNoDistanceEdgesEnabled()).toBe(false);
-            process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES = '1';
             expect(isMovementNoDistanceEdgesEnabled()).toBe(true);
             process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES = '0';
             expect(isMovementNoDistanceEdgesEnabled()).toBe(false);
+            process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES = 'off';
+            expect(isMovementNoDistanceEdgesEnabled()).toBe(false);
+            process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES = '1';
+            expect(isMovementNoDistanceEdgesEnabled()).toBe(true);
         } finally {
             if (prev === undefined) delete process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES;
             else process.env.AWWV_MOVEMENT_NO_DISTANCE_EDGES = prev;
