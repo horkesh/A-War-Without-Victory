@@ -82,6 +82,8 @@ describe('annotateUnstaffedFrontSectors', () => {
 
         const state = {
             factions: [{ id: 'RS' }],
+            // GameState.meta is required; the line's outside-queue prestage reader reads meta.turn (OQ sync, §492).
+            meta: { turn: 0 },
             military: {},
             political: {
                 political_controllers: {
@@ -153,6 +155,8 @@ describe('annotateUnstaffedFrontSectors', () => {
         } as Record<string, any>;
         const state = {
             factions: [{ id: 'RS' }],
+            // GameState.meta is required; the line's outside-queue prestage reader reads meta.turn (OQ sync, §492).
+            meta: { turn: 0 },
             military: {},
             political: {
                 political_controllers: {
@@ -212,6 +216,8 @@ describe('annotateUnstaffedFrontSectors', () => {
 
         const state = {
             factions: [{ id: 'HRHB' }],
+            // GameState.meta is required; the line's outside-queue prestage reader reads meta.turn (OQ sync, §492).
+            meta: { turn: 0 },
             military: {},
             political: {
                 political_controllers: {
@@ -262,6 +268,8 @@ describe('annotateUnstaffedFrontSectors', () => {
         const sectors = { [sector.sector_id]: sector } as Record<string, any>;
         const state = {
             factions: [{ id: 'RS' }],
+            // GameState.meta is required; the line's outside-queue prestage reader reads meta.turn (OQ sync, §492).
+            meta: { turn: 0 },
             military: {},
             political: {
                 political_controllers: {
