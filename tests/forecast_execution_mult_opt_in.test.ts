@@ -43,6 +43,8 @@ const FLAGGED_PLANS: readonly string[] = [
     'arbih_4th_corps / Bijela Raid 1994 (Model)',
     // calib-oct95az K′ (§462): quality 1.5 at most, forecast reads what it executes.
     'arbih_4th_corps / Glavatičevo Attack (Model)',
+    // p71 K1a lever (§230, 157e4aebb): the Glavatičevo Raid opts in; Ljuta is its second objective (§609).
+    'arbih_4th_corps / Glavatičevo Raid 1994 (Model)',
     'arbih_4th_corps / Kružanj Attack (Model)',
     // calib-oct95ay KR′ (§457): quality 1.5 at most.
     'arbih_4th_corps / Kružanj Support (Model)',

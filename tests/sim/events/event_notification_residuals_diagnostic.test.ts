@@ -22,7 +22,7 @@ describe('event notification residual diagnostic', () => {
             'busovaca_attack_1993',
             'gv_attack_1993',
             'hrhb_minority_policy_1993',
-            'hvo_arbih_tensions_rise_1992__onset',
+            'hvo_arbih_tensions_rise_1992',
             'visit_to_front_hrhb',
             'visit_to_front_rs',
         ]);
