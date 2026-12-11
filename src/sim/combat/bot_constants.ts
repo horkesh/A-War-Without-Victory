@@ -157,7 +157,8 @@ export const TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT = true;
 export const EXCLUSIVE_AXIS_ROSTERS = true;
 
 /**
- * ALLIED-CELL-NO-FORCED-RETREAT (calib2 oct1995 part 4, §205.4 opt-in flag, proposed): an active
+ * ALLIED-CELL-NO-FORCED-RETREAT (flag F, calib2 oct1995 part 4, §205.4 flag; built default OFF
+ * §303, OFF proof h188_F0 cb46bd08bf7d2144 / i188_F0 453b208abd287b6b §304, ON §305): an active
  * formation standing in an allied cell (RBiH↔HRHB while allied; isFriendlyFaction, not its own
  * faction) with no adjacent own cell stays where it is instead of being force-retreated and, with
  * no reachable own cell, destroyed. Movement and the approach rules already accept allied cells
