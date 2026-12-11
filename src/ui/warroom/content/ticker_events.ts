@@ -247,7 +247,7 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1993, 5, 26), text: 'MARSEILLE WINS FIRST CHAMPIONS LEAGUE TITLE IN MUNICH', category: 'world' },
 
     // June 1993
-    // Hadžihasanović TJ paras. 1127 and 1152 (24 Croats taken prisoner killed by mujahedin at Maline, 8 June 1993; the court's "massacre in Maline").
+    // Hadžihasanović TJ paras. 1111-1127, 1148 and 1152 (24 Croat prisoners, HVO soldiers who had surrendered and civilians, taken from the Maline column and killed by local and foreign mujahedin near Bikoši, 8 June 1993; no subordination to the 3rd Corps or effective control established; the court's "massacre committed in Maline").
     { turn: onDate(1993, 6, 8), text: 'MALINE MASSACRE — MUJAHEDIN KILL 24 CROAT PRISONERS NEAR TRAVNIK', category: 'humanitarian', requiresEventId: 'battle_of_travnik_1993', receiptAnchorTurn: 62 },
     { turn: onDate(1993, 6, 11), text: 'JURASSIC PARK OPENS IN CINEMAS — SHATTERS BOX OFFICE RECORDS', category: 'world' },
     // Kordić TJ para. 716 (ABiH attack from 4 June; Travnik taken by 13 June; large Croat exodus, its causes disputed).
@@ -278,13 +278,13 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
 
     // September 1993
     { turn: onDate(1993, 9, 7), text: 'NEGOTIATIONS AT GENEVA CONTINUE — EU-UN JOINT MEDIATION', category: 'international' },
-    // Halilović TJ via the grabovica_uzdol_massacres_1993 card (killings at Grabovica on 8-9 September 1993).
+    // Halilović TJ paras. 432, 728-729 and 743 (13 Bosnian Croat villagers killed in Grabovica on 8-9 September 1993, seven by members of the 9th Brigade and six by unidentified ABiH soldiers).
     { turn: onDate(1993, 9, 8), text: 'GRABOVICA MASSACRE — ARBIH SOLDIERS KILL CROAT CIVILIANS', category: 'humanitarian', requiresEventId: 'grabovica_uzdol_massacres_1993' },
     { turn: onDate(1993, 9, 14), text: 'HVO-ARBIH FIGHTING INTENSIFIES IN CENTRAL BOSNIA', category: 'military', requiresEventId: 'central_bosnia_fighting_1993' },
     // operation_neretva_93_1993 card; BB2 pp. 434-435.
     { turn: onDate(1993, 9, 14), text: 'ARBIH OPENS NERETVA OFFENSIVE EAST OF PROZOR', category: 'military', requiresEventId: 'operation_neretva_93_1993' },
-    // Halilović TJ via the grabovica_uzdol_massacres_1993 card (Uzdol, 14 September 1993).
-    { turn: onDate(1993, 9, 14), text: 'UZDOL MASSACRE — ARBIH TROOPS KILL CROAT CIVILIANS AND A CAPTURED HVO SOLDIER', category: 'humanitarian', requiresEventId: 'grabovica_uzdol_massacres_1993' },
+    // Halilović TJ paras. 551, 581, 587 and 730-731 (25 Bosnian Croat civilians killed in Uzdol on 14 September 1993 by the Prozor Independent Battalion and MUP police under its commander; no finding on the captured HVO soldier Slavko Mendeš, whose murder the Prosecution conceded it had not proved).
+    { turn: onDate(1993, 9, 14), text: 'UZDOL MASSACRE — ARBIH TROOPS KILL CROAT CIVILIANS', category: 'humanitarian', requiresEventId: 'grabovica_uzdol_massacres_1993' },
     { turn: onDate(1993, 9, 20), text: 'OWEN-STOLTENBERG NEGOTIATIONS ON HMS INVINCIBLE', category: 'international', requiresEventId: 'owen_stoltenberg_plan_1993' },
     { turn: onDate(1993, 9, 21), text: 'NIRVANA RELEASES IN UTERO — GRUNGE DOMINATES AIRWAVES', category: 'world' },
     { turn: onDate(1993, 9, 27), text: 'UN SECURITY COUNCIL EXTENDS SANCTIONS ON SERBIA', category: 'international' },
