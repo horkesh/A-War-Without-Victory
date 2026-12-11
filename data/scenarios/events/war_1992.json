@@ -4287,7 +4287,13 @@
         "tag": "zepa_ambush_1992",
         "text": "Ambush near Žepa, early June 1992: Serb sources record 58 VRS soldiers of the 2nd Romanija Motorized Brigade killed. Modelled as morale -5 and cohesion -3 on that brigade and morale +5 on the Žepa brigade; no personnel or equipment effect."
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Zasjeda kod Žepe",
+        "narrative": "Početkom juna 1992. bošnjački borci Teritorijalne odbrane oko Žepe postavljaju zasjedu koloni 2. romanijske motorizovane brigade VRS-a na planinskom putu od Han Pijeska. Srpski izvori bilježe 58 poginulih vojnika VRS-a. Isti izvori navode da se kolona kretala pod dogovorenim sigurnim prolazom; to je njihova tvrdnja. Branioci Žepe drže svoja sela."
+      }
+    }
   },
   {
     "id": "gv_clash_1992",

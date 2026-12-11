@@ -43,6 +43,21 @@ const RESIDUAL_CLASSIFICATIONS = new Map([
       reason: 'Internal HRHB staff order on the expulsion policy; other sides see only the waves, never the answer.',
     },
   ])),
+  // content-hvo-war-1 (2026-12-11): the four onset stand-off cards are command decisions (attack or hold
+  // back). As with the halt card, the other sides learn the answer only from the fighting or its absence,
+  // never from a notification that would disclose the order or credit a restraint.
+  ...[
+    ['war_1992.json', 'hvo_arbih_tensions_rise_1992__onset', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
+    ['war_1992.json', 'ahmici_roadblock_1992', ['hold_roadblock', 'let_column_through'], ['RS', 'HRHB']],
+    ['war_1993.json', 'gv_attack_1993', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
+    ['war_1993.json', 'busovaca_attack_1993', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
+  ].flatMap(([file, eventId, responses, recipients]) => responses.flatMap((response) => recipients.map((recipient) => [
+    `${file}|${eventId}|${response}|${recipient}`,
+    {
+      bucket: 'blocked-sensitive',
+      reason: 'Onset stand-off command decision; other sides see only the fighting or its absence, never the order.',
+    },
+  ]))),
 ]);
 
 function isNonEmptyText(value) {

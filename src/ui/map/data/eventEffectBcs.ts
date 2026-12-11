@@ -10,6 +10,10 @@ export interface EventEffectBcsEntry {
 }
 
 export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
+    "zepa_ambush_1992#0": {
+        en: "Žepa's defenders ambush a 2nd Romanija Brigade column on the road from Han Pijesak.",
+        bcs: "Branioci Žepe postavljaju zasjedu koloni 2. romanijske brigade na putu od Han Pijeska.",
+    },
     "foca_1992#0": {
         en: "The historical record of the Foča takeover is documented in the Codex.",
         bcs: "Historijski zapis o preuzimanju vlasti u Foči dokumentovan je u Kodeksu.",
