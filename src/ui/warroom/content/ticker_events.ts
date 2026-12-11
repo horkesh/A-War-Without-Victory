@@ -225,6 +225,8 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     // April 1993
     { turn: onDate(1993, 4, 12), text: 'NATO BEGINS ENFORCING NO-FLY ZONE — OPERATION DENY FLIGHT', category: 'bih_international' },
     { turn: onDate(1993, 4, 15), text: 'HVO-ARBIH ALLIANCE BREAKS DOWN IN CENTRAL BOSNIA', category: 'military', requiresEventId: 'croat_bosniak_war_begins_1993' },
+    // Kordić TJ para. 607; Hadžihasanović TJ paras. 522-524, 553 and 1429 (mujahedin; 3rd Corps and 7th Brigade involvement not proved).
+    { turn: onDate(1993, 4, 15), text: 'HVO ZENICA BRIGADE COMMANDER ZIVKO TOTIC ABDUCTED, FOUR ESCORTS AND A PASSER-BY KILLED', category: 'military', requiresEventId: 'croat_bosniak_war_begins_1993' },
     { turn: onDate(1993, 4, 16), text: 'SREBRENICA DECLARED SAFE AREA BY UN - UNSCR 819', category: 'bih_international', requiresEventId: 'srebrenica_demilitarization_1993' },
     { turn: onDate(1993, 4, 16), text: 'AHMICI MASSACRE — HVO KILLS BOSNIAK CIVILIANS IN CENTRAL BOSNIA', category: 'humanitarian', requiresEventId: 'ahmici_massacre_1993', receiptAnchorTurn: 54 },
 
@@ -291,6 +293,10 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1994, 2, 5), text: 'MARKALE MARKETPLACE MASSACRE — DOZENS KILLED IN SARAJEVO', category: 'humanitarian', requiresEventId: 'markale_massacre_1994' },
     { turn: onDate(1994, 2, 7), text: 'MICHAEL JORDAN ANNOUNCES BASEBALL CAREER — JOINS MINOR LEAGUES', category: 'world' },
     { turn: onDate(1994, 2, 9), text: 'NATO ULTIMATUM: VRS MUST WITHDRAW HEAVY WEAPONS FROM SARAJEVO OR FACE AIR STRIKES', category: 'bih_international', requiresEventId: 'nato_ultimatum_sarajevo_1994' },
+    // BB2 p. 469: Tudjman ordered a diplomatic initiative; on 10 February 1994 Granic and Izetbegovic met in Geneva
+    // and called for talks on a ceasefire (game turn 96). The row reports that call, which zagreb_orders_hrhb_ceasefire
+    // delivers whatever HRHB answers; the ceasefire itself has its own engine headline (war_headline_templates.ts).
+    { turn: onDate(1994, 2, 10), text: 'GRANIC AND IZETBEGOVIC CALL FOR CROAT-BOSNIAK CEASEFIRE TALKS IN GENEVA', category: 'political', requiresEventId: 'zagreb_orders_hrhb_ceasefire', receiptAnchorTurn: 96 },
     { turn: onDate(1994, 2, 12), text: 'LILLEHAMMER WINTER OLYMPICS OPEN IN NORWAY', category: 'world' },
     { turn: onDate(1994, 2, 17), text: 'VRS BEGINS HEAVY WEAPON WITHDRAWAL FROM SARAJEVO EXCLUSION ZONE', category: 'military', requiresEventId: 'sarajevo_exclusion_zone_1994' },
     { turn: onDate(1994, 2, 21), text: 'GROWING INTERNATIONAL PRESSURE FOR CROAT-BOSNIAK RECONCILIATION', category: 'international' },
@@ -298,7 +304,6 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1994, 2, 28), text: 'FIRST NATO COMBAT ACTION — 4 VRS AIRCRAFT SHOT DOWN OVER BANJA LUKA', category: 'bih_international' },
 
     // March 1994
-    { turn: onDate(1994, 3, 1), text: 'HVO-ARBIH CEASEFIRE TAKES EFFECT - JOINT COMMAND STRUCTURES PLANNED', category: 'military', requiresAnyEventId: ['rbih_washington_agreement_1994', 'hrhb_washington_agreement_1994'] },
     { turn: onDate(1994, 3, 18), text: 'WASHINGTON AGREEMENT SIGNED - CROAT-BOSNIAK FEDERATION ESTABLISHED', category: 'international', requiresAnyEventId: ['rbih_washington_agreement_1994', 'hrhb_washington_agreement_1994'] },
     { turn: onDate(1994, 3, 21), text: 'SCHINDLER\'S LIST WINS 7 ACADEMY AWARDS INCLUDING BEST PICTURE', category: 'world' },
     { turn: onDate(1994, 3, 29), text: 'GORAZDE COMES UNDER VRS ATTACK — SAFE AREA THREATENED', category: 'military', requiresEventId: 'gorazde_crisis_1994' },

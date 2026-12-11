@@ -791,7 +791,8 @@ test('inventory documents the summer 1992 Herceg-Bosna posture packet', async ()
         subjects.has(claim.subject_id)
     ));
 
-    assert.strictEqual(claims.length, 63);
+    // 90: +27 for the Bosnian text of these three cards (content-hvo-war-1, B42, 2026-12-11).
+    assert.strictEqual(claims.length, 90);
     assert.strictEqual(claims.every((claim: { status: string }) => (
         claim.status === 'documented'
     )), true);
