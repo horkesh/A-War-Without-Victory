@@ -129,13 +129,11 @@ const KUPRES_GLAMOC_SHOULDER_OBJECTIVES = [
     'op:glamoc:vidimlije_2',
 ];
 
-// engine audit 17c §633 C2: the catalog's sourced Cincar-94 roster (BB2 Annex 58), the 1st, 2nd and
-// 3rd HVO Guards. In this fixture they stand in the host corps (same-corps path); the main-staff
-// loan path is covered by the participant-selection tests.
 const KUPRES_BRIGADES = [
-    'hvo_1st_guard_abb',
-    'hvo_2nd_guard_mechanized',
-    'hvo_3rd_guard_jastrebovi',
+    'hrhb_kralj_petar_kreimir_iv_brigade',
+    'hrhb_kralj_tomislav_brigade',
+    'hv_5th_guards_karlovac',
+    'hv_7th_guards_varazdin',
 ];
 
 // Fixture roster: the two-proxy allocation the mechanism tests below were written for. Since
