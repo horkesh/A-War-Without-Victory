@@ -19,6 +19,8 @@ const GUARDED = [
     'trusina_killings_1993',
     'vitez_kiseljak_pockets_1993',
     'stupni_do_massacre_1993',
+    // OS-2b (2026-12-11, panel 8/8): the Ahmići mirror carries the same guard (AH-1-CSQ: fires only where Ahmići can).
+    'csq_hvo_central_bosnia_offensive_1993',
 ] as const;
 /** Cards whose trigger has no map or flag gate, so the whole trigger can be evaluated on a bare state. */
 const UNGATED = ['sovici_doljani_attack_1993', 'trusina_killings_1993', 'vitez_kiseljak_pockets_1993'] as const;
