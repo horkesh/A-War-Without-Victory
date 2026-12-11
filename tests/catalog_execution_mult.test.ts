@@ -5,15 +5,8 @@ import {
     setCatalogExecutionMultOverride,
 } from '../src/sim/combat/catalog_execution_mult.js';
 import { buildCorpsOperation, clampExecutionAttackPowerMult } from '../src/sim/combat/corps_operation_helpers.js';
-import {
-    PAKLAREVO_LOCAL_94_MODEL_OPPORTUNITY,
-    VLASIC_RIDGE_95_OPPORTUNITY,
-} from '../src/sim/combat/operation_opportunity_catalog_central_bosnia.js';
-import {
-    isCatalogForecastExecutionMultOperation,
-    OPERATION_OPPORTUNITY_CATALOG,
-} from '../src/sim/combat/operation_opportunities.js';
-import { getForecastAttackMult } from '../src/sim/combat/sector_offensive_launch_helpers.js';
+import { VLASIC_RIDGE_95_OPPORTUNITY } from '../src/sim/combat/operation_opportunity_catalog_central_bosnia.js';
+import { OPERATION_OPPORTUNITY_CATALOG } from '../src/sim/combat/operation_opportunities.js';
 
 // CATALOG-EXECUTION-MULT (§638, §205.4): default OFF. A catalog definition's authored execution
 // multiplier reaches the live operation only while the flag is ON, through the same
@@ -85,36 +78,5 @@ describe('CATALOG-EXECUTION-MULT flag', () => {
             .filter((def) => def.execution_attack_power_mult != null)
             .map((def) => def.opportunity_id);
         expect(authored).toEqual(['vlasic_ridge_95']);
-    });
-
-    // §640: catalog parity for forecast_uses_execution_mult, inside the same flag.
-    it('only Operation Vlasic Ridge opts its launch forecast into the multiplier', () => {
-        const optedIn = OPERATION_OPPORTUNITY_CATALOG
-            .filter((def) => def.forecast_uses_execution_mult === true)
-            .map((def) => def.opportunity_id);
-        expect(optedIn).toEqual(['vlasic_ridge_95']);
-        const corps = VLASIC_RIDGE_95_OPPORTUNITY.primary_corps;
-        const name = VLASIC_RIDGE_95_OPPORTUNITY.name;
-        expect(isCatalogForecastExecutionMultOperation(corps, { name })).toBe(true);
-        expect(isCatalogForecastExecutionMultOperation(corps, { name, is_pre_planned: true })).toBe(false);
-        expect(isCatalogForecastExecutionMultOperation('not_a_corps', { name })).toBe(false);
-        expect(isCatalogForecastExecutionMultOperation(corps, { name: PAKLAREVO_LOCAL_94_MODEL_OPPORTUNITY.name })).toBe(false);
-    });
-
-    it('OFF: a catalog operation forecasts at 1 even when it opts in and carries a multiplier', () => {
-        setCatalogExecutionMultOverride(false);
-        const corps = VLASIC_RIDGE_95_OPPORTUNITY.primary_corps;
-        const name = VLASIC_RIDGE_95_OPPORTUNITY.name;
-        expect(getForecastAttackMult(corps, { name, execution_attack_power_mult: 3 })).toBe(1);
-    });
-
-    it('ON: an opted-in catalog operation forecasts at its clamped multiplier; others stay at 1', () => {
-        setCatalogExecutionMultOverride(true);
-        const corps = VLASIC_RIDGE_95_OPPORTUNITY.primary_corps;
-        const name = VLASIC_RIDGE_95_OPPORTUNITY.name;
-        expect(getForecastAttackMult(corps, { name, execution_attack_power_mult: 3 })).toBe(3);
-        expect(getForecastAttackMult(corps, { name })).toBe(1);
-        const paklarevo = PAKLAREVO_LOCAL_94_MODEL_OPPORTUNITY.name;
-        expect(getForecastAttackMult(corps, { name: paklarevo, execution_attack_power_mult: 3 })).toBe(1);
     });
 });

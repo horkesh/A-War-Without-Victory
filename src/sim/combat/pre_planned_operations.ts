@@ -3675,6 +3675,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['arbih_727th_slavna', 'arbih_712th_mountain', 'arbih_737th_muslim_light'],
                 objectives: ['op:travnik:paklarevo', 'op:travnik:gornje_krcevine'],
                 staging_osid: 'op:travnik:turbe_2',
+                // a10 A95 bundle C (§642): calibration assumption, not sourced. After Paklarevo
+                // (h t134) the 712th attacked Gornje Krčevine alone at t135-136 (0.54, 0.30) while
+                // the 727th/737th were still moving up, which burned two of the axis' four failures
+                // before all three stood together (t137, 0.80). Wait for a second brigade.
+                minimum_forward_brigades: 2,
             },
         ],
     },
