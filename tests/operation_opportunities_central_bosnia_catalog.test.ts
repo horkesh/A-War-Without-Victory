@@ -1878,7 +1878,7 @@ describe('Konjic September 94 opportunity', () => {
         expect(def.coordinated_advance).toBe(true);
         expect(def.axes).toEqual([expect.objectContaining({
             axis_id: 'bijela_glavaticevo',
-            brigades: ['arbih_450th_light', 'arbih_4th_muslim_light', 'arbih_448th_liberation', 'arbih_441st_vitezka_mountain'],
+            brigades: ['arbih_450th_light', 'arbih_4th_muslim_light', 'arbih_448th_liberation'],
             objectives: ['op:konjic:bijela_2', 'op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
             staging_osid: 'op:konjic:konjic_2',
         })]);
