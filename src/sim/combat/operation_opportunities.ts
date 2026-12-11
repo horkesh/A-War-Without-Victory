@@ -264,6 +264,12 @@ export interface OperationOpportunityDef {
      * (`catalog_execution_mult.ts`, default OFF); ignored otherwise.
      */
     readonly execution_attack_power_mult?: number;
+    /**
+     * Optional opt-in, as on a pre-planned definition (§258): the launch-readiness forecast
+     * scales its predicted power ratio by the live operation's execution multiplier
+     * (`getForecastAttackMult`). Read only while CATALOG-EXECUTION-MULT is ON (§640).
+     */
+    readonly forecast_uses_execution_mult?: boolean;
     /** Family identifier — multiple opportunities may share a family (e.g. "5th_corps"). */
     readonly family: string;
     /** BB / ICTY / primary citation strings. */
@@ -639,6 +645,29 @@ export const OPERATION_OPPORTUNITY_CATALOG: readonly OperationOpportunityDef[] =
     // Owner, 2026-11-07: only while a refused Dayton is not yet imposed (gated in date_window).
     ...DAYTON_CONTINUATION_OPPORTUNITIES,
 ];
+
+/** (primary corps, name) keys of catalog definitions that set `forecast_uses_execution_mult`. Built on first use. */
+let catalogForecastExecutionMultKeys: ReadonlySet<string> | null = null;
+
+/**
+ * CATALOG-EXECUTION-MULT (§640): true when the live operation is a catalog operation (not
+ * pre-planned) whose definition opts its readiness forecast into its execution multiplier.
+ * Catalog lookup only; nothing is read from or written to state. The caller checks the flag.
+ */
+export function isCatalogForecastExecutionMultOperation(
+    corpsId: string,
+    operation: Pick<CorpsOperation, 'name' | 'is_pre_planned'>,
+): boolean {
+    if (operation.is_pre_planned === true) return false;
+    if (catalogForecastExecutionMultKeys === null) {
+        catalogForecastExecutionMultKeys = new Set(
+            OPERATION_OPPORTUNITY_CATALOG
+                .filter((def) => def.forecast_uses_execution_mult === true)
+                .map((def) => `${def.primary_corps}\u0000${def.name}`),
+        );
+    }
+    return catalogForecastExecutionMultKeys.has(`${corpsId}\u0000${operation.name}`);
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Helpers

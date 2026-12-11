@@ -54,20 +54,23 @@ import { ENABLE_TACTICAL_GROUPS, getAnchorBrigade } from './tactical_group_confi
 // the site that actually forms a Tactical Group (`formTgsAtReadyTransition`).
 import { clampExecutionAttackPowerMult, getSynchronizedOperationBrigadesAtObjective } from './corps_operation_helpers.js';
 import { isForecastExecutionMultOperation } from './pre_planned_operations.js';
+import { isCatalogForecastExecutionMultOperation } from './operation_opportunities.js';
+import { isCatalogExecutionMultEnabled } from './catalog_execution_mult.js';
 
 /**
  * FORECAST-IGNORES-EXECUTION-MULT (§258, opt-in): the multiplier the readiness forecast
  * applies to its predicted power ratio. 1 (today's forecast) unless the operation's
  * authored plan sets `forecast_uses_execution_mult`; then the clamped execution multiplier
- * the resolution itself uses.
+ * the resolution itself uses. CATALOG-EXECUTION-MULT (§640, default OFF): while ON, a catalog
+ * definition may opt in the same way; OFF, catalog operations forecast at 1 as before.
  */
 export function getForecastAttackMult(
     corpsId: string,
     op: Pick<CorpsOperation, 'name' | 'is_pre_planned' | 'execution_attack_power_mult'>,
 ): number {
-    return isForecastExecutionMultOperation(corpsId, op)
-        ? clampExecutionAttackPowerMult(op.execution_attack_power_mult)
-        : 1;
+    const optedIn = isForecastExecutionMultOperation(corpsId, op)
+        || (isCatalogExecutionMultEnabled() && isCatalogForecastExecutionMultOperation(corpsId, op));
+    return optedIn ? clampExecutionAttackPowerMult(op.execution_attack_power_mult) : 1;
 }
 
 // BATCH C: launch-readiness probes call `predictAllAdjacentTargets(...)` only

@@ -1046,6 +1046,10 @@ export const VLASIC_RIDGE_95_OPPORTUNITY: OperationOpportunityDef = {
     // on Paklarevo, and h ends in planning on its estimate (defender_too_strong). The pre-planned
     // Paklarevo Attack (Model) on the same ridge already runs at the 3.0 cap.
     execution_attack_power_mult: 3.0,
+    // §640 (same flag): the launch forecast reads the multiplier too. Without it, h's t155
+    // COHA-exception week forecasts the 712th and 727th at pr 0.468 (x1, catastrophic, below
+    // repulsed), so the operation never launches (AXIS_READINESS trace, h188_V1on_diag2).
+    forecast_uses_execution_mult: true,
     citations: [
         'docs/research/2026-05-01-late-war-operation-opportunity-research.md - Central Bosnia / Vlasic-Kupres family backlog',
         'docs/plans/late-war-operation-opportunity-system-design.md - T1 opportunity proposal contract and failure model',
@@ -1101,6 +1105,11 @@ export const PAKLAREVO_LOCAL_94_MODEL_OPPORTUNITY: OperationOpportunityDef = {
     axes: PAKLAREVO_MODEL_AXES,
     staging_osid: PAKLAREVO_MODEL_STAGING,
     planning_duration: 2,
+    // a10 A95 re-close (§640; §230 op data, calibration assumption, not a sourced value). Read
+    // only while CATALOG-EXECUTION-MULT is ON (default OFF). On V1on this op ends
+    // defender_too_strong at t141 (712th + 727th; estimate h 0.054 / i 0.102, floor 0.3), so
+    // Paklarevo is still RS when the one COHA-exception Vlasic week (t155) opens.
+    execution_attack_power_mult: 3.0,
     citations: [],
     historical_exit_class: 'did_not_launch',
     prerequisites: {
