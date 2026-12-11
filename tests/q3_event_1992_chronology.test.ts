@@ -110,7 +110,8 @@ describe('LANE-NIGHTSHIFT-Q3 *_1992 chronology audit', () => {
         const reloaded: EventDef[] = JSON.parse(readFileSync(eventsPath, 'utf8'));
         const fixture: Array<{ id: string; turn_min: number; turn_max: number }> = [
             { id: 'jajce_falls_1992',                     turn_min: 28, turn_max: 39 },
-            { id: 'hvo_arbih_tensions_rise_1992',         turn_min: 20, turn_max: 35 },
+            // The I4 Prozor row is baked in place (§575): the O2 onset window t27-31 replaces 20-35.
+            { id: 'hvo_arbih_tensions_rise_1992',         turn_min: 27, turn_max: 31 },
             { id: 'concentration_camps_revealed_1992',    turn_min: 16, turn_max: 30 },
             { id: 'drina_valley_ethnic_cleansing_1992',   turn_min: 8,  turn_max: 25 },
         ];
