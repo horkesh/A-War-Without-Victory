@@ -80,6 +80,7 @@ import {
 } from './army_reserve_system.js';
 import { isSectorAssignmentExemptCorpsId } from './corps_front_sectors_constants.js';
 import { buildCorpsOperation, findBrigadeLiveOperationAnywhere } from './corps_operation_helpers.js';
+import { catalogExecutionMultFields } from './catalog_execution_mult.js';
 import { getFormationCorpsId } from './corps_sector_partition.js';
 import { isMainStaffOpAvailabilityEnabled } from './mainstaff_op_availability_gate.js';
 import { assignOperationCommander } from './officer_system.js';
@@ -257,6 +258,12 @@ export interface OperationOpportunityDef {
     readonly min_attack_outcome?: CorpsOperation['min_attack_outcome'];
     /** A decisive same-axis breach may advance one admitted supporting brigade. */
     readonly coordinated_advance?: CorpsOperation['coordinated_advance'];
+    /**
+     * Optional authored execution attack-power multiplier, as on a pre-planned definition
+     * (clamped 0.5-3 by `buildCorpsOperation`). Read only while CATALOG-EXECUTION-MULT is ON
+     * (`catalog_execution_mult.ts`, default OFF); ignored otherwise.
+     */
+    readonly execution_attack_power_mult?: number;
     /** Family identifier — multiple opportunities may share a family (e.g. "5th_corps"). */
     readonly family: string;
     /** BB / ICTY / primary citation strings. */
@@ -1722,6 +1729,7 @@ function spawnCorpsOperationFromOpportunity(
                 : {}),
             ...(def.min_attack_outcome ? { min_attack_outcome: def.min_attack_outcome } : {}),
             ...(def.coordinated_advance === true ? { coordinated_advance: true } : {}),
+            ...catalogExecutionMultFields(def),
         },
         builtAxes,
         allParticipating,
