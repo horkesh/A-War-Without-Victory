@@ -2368,11 +2368,11 @@
     "id": "hrhb_political_goal",
     "image": "event_patron_relations_HRHB.webp",
     "title": "What Is Herceg-Bosna?",
-    "narrative": "Zagreb is on the line. Your patron's directive is clear: Herceg-Bosna exists to secure Croat territory in Bosnia, with a view toward eventual unification with Croatia. But on the ground, your HVO fights alongside the ARBiH against Serb forces. Some of your commanders — notably Kljuic — argue the Croat future lies in a unified Bosnia, not a separate statelet. Your patron disagrees. Choose your path: it will define your alliances, your wars, and your fate at the negotiating table.",
+    "narrative": "Zagreb is on the line. Your patron's directive is clear: Herceg-Bosna exists to secure Croat territory in Bosnia, with a view toward eventual unification with Croatia. But on the ground, your HVO fights alongside the ARBiH against Serb forces. Some of your leaders — notably Kljuić — argue the Croat future lies in a unified Bosnia, not a separate statelet. Your patron disagrees. Choose your path: it will define your alliances, your wars, and your fate at the negotiating table.",
     "localizations": {
       "bcs": {
         "title": "Šta je Herceg-Bosna?",
-        "narrative": "Zagreb je na vezi. Direktiva patrona je jasna: Herceg-Bosna postoji da osigura hrvatski teritorij u Bosni, s pogledom prema mogućem ujedinjenju s Hrvatskom. Ali na terenu se HVO bori uz ARBiH protiv srpskih snaga. Neki komandanti, posebno Kljuić, tvrde da hrvatska budućnost leži u jedinstvenoj Bosni, a ne u odvojenoj tvorevini. Patron se ne slaže. Izaberite put: on će odrediti saveze, ratove i vaš položaj za pregovaračkim stolom.",
+        "narrative": "Zagreb je na vezi. Direktiva patrona je jasna: Herceg-Bosna postoji da osigura hrvatski teritorij u Bosni, s pogledom prema mogućem ujedinjenju s Hrvatskom. Ali na terenu se HVO bori uz ARBiH protiv srpskih snaga. Neki čelnici, posebno Kljuić, tvrde da hrvatska budućnost leži u jedinstvenoj Bosni, a ne u odvojenoj tvorevini. Patron se ne slaže. Izaberite put: on će odrediti saveze, ratove i vaš položaj za pregovaračkim stolom.",
         "staff_assessment": "Vodstvo Herceg-Bosne dobija usklađenost s patronom i jasniju institucionalnu koheziju slijedeći Zagreb, ali taj izbor saradnju sa Sarajevom čini krhkijom.",
         "source_note": "Presude Kordiću i Prliću, zajedno s kontekstom zagrebačkih sastanaka i uklanjanja Kljuića, utemeljuju separatistički politički projekat Herceg-Bosne.",
         "historical_source": "ICTY Prlić et al. Trial Judgment (IT-04-74-T, 2013); ICTY Kordić and Čerkez Trial Judgment (IT-95-14/2-T, 2001).",
@@ -2423,7 +2423,7 @@
     "responding_faction": "HRHB",
     "bot_response_logic": "historical",
     "historical_default_response_id": "croat_republic",
-    "source_note": "Kordić and Prlić judgments, plus Zagreb meeting and Kljuic-removal context, ground Herceg-Bosna's separatist political project.",
+    "source_note": "Kordić and Prlić judgments, plus Zagreb meeting and Kljuić-removal context, ground Herceg-Bosna's separatist political project.",
     "staff_assessment": "Herceg-Bosna leadership gains patron alignment and clearer institutional cohesion by following Zagreb, but the choice makes cooperation with Sarajevo more fragile.",
     "trigger_evidence": [
       "Zagreb's directive and Herceg-Bosna institutions are already shaping HVO policy.",
