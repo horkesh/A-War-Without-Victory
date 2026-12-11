@@ -1663,30 +1663,6 @@
       "disposition": "supported",
       "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
     },
-    "brigade:hrhb_94th_brigade": {
-      "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
-      "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",
-      "citation": "Volume I, Croatian Defense Council Order of Battle, October 1995, PDF pp. 481-495, with Volume I narrative for operational-zone attribution.",
-      "source_tier": "scholarly",
-      "confidence": "exact",
-      "identity_relation": null,
-      "court_record_citation": null,
-      "conflict_note": null,
-      "disposition": "supported",
-      "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
-    },
-    "brigade:hrhb_95th_brigade": {
-      "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
-      "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",
-      "citation": "Volume I, Croatian Defense Council Order of Battle, October 1995, PDF pp. 481-495, with Volume I narrative for operational-zone attribution.",
-      "source_tier": "scholarly",
-      "confidence": "exact",
-      "identity_relation": null,
-      "court_record_citation": null,
-      "conflict_note": null,
-      "disposition": "supported",
-      "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
-    },
     "brigade:hrhb_ban_jelai_brigade": {
       "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
       "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",
@@ -1712,30 +1688,6 @@
       "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
     },
     "brigade:hrhb_itluk_brigade": {
-      "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
-      "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",
-      "citation": "Volume I, Croatian Defense Council Order of Battle, October 1995, PDF pp. 481-495, with Volume I narrative for operational-zone attribution.",
-      "source_tier": "scholarly",
-      "confidence": "exact",
-      "identity_relation": null,
-      "court_record_citation": null,
-      "conflict_note": null,
-      "disposition": "supported",
-      "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
-    },
-    "brigade:hrhb_jure_franceti_brigade": {
-      "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
-      "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",
-      "citation": "Volume I, Croatian Defense Council Order of Battle, October 1995, PDF pp. 481-495, with Volume I narrative for operational-zone attribution.",
-      "source_tier": "scholarly",
-      "confidence": "exact",
-      "identity_relation": null,
-      "court_record_citation": null,
-      "conflict_note": null,
-      "disposition": "supported",
-      "notes": "Exact formation identity and command attribution only; gameplay personnel, timing, and combat statistics are separately authored."
-    },
-    "brigade:hrhb_kiseljak_brigade": {
       "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
       "source_url": "https://books.google.ba/books?id=it1IAQAAIAAJ&printsec=frontcover",
       "citation": "Volume I, Croatian Defense Council Order of Battle, October 1995, PDF pp. 481-495, with Volume I narrative for operational-zone attribution.",
@@ -1938,6 +1890,18 @@
       "conflict_note": null,
       "disposition": "supported",
       "notes": "Exact formation identity only; gameplay personnel, timing, and combat statistics are separately authored."
+    },
+    "brigade:hvo_eugen_kvaternik_brigade": {
+      "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume II",
+      "source_url": "https://books.google.ba/books?id=jThoAAAAMAAJ&printsec=frontcover",
+      "citation": "Volume II, PDF p. 448 (Annex 43, the battle for Bugojno, July 1993): identifies the HVO \"Eugen Kvaternik\" brigade, established May 1992 to defend the greater Bugojno area, commander Ivica Lucic, nominal strength 1,000-1,200 in three battalions, a military police company and a small mixed artillery battery. PDF p. 450 endnotes: often called simply the HVO \"Bugojno\" brigade; first the \"Bugojno municipal HVO headquarters\", it took the Eugen Kvaternik title in probably October 1992; essentially destroyed in July 1993, its remnants later formed part of the 55th Home Defense Regiment.",
+      "source_tier": "scholarly",
+      "confidence": "exact",
+      "identity_relation": null,
+      "court_record_citation": null,
+      "conflict_note": "SECONDARY-SOURCED CORPS ATTRIBUTION. The playable corps (hvo_tomislavgrad, Northwest Herzegovina OZ) rests on hr.wiki only (docs/knowledge/WIKIPEDIA_OOB_CROSS_REFERENCE.md row \"Eugen Kvaternik\"). Balkan Battlegrounds names the brigade but not its operational zone in either volume (searched 2026-12-11: BB1 and BB2 pages, the BB1 index entries for the Northwest Herzegovina OZ). No ICTY judgement held in the repo places it. The identity above is exact; the zone is not. If a tribunal or scholarly source places Bugojno in another OZ, the corps field changes, not this identity.",
+      "disposition": "supported",
+      "notes": "Added with the brigade by 0e42d132d (HVO Central Bosnia OOB D6, rulings §550.2, joined §556). Exact formation identity only; gameplay personnel, timing, home cell and combat statistics are separately authored."
     },
     "brigade:hvo_nikola_subic_zrinski_brigade": {
       "source": "Balkan Battlegrounds: A Military History of the Yugoslav Conflict, 1990-1995, Volume I",
