@@ -257,8 +257,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "Stupni Do se dodaje na rastući popis dokumentovanih zvjerstava HVO-a. Rajić će se na kraju u Hagu izjasniti krivim.",
     },
     "zagreb_orders_hrhb_ceasefire#0": {
-        en: "Tuđman orders Boban to stand down HVO operations against ARBiH under the Washington Agreement framework.",
-        bcs: "Tuđman nalaže Bobanu da obustavi operacije HVO-a protiv ARBiH u okviru Washingtonskog sporazuma.",
+        en: "Tuđman orders the HVO to stand down operations against the ARBiH ahead of the Washington Agreement.",
+        bcs: "Tuđman nalaže HVO-u da obustavi operacije protiv ARBiH uoči Washingtonskog sporazuma.",
     },
     "markale_massacre_1994#0": {
         en: "The Markale massacre kills 68 people, nearly all of them civilians. The atrocity becomes the catalyst for NATO's ultimatum to the VRS.",
