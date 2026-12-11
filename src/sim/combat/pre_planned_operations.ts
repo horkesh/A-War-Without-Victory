@@ -2400,6 +2400,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // §613 fallback (engine audit 17c): calibration assumption (§230), not a sourced roster.
+        // When the Jablanica Line Hold stands down at t170, the 3rd Semberija goes to the Lopare
+        // Line Hold's Gojčin axis and Lopare Jablanica stands empty: Biser 2 took it at t178
+        // against no defender (h188_EA17cL613). The 1st Majevica, doubled on Lopare Selo with the
+        // 1st Semberija since the Lopare Line Hold moved to t160, stands on Jablanica from t170 to
+        // the end. Not the 3rd Majevica: Lopare Priboj, where it stands, faces Teočak Krstac.
+        // No ARBiH Majevica gain in Sep-Oct 1995 (BB1 ch.92 pp.384-389; BB2 p.472). The objective,
+        // Tuzla Husino, lies behind ARBiH-held ground, so the hold never attacks. Outside the
+        // East Bosnian authored queue, dated by enqueue_from with no available_from. Ordinary
+        // operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Jablanica Line Hold 1995 (Model)',
+        staging_osid: 'op:lopare:jablanica_2',
+        outside_authored_queue: true,
+        enqueue_from: 170,
+        prestage_from: 170,
+        planning_duration: 18, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 188,
+        axes: [
+            {
+                axis_id: 'jablanica_hold_1995',
+                name: 'Lopare Jablanica',
+                brigades: ['rs_1st_majevica_light_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:jablanica_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995-e (rulings §264 lever 1, §272): calibration assumption (owner directive
         // 2026-11-05), not a sourced roster. The eastern hold family's Drina half. On the emergent
         // arm the ARBiH 2nd Corps forms Operacija Lavina 3 right after the ceasefire (t162) and

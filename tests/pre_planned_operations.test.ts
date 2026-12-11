@@ -943,6 +943,7 @@ describe('pre-planned operations', () => {
                 'Kalesija Line Hold (Model)',
                 'Kalesija Line Hold 1995 (Model)',
                 'Lopare Line Hold (Model)',
+                'Jablanica Line Hold 1995 (Model)',
                 'Šekovići Line Hold (Model)',
                 'Donji Vakuf Line Hold (Model)',
                 'Ozren Line Hold (Model)',
