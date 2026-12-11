@@ -40,8 +40,11 @@ const REVIEWED_IDENTITY_FNV64 = '80be52532990ff34';
 // the hidden `historical_source` and `source` replace the A/54/549 §35 cite with para. 17, and a display-only
 // `localizations.en.notifications_to_other_factions` block names "HVO staff" (was "Mostar staff") in the three HRHB rows; the
 // persisted notification pairs are unchanged. Strings only; trigger, options, effects, flags and dimension shifts are byte-identical.
-const REVIEWED_POLICY_CANONICAL_LENGTH = 12021;
-const REVIEWED_POLICY_FNV64 = '550dec7d0eec4c6b';
+// Re-pinned 2026-12-11 (was 12021 / 550dec7d0eec4c6b) by OS-3: the `source_note`, the card's visible source line, drops the
+// unverified "UN A/54/549" cite and keeps ICTY Hadžihasanović/Kubura. Strings only; trigger, options, effects, flags and
+// dimension shifts are byte-identical.
+const REVIEWED_POLICY_CANONICAL_LENGTH = 12006;
+const REVIEWED_POLICY_FNV64 = '87e7f0adf052b5a4';
 
 /**
  * The two preview values RF-PM1 corrected, as a decision saved before the change carries them. Exactly these old values are
