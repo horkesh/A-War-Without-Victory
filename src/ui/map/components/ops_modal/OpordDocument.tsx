@@ -3,7 +3,7 @@
  * Dark surface panel with faction army crest, sections in Bosnian/Serbian/Croatian.
  */
 import type { OpsPlanState } from './types';
-import { FACTION_ARMY_HEADERS } from './types';
+import { factionArmyHeaders } from './types';
 import type { PredictionResult } from './usePrediction';
 import { buildOpordDisplayModel } from './opordDisplay';
 import { getPlayerSafeOperationBalancePresentation } from '../../../../shared/playerSafeOperationBalance';
@@ -48,7 +48,7 @@ function pluralWord(count: number, singularKey: MessageKey, pluralKey: MessageKe
 }
 
 export function OpordDocument({ plan, prediction, commanderName, corpsName, faction, date, isStamped, osidDisplayNames }: OpordDocumentProps) {
-    const headers = FACTION_ARMY_HEADERS[faction] ?? FACTION_ARMY_HEADERS.RBiH;
+    const headers = factionArmyHeaders(faction, date);
     const allBrigades = plan.axes.flatMap((a) => a.brigadeIds);
     const display = buildOpordDisplayModel(plan, osidDisplayNames);
     const allObjectives = display.objectiveLabels;
