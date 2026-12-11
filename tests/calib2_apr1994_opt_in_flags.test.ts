@@ -167,6 +167,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Kružanj Support (Model)',
             'Glavatičevo Raid 1994 (Model)',
             'Mostar Istok Hold 1994 (Model)',
+            'Cincar Guards Assembly 1994 (Model)',
             'Breza Line Hold 1993 (Model)',
             'Olovo Gurdići Hold (Model)',
             'Kula Line Hold (Model)',

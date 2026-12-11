@@ -3431,6 +3431,42 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // engine audit 17c §633 C1b (assembly timing, op data; composition sourced). BB2 Annex 58
+        // (printed pp. 507-511) names the 1st, 2nd (-) and 3rd (-) HVO Guards as Cincar-94's
+        // backbone (Kupres entered 1 November 1994, t~134). On C1 (9d9401cb8) all three seat on
+        // kupres_cincar_94 at its t131 spawn, but the 2nd and 3rd march from the Mostar line
+        // (Hodbina, Jasenica), reach Tomislavgrad 2 at about t137-139, and never fight: the axis
+        // hits its failure cap at about t138. This dated prestage marches them to Tomislavgrad 2
+        // (adjacent to Bučovača) from t125, about six turns ahead of the spawn. Prestage only:
+        // enqueue_from = stand_down_from, so the hold never goes live (no planning op, no loan,
+        // no stand-down recall), and the prestage holds nothing from t131, when the catalog
+        // opportunity loans them at its own spawn. Dated by enqueue_from/prestage_from with no
+        // available_from, so nothing is reserved before t125 (§453). The 1st Guards, already
+        // committed to the Bučovača Attack (Model) at Tomislavgrad, is skipped by the prestage's
+        // own conflicting-commitment check. Ordinary operation: no control write, never attacks.
+        corps: 'hvo_tomislavgrad',
+        faction: 'HRHB',
+        name: 'Cincar Guards Assembly 1994 (Model)',
+        staging_osid: 'op:duvno:tomislavgrad_2',
+        outside_authored_queue: true,
+        enqueue_from: 131,
+        prestage_from: 125,
+        planning_duration: 1,
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 131,
+        axes: [
+            {
+                axis_id: 'cincar_guards_assembly_1994',
+                name: 'Tomislavgrad (HVO Guards)',
+                brigades: ['hvo_1st_guard_abb', 'hvo_2nd_guard_mechanized', 'hvo_3rd_guard_jastrebovi'],
+                objectives: ['op:kupres:bucovaca'],
+                staging_osid: 'op:duvno:tomislavgrad_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. A low-odds 2nd Corps attack on Brčko town after Brka (the 1994-95
         // attrition offensives, arbih_1994_attrition_strategy): the Brka roster, no authored

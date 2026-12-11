@@ -895,7 +895,8 @@ describe('pre-planned operations', () => {
         // engine audit 17c (§628) line-debt pin: parts 62-74 added 13 holds/raids, all outside
         // the authored queue (names in the deepEqual below; commits in the pin commit message).
         // The list already held 86 names (Neretva '93) while this count said 85: 86 + 13 -> 99.
-        assert.equal(_ALL_PRE_PLANNED.length, 99);
+        // engine audit 17c §633 C1b: the Cincar Guards Assembly 1994 (Model) prestage, outside the queue: 99 -> 100.
+        assert.equal(_ALL_PRE_PLANNED.length, 100);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -981,6 +982,7 @@ describe('pre-planned operations', () => {
                 'Kružanj Support (Model)',
                 'Glavatičevo Raid 1994 (Model)',
                 'Mostar Istok Hold 1994 (Model)',
+                'Cincar Guards Assembly 1994 (Model)',
                 'Brčko Town Attack (Model)',
                 'Srednje Attack (Model)',
                 'Podgora Counterattack (Model)',
