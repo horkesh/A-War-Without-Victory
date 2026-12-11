@@ -17,6 +17,7 @@ import { describe, expect, test } from 'vitest';
 
 import { startNewCampaign } from '../src/desktop/desktop_sim.js';
 import { parseGameState } from '../src/ui/map/data/GameStateAdapter.js';
+import { isHeldOg } from '../src/ui/map/utils/heldOg.js';
 import { strictCompare } from '../src/state/validateGameState.js';
 
 /** Same construction as DataLoader.loadOsidAdjacency (every contact-graph edge, both ways). */
@@ -64,13 +65,21 @@ describe('turn-0 RBiH 1st Corps sectors (M3, presentation only)', () => {
         const visibleIds = new Set((view.corpsFrontSectors ?? []).map((s) => s.sector_id));
         for (const id of hidden) expect(visibleIds.has(id), id).toBe(false);
 
-        const firstCorps = (view.corpsFrontSectors ?? [])
-            .filter((s) => s.corps_id === 'arbih_1st_corps')
-            .sort((a, b) => strictCompare(a.sector_id, b.sector_id));
+        // The player's listing order (the view's order, which every corps list reads), not the
+        // engine's task-group ids: held OGs come first (§614), so the first group the player sees
+        // is staffed even when the lowest id is an unheld front (Foča/Ustikolina after §553).
+        const firstCorps = (view.corpsFrontSectors ?? []).filter((s) => s.corps_id === 'arbih_1st_corps');
         expect(firstCorps.length).toBeGreaterThan(0);
         expect(firstCorps.some((s) => s.display_name === 'OG Bileća')).toBe(false);
         const first = firstCorps[0]!;
         expect(first.assigned_brigade_ids.length, `${first.sector_id} has no brigade`).toBeGreaterThan(0);
+        // Held OGs before unheld fronts, each in id order.
+        const heldFlags = firstCorps.map((s) => isHeldOg(s));
+        expect(heldFlags.indexOf(false) === -1 || heldFlags.slice(heldFlags.indexOf(false)).every((h) => !h)).toBe(true);
+        for (const group of [firstCorps.filter((s) => isHeldOg(s)), firstCorps.filter((s) => !isHeldOg(s))]) {
+            const ids = group.map((s) => s.sector_id);
+            expect(ids).toEqual([...ids].sort(strictCompare));
+        }
 
         // Every sector of every faction: no brigades => never an OG name; brigades => OG naming.
         for (const sector of view.corpsFrontSectors ?? []) {

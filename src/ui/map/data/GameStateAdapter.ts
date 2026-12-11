@@ -66,7 +66,7 @@ import { splitKiaWiaMia } from '../../../sim/combat/attack_casualty_distribution
 import { strictCompare } from '../../../state/validateGameState.js';
 import { PARAMILITARY_POLICY_CARD_ID_BY_FACTION } from '../../../sim/events/paramilitary_policy_flag.js';
 import { rbihHrhbAllianceHeld } from '../../../sim/codex/alliance_held.js';
-import { countHeldOgsByCorps } from '../utils/heldOg.js';
+import { countHeldOgsByCorps, orderHeldOgsFirst } from '../utils/heldOg.js';
 import { computeFullVerdict } from '../../../sim/negotiation/scoring.js';
 import { DIMENSION_WEIGHTS } from '../../../sim/events/strategic_dimensions.js';
 import { ANSWER_AHEAD_EVENT_IDS, decisionAppliedTurn } from '../../../sim/events/answer_ahead_of_firing.js';
@@ -2845,7 +2845,8 @@ export function parseGameState(json: unknown, options?: ParseGameStateOptions): 
             }
         }
         disambiguateSectorDisplayNames(out, rankedMunNamesBySector);
-        if (out.length > 0) corpsFrontSectors = out;
+        // Names are fixed above in id order; only the listing order changes (§614).
+        if (out.length > 0) corpsFrontSectors = orderHeldOgsFirst(out);
     }
 
     let sectorEntrenchmentSummary: LoadedGameState['sectorEntrenchmentSummary'] | undefined;
