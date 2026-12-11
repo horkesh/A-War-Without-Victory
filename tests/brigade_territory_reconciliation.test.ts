@@ -1821,6 +1821,8 @@ describe('Phase 1.5: territory-based brigade assignment', () => {
 
         const unresolved = collectUnresolvedSectorBrigades(
             {
+                // GameState.meta is required; the line's outside-queue prestage reader reads meta.turn (OQ sync, §492).
+                meta: { turn: 0 },
                 military: {
                     brigade_movement_orders: {
                         hrhb_herceg_stjepan_brigade: {
