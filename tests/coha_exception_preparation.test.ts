@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isVlasicCohaPreparationEnabled, setVlasicCohaPreparationOverride } from '../src/sim/combat/vlasic_coha_preparation.js';
+import { isCohaExceptionPreparationEnabled, setCohaExceptionPreparationOverride } from '../src/sim/combat/coha_exception_preparation.js';
 
 import { resolveAttackOrdersOsid } from '../src/sim/combat/attack_resolution_osid.js';
 import {
@@ -11,7 +11,7 @@ import {
     isVlasicCohaExceptionAttackOrder,
     isVlasicCohaExceptionOperation,
     isVlasicCohaWindow,
-    isVlasicCohaPreparationWeek,
+    isCohaExceptionPreparationWeek,
 } from '../src/sim/combat/coha_operation_exception.js';
 import { initializeCasualtyLedger } from '../src/state/casualty_ledger.js';
 import { buildCombatCausalitySummary, buildOperationCombatDiagnostics } from '../src/scenario/combat_causality.js';
@@ -179,7 +179,7 @@ function makeVlasicState(turn = 155): GameState {
     return state;
 }
 
-// VLASIC-COHA-PREPARATION (engine audit 17c, rulings §626/§627; §205.4 flag, default OFF).
+// COHA-EXCEPTION-PREPARATION (engine audit 17c, rulings §626/§627; §205.4 flag, default OFF).
 function makeVlasicPlanningState(turn: number): GameState {
     const state = makeVlasicState(turn);
     const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
@@ -190,45 +190,45 @@ function makeVlasicPlanningState(turn: number): GameState {
     return state;
 }
 
-describe('VLASIC-COHA-PREPARATION flag', () => {
-    afterEach(() => setVlasicCohaPreparationOverride(null));
+describe('COHA-EXCEPTION-PREPARATION flag', () => {
+    afterEach(() => setCohaExceptionPreparationOverride(null));
 
     it('is off by default: no preparation week at any turn', () => {
-        setVlasicCohaPreparationOverride(null);
-        expect(isVlasicCohaPreparationEnabled()).toBe(false);
+        setCohaExceptionPreparationOverride(null);
+        expect(isCohaExceptionPreparationEnabled()).toBe(false);
         for (const turn of [146, 150, 154, 155]) {
             const state = makeVlasicPlanningState(turn);
             const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
-            expect(isVlasicCohaPreparationWeek(state, 'arbih_7th_corps', op)).toBe(false);
+            expect(isCohaExceptionPreparationWeek(state, 'arbih_7th_corps', op)).toBe(false);
         }
     });
 
     it('ON: a preparation week only for the authored operation, in planning, under the COHA, before 155', () => {
-        setVlasicCohaPreparationOverride(true);
+        setCohaExceptionPreparationOverride(true);
         const state = makeVlasicPlanningState(150);
         const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
-        expect(isVlasicCohaPreparationWeek(state, 'arbih_7th_corps', op)).toBe(true);
+        expect(isCohaExceptionPreparationWeek(state, 'arbih_7th_corps', op)).toBe(true);
 
-        expect(isVlasicCohaPreparationWeek(makeVlasicPlanningState(155), 'arbih_7th_corps',
+        expect(isCohaExceptionPreparationWeek(makeVlasicPlanningState(155), 'arbih_7th_corps',
             makeVlasicPlanningState(155).military.corps_command!.arbih_7th_corps!.active_operations[0]!)).toBe(false);
 
         const executing = makeVlasicState(150);
-        expect(isVlasicCohaPreparationWeek(executing, 'arbih_7th_corps',
+        expect(isCohaExceptionPreparationWeek(executing, 'arbih_7th_corps',
             executing.military.corps_command!.arbih_7th_corps!.active_operations[0]!)).toBe(false);
 
         const noCoha = makeVlasicPlanningState(150);
         noCoha.military.event_flags = { coha_active: false } as any;
-        expect(isVlasicCohaPreparationWeek(noCoha, 'arbih_7th_corps',
+        expect(isCohaExceptionPreparationWeek(noCoha, 'arbih_7th_corps',
             noCoha.military.corps_command!.arbih_7th_corps!.active_operations[0]!)).toBe(false);
 
         const wrongStaging = makeVlasicPlanningState(150);
         const wrongOp = wrongStaging.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
         wrongOp.staging_osid = 'op:travnik:turbe_2';
-        expect(isVlasicCohaPreparationWeek(wrongStaging, 'arbih_7th_corps', wrongOp)).toBe(false);
+        expect(isCohaExceptionPreparationWeek(wrongStaging, 'arbih_7th_corps', wrongOp)).toBe(false);
     });
 
     it('ON: a COHA week before 155 keeps the operation in planning and issues no attack order', () => {
-        setVlasicCohaPreparationOverride(true);
+        setCohaExceptionPreparationOverride(true);
         for (const turn of [147, 150, 154]) {
             const state = makeVlasicPlanningState(turn);
             const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
@@ -239,7 +239,7 @@ describe('VLASIC-COHA-PREPARATION flag', () => {
     });
 
     it('OFF: a COHA week before 155 leaves preparation untouched (pre-fix path)', () => {
-        setVlasicCohaPreparationOverride(false);
+        setCohaExceptionPreparationOverride(false);
         const state = makeVlasicPlanningState(150);
         const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
         const before = op.preparation_turns_elapsed;
@@ -250,7 +250,7 @@ describe('VLASIC-COHA-PREPARATION flag', () => {
     });
 
     it('ON: the COHA week before 155 runs the preparation tick', () => {
-        setVlasicCohaPreparationOverride(true);
+        setCohaExceptionPreparationOverride(true);
         const state = makeVlasicPlanningState(150);
         const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
         const before = op.preparation_turns_elapsed ?? 0;

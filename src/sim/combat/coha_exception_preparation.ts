@@ -1,5 +1,5 @@
 /**
- * VLASIC-COHA-PREPARATION (engine audit 17c, rulings §626/§627; defect fix, §205.4 flag, DEFAULT OFF).
+ * COHA-EXCEPTION-PREPARATION (engine audit 17c, rulings §626/§627; defect fix, §205.4 flag, DEFAULT OFF).
  *
  * The March 1995 COHA exception admits Operation Vlasic Ridge for receipt 155 only
  * (`isVlasicCohaWindow`). In every other COHA week the operation lifecycle is skipped
@@ -10,26 +10,27 @@
  * and first attacks at t163. Rule broken: the one authored ceasefire exception can never fire.
  * Domet-1 was prepared during the COHA (BB2); only its combat waited for the opening week.
  *
- * ON: in COHA weeks before the exception week, the authored Vlasic exception operation, while it
- * is in planning, runs its preparation tick. It does not launch, attack or leave planning in those
+ * ON (§628: generic, keyed on the COHA_OPERATION_EXCEPTIONS data in coha_operation_exception.ts,
+ * never on one operation's name): in COHA weeks before an exception's window, an operation that
+ * matches an authored exception record, while it is in planning, runs its preparation tick. It does not launch, attack or leave planning in those
  * weeks: the caller stops right after the preparation tick. Combat suppression is unchanged.
  * OFF: the pre-fix behaviour.
  *
- * Reads `process.env.AWWV_VLASIC_COHA_PREPARATION` unless a test override is set.
+ * Reads `process.env.AWWV_COHA_EXCEPTION_PREPARATION` unless a test override is set.
  * DEFAULT OFF: unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; anything else => OFF.
  */
 
 let _override: boolean | null = null;
 
-export function isVlasicCohaPreparationEnabled(): boolean {
+export function isCohaExceptionPreparationEnabled(): boolean {
     if (_override !== null) return _override;
-    const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_VLASIC_COHA_PREPARATION;
+    const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_COHA_EXCEPTION_PREPARATION;
     if (raw === undefined) return false;
     const v = raw.trim().toLowerCase();
     return v === '1' || v === 'true' || v === 'on' || v === 'yes';
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */
-export function setVlasicCohaPreparationOverride(value: boolean | null): void {
+export function setCohaExceptionPreparationOverride(value: boolean | null): void {
     _override = value;
 }

@@ -121,7 +121,7 @@ import {
 import { resolveArmyHqOperation } from '../../state/operation_lifecycle_reconciliation.js';
 import { MIN_ATTACK_PERSONNEL } from '../../state/formation_constants.js';
 import { mayEliteJoinOperation } from './historical_elite_reservations.js';
-import { isVlasicCohaExceptionOperation, isVlasicCohaPreparationWeek } from './coha_operation_exception.js';
+import { isVlasicCohaExceptionOperation, isCohaExceptionPreparationWeek } from './coha_operation_exception.js';
 import { isFactionOffensiveOpsSuppressed } from '../events/active_modifiers.js';
 import {
     isCorpsBoundByOct1995Ceasefire,
@@ -1849,10 +1849,10 @@ export function advanceSectorOffensives(
 
         for (const [operationIndex, op] of [...cmd.active_operations].entries()) {
         if (op.type !== 'sector_attack' && op.type !== 'feint' && op.type !== 'probe') continue;
-        // VLASIC-COHA-PREPARATION (§205.4 flag, default OFF): before the exception week the
-        // authored Vlasic operation may run its preparation tick during the COHA, and stops
+        // COHA-EXCEPTION-PREPARATION (§205.4 flag, default OFF): before the exception week the
+        // authored COHA exception operation may run its preparation tick during the COHA, and stops
         // right after it (below). Always false with the flag off, so OFF is the pre-fix path.
-        const cohaPreparationOnly = isVlasicCohaPreparationWeek(state, corpsId, op, state.meta?.turn ?? 0);
+        const cohaPreparationOnly = isCohaExceptionPreparationWeek(state, corpsId, op, state.meta?.turn ?? 0);
         if (state.military.event_flags?.coha_active === true
             && !isVlasicCohaExceptionOperation(state, corpsId, op, state.meta?.turn ?? 0)
             && !cohaPreparationOnly) continue;
@@ -2050,11 +2050,11 @@ export function advanceSectorOffensives(
                     // Preparation still in progress — skip the planning→execution transition
                     continue;
                 }
-                // VLASIC-COHA-PREPARATION: a COHA preparation-only week never launches.
+                // COHA-EXCEPTION-PREPARATION: a COHA preparation-only week never launches.
                 if (cohaPreparationOnly) continue;
                 // Preparation complete (sub_phase === 'ready') — fall through to execution transition
             }
-            // VLASIC-COHA-PREPARATION: also when the preparation block was not entered.
+            // COHA-EXCEPTION-PREPARATION: also when the preparation block was not entered.
             if (cohaPreparationOnly) continue;
 
             // ── Loaned brigade arrival tracking ──
