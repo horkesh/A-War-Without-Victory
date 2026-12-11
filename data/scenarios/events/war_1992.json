@@ -2368,11 +2368,11 @@
     "id": "hrhb_political_goal",
     "image": "event_patron_relations_HRHB.webp",
     "title": "What Is Herceg-Bosna?",
-    "narrative": "Zagreb is on the line. Your patron's directive is clear: Herceg-Bosna exists to secure Croat territory in Bosnia, with a view toward eventual unification with Croatia. But on the ground, your HVO fights alongside the ARBiH against Serb forces. Some of your commanders — notably Kljuic — argue the Croat future lies in a unified Bosnia, not a separate statelet. Your patron disagrees. Choose your path: it will define your alliances, your wars, and your fate at the negotiating table.",
+    "narrative": "Zagreb is on the line. Your patron's directive is clear: Herceg-Bosna exists to secure Croat territory in Bosnia, with a view toward eventual unification with Croatia. But on the ground, your HVO fights alongside the ARBiH against Serb forces. Some of your leaders — notably Kljuić — argue the Croat future lies in a unified Bosnia, not a separate statelet. Your patron disagrees. Choose your path: it will define your alliances, your wars, and your fate at the negotiating table.",
     "localizations": {
       "bcs": {
         "title": "Šta je Herceg-Bosna?",
-        "narrative": "Zagreb je na vezi. Direktiva patrona je jasna: Herceg-Bosna postoji da osigura hrvatski teritorij u Bosni, s pogledom prema mogućem ujedinjenju s Hrvatskom. Ali na terenu se HVO bori uz ARBiH protiv srpskih snaga. Neki komandanti, posebno Kljuić, tvrde da hrvatska budućnost leži u jedinstvenoj Bosni, a ne u odvojenoj tvorevini. Patron se ne slaže. Izaberite put: on će odrediti saveze, ratove i vaš položaj za pregovaračkim stolom.",
+        "narrative": "Zagreb je na vezi. Direktiva patrona je jasna: Herceg-Bosna postoji da osigura hrvatski teritorij u Bosni, s pogledom prema mogućem ujedinjenju s Hrvatskom. Ali na terenu se HVO bori uz ARBiH protiv srpskih snaga. Neki čelnici, posebno Kljuić, tvrde da hrvatska budućnost leži u jedinstvenoj Bosni, a ne u odvojenoj tvorevini. Patron se ne slaže. Izaberite put: on će odrediti saveze, ratove i vaš položaj za pregovaračkim stolom.",
         "staff_assessment": "Vodstvo Herceg-Bosne dobija usklađenost s patronom i jasniju institucionalnu koheziju slijedeći Zagreb, ali taj izbor saradnju sa Sarajevom čini krhkijom.",
         "source_note": "Presude Kordiću i Prliću, zajedno s kontekstom zagrebačkih sastanaka i uklanjanja Kljuića, utemeljuju separatistički politički projekat Herceg-Bosne.",
         "historical_source": "ICTY Prlić et al. Trial Judgment (IT-04-74-T, 2013); ICTY Kordić and Čerkez Trial Judgment (IT-95-14/2-T, 2001).",
@@ -2423,7 +2423,7 @@
     "responding_faction": "HRHB",
     "bot_response_logic": "historical",
     "historical_default_response_id": "croat_republic",
-    "source_note": "Kordić and Prlić judgments, plus Zagreb meeting and Kljuic-removal context, ground Herceg-Bosna's separatist political project.",
+    "source_note": "Kordić and Prlić judgments, plus Zagreb meeting and Kljuić-removal context, ground Herceg-Bosna's separatist political project.",
     "staff_assessment": "Herceg-Bosna leadership gains patron alignment and clearer institutional cohesion by following Zagreb, but the choice makes cooperation with Sarajevo more fragile.",
     "trigger_evidence": [
       "Zagreb's directive and Herceg-Bosna institutions are already shaping HVO policy.",
@@ -3265,7 +3265,7 @@
         }
       }
     },
-    "historical_source": "ICTY Prlić et al. IT-04-74-T Trial Judgment (29 May 2013) Vol. 1 §§423-590 (the earlier cite is imprecise: the HZ H-B founding of 18 November 1991 is Vol. 1 §§419-425 and the HR H-B proclamation of 28 August 1993 is §§483-484 and 508) (HZ HB founding 18 Nov 1991; HR HB proclamation 28 Aug 1993), Vol. 4 §§44-67 (JCE common criminal purpose); Prlić Appeals Judgment (29 Nov 2017) §§601-650 (the earlier cite is imprecise: Appeals §§601-650 sits in the chapter on the ultimate purpose of the JCE (Tudjman and the Banovina, paras 592-599 and 661-675; Trial Chamber finding Vol. 4 §§22 and 24) and holds nothing on detention, officer secondments or the Dayton channel) (JCE territorial entity along 1939 Banovina lines). ICTY Kordić IT-95-14/2-T Trial Judgment (26 Feb 2001) §§465-510 (the earlier cite is imprecise: Kordić §§465-510 has no Karadžić-Tuđman 1991 meetings (Karađorđevo is Tuđman-Milošević, ¶136), and the Chamber dates Kljuić's replacement by Boban to October 1992 (¶139)) (Karadžić-Tudjman 1991 meetings; Kljuic removal Feb 1992). ICTY Blaškić IT-95-14-T Trial Judgment (3 March 2000) §§99-120 (the earlier cite is imprecise: Blaškić §§99-120 is Croatia's control over the HVO (Tuđman's aims, HV officers, ¶118), not a section on the Operative Zone Central Bosnia in 1992 (¶¶342-366)) (Operative Zone Central Bosnia 1992). Tudjman Presidential Transcripts admitted at Prlić Vol. 3 (Zagreb directing the HZ HB project; territorial scope; HVO leadership selection)."
+    "historical_source": "ICTY Prlić et al. IT-04-74-T Trial Judgment (29 May 2013) (HZ HB founding 18 Nov 1991; HR HB proclamation 28 Aug 1993), Vol. 4 §§44-67 (JCE common criminal purpose); Prlić Appeals Judgment (29 Nov 2017) (JCE territorial entity along 1939 Banovina lines). ICTY Kordić IT-95-14/2-T Trial Judgment (26 Feb 2001). ICTY Blaškić IT-95-14-T Trial Judgment (3 March 2000) (Operative Zone Central Bosnia 1992). Tudjman Presidential Transcripts admitted at Prlić (Zagreb directing the HZ HB project; territorial scope; HVO leadership selection)."
   },
   {
     "id": "arms_embargo_impact_1992",

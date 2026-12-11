@@ -4,7 +4,7 @@
  */
 import { SurfaceStat, SURFACE_LABEL, SURFACE_LABEL_MUTED } from '../surface/Surface';
 import type { PredictionResult } from './usePrediction';
-import { FACTION_ARMY_HEADERS } from './types';
+import { factionArmyHeaders } from './types';
 import { getPlayerSafeOperationBalancePresentation } from '../../../../shared/playerSafeOperationBalance';
 import { t } from '../../i18n';
 import { formatPlanningPredictedOutcome, formatPlanningRecommendation } from './planningAssessmentLabels';
@@ -39,7 +39,7 @@ function translateTitle(title: string): string {
 }
 
 export function NarrativeTab({ prediction, commanderName, corpsName, faction, date }: NarrativeTabProps) {
-    const headers = FACTION_ARMY_HEADERS[faction] ?? FACTION_ARMY_HEADERS.RBiH;
+    const headers = factionArmyHeaders(faction, date);
     const sections = prediction.commanderAssessment?.sections ?? [];
     const forceBalance = prediction.overall.forceRatio == null
         ? null

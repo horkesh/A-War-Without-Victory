@@ -73,7 +73,8 @@ describe('R7 Phase 1.1 sensitive-history content', () => {
         expect(prose).toMatch(/8-9 September 1993/i);
         expect(prose).toMatch(/14 September 1993/i);
         expect(prose).toMatch(/at least 13/i);
-        expect(prose).toMatch(/29 civilians and one (?:captured )?HVO (?:soldier|prisoner of war)/i);
+        // Uzdol: 25 civilians (Halilović TJ ¶730); no finding on the captured HVO soldier (¶587).
+        expect(event.narrative).toMatch(/Uzdol on 14 September 1993, ARBiH personnel kill 25 civilians\./);
         expect(prose).toMatch(/acquitted/i);
         expect(prose).toMatch(/effective (?:command|control)/i);
         expect(prose).toMatch(/Appeal Chamber.*affirmed/is);
