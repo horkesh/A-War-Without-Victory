@@ -1693,6 +1693,38 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // calib-oct95bw part 74 (lever, §230; rulings §597): calibration assumption (owner directive
+        // 2026-11-05), not a sourced roster. Široki Brijeg Lise (HRHB to Washington) has no HVO
+        // brigade on it: its own Mario Hrkač Čikota brigade leaves for Mostar Hodbina at t11 and
+        // stays there, so once the 4th Corps stages on Gornja Drežnica (E1/E3 line, t79) Lise reads
+        // as the weakest cell and Operacija Naprijed takes it at t80 against the Posušje brigade's
+        // reserve. The Čikota brigade stands on Lise, its home cell, from about t71 to t106; Hodbina
+        // keeps the Herceg Stjepan brigade. Dated with the Sutina hold, by enqueue_from with no
+        // available_from. It attacks only on a decisive forecast. Ordinary operation: no control
+        // write. The objective, Mostar Gornja Drežnica, is RBiH-held and borders Lise (§449.3).
+        corps: 'hvo_southeast_herzegovina',
+        faction: 'HRHB',
+        name: 'Lise Line Hold 1993 (Model)',
+        staging_osid: 'op:listica:lise',
+        outside_authored_queue: true,
+        enqueue_from: 69,
+        prestage_from: 69,
+        planning_duration: 37, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 106,
+        axes: [
+            {
+                axis_id: 'lise_hold_1993',
+                name: 'Lise 1993',
+                brigades: ['hrhb_mario_hrka_ikota_brigade'],
+                objectives: ['op:mostar:gornja_dreznica'],
+                staging_osid: 'op:listica:lise',
+            },
+        ],
+    },
+    {
         // calib-oct95bt part 71 (lever, §230; rulings §586 HIST-DOLJANI-T75): calibration
         // assumption (owner directive 2026-11-05), not a sourced roster. With the Posušje brigade on
         // Sutina only from t71, Duvno Kongora has no HVO brigade on it and Operacija Naprijed takes
