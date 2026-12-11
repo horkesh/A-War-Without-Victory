@@ -962,6 +962,7 @@ describe('pre-planned operations', () => {
                 'Gradačac Reserve Hold (Model)',
                 'Brka Counterattack (Model)',
                 'Bijela Raid 1994 (Model)',
+                'Konjic Staging Hold 1994 (Model)',
                 'Bijela Attack (Model)',
                 'Glavatičevo Attack (Model)',
                 'Kružanj Support (Model)',
