@@ -450,7 +450,7 @@ describe('player visibility helpers', () => {
     expect(getPlayerSafeMunicipalityName('bijeljina_center')).toBe('Bijeljina Center');
     expect(getPlayerSafeEnclaveName('gorazde_east')).toBe('Goražde East');
     expect(getPlayerSafeDisplayLabel('peace_plan_vance_owen', 'Untitled item')).toBe('Peace Plan Vance Owen');
-    expect(getPlayerSafePoliticalFactionName('HRHB')).toBe('Croatian Republic of Herzeg-Bosnia');
+    expect(getPlayerSafePoliticalFactionName('HRHB')).toBe('Herzeg-Bosnia');
     expect(getPlayerSafeMilitaryFactionName('VRS')).toBe('VRS');
     expect(getPlayerSafePoliticalFactionName('unknown')).toBe('Unknown faction');
   });

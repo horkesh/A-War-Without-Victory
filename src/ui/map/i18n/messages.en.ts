@@ -945,7 +945,7 @@ export const enMessages = {
     'sidePicker.chooseFaction': 'Choose your faction',
     'sidePicker.faction.RBiH': 'Republic of Bosnia and Herzegovina',
     'sidePicker.faction.RS': 'Republika Srpska',
-    'sidePicker.faction.HRHB': 'Croatian Republic of Herzeg-Bosnia',
+    'sidePicker.faction.HRHB': 'Herzeg-Bosnia',
     'sidePicker.forces': '{army} Forces',
     'sidePicker.loadSaveAria': 'Load save file',
     'sidePicker.loadSave': 'Load Save from Disk',
@@ -5577,7 +5577,7 @@ export const enMessages = {
     // --- Surface step 5, shell clean-up (2026-11-13): keep these grouped ---
     'desk.faction.political.rs': 'Republika Srpska',
     'desk.faction.political.rbih': 'Republic of Bosnia and Herzegovina',
-    'desk.faction.political.hrhb': 'Croatian Republic of Herzeg-Bosnia',
+    'desk.faction.political.hrhb': 'Herzeg-Bosnia',
     'desk.faction.military.rs': 'VRS',
     'desk.faction.military.rbih': 'ARBiH',
     'desk.faction.military.hrhb': 'HVO',

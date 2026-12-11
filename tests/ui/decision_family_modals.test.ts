@@ -647,7 +647,7 @@ describe('decision family modals', () => {
       onClose,
     }));
 
-    expect(screen.getByRole('dialog', { name: 'Counter-offer from Croatian Republic of Herzeg-Bosnia' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Counter-offer from Herzeg-Bosnia' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Negotiation channel' }).getAttribute('src')).toContain('decision_header_counter_offer');
     expect(screen.getByText('Owen-Stoltenberg Plan')).toBeTruthy();
     // Split columns label the share by the resolved political faction name

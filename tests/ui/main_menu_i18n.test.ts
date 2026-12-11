@@ -44,7 +44,7 @@ describe('MainMenu localization', () => {
         fireEvent.click(screen.getByRole('button', { name: 'New War' }));
         expect(screen.getByRole('button', { name: /Republic of Bosnia and Herzegovina/i })).toBeTruthy();
         expect(screen.getByRole('button', { name: /Republika Srpska/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /Croatian Republic of Herzeg-Bosnia/i })).toBeTruthy();
+        expect(screen.getByRole('button', { name: /Herzeg-Bosnia/i })).toBeTruthy();
     });
 
     it('renders BCS main menu copy when BCS is selected', () => {
