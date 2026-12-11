@@ -21,9 +21,21 @@ const GUARDED = [
     'stupni_do_massacre_1993',
     // OS-2b (2026-12-11, panel 8/8): the Ahmići mirror carries the same guard (AH-1-CSQ: fires only where Ahmići can).
     'csq_hvo_central_bosnia_offensive_1993',
+    // OS-2c (2026-12-11, round 2 8/8): a live blockade and a camp system opening are false under a truce.
+    'maglaj_enclave_blockade_1993',
+    'hvo_detention_camps_1993',
 ] as const;
 /** Cards whose trigger has no map or flag gate, so the whole trigger can be evaluated on a bare state. */
-const UNGATED = ['sovici_doljani_attack_1993', 'trusina_killings_1993', 'vitez_kiseljak_pockets_1993'] as const;
+const UNGATED = [
+    'sovici_doljani_attack_1993',
+    'trusina_killings_1993',
+    'vitez_kiseljak_pockets_1993',
+    'maglaj_enclave_blockade_1993',
+    'hvo_detention_camps_1993',
+] as const;
+/** Not guarded on purpose: Travnik and Bugojno are receipts of a capture (flips freeze under the ceasefire;
+ *  round 2 4-4), and the camp-exposure card follows the camps card through requires_events (C2). */
+const UNGUARDED = ['battle_of_travnik_1993', 'battle_of_bugojno_1993', 'hrhb_camp_exposure_response_1993'] as const;
 
 const registry = loadEventDefinitions(0);
 function card(id: string): EventDefinition {
@@ -92,5 +104,27 @@ describe('OS-2: 1993 war cards never fire after the RBiH-HRHB ceasefire', () => 
             expect(triggerMatches(def, stateAt(turn, onset, { ceasefire_since_turn: open - 1 }), turn), `${id} t${turn}`).toBe(false);
             expect(triggerMatches(def, stateAt(turn, onset, { ceasefire_since_turn: null, washington_signed: true }), turn), `${id} t${turn}`).toBe(false);
         }
+    });
+
+    it.each(UNGUARDED)('%s carries no ceasefire guard (OS-2b round 2)', (id) => {
+        expect(JSON.stringify(card(id).trigger)).not.toContain('rbih_hrhb_ceasefire_reached');
+    });
+
+    it('the camp-exposure card still fires after a ceasefire when the camps card fired before it (C2)', () => {
+        const def = card('hrhb_camp_exposure_response_1993');
+        const onset = 80;
+        const turn = onset + 35; // inside its onset+33..39 window, after a ceasefire at t110
+        const withCamps = (fired: boolean): GameState => {
+            const s = stateAt(turn, onset, { ceasefire_since_turn: 110 }) as unknown as {
+                military: { fired_event_ids: string[]; negotiation?: unknown };
+                political: { political_controllers: Record<string, string> };
+            };
+            if (fired) s.military.fired_event_ids.push('hvo_detention_camps_1993');
+            s.military.negotiation = { capital: { HRHB: { war_crimes_events: 3 } } };
+            s.political.political_controllers = { 'op:mostar:mostar_1': 'HRHB', 'op:mostar:mostar_2': 'RBiH' };
+            return s as unknown as GameState;
+        };
+        expect(triggerMatches(def, withCamps(true), turn)).toBe(true);
+        expect(triggerMatches(def, withCamps(false), turn)).toBe(false);
     });
 });
