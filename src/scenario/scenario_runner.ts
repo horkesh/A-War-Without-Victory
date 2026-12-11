@@ -292,7 +292,16 @@ export async function createInitialGameState(
         let supply_sources: string[] = [];
         if (id === 'RBiH') supply_sources = ['S166499', 'S162973', 'S155551', 'S100838', 'S158275', 'S127477']; // Sarajevo, Zenica, Tuzla, Bihac, Visoko, Konjic
         if (id === 'RS') supply_sources = ['S200026', 'S216984', 'S200891', 'S208019', 'S230545', 'S226084']; // Banja Luka, Pale, Bijeljina, Doboj, Zvornik, Trebinje
-        if (id === 'HRHB') supply_sources = ['S166090', 'S120880', 'S130486', 'S110442', 'S113611', 'S136042', 'S160431']; // Mostar, Grude, Livno, Capljina, Tomislavgrad, Orašje/Vidovice (cross-Sava supply head), Vitez (below)
+        if (id === 'HRHB') supply_sources = ['S166090', 'S120880', 'S130486', 'S110442', 'S113611', 'S136042', 'S160431', 'S125067', 'S163970']; // Mostar, Grude, Livno, Capljina, Tomislavgrad, Orašje/Vidovice (cross-Sava supply head), Vitez, Kiseljak, Žepče (below)
+        // Kiseljak (S125067, op:kiseljak:kiseljak_2) and Žepče (S163970, op:zepce:zepce_2), the municipal HQ
+        // settlements: HVO-POCKET-TRADE (rulings §599, same pattern as Vitez §133.2). Both HVO pockets lived on
+        // trade with, and fire support from, the VRS: "the HVO garrisons in Konjic, Kiseljak, and Zepce would
+        // secure help from the VRS" (BB1 p.182); the 12-13 Nov 1993 Kiseljak counter-attack was "visibly backed
+        // by Bosnian Serb armor and artillery support" (BB2 p.426); Kiseljak supplied the VRS with fuel under an
+        // HVO-VRS agreement from May 1992 (Blaškić TJ n.1436); Kiseljak was "the black market capital" (BB2
+        // p.425). The engine has no transit across RS ground, so a pocket source stands in for the link: cut-off
+        // pocket cells read strained, not critical. Vareš has none (the HVO left it on 3 Nov 1993, Prlić AJ
+        // ¶2047). Static from turn 0; inert while the alliance holds; lapses when the source cell falls.
         // Vitez (Lašva pocket: SPS gunpowder/explosives works, Croatia helicopter link, held to Washington).
         // HVO-1993 hv2 (rulings §133.2; historian, qualified yes: strained, never adequate; Kordić TJ ¶505,
         // ¶756-759, Blaškić TJ ¶93, ¶533, BB2 pp.421, 449). Static from turn 0: inert while the RBiH-HRHB

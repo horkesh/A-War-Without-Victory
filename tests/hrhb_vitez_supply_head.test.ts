@@ -21,6 +21,10 @@ import { computeSupplyReachabilityOsid } from '../src/state/supply_reachability_
 import { deriveCorridorsOsid, deriveSupplyStateByOsid } from '../src/state/supply_state_derivation.js';
 
 const VITEZ = 'S160431';
+// The Kiseljak and Žepče pocket sources (§599) sit on ground the birth map still links to the
+// Lašva pocket, so they are left out here: this file measures the Vitez entry alone
+// (tests/hrhb_pocket_trade_supply.test.ts measures those two).
+const OTHER_POCKET_SOURCES = ['S125067', 'S163970'];
 const LASVA_MUNS = /^op:(vitez|busovaca|novi_travnik):/;
 const BROKEN = -0.5;
 
@@ -39,7 +43,7 @@ function hrhbSupply(
     const s: GameState = structuredClone(fx.birth);
     if (alliance !== undefined) s.political.war_alliance_rbih_hrhb = alliance;
     const hrhb = s.factions.find((f) => f.id === 'HRHB')!;
-    hrhb.supply_sources = hrhb.supply_sources.filter((sid) => sid !== VITEZ);
+    hrhb.supply_sources = hrhb.supply_sources.filter((sid) => sid !== VITEZ && !OTHER_POCKET_SOURCES.includes(sid));
     if (withVitez) hrhb.supply_sources = [...hrhb.supply_sources, VITEZ];
     const reach = computeSupplyReachabilityOsid(s, fx.edges, fx.opData.canonicalToOperational, fx.opData.operationalToCanonical);
     const corridors = deriveCorridorsOsid(s, fx.edges, reach);
