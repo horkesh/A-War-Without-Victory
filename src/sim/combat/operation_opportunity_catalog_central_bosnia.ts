@@ -211,11 +211,12 @@ const KUPRES_CINCAR_STAGING_ANCHORS: readonly string[] = [
 // Added op:kupres:kupres_2 as an explicit objective so a successful Cincar
 // actually flips the Kupres-town anchor that gates the downstream
 // staging_access predicate of mistral_1_95 and jajce_95. The historical
-// Operation Cincar (Nov 1994) DID take Kupres town itself per BB v2 ch. 28
-// — the previous three-objective shoulder-only definition was a calibration
+// Operation Cincar (Nov 1994) DID take Kupres town itself: Donji Malovan 1 Nov, Gornji
+// Malovan and Rilić 2 Nov, Kupres town 3 Nov (BB2 Annex 58, printed pp. 507-511; BB1
+// printed p. 243). The previous three-objective shoulder-only definition was a calibration
 // artefact, not a historical reconstruction. Insertion order
-// (bucovaca → kupres_2 → donji_malovan → novo_selo_2) follows the
-// Tomislavgrad → Bučovača → Kupres axis described in BB v2 ch. 28.
+// (bucovaca → kupres_2 → donji_malovan → novo_selo_2): calibration assumption; BB does not
+// name Bučovača (engine audit 17c §632; the earlier "BB v2 ch. 28" cite does not exist).
 // Wave 22 (2026-05-23): reordered for OSID-adjacency reachability.
 // docs/40_reports/audits/20260523_SUBSEGMENT_REFRESH_INVESTIGATION.md verified
 // sub-segment refresh works correctly after bucovaca capture, but bucovaca and
@@ -397,52 +398,28 @@ const DONJI_VAKUF_AXES: readonly OpportunityAxisDef[] = [
     },
 ];
 
-// 2026-05-22 Wave 7 cascade unblock: brigade pool widened from 4 → 6 brigades.
-// SCRT diagnostic (docs/40_reports/audits/20260522_WAVE_7_OPS_NO_FIRE_N1966.md)
-// shows only 2 brigades launched at t=132 (kreimir_iv + tomislav, total 3600
-// personnel, force_ratio_estimate=0.127, total_attacks=0, recovery_reason=
-// defender_power_too_high). Root cause: hv_5th_guards_karlovac and
-// hv_7th_guards_varazdin were both status=inactive at runtime (HVO undelivery
-// investigation 20260522_HVO_UNDELIVERY_INVESTIGATION.md), and hv_4th_guards_split
-// — the principal HV loan brigade for the Cincar/Kupres axis per BB v2 ch. 28
-// — was never in the catalog pool at all. Pool now includes 4 historically
-// attestable ACTIVE-at-t=132 brigades plus the two legacy HV entries (kept for
-// when HV undelivery is fixed):
-//   - hrhb_kralj_petar_kreimir_iv_brigade — HVO Tomislavgrad, af=0 (BB v2 ch. 28)
-//   - hrhb_kralj_tomislav_brigade — HVO Tomislavgrad, af=8 (BB v2 ch. 28)
-//   - hvo_rama_brigade — HVO Tomislavgrad, af=0 (BB v2 ch. 28: Rama covered
-//     Prozor-Kupres approach for the Cincar axis; ICTY Prlić IT-04-74-T
-//     trial record on HVO Tomislavgrad operative group composition)
-//   - hv_4th_guards_split — HV loan brigade, hvo_tomislavgrad after
-//     HV_PREPARATION_DELAY. Its retained-n13 four-turn lead before the t132
-//     Cincar window is a scenario choice anchored to BB1 printed p.243, which
-//     dates Cincar beginning 1 Nov 1994 and says Croatian Army forces almost
-//     certainly helped plan and probably execute it. ICTY Gotovina IT-06-90-T
-//     §44-58 confirms HV 4th Guards
-//     cross-border employment on the Livno-Kupres-Grahovo axis from late 1994)
-//   - hv_5th_guards_karlovac, hv_7th_guards_varazdin — retained for plausibility
-//     symmetry; currently inactive at runtime but become available once HV
-//     activation undelivery is resolved.
+// Cincar-94 roster (engine audit 17c §631-§633, sourced). BB2 Annex 58 (printed pp. 507-511,
+// Chart 2) gives the force that took Kupres: commander Blaškić; the 1st HVO Guards Brigade
+// (stayed at Kupres after Cincar-94), the 2nd (-) and 3rd (-) HVO Guards ("three of the four
+// Guards brigades", p. 508), the 60th "Ludvig Pavlović" Guards Battalion, the "Ravens", MUP
+// special police (first into Kupres) and HVO corps-level artillery. BB1 printed p. 243 says HV
+// forces "almost certainly" helped plan and probably executed it, but names no HV unit.
+// Removed (C2, §633): Krešimir IV, Kralj Tomislav, Rama and the HV 4th / 5th / 7th Guards. Their
+// "BB v2 ch. 28" cites do not exist (BB2 has annexes; BB1 ch. 28 is the Drina in 1992), and BB
+// names none of them for Cincar-94: the HV 4th / 5th / 7th Guards are ZIMA-94 units (Livno
+// valley, 29 Nov-24 Dec 1994, BB2 printed pp. 544-547). The kupres_line_only variant and
+// kupres_phase_2_94 keep their rosters (registered CITE-BB-CH28-PHANTOM for the cite audit).
+// The Guards are main-staff reserves: named here they join by elite loan at spawn (in window);
+// the Cincar Guards Assembly 1994 (Model) prestages them to Tomislavgrad 2 from t125.
 const KUPRES_CINCAR_AXES: readonly OpportunityAxisDef[] = [
     {
         axis_id: 'kupres_cincar_line',
         name: 'Kupres Line',
         corps: KUPRES_CINCAR_PRIMARY_CORPS,
         brigades: [
-            // engine audit 17c §631 C1 (sourced): BB2 Annex 58 (printed pp. 508-511, Chart 2)
-            // names the 1st HVO Guards Brigade (it stayed at Kupres after Cincar-94) and the
-            // 2nd (-) and 3rd (-) HVO Guards: "three of the four Guards brigades" were the
-            // backbone, with HVO corps-level artillery (p. 508; BB1 p. 243). Main-staff reserves:
-            // named here they join by elite loan at spawn (in window), so nothing is held earlier.
             'hvo_1st_guard_abb' as FormationId,
             'hvo_2nd_guard_mechanized' as FormationId,
             'hvo_3rd_guard_jastrebovi' as FormationId,
-            'hrhb_kralj_petar_kreimir_iv_brigade' as FormationId,
-            'hrhb_kralj_tomislav_brigade' as FormationId,
-            'hvo_rama_brigade' as FormationId,
-            'hv_4th_guards_split' as FormationId,
-            'hv_5th_guards_karlovac' as FormationId,
-            'hv_7th_guards_varazdin' as FormationId,
         ],
         objectives: KUPRES_CINCAR_OBJECTIVES,
         staging_osid: KUPRES_CINCAR_STAGING_LIVNO,
