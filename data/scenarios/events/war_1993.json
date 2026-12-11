@@ -2000,6 +2000,10 @@
               "flag": "hrhb_central_bosnia_defense",
               "value": "federate_early"
             }
+          },
+          {
+            "type": "rbih_hrhb_ceasefire_reached",
+            "value": false
           }
         ]
       }
@@ -2044,9 +2048,18 @@
         "croat_bosniak_war_begins_1993"
       ],
       "condition": {
-        "type": "week_since_event",
-        "event_id": "croat_bosniak_war_begins_1993",
-        "max_weeks": 16
+        "type": "and",
+        "conditions": [
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "max_weeks": 16
+          },
+          {
+            "type": "rbih_hrhb_ceasefire_reached",
+            "value": false
+          }
+        ]
       }
     },
     "once": true,
@@ -2093,9 +2106,18 @@
         "croat_bosniak_war_begins_1993"
       ],
       "condition": {
-        "type": "week_since_event",
-        "event_id": "croat_bosniak_war_begins_1993",
-        "max_weeks": 16
+        "type": "and",
+        "conditions": [
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "max_weeks": 16
+          },
+          {
+            "type": "rbih_hrhb_ceasefire_reached",
+            "value": false
+          }
+        ]
       }
     },
     "once": true,
@@ -2490,10 +2512,19 @@
         "croat_bosniak_war_begins_1993"
       ],
       "condition": {
-        "type": "week_since_event",
-        "event_id": "croat_bosniak_war_begins_1993",
-        "min_weeks": 12,
-        "max_weeks": 27
+        "type": "and",
+        "conditions": [
+          {
+            "type": "week_since_event",
+            "event_id": "croat_bosniak_war_begins_1993",
+            "min_weeks": 12,
+            "max_weeks": 27
+          },
+          {
+            "type": "rbih_hrhb_ceasefire_reached",
+            "value": false
+          }
+        ]
       }
     },
     "once": true,
@@ -5429,6 +5460,10 @@
             "event_id": "croat_bosniak_war_begins_1993",
             "min_weeks": 38,
             "max_weeks": 41
+          },
+          {
+            "type": "rbih_hrhb_ceasefire_reached",
+            "value": false
           }
         ]
       }

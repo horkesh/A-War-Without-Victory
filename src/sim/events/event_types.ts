@@ -17,6 +17,12 @@ export type EventCondition =
     | { type: 'alliance_tension_above'; value: number }
     /** B5 A2: true when the RBiH-HRHB war has started (`rbih_hrhb_state.war_started_turn` set), the engine's own record of it. */
     | { type: 'rbih_hrhb_war_started'; value: boolean }
+    /**
+     * OS-2 (2026-12-11): true once the RBiH-HRHB war has reached a ceasefire or the Washington Agreement.
+     * Reads only set-once fields: `rbih_hrhb_state.ceasefire_since_turn` (bilateral_ceasefire.ts, washington_agreement.ts)
+     * and `washington_signed`; neither is ever cleared, so the answer never goes back to false.
+     */
+    | { type: 'rbih_hrhb_ceasefire_reached'; value: boolean }
     | { type: 'faction_controls_municipality'; faction: string; municipality: string; threshold?: number }
     // 'siege_active' retired 2026-11-17 (§6 panel): siege counters are not modelled in 1.0.
     | { type: 'operation_completed'; operation_name_pattern: string; min_attacks?: number }
@@ -889,6 +895,11 @@ export function evaluateCondition(condition: EventCondition, state: GameState): 
             return (state.political?.rbih_hrhb_state?.prewar_tension ?? 0) > condition.value;
         case 'rbih_hrhb_war_started':
             return (state.political?.rbih_hrhb_state?.war_started_turn != null) === condition.value;
+        case 'rbih_hrhb_ceasefire_reached': {
+            const rhs = state.political?.rbih_hrhb_state;
+            const reached = rhs?.ceasefire_since_turn != null || rhs?.washington_signed === true;
+            return reached === condition.value;
+        }
         case 'faction_controls_municipality': {
             const pc2 = state.political?.political_controllers ?? {};
             const threshold2 = condition.threshold ?? 0.5;
