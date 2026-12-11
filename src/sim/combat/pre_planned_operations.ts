@@ -3669,7 +3669,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'turbe_paklarevo',
                 name: 'Turbe–Paklarevo',
-                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain'],
+                // a10 A95 bundle B (§641): calibration assumption, not sourced. The 737th stands
+                // idle at Ovčarevo (beside Paklarevo) t129-139 with no op in both modes, while the
+                // 712th/727th read 0.67 / 0.63 / 0.34 (h) against the 11th Mrkonjić LI (V1on).
+                brigades: ['arbih_727th_slavna', 'arbih_712th_mountain', 'arbih_737th_muslim_light'],
                 objectives: ['op:travnik:paklarevo', 'op:travnik:gornje_krcevine'],
                 staging_osid: 'op:travnik:turbe_2',
             },
