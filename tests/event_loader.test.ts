@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, test } from 'vitest';
+import { isAllianceOnsetIncidentsEnabled } from '../src/sim/early_war/alliance_onset_incidents.js';
 import { loadEventDefinitions, loadEventDefinitionsFromDir } from '../src/sim/events/event_loader.js';
 import type { EventDefinition } from '../src/sim/events/event_types.js';
 
@@ -24,9 +25,15 @@ const REPO_EVENTS_DIR = resolve(__dirname, '..', 'data', 'scenarios', 'events');
  */
 function catalogEntryCountOnDisk(): number {
     return REQUIRED_EVENT_FILES.reduce((total, file) => {
-        const parsed = JSON.parse(readFileSync(join(REPO_EVENTS_DIR, file), 'utf8')) as unknown[];
-        // Rows behind an engine_flag (O2, default OFF) load only when their flag is on.
-        return total + (parsed as Array<{ engine_flag?: unknown }>).filter((row) => row.engine_flag === undefined).length;
+        const parsed = JSON.parse(readFileSync(join(REPO_EVENTS_DIR, file), 'utf8')) as Array<{
+            engine_flag?: unknown;
+            replaces_event_id?: unknown;
+        }>;
+        // Rows behind an engine_flag (O2, default ON since the §574 flip) load only when their
+        // flag is on; a marked replacement row then takes the place of the row it replaces.
+        return total + parsed.filter((row) =>
+            isAllianceOnsetIncidentsEnabled() ? row.replaces_event_id === undefined : row.engine_flag === undefined,
+        ).length;
     }, 0);
 }
 

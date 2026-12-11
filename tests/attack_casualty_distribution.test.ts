@@ -715,12 +715,16 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
             [primary.id, { hops: Infinity, isHome: false }],
             [reachable.id, { hops: 2, isHome: false }],
         ]);
+        // These eligibility tests pin the uncapped allocator: E1 (RESERVE_CASUALTY_SHARE_BY_WEIGHT)
+        // is ON since 1f8aa31d8 (§407.4), and only the report call here gets hop metadata, so the
+        // cap would apply to the report row and not to the distribution. The cap has its own tests.
         const contributions = buildDefenderContributions({
             sectorDefenseBrigades: [primary, reachable],
             sectorBrigadeWeights: weights,
             sectorBrigadeMeta: meta,
             finalDefenderCas: 766,
             primaryDefenderId: primary.id,
+            reserveCap: false,
         });
 
         const ledger = makeLedger();
@@ -860,11 +864,13 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
             [positiveA.id, { hops: 1, isHome: false }],
             [positiveB.id, { hops: 2, isHome: false }],
         ]);
+        // Uncapped allocator (E1 ON since §407.4; see the first test in this block).
         const contributions = buildDefenderContributions({
             sectorDefenseBrigades: [zeroPrimary, positiveA, positiveB],
             sectorBrigadeWeights: weights,
             sectorBrigadeMeta: meta,
             finalDefenderCas: 7,
+            reserveCap: false,
         });
         expect(contributions.find((c) => c.brigade_id === zeroPrimary.id)?.casualties_taken).toBe(0);
         expect(contributions.reduce((sum, c) => sum + c.casualties_taken, 0)).toBe(7);
@@ -873,6 +879,7 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
             sectorBrigadeWeights: weights,
             sectorBrigadeMeta: meta,
             finalDefenderCas: 7,
+            reserveCap: false,
         });
         for (const id of [zeroPrimary.id, positiveA.id, positiveB.id]) {
             expect(reversedContributions.find((c) => c.brigade_id === id)?.casualties_taken)
@@ -906,11 +913,13 @@ describe('defender casualty eligibility with mixed reachable and zero-weight bri
             [saturatedOwner.id, { hops: 1, isHome: false }],
             [reserve.id, { hops: 2, isHome: false }],
         ]);
+        // Uncapped allocator (E1 ON since §407.4; see the first test in this block).
         const contributions = buildDefenderContributions({
             sectorDefenseBrigades: [zeroPrimary, saturatedOwner, reserve],
             sectorBrigadeWeights: weights,
             sectorBrigadeMeta: meta,
             finalDefenderCas: 100,
+            reserveCap: false,
         });
         expect(contributions.find((c) => c.brigade_id === zeroPrimary.id)?.casualties_taken).toBe(0);
         expect(contributions.find((c) => c.brigade_id === saturatedOwner.id)?.casualties_taken).toBe(0);
