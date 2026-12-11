@@ -1105,11 +1105,6 @@ export const PAKLAREVO_LOCAL_94_MODEL_OPPORTUNITY: OperationOpportunityDef = {
     axes: PAKLAREVO_MODEL_AXES,
     staging_osid: PAKLAREVO_MODEL_STAGING,
     planning_duration: 2,
-    // a10 A95 re-close (§640; §230 op data, calibration assumption, not a sourced value). Read
-    // only while CATALOG-EXECUTION-MULT is ON (default OFF). On V1on this op ends
-    // defender_too_strong at t141 (712th + 727th; estimate h 0.054 / i 0.102, floor 0.3), so
-    // Paklarevo is still RS when the one COHA-exception Vlasic week (t155) opens.
-    execution_attack_power_mult: 3.0,
     citations: [],
     historical_exit_class: 'did_not_launch',
     prerequisites: {

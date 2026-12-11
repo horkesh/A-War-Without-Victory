@@ -79,14 +79,12 @@ describe('CATALOG-EXECUTION-MULT flag', () => {
         expect(vlasic.execution_attack_power_mult).toBe(3);
     });
 
-    it('authored catalog execution multipliers: Vlasic Ridge and the Paklarevo model (3.0 each)', () => {
+    it('only Operation Vlasic Ridge authors a catalog execution multiplier (3.0)', () => {
         expect(VLASIC_RIDGE_95_OPPORTUNITY.execution_attack_power_mult).toBe(3.0);
-        expect(PAKLAREVO_LOCAL_94_MODEL_OPPORTUNITY.execution_attack_power_mult).toBe(3.0);
         const authored = OPERATION_OPPORTUNITY_CATALOG
             .filter((def) => def.execution_attack_power_mult != null)
-            .map((def) => def.opportunity_id)
-            .sort();
-        expect(authored).toEqual(['paklarevo_local_94_model', 'vlasic_ridge_95']);
+            .map((def) => def.opportunity_id);
+        expect(authored).toEqual(['vlasic_ridge_95']);
     });
 
     // §640: catalog parity for forecast_uses_execution_mult, inside the same flag.
