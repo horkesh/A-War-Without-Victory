@@ -31,7 +31,7 @@ a unanimous Pyrrhic panel (B2, `evidence/content_hvo_war_1/panel.md`). 800×450 
 | file | event (decision card) | alt text |
 |---|---|---|
 | `event_lasva_roadblock_autumn_1992.webp` | `ahmici_roadblock_1992` | A log-and-drum roadblock across a wet valley road in autumn, a truck beside it, a village below. |
-| `event_prozor_standoff_1992.webp` | `hvo_arbih_tensions_rise_1992__onset` | A road barrier and parked trucks below a hill town with a ruined fort, late autumn. |
+| `event_prozor_standoff_1992.webp` | `hvo_arbih_tensions_rise_1992` (the baked I4 Prozor onset, §575) | A road barrier and parked trucks below a hill town with a ruined fort, late autumn. |
 | `event_gornji_vakuf_standoff_1993.webp` | `gv_attack_1993` | A snowy town street with sandbag positions facing each other; a minaret and a church tower beyond. |
 | `event_busovaca_standoff_1993.webp` | `busovaca_attack_1993` | A sandbagged checkpoint at a winter crossroads by a small river bridge. |
 

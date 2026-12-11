@@ -47,7 +47,7 @@ const RESIDUAL_CLASSIFICATIONS = new Map([
   // back). As with the halt card, the other sides learn the answer only from the fighting or its absence,
   // never from a notification that would disclose the order or credit a restraint.
   ...[
-    ['war_1992.json', 'hvo_arbih_tensions_rise_1992__onset', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
+    ['war_1992.json', 'hvo_arbih_tensions_rise_1992', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
     ['war_1992.json', 'ahmici_roadblock_1992', ['hold_roadblock', 'let_column_through'], ['RS', 'HRHB']],
     ['war_1993.json', 'gv_attack_1993', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
     ['war_1993.json', 'busovaca_attack_1993', ['order_attack', 'hold_back'], ['RBiH', 'RS']],
