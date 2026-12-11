@@ -51,6 +51,7 @@ import {
 } from './historical_operation_authorization.js';
 import { resolveOperationFormation } from './operation_formation_resolver.js';
 import { isOutsideQueuePrestageGateSyncEnabled } from './outside_queue_prestage_gate_sync.js';
+import { isCommanderOutsideQueueReservationEnabled } from './commander_outside_queue_reservation.js';
 import { getOperationAuthorizedDestinations } from './brigade_routine_scope.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
@@ -6205,6 +6206,53 @@ export function getHeadQueuedPrePlannedBrigadeIds(
         if ((def.enqueue_from ?? def.available_from ?? 0) > currentTurn) continue;
         for (const axis of def.axes) {
             for (const brigadeId of axis.brigades) reserved.add(brigadeId);
+        }
+    }
+    // COMMANDER-OQ-RESERVATION (§610, default OFF): an outside-queue op is never the queue head,
+    // so its §453 roster is added here for its own dated window.
+    if (isCommanderOutsideQueueReservationEnabled()) {
+        for (const brigadeId of getOutsideQueueCommanderReservedBrigadeIds(state as GameState)) {
+            reserved.add(brigadeId);
+        }
+    }
+    return reserved;
+}
+
+/**
+ * COMMANDER-OQ-RESERVATION (ruling §610): the roster an `outside_authored_queue` definition holds
+ * out of commander plans and probes. The window is lo <= turn < hi:
+ *  - lo = min(prestage_from, enqueue_from); a definition with neither holds nothing (never t0);
+ *  - hi = available_from, or enqueue_from when it has none (the turn the hold can inject);
+ *  - and it closes early at stand_down_from, once the op is live (its participants are the live
+ *    op's), when the op is resolved, or when its authorization was declined.
+ * Authored ids are held together with the id they resolve to. Faction-blind, like the queue-head
+ * set it feeds. Read-only. Deterministic: definitions in authored order; the Set is membership only.
+ * Partial snapshots (unit briefings) with no military block hold nothing.
+ */
+export function getOutsideQueueCommanderReservedBrigadeIds(state: GameState): Set<FormationId> {
+    const reserved = new Set<FormationId>();
+    const military = state.military;
+    if (!military) return reserved;
+    const turn = state.meta?.turn ?? 0;
+    const formations = military.formations ?? {};
+    for (const def of ALL_PRE_PLANNED) {
+        if (def.outside_authored_queue !== true) continue;
+        const starts = [def.prestage_from, def.enqueue_from].filter((t): t is number => t != null);
+        if (starts.length === 0) continue;
+        const lo = Math.min(...starts);
+        const hi = def.available_from ?? def.enqueue_from;
+        if (hi == null || turn < lo || turn >= hi) continue;
+        if (def.stand_down_from != null && turn >= def.stand_down_from) continue;
+        const command = military.corps_command?.[def.corps];
+        if (command?.active_operations?.some((op) => op.name === def.name)) continue;
+        if (prePlannedOperationAlreadyResolved(state, def)) continue;
+        if (hasDeclinedPrePlannedAuthorization(state, def)) continue;
+        for (const axis of def.axes) {
+            for (const authoredFormationId of axis.brigades) {
+                reserved.add(authoredFormationId);
+                const resolvedId = resolveOperationFormation(formations, authoredFormationId).formation_id;
+                if (resolvedId) reserved.add(resolvedId);
+            }
         }
     }
     return reserved;
