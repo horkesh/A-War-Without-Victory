@@ -3,7 +3,7 @@
  *
  * Six preconditions (ALL must be true):
  *   C1: war duration >= getCeasefireMinWarDuration() turns since war_started_turn
- *       (45; 56 under the default-OFF flag AWWV_CEASEFIRE_C1_FROM_ONSET)
+ *       (56 by default, flag AWWV_CEASEFIRE_C1_FROM_ONSET; the legacy 45 with the flag set OFF)
  *   C2: HRHB exhaustion > CEASEFIRE_HRHB_EXHAUSTION
  *   C3: RBiH exhaustion > CEASEFIRE_RBIH_EXHAUSTION
  *   C4: stalemate >= CEASEFIRE_STALEMATE_MIN consecutive turns with 0 bilateral flips, OR the
@@ -25,7 +25,7 @@ import type { GameState } from '../../state/game_state.js';
 
 // ── Tunable ceasefire precondition thresholds ──
 
-/** C1: Minimum turns of war before ceasefire can fire (legacy value, flag OFF).
+/** C1: Minimum turns of war before ceasefire can fire (legacy value, flag set OFF).
  *
  * Phase 1c / #29 sub-issue 5: was 20, then 45, chosen when the war started
  * about week 52 so that ceasefire (war_started+45) and WA (+4, W2) landed near
@@ -46,15 +46,16 @@ export const CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET = 56;
 let _c1FromOnsetOverride: boolean | null = null;
 
 /**
- * §205.4 flag AWWV_CEASEFIRE_C1_FROM_ONSET. DEFAULT OFF: unset => OFF (C1 = 45);
- * '1' / 'true' / 'on' / 'yes' => ON (C1 = 56); anything else => OFF.
+ * §205.4 flag AWWV_CEASEFIRE_C1_FROM_ONSET. DEFAULT ON since §596 (E3 joined):
+ * unset => ON (C1 = 56); '0' / 'false' / 'off' / 'no' => OFF (legacy C1 = 45);
+ * anything else => ON.
  */
 export function isCeasefireC1FromOnsetEnabled(): boolean {
     if (_c1FromOnsetOverride !== null) return _c1FromOnsetOverride;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */
@@ -62,7 +63,7 @@ export function setCeasefireC1FromOnsetOverride(value: boolean | null): void {
     _c1FromOnsetOverride = value;
 }
 
-/** C1 threshold in force: 56 with the flag ON, else the legacy 45. */
+/** C1 threshold in force: 56 with the flag ON (the default), else the legacy 45. */
 export function getCeasefireMinWarDuration(): number {
     return isCeasefireC1FromOnsetEnabled() ? CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET : CEASEFIRE_MIN_WAR_DURATION;
 }
