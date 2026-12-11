@@ -1636,10 +1636,15 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Brnjači from t4 and in no operation roster, stands beside it in a separate hold from
         // about t68 to t106. Dated by enqueue_from with no available_from. It attacks only on a
         // decisive forecast. Ordinary operation: no control write.
+        // Engine audit 17c (§596, DATA): re-staged from Kreševo town (op:kresevo:kresevo_2) to
+        // Kiseljak Brnjači, where the brigade stood t41-65. Staged on Kreševo it left Kiseljak town
+        // (kiseljak_2, gromiljak_2, brnjaci_2) with no garrison, and once the E1 lock was gone the
+        // live war let the 1st Corps take all three from militia at t94-98. The HVO held the
+        // Kiseljak pocket to Washington (Kordić TJ ¶756, ¶759); Ban Jelačić was its brigade.
         corps: 'hvo_central_bosnia',
         faction: 'HRHB',
-        name: 'Kreševo Second Hold 1993 (Model)',
-        staging_osid: 'op:kresevo:kresevo_2',
+        name: 'Kiseljak Line Hold 1993 (Model)',
+        staging_osid: 'op:kiseljak:brnjaci_2',
         outside_authored_queue: true,
         enqueue_from: 66,
         prestage_from: 66,
@@ -1650,11 +1655,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         stand_down_from: 106,
         axes: [
             {
-                axis_id: 'kresevo_second_hold_1993',
-                name: 'Kreševo 1993 (2)',
+                axis_id: 'kiseljak_hold_1993',
+                name: 'Kiseljak 1993',
                 brigades: ['hrhb_ban_jelai_brigade'],
                 objectives: ['op:kresevo:mratinici'],
-                staging_osid: 'op:kresevo:kresevo_2',
+                staging_osid: 'op:kiseljak:brnjaci_2',
             },
         ],
     },
