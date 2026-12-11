@@ -27,6 +27,10 @@ function makeState(
     opts: { mustHold?: Record<string, string[]>; controllers?: Record<string, string> } = {},
 ): any {
     return {
+        // GameState.meta (with meta.turn) is required at load (validateGameStateShape), so the
+        // engine never sees a state without it; getOutsideQueueHoldPrestageReservedBrigadeIds
+        // reads state.meta.turn. Turn 0 = the value the sibling getters fall back to.
+        meta: { turn: 0 },
         military: {
             formations,
             brigade_movement_orders: {},
