@@ -240,13 +240,14 @@ describe('officer/OOB provenance inventory', () => {
         // (NEEDS-EVIDENCE allowlist below): brigades 247 -> 248, total 362 -> 363.
         // HVO Central Bosnia OOB (0e42d132d, rulings §550.2, joined §556): the Kiseljak records
         // merge into the Ban Jelačić and Kreševo lineages and Jure Francetić is retired (-4);
-        // Eugen Kvaternik is added at Bugojno (+1): brigades 248 -> 245, total 363 -> 360.
+        // Eugen Kvaternik is added at Bugojno (+1): brigades 248 -> 245, total 363 -> 360. The sidecar
+        // drops the four retired rows and gains Kvaternik's (BB2 p.448): manifest 363 -> 360.
         expect(report.summary.total_records).toBe(360);
         expect(report.records.filter((record) => record.record_kind === 'officer')).toHaveLength(90);
         expect(report.records.filter((record) => record.record_kind === 'corps')).toHaveLength(20);
         expect(report.records.filter((record) => record.record_kind === 'brigade')).toHaveLength(245);
         expect(report.records.filter((record) => record.record_kind === 'elite_commander')).toHaveLength(5);
-        expect(report.summary.manifest_records).toBe(363);
+        expect(report.summary.manifest_records).toBe(360);
         expect(report.summary.omitted_candidate_records).toBe(14);
         expect(violationCodes(report)).not.toContain('missing_provenance');
 
