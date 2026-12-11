@@ -506,6 +506,20 @@ Operation truth is projected from active operations and raw operation history in
 
 An operation AAR may credit an objective as captured only when an attack-backed weekly receipt causally records that capture. Holding an objective at operation close is not capture evidence. A zero-attempt AAR is always graded one star as `No Assault Attempted`; elapsed duration grants neither a star bonus nor a duration-efficiency score without action. An advance verdict requires at least one causally captured objective. The ending-force-versus-start factor is bounded to `[0, 100]`, so reinforcement growth cannot produce an impossible preservation score above 100. The operational ledger owns complete lifecycle and archive truth; narrative chronology may derive exactly one entry for each visible completed operation but may not become a second ledger or invent a second completion receipt.
 
+### 14.12 Movement, defence and alliance rules enforced by the calibration-line fixes (2026-12)
+
+Each rule below is enforced by a default-ON flag described in Systems Manual §25, which gives the flag, its scope and its ruling. Turning a flag off (diagnostics only) breaks the rule on purpose.
+- A march moves through friendly ground: movement never uses a contact edge with no shared boundary and a gap over about 100 m (MOVEMENT-NO-DISTANCE-EDGES).
+- A march counts down: re-ordering a brigade to the destination it is already marching to never restarts its transit (TRANSIT-NO-RESTART).
+- A brigade that does not belong to the Srebrenica, Žepa or Goražde enclave never marches into it from outside, and a fixed-home brigade is never locked into an enclave that does not hold its home (ENCLAVE-ENTRY-LOCK, FIXED-HOME-ENCLAVE-LOCK).
+- A pre-operation concentration march ends with its operation (PRESTAGE-ENDS-WITH-OP).
+- A front faces an enemy: the bot gap fill never treats an ally-only cell as an open front (GAP-FILL-HOSTILE-ONLY).
+- A preserved movement order wins over a regenerated bot order for the same brigade (MOVEMENT-MERGE-PRESERVED-WINS).
+- A defended cell is never weaker than the same cell undefended: every enemy-held cell defends with at least its militia floor (HOLLOW-DEFENDER-MILITIA-FLOOR).
+- A held line is split only by an ordered R2 relief, and never when its keeper is protected (RELIEF-PAIR-R2-ONLY, RELIEF-PAIR-PROTECTED-KEEPER).
+- Before the RBiH-HRHB war, alliance pressure is conserved: what the meter does not take is held in `prewar_tension`, never discarded (ALLIANCE-PREWAR-TENSION).
+- A safe-area capital (Srebrenica, Žepa) is never chosen by a commander's own initiative while its defender holds it; only orders (authored operations, the President's directive, the 1995 events) reach it (SAFE-AREA-RS-RESTRAINT).
+
 ## 15. Officer System Invariants
 
 ### 15.1 Officer Succession
