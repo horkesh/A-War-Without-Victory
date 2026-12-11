@@ -620,7 +620,7 @@ function applyEquipmentGrant(
 ): void {
     const formations = state.military.formations;
     if (isEquipmentFewestAllocationEnabled()) {
-        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default OFF): each type is its own lot,
+        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default ON since §629): each type is its own lot,
         // to the motorized/mechanized brigade with the fewest of it (target municipality first).
         const lots: Array<[AllocatedEquipmentType, number | undefined]> = [
             ['tanks', tanks], ['artillery', artillery], ['aa_systems', aa_systems],

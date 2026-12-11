@@ -135,7 +135,7 @@ export function isVlasicCohaExceptionOperation(
 }
 
 /**
- * COHA-EXCEPTION-PREPARATION (§205.4 flag, default OFF; see coha_exception_preparation.ts): a COHA
+ * COHA-EXCEPTION-PREPARATION (§205.4 flag, default ON since §629; see coha_exception_preparation.ts): a COHA
  * week before an authored exception's window in which that operation, still in planning, may run
  * its preparation tick and nothing else (no combat, no launch). Keyed on the exception data, not on
  * any one operation. Always false when the flag is off.

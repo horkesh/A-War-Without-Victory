@@ -1,5 +1,5 @@
 /**
- * COHA-EXCEPTION-PREPARATION (engine audit 17c, rulings §626/§627; defect fix, §205.4 flag, DEFAULT OFF).
+ * COHA-EXCEPTION-PREPARATION (engine audit 17c, rulings §626/§627; defect fix, §205.4 flag; DEFAULT ON since §629).
  *
  * The March 1995 COHA exception admits Operation Vlasic Ridge for receipt 155 only
  * (`isVlasicCohaWindow`). In every other COHA week the operation lifecycle is skipped
@@ -17,7 +17,8 @@
  * OFF: the pre-fix behaviour.
  *
  * Reads `process.env.AWWV_COHA_EXCEPTION_PREPARATION` unless a test override is set.
- * DEFAULT OFF: unset => OFF; '1' / 'true' / 'on' / 'yes' => ON; anything else => OFF.
+ * DEFAULT ON (§629, joined under §525): unset or any other value => ON; '0' / 'false' / 'off' /
+ * 'no' => OFF.
  */
 
 let _override: boolean | null = null;
@@ -25,9 +26,9 @@ let _override: boolean | null = null;
 export function isCohaExceptionPreparationEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_COHA_EXCEPTION_PREPARATION;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

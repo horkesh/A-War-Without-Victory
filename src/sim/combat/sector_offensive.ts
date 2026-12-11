@@ -1849,7 +1849,7 @@ export function advanceSectorOffensives(
 
         for (const [operationIndex, op] of [...cmd.active_operations].entries()) {
         if (op.type !== 'sector_attack' && op.type !== 'feint' && op.type !== 'probe') continue;
-        // COHA-EXCEPTION-PREPARATION (§205.4 flag, default OFF): before the exception week the
+        // COHA-EXCEPTION-PREPARATION (§205.4 flag, default ON since §629): before the exception week the
         // authored COHA exception operation may run its preparation tick during the COHA, and stops
         // right after it (below). Always false with the flag off, so OFF is the pre-fix path.
         const cohaPreparationOnly = isCohaExceptionPreparationWeek(state, corpsId, op, state.meta?.turn ?? 0);

@@ -248,7 +248,7 @@ function distributeEquipmentToFaction(
     let bestId: string | null = null;
     let bestCount = -1;
     if (isEquipmentFewestAllocationEnabled()) {
-        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default OFF): the lot goes to the
+        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default ON since §629): the lot goes to the
         // motorized/mechanized brigade with the fewest of this type (no compounding).
         bestId = pickFewestEquipmentRecipient(formations, faction, type) ?? null;
     } else for (const fid of formationIds) {

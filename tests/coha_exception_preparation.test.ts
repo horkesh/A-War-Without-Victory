@@ -179,7 +179,7 @@ function makeVlasicState(turn = 155): GameState {
     return state;
 }
 
-// COHA-EXCEPTION-PREPARATION (engine audit 17c, rulings §626/§627; §205.4 flag, default OFF).
+// COHA-EXCEPTION-PREPARATION (engine audit 17c, rulings §626/§627; §205.4 flag, default ON since §629).
 function makeVlasicPlanningState(turn: number): GameState {
     const state = makeVlasicState(turn);
     const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;
@@ -193,9 +193,28 @@ function makeVlasicPlanningState(turn: number): GameState {
 describe('COHA-EXCEPTION-PREPARATION flag', () => {
     afterEach(() => setCohaExceptionPreparationOverride(null));
 
-    it('is off by default: no preparation week at any turn', () => {
+    it('is ON by default (§629); 0/false/off/no turn it off', () => {
         setCohaExceptionPreparationOverride(null);
-        expect(isCohaExceptionPreparationEnabled()).toBe(false);
+        const saved = process.env.AWWV_COHA_EXCEPTION_PREPARATION;
+        try {
+            delete process.env.AWWV_COHA_EXCEPTION_PREPARATION;
+            expect(isCohaExceptionPreparationEnabled()).toBe(true);
+            for (const v of ['1', 'true', 'ON', ' yes ', '']) {
+                process.env.AWWV_COHA_EXCEPTION_PREPARATION = v;
+                expect(isCohaExceptionPreparationEnabled()).toBe(true);
+            }
+            for (const v of ['0', 'false', 'OFF', ' no ']) {
+                process.env.AWWV_COHA_EXCEPTION_PREPARATION = v;
+                expect(isCohaExceptionPreparationEnabled()).toBe(false);
+            }
+        } finally {
+            if (saved === undefined) delete process.env.AWWV_COHA_EXCEPTION_PREPARATION;
+            else process.env.AWWV_COHA_EXCEPTION_PREPARATION = saved;
+        }
+    });
+
+    it('OFF: no preparation week at any turn', () => {
+        setCohaExceptionPreparationOverride(false);
         for (const turn of [146, 150, 154, 155]) {
             const state = makeVlasicPlanningState(turn);
             const op = state.military.corps_command!.arbih_7th_corps!.active_operations[0]!;

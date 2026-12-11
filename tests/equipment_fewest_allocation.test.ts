@@ -7,7 +7,7 @@ import {
 } from '../src/sim/combat/equipment_fewest_allocation.js';
 import type { FormationState } from '../src/state/game_state.js';
 
-// EQUIPMENT-FEWEST-ALLOCATION (engine audit 17c, ruling §628 D1; §205.4 flag, default OFF).
+// EQUIPMENT-FEWEST-ALLOCATION (engine audit 17c, ruling §628 D1; §205.4 flag, default ON since §629).
 function brigade(
     id: string,
     faction: string,
@@ -39,9 +39,24 @@ function brigade(
 describe('EQUIPMENT-FEWEST-ALLOCATION', () => {
     afterEach(() => setEquipmentFewestAllocationOverride(null));
 
-    it('is off by default', () => {
+    it('is ON by default (§629); 0/false/off/no turn it off', () => {
         setEquipmentFewestAllocationOverride(null);
-        expect(isEquipmentFewestAllocationEnabled()).toBe(false);
+        const saved = process.env.AWWV_EQUIPMENT_FEWEST_ALLOCATION;
+        try {
+            delete process.env.AWWV_EQUIPMENT_FEWEST_ALLOCATION;
+            expect(isEquipmentFewestAllocationEnabled()).toBe(true);
+            for (const v of ['1', 'true', 'ON', ' yes ', '']) {
+                process.env.AWWV_EQUIPMENT_FEWEST_ALLOCATION = v;
+                expect(isEquipmentFewestAllocationEnabled()).toBe(true);
+            }
+            for (const v of ['0', 'false', 'OFF', ' no ']) {
+                process.env.AWWV_EQUIPMENT_FEWEST_ALLOCATION = v;
+                expect(isEquipmentFewestAllocationEnabled()).toBe(false);
+            }
+        } finally {
+            if (saved === undefined) delete process.env.AWWV_EQUIPMENT_FEWEST_ALLOCATION;
+            else process.env.AWWV_EQUIPMENT_FEWEST_ALLOCATION = saved;
+        }
     });
 
     it('gives the lot to the motorized/mechanized brigade with the fewest of that type', () => {
