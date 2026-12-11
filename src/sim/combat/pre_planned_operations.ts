@@ -1368,7 +1368,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'donji_rahic_brka',
                 name: 'Donji Rahić–Brka',
-                brigades: ['rs_2nd_semberija_light_infantry'],
+                // part 74 bundle 3 (§603): calibration assumption, not sourced. The 1st Semberija, idle on
+                // Donji Rahić t80-110, joins. The 2nd Semberija alone fell to 0.81 / 0.73 / 0.61 under the
+                // joined E3 ceasefire flip (§601).
+                brigades: ['rs_2nd_semberija_light_infantry', 'rs_1st_semberija_light_infantry'],
                 objectives: ['op:brcko:brka_2'],
                 staging_osid: 'op:brcko:donji_rahic',
             },
@@ -3022,6 +3025,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Kružanj Attack (Model)',
         staging_osid: 'op:mostar:mostar_istok_2',
         enqueue_from: 136,
+        // part 74 bundle 3 (§603): calibration assumption, not sourced. The dated prestage marches the
+        // roster to Mostar Istok. Without it, all four brigades stood in Konjic after Val 2 and Most 2
+        // (P74b2 h), and the op was never built.
+        prestage_from: 134,
         available_from: 138,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
@@ -3280,7 +3287,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         staging_osid: 'op:trnovo:tusila',
         outside_authored_queue: true,
         enqueue_from: 127,
-        prestage_from: 127,
+        // part 74 bundle 3 (§603): calibration assumption, not sourced. The prestage marches the 447th
+        // back to Tušila from t121. Under the held Kiseljak pocket (§601), Operacija Osvit re-aims at
+        // Mostar Hodbina and takes the 447th to Blagaj (t94-98). From there it reached Tušila only at
+        // t131, the stand-down, and the 444th raided alone (0.36, 0.15).
+        prestage_from: 121,
         stand_down_from: 131,
         min_attack_outcome: 'repulsed',
         planning_duration: 1,

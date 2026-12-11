@@ -301,7 +301,7 @@ export async function createInitialGameState(
         // HVO-VRS agreement from May 1992 (Blaškić TJ n.1436); Kiseljak was "the black market capital" (BB2
         // p.425). The engine has no transit across RS ground, so a pocket source stands in for the link: cut-off
         // pocket cells read strained, not critical. Vareš has none (the HVO left it on 3 Nov 1993, Prlić AJ
-        // ¶2047). Static from turn 0; inert while the alliance holds; lapses when the source cell falls.
+        // ¶2047). Static from turn 0; supply state is inert while the alliance holds; salient-withdrawal destinations are not (salient_withdrawal.ts); lapses when the source cell falls.
         // Vitez (Lašva pocket: SPS gunpowder/explosives works, Croatia helicopter link, held to Washington).
         // HVO-1993 hv2 (rulings §133.2; historian, qualified yes: strained, never adequate; Kordić TJ ¶505,
         // ¶756-759, Blaškić TJ ¶93, ¶533, BB2 pp.421, 449). Static from turn 0: inert while the RBiH-HRHB
