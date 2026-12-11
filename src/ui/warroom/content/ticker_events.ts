@@ -175,6 +175,8 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     // September 1992
     { turn: onDate(1992, 9, 3), text: 'ITALIAN AID PLANE SHOT DOWN NEAR SARAJEVO', category: 'bih_international' },
     { turn: onDate(1992, 9, 3), text: 'ICFY PEACE NEGOTIATIONS BEGIN IN GENEVA', category: 'international' },
+    // Kordić TJ para. 524 (the BiH Constitutional Court annulled the HZ H-B decrees, including its founding decision).
+    { turn: onDate(1992, 9, 18), text: 'BOSNIAN CONSTITUTIONAL COURT ANNULS THE DECISIONS ESTABLISHING HERCEG-BOSNA', category: 'political' },
     { turn: onDate(1992, 9, 22), text: 'YUGOSLAVIA (SERBIA-MONTENEGRO) EXPELLED FROM UN GENERAL ASSEMBLY', category: 'international' },
 
     // October 1992
@@ -230,6 +232,12 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1993, 4, 16), text: 'SREBRENICA DECLARED SAFE AREA BY UN - UNSCR 819', category: 'bih_international', requiresEventId: 'srebrenica_demilitarization_1993' },
     { turn: onDate(1993, 4, 16), text: 'AHMICI MASSACRE — HVO KILLS BOSNIAK CIVILIANS IN CENTRAL BOSNIA', category: 'humanitarian', requiresEventId: 'ahmici_massacre_1993', receiptAnchorTurn: 54 },
 
+    // trusina_killings_1993 (Court of BiH judgment cited on the card).
+    { turn: onDate(1993, 4, 16), text: 'ARBIH TROOPS KILL CROAT CIVILIANS AND HVO PRISONERS AT TRUSINA NEAR KONJIC', category: 'humanitarian', requiresEventId: 'trusina_killings_1993', receiptAnchorTurn: 54 },
+    // Prlić AJ para. 227(3) (HVO attack on Sovići and Doljani from 17 April 1993).
+    { turn: onDate(1993, 4, 17), text: 'HVO ATTACKS BOSNIAK VILLAGES OF SOVICI AND DOLJANI NEAR JABLANICA', category: 'military', requiresEventId: 'sovici_doljani_attack_1993', receiptAnchorTurn: 54 },
+    // Kordić TJ para. 680.
+    { turn: onDate(1993, 4, 25), text: 'IZETBEGOVIC AND BOBAN AGREE AN IMMEDIATE CEASEFIRE AT A ZAGREB MEETING', category: 'political', requiresEventId: 'croat_bosniak_war_begins_1993' },
     // May 1993
     { turn: onDate(1993, 5, 6), text: 'BOSNIAN SERB ASSEMBLY REJECTS VANCE-OWEN PLAN', category: 'political', requiresEventId: 'rs_assembly_rejects_voplan_1993' },
     { turn: onDate(1993, 5, 6), text: 'FIVE MORE SAFE AREAS DECLARED - SARAJEVO, TUZLA, ZEPA, GORAZDE, BIHAC', category: 'bih_international', requiresEventId: 'un_safe_areas_declared_1993' },
@@ -240,9 +248,15 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
 
     // June 1993
     { turn: onDate(1993, 6, 11), text: 'JURASSIC PARK OPENS IN CINEMAS — SHATTERS BOX OFFICE RECORDS', category: 'world' },
+    // Kordić TJ para. 716 (ABiH attack from 4 June; Travnik taken by 13 June; large Croat exodus, its causes disputed).
+    { turn: onDate(1993, 6, 13), text: 'ARBIH 3RD CORPS TAKES TRAVNIK; LARGE CROAT EXODUS FROM THE AREA', category: 'military', requiresEventId: 'battle_of_travnik_1993', receiptAnchorTurn: 62 },
     { turn: onDate(1993, 6, 20), text: 'CHICAGO BULLS WIN THIRD STRAIGHT NBA TITLE — JORDAN THREE-PEAT', category: 'world' },
     { turn: onDate(1993, 6, 30), text: 'UNPROFOR MANDATE EXTENDED — SAFE AREA PROTECTION REMAINS WEAK', category: 'bih_international' },
 
+    // Prlić AJ paras. 77 and 800 (mass arrests of Muslims, including HVO Muslims, from 30 June 1993).
+    { turn: onDate(1993, 6, 30), text: 'HVO BEGINS MASS ARRESTS OF BOSNIAK MEN AROUND MOSTAR, INCLUDING ITS OWN BOSNIAK SOLDIERS', category: 'humanitarian', requiresEventId: 'hvo_detention_camps_1993', receiptAnchorTurn: 65 },
+    // Hadžihasanović TJ (conflict in Bugojno from 18 July 1993; ABiH detention of HVO soldiers and Croat civilians from that day).
+    { turn: onDate(1993, 7, 18), text: 'FIGHTING BREAKS OUT BETWEEN ARBIH AND HVO IN BUGOJNO', category: 'military', requiresEventId: 'battle_of_bugojno_1993', receiptAnchorTurn: 67 },
     // July 1993
     { turn: onDate(1993, 7, 25), text: 'MIGUEL INDURAIN WINS THIRD CONSECUTIVE TOUR DE FRANCE', category: 'world' },
     { turn: onDate(1993, 7, 30), text: 'OWEN-STOLTENBERG PLAN PROPOSED — UNION OF THREE REPUBLICS', category: 'international', requiresEventId: 'owen_stoltenberg_plan_1993' },
@@ -256,7 +270,13 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
 
     // September 1993
     { turn: onDate(1993, 9, 7), text: 'NEGOTIATIONS AT GENEVA CONTINUE — EU-UN JOINT MEDIATION', category: 'international' },
+    // Halilović TJ via the grabovica_uzdol_massacres_1993 card (killings at Grabovica on 8-9 September 1993).
+    { turn: onDate(1993, 9, 8), text: 'ARBIH SOLDIERS KILL CROAT CIVILIANS AT GRABOVICA', category: 'humanitarian', requiresEventId: 'grabovica_uzdol_massacres_1993' },
     { turn: onDate(1993, 9, 14), text: 'HVO-ARBIH FIGHTING INTENSIFIES IN CENTRAL BOSNIA', category: 'military', requiresEventId: 'central_bosnia_fighting_1993' },
+    // operation_neretva_93_1993 card; BB2 pp. 434-435.
+    { turn: onDate(1993, 9, 14), text: 'ARBIH OPENS NERETVA OFFENSIVE EAST OF PROZOR', category: 'military', requiresEventId: 'operation_neretva_93_1993' },
+    // Halilović TJ via the grabovica_uzdol_massacres_1993 card (Uzdol, 14 September 1993).
+    { turn: onDate(1993, 9, 14), text: 'ARBIH TROOPS KILL CROAT CIVILIANS AND A CAPTURED HVO SOLDIER AT UZDOL', category: 'humanitarian', requiresEventId: 'grabovica_uzdol_massacres_1993' },
     { turn: onDate(1993, 9, 20), text: 'OWEN-STOLTENBERG NEGOTIATIONS ON HMS INVINCIBLE', category: 'international', requiresEventId: 'owen_stoltenberg_plan_1993' },
     { turn: onDate(1993, 9, 21), text: 'NIRVANA RELEASES IN UTERO — GRUNGE DOMINATES AIRWAVES', category: 'world' },
     { turn: onDate(1993, 9, 27), text: 'UN SECURITY COUNCIL EXTENDS SANCTIONS ON SERBIA', category: 'international' },
@@ -287,6 +307,8 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1994, 1, 11), text: 'NATO SUMMIT REAFFIRMS READINESS FOR AIR STRIKES IN BOSNIA', category: 'bih_international' },
     { turn: onDate(1994, 1, 19), text: 'EU ACTION PLAN NEGOTIATIONS STALL', category: 'international' },
     { turn: onDate(1994, 1, 24), text: 'US-RUSSIA DIPLOMATIC PUSH FOR BOSNIAN PEACE SETTLEMENT', category: 'international' },
+    // Kordić TJ para. 93 (BiH letter to the Security Council, 28 January 1994; Croatia replied its troops were in the border area, para. 94).
+    { turn: onDate(1994, 1, 28), text: 'BOSNIA TELLS UN SECURITY COUNCIL REGULAR CROATIAN ARMY BRIGADES ARE FIGHTING IN HERZEGOVINA', category: 'international', requiresEventId: 'croat_bosniak_war_begins_1993' },
     { turn: onDate(1994, 1, 30), text: 'DALLAS COWBOYS WIN SECOND STRAIGHT SUPER BOWL — BEAT BILLS AGAIN', category: 'world' },
 
     // February 1994
@@ -299,6 +321,8 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1994, 2, 10), text: 'GRANIC AND IZETBEGOVIC CALL FOR CROAT-BOSNIAK CEASEFIRE TALKS IN GENEVA', category: 'political', requiresEventId: 'zagreb_orders_hrhb_ceasefire', receiptAnchorTurn: 96 },
     { turn: onDate(1994, 2, 12), text: 'LILLEHAMMER WINTER OLYMPICS OPEN IN NORWAY', category: 'world' },
     { turn: onDate(1994, 2, 17), text: 'VRS BEGINS HEAVY WEAPON WITHDRAWAL FROM SARAJEVO EXCLUSION ZONE', category: 'military', requiresEventId: 'sarajevo_exclusion_zone_1994' },
+    // Kordić TJ para. 95 (Secretary-General's letter of 17 February 1994).
+    { turn: onDate(1994, 2, 17), text: 'UN SECRETARY-GENERAL: SOME 5,000 CROATIAN ARMY TROOPS REMAIN IN BOSNIA', category: 'international', requiresEventId: 'croat_bosniak_war_begins_1993' },
     { turn: onDate(1994, 2, 21), text: 'GROWING INTERNATIONAL PRESSURE FOR CROAT-BOSNIAK RECONCILIATION', category: 'international' },
     { turn: onDate(1994, 2, 25), text: 'TONYA HARDING DRAMA DOMINATES LILLEHAMMER — KERRIGAN TAKES SILVER', category: 'world' },
     { turn: onDate(1994, 2, 28), text: 'FIRST NATO COMBAT ACTION — 4 VRS AIRCRAFT SHOT DOWN OVER BANJA LUKA', category: 'bih_international' },
