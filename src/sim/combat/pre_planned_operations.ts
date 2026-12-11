@@ -1839,13 +1839,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'seher_hold_1995',
                 name: 'Seher 1995',
-                // §619 re-close A95 bundle A (engine audit 17c): the 1st Milići, was the 1st Birač.
-                // After the contact-graph fix and the re-close's Gojčin–Šeher stand-down at 72, the
-                // two brigades end the 1993 holds swapped: the 1st Birač on Gojčin, the 1st Milići
-                // idle at Šekovići Kastijelj (both modes, h/i188_RC3). Naming the Birač emptied
-                // Gojčin, and Naprijed 2 took it t127 (h). The Milići now plays the part the Birač
-                // played when this hold was written (idle at Kastijelj).
-                brigades: ['rs_1st_milii'],
+                brigades: ['rs_1st_birac'],
                 objectives: ['op:kalesija:kalesija_selo'],
                 staging_osid: 'op:kalesija:seher_2',
             },
@@ -1955,37 +1949,6 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_1st_posavina_infantry'],
                 objectives: ['op:srebrenik:srebrenik_2'],
                 staging_osid: 'op:modrica:skugric_gornji_2',
-            },
-        ],
-    },
-    {
-        // §619 re-close A95 bundle A (engine audit 17c): calibration assumption (§230), not a
-        // sourced roster. With the contact-graph fix the 2nd Corps forms Operacija Sjena 2 (t100):
-        // the 120th, 210th, 211th, 212th and 221st take Lopare Selo (painted RS at April 1995) from
-        // the 1st Majevica, worn to 471 and alone on it, at t105 (h) or by Lavina 2 at t112 (i).
-        // The 3rd Majevica, idle on the adjacent Priboj from t90 in both modes, stands beside it
-        // from t96 to the April 1995 checkpoint. The objective, Husino, is three hops behind
-        // ARBiH-held Gornja Tuzla, so the hold never attacks. Outside the authored queue, dated by
-        // enqueue_from with no available_from (§453). Ordinary operation: no control write.
-        corps: 'vrs_east_bosnian',
-        faction: 'RS',
-        name: 'Lopare Selo Line Hold 1994 (Model)',
-        staging_osid: 'op:lopare:lopare_selo_2',
-        outside_authored_queue: true,
-        enqueue_from: 96,
-        prestage_from: 96,
-        planning_duration: 61, // a hold stands in planning until its stand-down
-        min_attack_outcome: 'decisive_victory',
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        stand_down_from: 157,
-        axes: [
-            {
-                axis_id: 'lopare_selo_hold_1994',
-                name: 'Lopare Selo',
-                brigades: ['rs_3rd_majevica_infantry'],
-                objectives: ['op:tuzla:husino_2'],
-                staging_osid: 'op:lopare:lopare_selo_2',
             },
         ],
     },
@@ -2387,9 +2350,13 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Kalesija Line Hold 1995 (Model)',
         staging_osid: 'op:kalesija:gojcin_2',
         outside_authored_queue: true,
-        enqueue_from: 130,
-        prestage_from: 130,
-        planning_duration: 11, // a hold stands in planning until its stand-down (130 + 11 = 141)
+        // §619 re-close A95 (engine audit 17c): enqueue and prestage 122 (were 130), §453 dating.
+        // With the contact-graph fix the Seher Line Hold 1995 takes the 1st Birač off Gojčin
+        // (t109) and Operacija Naprijed 2 takes the empty cell at t125-127 (h188_RC3); the 1st
+        // Milići, idle at Šekovići Kastijelj, came only at t130. Roster and stand-down unchanged.
+        enqueue_from: 122,
+        prestage_from: 122,
+        planning_duration: 19, // a hold stands in planning until its stand-down (122 + 19 = 141)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -2398,11 +2365,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'kalesija_hold_1995',
                 name: 'Gojčin (Kalesija) 1995',
-                // §619 re-close A95 bundle A: the 1st Birač, was the 1st Milići. The Birač now
-                // ends the 1993 holds on Gojčin and the Milići goes to the Seher Line Hold 1995
-                // (see there); the hold still commits Gojčin's brigade before an emergent Drina
-                // plan can take it at t131.
-                brigades: ['rs_1st_birac'],
+                brigades: ['rs_1st_milii'],
                 objectives: ['op:kalesija:kalesija_selo'],
                 staging_osid: 'op:kalesija:gojcin_2',
             },
@@ -3191,10 +3154,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 128,
         prestage_from: 128,
-        // §619 re-close A95 bundle A (engine audit 17c): 133, was 136. In i (i188_RC3) the
-        // emergent Operacija Vidik 2 forms t134 on Brka and its objective overlap keeps this op
-        // out until t142, inside the COHA pause; it took Brka only at t161. The reservation still
-        // starts at t0 (§455); it now ends three turns earlier.
+        // §619 re-close A95 (engine audit 17c): 133, was 136. In i (i188_RC3) the emergent
+        // Operacija Vidik 2 forms t134 on Brka and its objective overlap keeps this op out until
+        // t142, inside the COHA pause; it took Brka only at t161 (RC4: decisive t136 both modes).
+        // The reservation still starts at t0 (§455); it now ends three turns earlier.
         available_from: 133,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
@@ -3452,7 +3415,12 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'mostar_istok_hold_1994',
                 name: 'Mostar Istok (441st)',
-                brigades: ['arbih_441st_vitezka_mountain'],
+                // §619 re-close A95 (engine audit 17c): calibration assumption (§230). The 449th,
+                // idle at Konjic Čelebići from t117 in both modes (two hops), joins. With the
+                // contact-graph fix the emergent Operacija Klas 2 (t112-121) leaves the 441st at
+                // Blagaj, so the 448th is again the sole defender of Mostar Istok at t127 and the
+                // Konjic September Offensive ends defender_too_strong at t129 (h/i188_RC3).
+                brigades: ['arbih_441st_vitezka_mountain', 'arbih_449th_eastern_herzegovina_mountain'],
                 objectives: ['op:mostar:kruzanj_2'],
                 staging_osid: 'op:mostar:mostar_istok_2',
             },
@@ -3562,7 +3530,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 132,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
-        execution_attack_power_mult: 3.0,
+        // §619 re-close A95 (engine audit 17c): calibration assumption (§230), 3.8, was 3.0. With
+        // the contact-graph fix the 11th Mrkonjić holds Paklarevo at 2000 / cohesion 68 (tip 1730 /
+        // 56) and the 712th comes in at cohesion 66 (tip 85): 0.83 / 0.94 stalemates, then repulsed
+        // (h/i188_RC3); the tip read 1.05 / 1.51.
+        execution_attack_power_mult: 3.8,
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,

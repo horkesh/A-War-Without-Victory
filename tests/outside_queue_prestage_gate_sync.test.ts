@@ -25,8 +25,7 @@ const HOLD = 'Kalesija Line Hold 1995 (Model)';
 const CORPS = 'vrs_drina';
 const STAGING = 'op:kalesija:gojcin_2';
 const OBJECTIVE = 'op:kalesija:kalesija_selo';
-// §619 re-close A95 bundle A: the hold's roster is the 1st Birač (was the 1st Milići).
-const ROSTER = 'rs_1st_birac';
+const ROSTER = 'rs_1st_milii';
 
 function command(): CorpsCommandState {
     return {
