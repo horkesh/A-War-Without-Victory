@@ -1460,7 +1460,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
-        stand_down_from: 77,
+        // §619 re-close A94 bundle 2 (engine audit 17c): stands down at 72, was 77, so the 3rd
+        // Semberija reaches Lopare Jablanica before the 2nd Corps' Operacija Zamah (t79-81, after
+        // the contact-graph fix). Gojčin keeps the 1st Milići (Kalesija Line Hold, t64-92).
+        stand_down_from: 72,
         axes: [
             {
                 axis_id: 'gojcin_hold_1993',
@@ -1892,7 +1895,9 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // fix the 2nd Corps forms Operacija Zamah at t79 and the 211th takes the empty cell at t81
         // (h/i188_CG2); the 3rd Semberija, released by the Gojčin–Šeher Hold at t76, routed via
         // Zvornik Križevići and reached Jablanica only at t84. available_from stays 82 (§455).
-        prestage_from: 76,
+        // Bundle 2: prestaged from 72 (76 still let the march, five turns, end after t81), with
+        // the Gojčin–Šeher Hold standing down at 72 to free it.
+        prestage_from: 72,
         available_from: 82,
         planning_duration: 88, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
