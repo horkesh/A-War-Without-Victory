@@ -71,10 +71,10 @@ describe('R2: GameOverModal is retired', () => {
 
 describe('R4: faction names follow the locale', () => {
   it('shows BCS names in BCS and the existing English names in English', () => {
-    expect(getPlayerSafePoliticalFactionName('HRHB')).toBe('Croatian Republic of Herzeg-Bosnia');
+    expect(getPlayerSafePoliticalFactionName('HRHB')).toBe('Herzeg-Bosnia');
     expect(getPlayerSafePoliticalFactionName('RBiH')).toBe('Republic of Bosnia and Herzegovina');
     setLocale('bcs');
-    expect(getPlayerSafePoliticalFactionName('HRHB')).toBe('Hrvatska Republika Herceg-Bosna');
+    expect(getPlayerSafePoliticalFactionName('HRHB')).toBe('Herceg-Bosna');
     expect(getPlayerSafePoliticalFactionName('RBiH')).toBe('Republika Bosna i Hercegovina');
     expect(getPlayerSafeMilitaryFactionName('RS')).toBe('VRS');
     expect(getPlayerSafeCorridorLabel('RBiH')).toBe('koridor pod kontrolom ARBiH');

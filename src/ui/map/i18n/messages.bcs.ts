@@ -945,7 +945,7 @@ export const bcsMessages: Partial<Record<MessageKey, string>> = {
     'sidePicker.chooseFaction': 'Izaberite frakciju',
     'sidePicker.faction.RBiH': 'Republika Bosna i Hercegovina',
     'sidePicker.faction.RS': 'Republika Srpska',
-    'sidePicker.faction.HRHB': 'Hrvatska Republika Herceg-Bosna',
+    'sidePicker.faction.HRHB': 'Herceg-Bosna',
     'sidePicker.forces': 'Snage {army}',
     'sidePicker.loadSaveAria': 'Učitaj sačuvanu igru',
     'sidePicker.loadSave': 'Učitaj save s diska',
@@ -5854,7 +5854,7 @@ export const bcsMessages: Partial<Record<MessageKey, string>> = {
     // --- Surface step 5, shell clean-up (2026-11-13): keep these grouped ---
     'desk.faction.political.rs': 'Republika Srpska',
     'desk.faction.political.rbih': 'Republika Bosna i Hercegovina',
-    'desk.faction.political.hrhb': 'Hrvatska Republika Herceg-Bosna',
+    'desk.faction.political.hrhb': 'Herceg-Bosna',
     'desk.faction.military.rs': 'VRS',
     'desk.faction.military.rbih': 'ARBiH',
     'desk.faction.military.hrhb': 'HVO',

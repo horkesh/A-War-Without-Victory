@@ -182,7 +182,7 @@ export function controlStatusLabel(stability: number): string {
 export const FACTION_DISPLAY_NAMES: Record<string, string> = {
     RBiH: 'Republic of Bosnia and Herzegovina',
     RS: 'Republika Srpska',
-    HRHB: 'Croatian Republic of Herzeg-Bosnia',
+    HRHB: 'Herzeg-Bosnia',
 };
 
 /** Exhaustion level label from numeric value. */
