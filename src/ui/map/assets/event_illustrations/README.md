@@ -19,3 +19,24 @@ oil-paint, no sepia. See:
 §6 note: atrocity-adjacent event stills (camps, Srebrenica/Žepa, Ahmići, Drina,
 Markale aftermath) are SENSITIVE-GATED and must be individually owner + §6
 approved before generation. Do NOT add them here without that sign-off.
+
+## Provenance: 2026-12-11 onset stills (CONTENT_NEEDS B7, B18)
+
+Source: Codex CLI image generation (`codex exec`), from a direct brief by the
+content-hvo-war-1 lane; brief and copies in AWWV-coordination
+`evidence/content_hvo_war_1/art/` (`brief_set1.md`). Reviewed at full size (no
+people, readable text, flags or insignia). Generated for this project and placed by
+a unanimous Pyrrhic panel (B2, `evidence/content_hvo_war_1/panel.md`). 800×450 WebP.
+
+| file | event (decision card) | alt text |
+|---|---|---|
+| `event_lasva_roadblock_autumn_1992.webp` | `ahmici_roadblock_1992` | A log-and-drum roadblock across a wet valley road in autumn, a truck beside it, a village below. |
+| `event_prozor_standoff_1992.webp` | `hvo_arbih_tensions_rise_1992__onset` | A road barrier and parked trucks below a hill town with a ruined fort, late autumn. |
+| `event_gornji_vakuf_standoff_1993.webp` | `gv_attack_1993` | A snowy town street with sandbag positions facing each other; a minaret and a church tower beyond. |
+| `event_busovaca_standoff_1993.webp` | `busovaca_attack_1993` | A sandbagged checkpoint at a winter crossroads by a small river bridge. |
+
+The four record cards that follow these decisions (`ahmici_attack_oct_1992`,
+`prozor_attack_oct_1992`, `gv_attack_jan_1993`, `busovaca_attack_jan_1993`) are
+text-only by panel ruling: a calm still of the place beside a record of killings or
+burning would soften it. Panel conditions: keep the Prozor barrier striped (never a
+chequerboard) and the Gornji Vakuf APC olive and unmarked (never UN white).
