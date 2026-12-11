@@ -61,7 +61,14 @@ describe('turn-0 RBiH 1st Corps sectors (M3, presentation only)', () => {
         const view = parseGameState(state, { osidAdjacency: loadContactAdjacency() });
         const hidden = view.hiddenIsolatedPocketSectorIds ?? [];
         expect(hidden).toContain('sector:arbih_1st_corps:0');
-        expect(hidden).toContain('sector:arbih_1st_corps:6'); // op:gacko:gacko_2, same shape
+        // op:gacko:gacko_2, same shape. Found by content: its index moves when t0 task groups change (§553).
+        const gackoId = Object.entries(raw).find(
+            ([id, s]) =>
+                id.startsWith('sector:arbih_1st_corps:') &&
+                (s.sub_segments ?? []).flatMap((ss) => ss.friendly_osids ?? []).includes('op:gacko:gacko_2'),
+        )?.[0];
+        expect(gackoId).toBeDefined();
+        expect(hidden).toContain(gackoId);
         const visibleIds = new Set((view.corpsFrontSectors ?? []).map((s) => s.sector_id));
         for (const id of hidden) expect(visibleIds.has(id), id).toBe(false);
 
