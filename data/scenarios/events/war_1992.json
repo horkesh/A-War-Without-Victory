@@ -5360,7 +5360,7 @@
   },
   {
     "id": "hvo_arbih_tensions_rise_1992",
-    "image": "event_lasva_valley_checkpoint.webp",
+    "image": "event_prozor_standoff_1992.webp",
     "title": "Stand-off at Prozor",
     "narrative": "Since May, HVO checkpoints have stood on the road from Prozor to Herzegovina, and violence in the town has grown through the autumn. From 19 October, HVO and Croatian Army troops, with armoured vehicles and tanks, build up in the Prozor area. On 21 October 1992, 100 men of the HVO's 2nd Military Police Battalion arrive in Prozor municipality. On 23 October, in talks with the Muslim authorities, the local HDZ asks them to accept the authority of Herceg-Bosna and the HVO.",
     "staff_assessment": "An attack would try to put Prozor under HVO control by force and would deepen the break with the ARBiH. Holding back keeps the talks going and the HVO at its checkpoints, but the local HDZ and HVO command will see it as backing down, and the dispute over the town stays open.",
@@ -5562,7 +5562,7 @@
   {
     "id": "ahmici_roadblock_1992",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_lasva_valley_checkpoint.webp",
+    "image": "event_lasva_roadblock_autumn_1992.webp",
     "title": "Roadblock on the Lašva road",
     "narrative": "On 19 October 1992 roadblocks go up on the main road from Busovača to Vitez and Travnik. One, at Ahmići, is set up by about twenty local Muslim TO soldiers on orders from TO headquarters. On 20 October they try to block HVO troops coming from Busovača. Blaškić's defence later said the troops were reinforcements for the Jajce front. The TO fears they are going to Novi Travnik, where HVO and TO forces clashed the day before.",
     "staff_assessment": "Holding the road stops the column, and the HVO will try to clear it by force. Letting the column through avoids a fight at Ahmići, but the TO's standing suffers and the RBiH leadership is divided over it.",
@@ -5677,7 +5677,6 @@
   {
     "id": "prozor_attack_oct_1992",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_lasva_valley_checkpoint.webp",
     "title": "The HVO takes Prozor",
     "narrative": "On the afternoon of 23 October 1992, during a break in talks where the local HDZ asks the Muslim authorities to accept the authority of Herceg-Bosna and the HVO, the HVO, assisted by the Croatian Army, attacks Prozor. The ICTY trial chamber could not establish which side began the fighting, but found that the HVO attacked. More than 1,500 shells fall, aimed at the Muslim quarters and the Territorial Defence posts. By the next evening the HVO holds Prozor. Many Muslims flee, about 5,000 by one account. HVO soldiers arrest many Muslim TO members and hold them at Ripci school for up to a week. From 24 to at least 30 October, HVO soldiers and HVO military police burn about 75 Muslim houses.",
     "category": "military",
@@ -5793,7 +5792,6 @@
   {
     "id": "ahmici_attack_oct_1992",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_lasva_valley_checkpoint.webp",
     "title": "HVO attack at Ahmići, 20 October 1992",
     "narrative": "HVO forces clear the roadblock and attack Ahmići on 20 October 1992. Blaškić's own report says the TO was driven out, one HVO and one TO soldier were killed, and buildings near the roadblock burned. A villager told the court that the HVO set four houses and ten stables alight, that most of the village fled and that a boy was killed. The HVO then disarms the TO in Ahmići and nearby villages.",
     "category": "military",

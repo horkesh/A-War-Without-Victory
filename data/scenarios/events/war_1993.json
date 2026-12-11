@@ -651,7 +651,7 @@
   {
     "id": "gv_attack_1993",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_gornji_vakuf_standoff_1993.webp",
     "title": "Stand-off at Gornji Vakuf",
     "narrative": "Since 11 January 1993 HVO and ARBiH forces have fought in and around Gornji Vakuf, despite ceasefires signed on 12 and 13 January. On 16 January Colonel Miro Andrić of the HVO Main Staff passes on the order of 15 January from its chief, Milivoj Petković, that all ARBiH forces come under HVO command. On 16 and 17 January the ARBiH rejects it. Both sides fortify their positions around the town.",
     "staff_assessment": "An attack would try to impose HVO command on the town by force and would deepen the break with the ARBiH. Holding back leaves the town divided and the command dispute open, and the local HVO command will see it as Mostar backing down.",
@@ -773,7 +773,6 @@
   {
     "id": "gv_attack_jan_1993",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_central_bosnia_front.webp",
     "title": "HVO attack on Gornji Vakuf",
     "narrative": "On 18 January 1993, after the ARBiH has refused HVO orders to put its forces under HVO command, HVO forces attack the town of Gornji Vakuf with tanks, artillery, rockets and mobile anti-aircraft guns, and the villages of Duša, Hrasnica, Uzričje and Ždrimci with mortars, heavy machine guns and artillery. In Duša, an HVO shell hits a house where civilians are sheltering, and seven of them die. In 2017 the ICTY Appeals Chamber found that the house lay in the line of fire between the HVO and the village's defenders, and reversed the trial chamber's convictions for these deaths. After taking Duša and Uzričje, HVO forces burn Muslim houses there, and detain Muslim women, children and elderly people and take them out of the villages. The Appeals Chamber upheld these findings.",
     "category": "military",
@@ -812,7 +811,7 @@
   {
     "id": "busovaca_attack_1993",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_central_bosnia_front.webp",
+    "image": "event_busovaca_standoff_1993.webp",
     "title": "Stand-off at Busovača",
     "narrative": "On 20 January the deadline of the HVO ultimatum of 15 January 1993 passes. HVO and ARBiH forces face each other in Busovača municipality, and the ARBiH holds a checkpoint at Kačuni, on the road from Busovača to Kiseljak. For days, HVO trucks have been bringing arms and ammunition from Novi Travnik to Busovača.",
     "staff_assessment": "An attack would try to enforce the ultimatum in Busovača by force and would deepen the break with the ARBiH. Holding back leaves the ultimatum unenforced and the town divided, and the local HVO command will see it as Mostar backing down.",
@@ -929,7 +928,6 @@
   {
     "id": "busovaca_attack_jan_1993",
     "engine_flag": "AWWV_ALLIANCE_ONSET_INCIDENTS",
-    "image": "event_central_bosnia_front.webp",
     "title": "Fighting spreads to Busovača",
     "narrative": "On 20 January 1993, after an altercation at the ARBiH checkpoint at Kačuni, on the road from Busovača to Kiseljak, a Muslim man from Busovača is shot dead at his home. On 24 January two Croats are killed in an exchange of fire at the checkpoint. For days, HVO trucks have been bringing arms and ammunition from Novi Travnik. Early on 25 January, five days after the deadline of the HVO ultimatum of 15 January, the HVO attacks Kadića Strana, the Muslim part of Busovača, and shells Merdani. HVO forces take about 70 Muslim men from the town to Kaonik. The ARBiH blocks the road at Kačuni. The ICTY trial chamber found that the HVO used the Kačuni incidents as a pretext, and that the attack began a pattern of HVO attacks meant to remove or subdue the Muslim population.\n\nOn 26 January, at Dusina in Zenica municipality, soldiers of the ARBiH 7th Muslim Mountain Brigade take the village and kill seven prisoners: six men who had laid down their arms and one civilian. The ICTY trial chamber found these seven murders proven.",
     "category": "military",
