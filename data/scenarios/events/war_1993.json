@@ -931,6 +931,20 @@
     "localizations": {
       "en": {
         "title": "Zagreb and Boban: Hold Back During the VOPP Window?"
+      },
+      "bcs": {
+        "title": "Zagreb i Boban: suzdržanost tokom perioda Vance-Owenovog plana?",
+        "narrative": "Zagreb odmjerava da li da pritisne Bobana da zadrži HVO dok je Vance-Owenova mapa još na stolu. Vance-Owenova mapa provincija povoljna je za hrvatsku Hercegovinu; Zagrebu je potrebno da HZ HB prihvati plan, a ne da ga sruši vojnom eskalacijom. Boban je mapu provincija potpisao u Ženevi 2. januara 1993. uz Tuđmanovo odobrenje, čime je HZ HB postala prva strana koja je prihvatila okvir od deset provincija.",
+        "response_options": {
+          "acknowledge_pressure": {
+            "label": "Primiti poruku na znanje",
+            "description": "Zabilježiti poziv Zagreba na suzdržanost tokom perioda Vance-Owenovog plana, bez rasprave. Povjerenje Zagreba se oporavlja; vaša pregovaračka pozicija i unutrašnja kohezija padaju. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim se niti obnavlja niti prestaje."
+          },
+          "resist_patron": {
+            "label": "Zadržati naš stav",
+            "description": "Zadržati naš stav i insistirati na mapi provincija uprkos pozivu Zagreba na suzdržanost. Povjerenje Zagreba dodatno pada; vaša pregovaračka pozicija i vojni kredibilitet rastu. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim prestaje zauvijek: napetost u savezu zbog raseljavanja i zagrebački pritisak se vraćaju, a regrutacija HVO-a se oporavlja."
+          }
+        }
       }
     }
   },
@@ -1276,6 +1290,29 @@
               "headline": "Mostar conditions Vance-Owen signature",
               "body": "HRHB signs the ten-province framework subject to boundary amendments in Provinces 8 and 10. Sarajevo sees the patron channel hold tactically while local provincial-boundary disputes remain unresolved."
             }
+          }
+        }
+      },
+      "bcs": {
+        "title": "Vance-Owen: Mostar bilježi svoj stav",
+        "narrative": "Vance-Owenov mirovni plan predstavljen je u Ženevi 2. januara 1993.: okvir od deset provincija koji potvrđuje tri provincije s hrvatskom većinom (Provinciju 8, Mostar i zapadnu Hercegovinu; Provinciju 10, srednju Bosnu oko Travnika; i Provinciju 3 na sjeveru) unutar ustavne arhitekture decentralizovane Bosne. Mate Boban potpisao je mapu provincija u ime Hrvatske zajednice Herceg-Bosna u Ženevi 2. januara 1993., kao prva strana koja je to učinila, uz Tuđmanovo odobrenje: raspodjela provincija operativna je teritorijalna osnova za HZ HB. Predsjedništvo u Mostaru mora zabilježiti svoj stav prema okviru Vance-Owenovog plana: prihvatiti mapu od deset provincija, odbiti plan i raskinuti s direktivom Zagreba, uslovno prihvatiti uz izmjene ili uslovno prihvatiti uz recipročan potpis ARBiH.",
+        "staff_assessment": "Prihvatanje je dokumentovani Bobanov stav za pregovaračkim stolom: mapu provincija potpisao je u Ženevi uz Tuđmanovo odobrenje. HVO je potom mapu shvatio kao dozvolu i naredio jedinicama ARBiH u provincijama 3, 8 i 10 da se potčine HVO-u (15. januara 1993.). Mapa od deset provincija potvrđuje tri provincije s hrvatskom većinom (Provinciju 8, Mostar i zapadnu Hercegovinu; Provinciju 10, srednju Bosnu oko Travnika; i Provinciju 3 na sjeveru) u decentralizovanoj Bosni. Odbijanje znači raskid s direktivom Zagreba i donosi slom Tuđmanovog povjerenja pokrovitelja, uz raskid saveza s RBiH. Prihvatanje uz izmjene čuva kanal pokrovitelja uz manji gubitak povjerenja pokrovitelja. Uslovljavanje recipročnim potpisom ARBiH otvara paradoksalnu ponudu zajedničkog fronta: ako Sarajevo potpiše istovremeno, trvenja u srednjoj Bosni mogu se obuzdati, ali povjerenje pokrovitelja u Zagrebu pada kada Predsjedništvo HZ HB potpis uslovljava bošnjačkim protupotpisom umjesto da direktivu čisto prenese.",
+        "response_options": {
+          "accept_vance_owen_plan": {
+            "label": "Prihvatiti Vance-Owenov okvir od deset provincija",
+            "description": "Priznati mapu Vance-Owenovog plana: tri provincije s hrvatskom većinom (3, 8 i 10) potvrđene su unutar okvira decentralizovane Bosne. Ženevski potpis Mate Bobana ostaje na snazi; linija Zagreba se poštuje."
+          },
+          "accept_with_modifications": {
+            "label": "Uslovno prihvatiti uz izmjene granica provincija",
+            "description": "Priznati okvir od deset provincija, ali potpis uslovljavati izmjenama granica provincija 8 i 10 s hrvatskom većinom. Zagreb trpi uslovni stav bez punog usklađivanja; trvenja u srednjoj Bosni ostaju neriješena."
+          },
+          "condition_on_arbih_reciprocity": {
+            "label": "Potpis uz uslov recipročnog prihvatanja ARBiH",
+            "description": "Potpisati okvir Vance-Owenovog plana samo ako Sarajevo potpiše istovremeno. Paradoksalna ponuda zajedničkog fronta: trvenja u srednjoj Bosni mogu se obuzdati ako Sarajevo uzvrati, ali Zagreb uslovni potpis čita kao podređivanje naloga pokrovitelja bošnjačkom protupotpisu umjesto njegovog čistog prenošenja."
+          },
+          "reject_plan": {
+            "label": "Odbiti Vance-Owenov okvir od deset provincija",
+            "description": "Odbiti mapu Vance-Owenovog plana. Predsjedništvo HZ HB prkosi direktivi Zagreba: Tuđmanovo povjerenje pokrovitelja se urušava, savez s RBiH dodatno puca, a međunarodni ugled pada. Rat u srednjoj Bosni nastavlja se bez okvira za rješenje; provincije s hrvatskom većinom ostaju sporan zahtjev, a ne potvrđena raspodjela."
           }
         }
       }
@@ -3132,6 +3169,29 @@
             }
           }
         }
+      },
+      "bcs": {
+        "title": "Mostar bilježi obim hrvatskih teritorijalnih zahtjeva",
+        "narrative": "Ljeto 1993. HZ HB kontroliše svoj najširi teritorijalni obuhvat: zapadnu obalu Mostara, konsolidovanu nakon majskog raskida s ARBiH, hercegovačko jezgro (Posušje, Grude, Ljubuški, Čitluk, Široki Brijeg, Tomislavgrad) i odvojene džepove u srednjoj Bosni (Vitez i Busovača u Lašvanskoj dolini, Kiseljak, Vareš i Žepče). Mate Boban suočava se s temeljnom odlukom o obimu sada kada je dostignut teritorijalni vrhunac. Predsjedništvo mora zabilježiti operativni stav o zahtjevima za ženevski i Owen-Stoltenbergov diplomatski kolosijek te kasnije kolosijeke Kontakt grupe, Washingtona i Daytona: zadržati zahtjev „kantoni-plus“, najviše što bi Hrvatima dale mape Vance-Owenovog i Owen-Stoltenbergovog plana; istaći ekspanzivni zahtjev koji se zalaže za „historijske hrvatske zemlje“, uključujući istočnu Hercegovinu; formalizovati dogovor Boban-Karadžić iz Graza (6. maja 1992.) protiv onoga što Sarajevo još drži u srednjoj Bosni; ili se povući na minimalni obuhvat (Mostar i zapadna Hercegovina) i diplomatski se odreći džepova u srednjoj Bosni.",
+        "staff_assessment": "Pragmatični maksimum je dokumentovani historijski stav: okvir „kantoni-plus“ držao je HZ HB unutar institucionalne arhitekture Vance-Owenovog plana od deset provincija, Owen-Stoltenbergovog plana triju republika, Washingtonske federacije, Kontakt grupe 51:49 i Daytona, a obuhvat Federacije potvrđen u Daytonu manji je od teritorijalne kontrole HZ HB na vrhuncu 1993. Stav pragmatičnog maksimuma čuva kanal pokrovitelja u Zagrebu i drži otvorenim diplomatske krugove Ženeve, Owen-Stoltenberga i Washingtona. Kontrafaktička minimalna konsolidacija diplomatski urušava džepove u srednjoj Bosni: napuštanje džepova u Lašvanskoj dolini, Kiseljaku i Žepču u zamjenu za konsolidaciju Mostara i zapadne Hercegovine paradoksalno rano otvara kolosijek Federacije (savez s RBiH se poboljšava), ali izaziva raskol s hrvatskom nacionalističkom frakcijom unutar HZ HB i slom povjerenja pokrovitelja u Zagrebu. Kontrafaktičko ekspanzivno osvajanje nosi teške troškove diplomatske izloženosti: okvir otvorenog osvajanja izaziva odbojnu reakciju UN-a i EU i prijetnju međunarodnim sankcijama Hrvatskoj, sužava svaki diplomatski kolosijek i razotkriva dvostruku politiku Zagreba (javno poštovanje granica BiH, a u četiri oka podrška podjeli: MKSJ, Prlić i drugi, žalbena presuda, par. 593(3)). Kontrafaktički maksimalistički stav sa savezom sa Srbima predstavlja skup opcija s najvećom cijenom: otvorena formalizacija osovine Boban-Karadžić iz Graza izaziva međunarodnu odbojnost, lomi plafon povjerenja pokrovitelja u Zagrebu, zatvara diplomatske kolosijeke Ženeve, Owen-Stoltenberga, Kontakt grupe i Washingtona u okviru izloženosti osovini iz Graza i potpuno isključuje savez u Federaciji.",
+        "response_options": {
+          "pragmatic_maximum": {
+            "label": "Pragmatični maksimum: okvir kantoni-plus",
+            "description": "Zadržati stav „kantoni-plus“: HZ HB zadržava raspodjelu u srednjoj Bosni i zapadnoj Hercegovini koju su nudile mirovne mape, liniju koju Zagreb može javno braniti. Podrška Zagreba ostaje; diplomatski krugovi Ženeve, Owen-Stoltenberga, Kontakt grupe i Washingtona ostaju otvoreni; kanal Federacije postaje dostupan kada se početkom 1994. pojača pritisak sankcija na Hrvatsku."
+          },
+          "minimum_consolidation": {
+            "label": "Minimalna konsolidacija: povlačenje na Mostar i zapadnu Hercegovinu",
+            "description": "Diplomatski prepustiti džepove u srednjoj Bosni: napustiti džepove u Lašvanskoj dolini, Kiseljaku i Žepču kao neodržive i konsolidovati se na Mostar i zapadnu Hercegovinu (Posušje, Grude, Ljubuški, Čitluk, Široki Brijeg, Tomislavgrad). Kolosijek Federacije sa Sarajevom otvara se rano na temelju napuštanja srednje Bosne, a savez s RBiH se poboljšava, ali hrvatska nacionalistička frakcija unutar HZ HB pobunjuje se protiv stava o napuštanju džepova, Tuđmanovo povjerenje pokrovitelja urušava se zbog jednostrane konsolidacije, a zahtjev za teritorijalnim legitimitetom sužava se na obuhvat Mostara i Hercegovine koji Dayton na kraju potvrđuje."
+          },
+          "expansive_conquest": {
+            "label": "Ekspanzivno osvajanje: zahtjev za svim historijskim hrvatskim zemljama",
+            "description": "Istaći okvir otvorenog osvajanja: puni zahtjev za „historijskim hrvatskim zemljama“, uključujući istočnu Hercegovinu, i otvorenu agresivnu konsolidaciju u srednjoj Bosni. Javna linija Zagreba puca: ono što Tuđman govori u četiri oka ne može se reći u inostranstvu. Slijedi odbojna reakcija UN-a i EU, uz prijetnju međunarodnim sankcijama Hrvatskoj; međunarodni ugled se urušava; diplomatski kolosijeci Ženeve, Owen-Stoltenberga i Kontakt grupe ozbiljno se sužavaju pod pritiskom sankcija; regrutna baza slabi zbog međunarodne izolacije; pregovaračka pozicija na svakom kasnijem kolosijeku zatvorena je zbog izloženosti otvorenom osvajanju."
+          },
+          "maximalist_with_serb_alliance": {
+            "label": "Maksimalistički zahtjev uz formalizovanu osovinu Boban-Karadžić iz Graza",
+            "description": "Formalizovati osovinu Boban-Karadžić iz Graza (zajednička izjava od 6. maja 1992. proširena u operativni aranžman podjele protiv onoga što Sarajevo još drži u srednjoj Bosni). Plafon Tuđmanovog povjerenja pokrovitelja puca (otvorena osovina s Palama izlaže Zagreb u inostranstvu). Savez s RBiH u Federaciji potpuno je isključen; međunarodni ugled se urušava pod međunarodnom odbojnošću zbog otvorene formalizacije osovine Boban-Karadžić; diplomatski krugovi Ženeve, Owen-Stoltenberga, Kontakt grupe i Washingtona zatvaraju se u okviru izloženosti osovini iz Graza; pregovaračka pozicija na svakom kasnijem kolosijeku sužava se na koridor Beograd-Pale."
+          }
+        }
       }
     }
   },
@@ -4552,6 +4612,24 @@
             }
           }
         }
+      },
+      "bcs": {
+        "title": "Kamere se okreću prema Heliodromu",
+        "narrative": "Međunarodni novinari i delegati MKCK-a dokumentovali su zatočeničke objekte HVO-a u Hercegovini: Heliodrom kod Mostara, zatvore Dretelj i Gabela i druge. Snimci bošnjačkih muškaraca, uključujući bivše vojnike HVO-a, zatočenih u prenatrpanim uslovima stižu do međunarodne štampe. Logori bosanskih Srba bili su humanitarni skandal koji je obilježio 1992.; logori HVO-a sada su pod istom lupom. Kanal pokrovitelja u Zagrebu je uzbunjen; Tuđmanov ured prima direktne pozive iz Washingtona i Bonna. Predsjedništvo HR HB mora zabilježiti svoj stav prema međunarodnom razotkrivanju.",
+        "response_options": {
+          "deny": {
+            "label": "Poricati režim zatočenja; odbiti vanjski pristup",
+            "description": "Nastaviti zatočenike nazivati „ratnim zarobljenicima“, odgađati pristup i osporavati izvještaje MKCK-a i štampe: tu je liniju HVO u Dretelju držao do početka septembra 1993., a MKCK-u je ulaz odbio još 23. augusta."
+          },
+          "obstruct": {
+            "label": "Ograničiti pristup MKCK-u; inscenirati selektivne inspekcije",
+            "description": "Dozvoliti ograničenu inspekciju, uz odgađanje pristupa lokacijama koje su još u upotrebi i evidenciji o premještanju zatočenika."
+          },
+          "cooperate": {
+            "label": "Dozvoliti neograničenu inspekciju MKCK-a",
+            "description": "Otvoriti lokacije zatočenja koje su još u upotrebi, kao i evidenciju o onima koje su već zatvorene, za puni pristup MKCK-a i međunarodne štampe. Dokumentovani režim zatočenja ulazi u međunarodni zapis onakav kakav stvarno jeste."
+          }
+        }
       }
     }
   },
@@ -5593,6 +5671,29 @@
               "headline": "Sarajevo signals partition acceptance on existing lines",
               "body": "The Sarajevo Presidency signals acceptance of the existing front lines as the de facto partition basis. Pale assesses a maximum diplomatic windfall: the maximalist civic-state claim is conceded at the constitutional level and Sarajevo's refusal of partition is unwound."
             }
+          }
+        }
+      },
+      "bcs": {
+        "title": "Ponude reintegracije srpskim i hrvatskim zajednicama",
+        "narrative": "Predsjedništvo u Sarajevu zatvara jesenji politički period 1993. Majsko odbijanje Vance-Owenovog plana u skupštini bosanskih Srba i odluka Skupštine u Sarajevu od 29. septembra da prihvatanje Owen-Stoltenbergovog plana uslovi vraćanjem teritorija zauzetih silom ostavili su oba međunarodno posredovana okvira mrtvim. Otprilike 70% predratne Bosne nalazi se izvan stvarne kontrole Sarajeva: Krajina, Posavina, istočna Hercegovina i dolina Drine pod VRS-om; zapadna Hercegovina i džepovi u srednjoj Bosni pod HVO-om. Predsjedništvo mora zabilježiti izričit politički stav prema stanovništvu na tim teritorijama. Hoće li Sarajevo zadržati svoj maksimalistički zahtjev za građanskom državom i osloniti se na vojni pritisak kao glavno sredstvo reintegracije, ili će otvoriti izričite ponude autonomije ili federacije zajednicama sa srpskom i hrvatskom većinom pod kontrolom neprijateljske strane? Kanal federacije s HR HB prije Washingtona djeluje na hrvatskoj strani; prema zajednicama koje drži RS nije predložen nikakav uporediv okvir. Unutrašnja rasprava u SDA iznijela je i prijedloge šire autonomije i odbacivanje bilo kakvog simetričnog okvira s RS-om.",
+        "staff_assessment": "Održavanje ofanzivnog stava čuva maksimalistički zahtjev za građanskom državom na kojem počiva sarajevsko odbijanje Owen-Stoltenbergove podjele u augustu i septembru 1993., održava unutrašnju koheziju protiv pobune bošnjačkih jastrebova i čuva kanal Federacije netaknutim za kolosijek s HR HB prije Washingtona. Izričite ponude federacije zajednicama u RS-u kupuju međunarodni ugled i pregovaračku poziciju po cijenu unutrašnje kohezije (bošnjački jastrebovi simetrični ustupak čitaju kao potvrdu podjele). Prijedlog uslovne autonomije nalazi uzak put između tih krajnosti (suverenitet RBiH sačuvan kao preduslov), ali je po obimu bez presedana. Prihvatanje de facto podjele urušava maksimalistički zahtjev za građanskom državom na ustavnom nivou i kida i unutrašnju koheziju i zamah saveza u Federaciji.",
+        "response_options": {
+          "maintain_offensive_posture": {
+            "label": "Održati ofanzivni stav - vojni pritisak kao glavno sredstvo reintegracije",
+            "description": "Sarajevo bilježi maksimalistički zahtjev za građanskom državom kao operativnu politiku: jedna Bosna, jednako državljanstvo, sva predratna teritorija legitimno pripada RBiH. Reintegracija stanovništva na područjima koja drže RS i HVO odvija se uglavnom kroz vojni pritisak i diplomatsko zagovaranje legitimiteta; prema zajednicama koje drži RS ne predlaže se nikakav izričit okvir autonomije ili federacije. Kanal federacije s HR HB prije Washingtona i dalje djeluje na hrvatskoj strani kroz šatl-diplomatiju SAD-a, ali prema RS-u se ne nudi nikakav uporediv okvir. Predsjedništvo čuva svoj ustavni zahtjev protiv logike podjele koju je odbilo u augustu i septembru 1993."
+          },
+          "offer_federation_status": {
+            "label": "Ponuditi federalni status srpskim i hrvatskim zajednicama",
+            "description": "Predsjedništvo simetrično proširuje kanal federacije s HR HB prije Washingtona: izričite ponude federalnog statusa upućuju se i zajednicama sa srpskom i zajednicama s hrvatskom većinom izvan stvarne kontrole RBiH. Svaka zajednica zadržala bi značajnu lokalnu autonomiju unutar federalnog ustavnog okvira RBiH. Međunarodna zajednica simetrični okvir čita kao veliki diplomatski ustupak koji čuva arhitekturu građanske države, a uvažava etničko-teritorijalnu stvarnost. Bošnjački jastrebovi u SDA i sarajevskoj Skupštini simetrični ustupak RS-u čitaju kao potvrdu logike podjele koju je Sarajevo odbilo u augustu i septembru 1993.; unutrašnja kohezija oštro puca. Delegacija HR HB ponudu čita kao prirodan nastavak okvira prije Washingtona, a zamah saveza jača."
+          },
+          "conditional_autonomy_proposal": {
+            "label": "Prijedlog uslovne autonomije - autonomija uz prihvatanje suvereniteta RBiH",
+            "description": "Sarajevo predlaže uslovni okvir: zajednice sa srpskom i hrvatskom većinom izvan stvarne kontrole RBiH mogu dobiti značajnu lokalnu autonomiju pod uslovom da prihvate suverenitet RBiH prema unitarnom ustavu građanske države. Okvir nalazi put između maksimalističkog zahtjeva za građanskom državom (suverenitet sačuvan kao preduslov) i izričitog reintegracijskog pristupa (okvir autonomije ponuđen pod uslovima). Međunarodna zajednica prijedlog čita kao konstruktivan potez Sarajeva koji čuva sarajevsko odbijanje podjele, a otvara strukturiran kanal reintegracije. Bošnjački jastrebovi uslovnu ponudu smatraju prihvatljivijom od simetričnog federalnog statusa jer suverenitet RBiH ostaje preduslov, iako se neki jastrebovi protive svakoj ponudi RS-u. Delegacija HR HB uslovni okvir čita kao spojiv s temeljnom logikom kanala prije Washingtona."
+          },
+          "accept_de_facto_partition": {
+            "label": "Prihvatiti de facto podjelu - odustati od maksimalističkog zahtjeva za građanskom državom",
+            "description": "Predsjedništvo signalizira prihvatanje postojećih linija fronta kao osnove de facto podjele: RS zadržava Krajinu, Posavinu, istočnu Hercegovinu i dolinu Drine; HVO zadržava zapadnu Hercegovinu i džepove u srednjoj Bosni; RBiH se konsoliduje unutar postojećeg perimetra. Od maksimalističkog zahtjeva za građanskom državom odustaje se na ustavnom nivou; sarajevsko odbijanje podjele se poništava. Unutrašnja kohezija puca jer nacionalistička struja u Skupštini ustupak čita kao temeljnu izdaju. Međunarodni ugled se urušava zbog dojma da je Sarajevo pristalo na de facto podjelu prije nego što je ijedan okvir dogovoren za pregovaračkim stolom; zamah saveza u Federaciji slabi jer HR HB izbor čita kao bošnjački ustupak koji isključuje hrvatske zahtjeve za teritorijalnom reintegracijom. Vojni kredibilitet se urušava zbog dojma da je ofanzivnu doktrinu ARBiH zastarjelom proglasilo upravo Sarajevo."
           }
         }
       }
@@ -8288,7 +8389,7 @@
     "id": "hrhb_federation_overture_1993",
     "image": "event_patron_relations_HRHB.webp",
     "title": "Federation Backchannel: Boban Tests The Language",
-    "narrative": "In late autumn 1993, the diplomatic ground beneath Herceg-Bosna shifts. Tudjman, recalculating after the failed Owen-Stoltenberg talks, the HVO's losses to the ARBiH in central Bosnia, and the growing risk of international sanctions over Croatian Army units in Bosnia, signals to Boban that a federation overture to Sarajevo would buy diplomatic room. The channel already exists: in September Foreign Minister Granić told the Croatian assembly that Zagreb had opened talks with the Bosnian Government on uniting Croat and Muslim areas, and US diplomats in Zagreb, led by Ambassador Peter Galbraith, are pressing the same line. Boban convenes the HR HB Presidency. The Washington Agreement is still months away. The decision is whether to extend the federation overture NOW (October-December 1993) — pre-empting US pressure, capturing diplomatic credit, and creating the negotiating space that will eventually produce the formal Washington signature in March 1994. Or maintain the separate-state line and let Zagreb-hawks dictate the pace. Or condition federation acceptance on canton-level Croat institutional protections. Or reject the federation path entirely and commit to a permanent separate Croat republic. The choice DOES NOT replace H4 (Zagreb-ordered ceasefire, February 1994) or H9 (Washington Agreement, March 1994) — it captures the BACKCHANNEL window BEFORE both, where the diplomatic ground was being prepared.",
+    "narrative": "In late autumn 1993, the diplomatic ground beneath Herceg-Bosna shifts. Tudjman, recalculating after the failed Owen-Stoltenberg talks, the HVO's losses to the ARBiH in central Bosnia, and the growing risk of international sanctions over Croatian Army units in Bosnia, signals to Boban that a federation overture to Sarajevo would buy diplomatic room. The channel already exists: in September Foreign Minister Granić told the Croatian assembly that Zagreb had opened talks with the Bosnian Government on uniting Croat and Muslim areas, and US diplomats in Zagreb, led by Ambassador Peter Galbraith, are pressing the same line. Boban convenes the HR HB Presidency. The Washington Agreement is still months away. The decision is whether to extend the federation overture NOW (October-December 1993) — pre-empting US pressure, capturing diplomatic credit, and creating the negotiating space that will eventually produce the formal Washington signature in March 1994. Or maintain the separate-state line and let Zagreb-hawks dictate the pace. Or condition federation acceptance on canton-level Croat institutional protections. Or reject the federation path entirely and commit to a permanent separate Croat republic.",
     "category": "diplomatic",
     "family": "hrhb_federation_overture",
     "source_tier": "balkan_battlegrounds",
@@ -8599,6 +8700,29 @@
               "headline": "HR HB conditions federation language on Croat cantons",
               "body": "Mostar extends partial federation language but conditions acceptance on canton-level Croat institutional protections. Pale reads the hedged posture: federation is accepted as inevitable, but the Croat institutional architecture is preserved through conditionality."
             }
+          }
+        }
+      },
+      "bcs": {
+        "title": "Zakulisni kanal za Federaciju: Boban isprobava formulacije",
+        "narrative": "Kasne jeseni 1993. diplomatsko tlo pod Herceg-Bosnom se pomjera. Tuđman, koji ponovo procjenjuje stanje nakon propalih Owen-Stoltenbergovih pregovora, gubitaka HVO-a od ARBiH u srednjoj Bosni i sve veće opasnosti od međunarodnih sankcija zbog jedinica Hrvatske vojske u Bosni, daje Bobanu do znanja da bi ponuda federacije Sarajevu kupila diplomatski prostor. Kanal već postoji: u septembru je ministar vanjskih poslova Granić rekao hrvatskom Saboru da je Zagreb otvorio razgovore s bosanskom vladom o ujedinjenju hrvatskih i muslimanskih područja, a američki diplomati u Zagrebu, predvođeni ambasadorom Peterom Galbraithom, guraju istu liniju. Boban saziva Predsjedništvo HR HB. Washingtonski sporazum je još mjesecima daleko. Odluka je da li ponudu federacije uputiti SADA (oktobar-decembar 1993.), preduhitriti pritisak SAD-a, steći diplomatske zasluge i stvoriti pregovarački prostor koji će na kraju dovesti do formalnog potpisa u Washingtonu u martu 1994. Ili zadržati liniju odvojene države i pustiti zagrebačke jastrebove da diktiraju tempo. Ili prihvatanje federacije uslovljavati hrvatskim institucionalnim zaštitama na nivou kantona. Ili potpuno odbaciti put federacije i obavezati se na trajnu odvojenu hrvatsku republiku. Ovaj izbor NE zamjenjuje primirje po naredbi Zagreba (februar 1994.) ni Washingtonski sporazum (mart 1994.): on obuhvata period zakulisnog kanala PRIJE oba, kada se diplomatsko tlo pripremalo.",
+        "staff_assessment": "Upućivanje ponude federacije sada (oktobar-decembar 1993.) najbliže je zapisu: Zagreb je u septembru 1993. otvorio razgovore sa Sarajevom o ujedinjenju hrvatskih i muslimanskih područja, prije formalnog washingtonskog kolosijeka. Povjerenje Zagreba umjereno raste (Tuđman popušta pred međunarodnim pritiskom umjesto da mu se odupire), međunarodni ugled naglo raste (+15) jer Mostar uvjerljivo signalizira namjeru federacije prije zahtjeva SAD-a, pregovaračka pozicija raste (+10), a unutrašnja kohezija se podiže (+3) jer napetost hrvatsko-bošnjačkog rata počinje popuštati. Kontrafaktičke opcije nose sve veće troškove: zadržavanje odvojene države drži liniju hrvatske republike, ali gubi zamah, a Predsjedništvo u Mostaru prepušta pregovarački prostor Sarajevu i Kontakt grupi; uslovna federacija s kantonalnim ogradama čuva hrvatsku institucionalnu arhitekturu, ali signalizira oklijevanje prema federaciji, pa je međunarodni ugled niži nego pri upućivanju ponude; odbacivanje puta federacije kontrafaktička je opcija s najvećom cijenom: obavezivanje na trajnu odvojenu hrvatsku republiku, kidanje kanala Federacije prije nego što se uspostavi i prihvatanje dugoročnog puta izolacije HR HB, uz međunarodni ugled -25 i pregovaračku poziciju -25.",
+        "response_options": {
+          "extend_federation_overture": {
+            "label": "Uputiti Sarajevu ponudu federacije odmah",
+            "description": "Slijediti Zagreb. Uputiti Sarajevu formulacije o federaciji zakulisnim kanalom SADA (oktobar-decembar 1993.), preduhitriti prijetnju sankcijama i oblikovati arhitekturu konačnog washingtonskog okvira. Kolosijek Federacije počinje se uobličavati tri mjeseca prije formalnog potpisa; diplomatske zasluge pripadaju Predsjedništvu HR HB; napetost hrvatsko-bošnjačkog rata počinje popuštati; međunarodni ugled naglo raste. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim se obnavlja: važit će još najmanje 30 sedmica."
+          },
+          "maintain_separate_state": {
+            "label": "Zadržati liniju odvojene države; pustiti zagrebačke jastrebove da diktiraju tempo",
+            "description": "Oduprijeti se zakulisnom kanalu za federaciju. Linija hrvatske republike drži, a Predsjedništvo HR HB zagrebačkim jastrebovima daje do znanja da Mostar neće preventivno ponuditi formulacije o federaciji. Tuđmanovo prilagođavanje međunarodnom pritisku se odgađa; kanal pokrovitelja se ponovo usklađuje oko tvrde linije; ali diplomatsko tlo koje je Zagreb pripremio vraća se Sarajevu i međunarodnoj zajednici. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim prestaje zauvijek: napetost u savezu zbog raseljavanja i zagrebački pritisak se vraćaju, a regrutacija HVO-a se oporavlja."
+          },
+          "conditional_federation_with_canton_caveats": {
+            "label": "Uslovljavati federaciju hrvatskim institucionalnim zaštitama na nivou kantona",
+            "description": "Ponuditi formulacije o federaciji, ali prihvatanje uslovljavati institucionalnim zaštitama na nivou kantona za teritorije s hrvatskom većinom: Zapadna Hercegovina, Srednja Bosna (Vitez/Busovača/Kiseljak), zapadna obala Mostara, Žepče. Zagreb i Amerikanci dobijaju djelimično da; Sarajevo uslovljenost čita kao oklijevanje prema federaciji; međunarodna zajednica signalizira umjereno odobravanje, ali pregovarački stav gubi zamah u odnosu na historijsko upućivanje ponude. Zagrebački jastrebovi uslovljenost čitaju kao očuvanje hrvatske institucionalne arhitekture; povjerenje Zagreba umjereno pada."
+          },
+          "reject_federation_path": {
+            "label": "Odbaciti put federacije; obavezati se na trajnu odvojenu hrvatsku republiku",
+            "description": "Potpuno odbaciti zakulisni kanal za federaciju. Predsjedništvo HR HB obavezuje se na trajnu odvojenu hrvatsku republiku izvan bilo kakve arhitekture Federacije sa Sarajevom. Zagrebački jastrebovi su zadovoljni; povjerenje među zagrebačkim jastrebovima naglo raste (+10); ali kanal federacije koji je Zagreb otvorio puca PRIJE nego što se uspostavi. Međunarodni ugled se urušava (-25), pregovaračka pozicija se urušava (-25), teritorijalni legitimitet popušta na dugoročnom putu izolacije (-10), a maksimalistička platforma hrvatske republike obavezuje se na put koji će Washingtonski sporazum iz marta 1994. (još tri mjeseca daleko) na kraju morati poništiti pod prijetnjom sankcijama. Ovo je kontrafaktička opcija s najvećom cijenom. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim prestaje zauvijek: napetost u savezu zbog raseljavanja i zagrebački pritisak se vraćaju, a regrutacija HVO-a se oporavlja."
           }
         }
       }
