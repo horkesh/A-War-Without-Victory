@@ -2184,6 +2184,25 @@
             }
           }
         }
+      },
+      "bcs": {
+        "title": "Kontakt grupa 51/49: odgovor Mostara",
+        "narrative": "Kontakt grupa (SAD, Velika Britanija, Francuska, Njemačka i Rusija) predstavila je početkom jula 1994. teritorijalni okvir 51/49 svim trima bosanskim stranama. Mapa potvrđuje entitet Federacije na 51 posto teritorije Bosne, uz očuvan status Hrvata kao konstitutivnog naroda unutar Federacije prema Washingtonskom sporazumu iz marta 1994. Zagreb je dao do znanja da je Tuđman spreman naložiti HR HB da prihvati okvir. Predsjedništvo HR HB mora zabilježiti svoj stav: prihvatiti okvir kao prirodan nastavak Washingtonskog sporazuma, odbiti mapu i raskinuti savez u Federaciji ili uslovno prihvatiti uz teritorijalne izmjene u srednjoj Bosni.",
+        "staff_assessment": "Prihvatanje je prirodan nastavak Washingtonskog sporazuma i direktive Zagreba: HR HB djeluje kroz kanal Federacije unutar statusa Hrvata kao konstitutivnog naroda. Odbijanje kida savez u Federaciji i donosi slom Tuđmanovog povjerenja pokrovitelja; uslovno prihvatanje čuva kanal Federacije uz signaliziranje teritorijalnih rezervi u srednjoj Bosni.",
+        "response_options": {
+          "accept_51_49_plan": {
+            "label": "Prihvatiti kroz kanal Federacije",
+            "description": "Priznati okvir Kontakt grupe 51:49 kroz kanal Federacije uspostavljen Washingtonskim sporazumom. Direktiva Zagreba usklađuje HR HB s teritorijalnim rješenjem; status Hrvata kao konstitutivnog naroda čuva se unutar entiteta Federacije."
+          },
+          "reject_51_49_plan": {
+            "label": "Odbiti okvir 51/49",
+            "description": "Odbiti mapu Kontakt grupe. Savez s RBiH u Federaciji puca; Tuđmanovoj direktivi se prkosi. Zagreb povlači povjerenje pokrovitelja; hrvatsko-bošnjačkom ratu prijeti ponovno rasplamsavanje bez kanala Federacije."
+          },
+          "accept_with_amendments": {
+            "label": "Uslovno prihvatiti uz izmjene u srednjoj Bosni",
+            "description": "Prihvatiti okvir Kontakt grupe, ali potpis uslovljavati teritorijalnim izmjenama u srednjoj Bosni: Vitez, Kiseljak, Busovača. Kanal Federacije taktički drži; Zagreb trpi uslovni stav bez punog usklađivanja."
+          }
+        }
       }
     }
   },
@@ -2191,7 +2210,7 @@
     "id": "rbih_federation_army_integration_1994",
     "image": "event_staff_planning_room.webp",
     "title": "Federation Army — How Much to Merge?",
-    "narrative": "The Washington Agreement (1 + 18 March 1994) established the Federation of Bosnia and Herzegovina on paper, with a Federation Army (Vojska Federacije, VF) charged to integrate ARBiH and HVO into a unified Federation military structure. Six months on, the institutional reality lags the paper architecture. ICRC and UNPROFOR field reports record persistent dual command structures: ARBiH brigades and HVO brigades share the same Federation table-of-organization slot but answer to separate national chains, hold separate logistics depots, and run separate communications nets. US Defense Department liaison and the embassy's defense attaché are pressing the Sarajevo Presidency for a written posture on Federation Army integration depth before the Vienna-track follow-on to Washington. The Bosniak nationalist current in the Assembly resists full integration as a dilution of ARBiH operational independence; the civic-Federation current presses for full integration as the institutional capstone of the Washington framework; Šilajdžić-track skepticism splits the difference. Your political files require a written response: full integration, selective integration, parallel commands (the documented historical posture), or refuse integration.",
+    "narrative": "The Washington Agreement (1 + 18 March 1994) established the Federation of Bosnia and Herzegovina on paper, with a Federation Army (Vojska Federacije, VF) charged to integrate ARBiH and HVO into a unified Federation military structure. Six months on, the institutional reality lags the paper architecture. ICRC and UNPROFOR field reports record persistent dual command structures: ARBiH brigades and HVO brigades share the same Federation table-of-organization slot but answer to separate national chains, hold separate logistics depots, and run separate communications nets. US Defense Department liaison and the embassy's defense attaché are pressing the Sarajevo Presidency for a written posture on Federation Army integration depth before the Vienna-track follow-on to Washington. The Bosniak nationalist current in the Assembly resists full integration as a dilution of ARBiH operational independence; the civic-Federation current presses for full integration as the institutional capstone of the Washington framework; Silajdžić-track skepticism splits the difference. Your political files require a written response: full integration, selective integration, parallel commands (the documented historical posture), or refuse integration.",
     "category": "command",
     "family": "rbih_federation_integration",
     "source_tier": "balkan_battlegrounds",
@@ -2427,7 +2446,7 @@
     "localizations": {
       "bcs": {
         "title": "Vojska Federacije: koliko spojiti?",
-        "narrative": "Washingtonski sporazum (1. i 18. marta 1994.) uspostavio je Federaciju Bosne i Hercegovine na papiru, s Vojskom Federacije (VF) zaduženom da ARBiH i HVO integriše u jedinstvenu vojnu strukturu Federacije. Šest mjeseci kasnije institucionalna stvarnost zaostaje za arhitekturom na papiru. Terenski izvještaji MKCK-a i UNPROFOR-a bilježe uporne dvojne komandne strukture: brigade ARBiH i brigade HVO-a dijele isto mjesto u formacijskoj tabeli Federacije, ali odgovaraju odvojenim nacionalnim lancima, drže odvojena logistička skladišta i koriste odvojene komunikacijske mreže. Oficir za vezu Ministarstva odbrane SAD-a i vojni ataše ambasade pritiskaju Predsjedništvo u Sarajevu da prije bečkog nastavka washingtonskog kolosijeka da pisani stav o dubini integracije Vojske Federacije. Bošnjačka nacionalistička struja u Skupštini opire se punoj integraciji kao razvodnjavanju operativne nezavisnosti ARBiH; građansko-federalna struja traži punu integraciju kao institucionalnu krunu washingtonskog okvira; skepticizam Šilajdžićeve linije traži sredinu. Vaši politički spisi traže pisani odgovor: puna integracija, selektivna integracija, paralelne komande (dokumentovani historijski stav) ili odbijanje integracije.",
+        "narrative": "Washingtonski sporazum (1. i 18. marta 1994.) uspostavio je Federaciju Bosne i Hercegovine na papiru, s Vojskom Federacije (VF) zaduženom da ARBiH i HVO integriše u jedinstvenu vojnu strukturu Federacije. Šest mjeseci kasnije institucionalna stvarnost zaostaje za arhitekturom na papiru. Terenski izvještaji MKCK-a i UNPROFOR-a bilježe uporne dvojne komandne strukture: brigade ARBiH i brigade HVO-a dijele isto mjesto u formacijskoj tabeli Federacije, ali odgovaraju odvojenim nacionalnim lancima, drže odvojena logistička skladišta i koriste odvojene komunikacijske mreže. Oficir za vezu Ministarstva odbrane SAD-a i vojni ataše ambasade pritiskaju Predsjedništvo u Sarajevu da prije bečkog nastavka washingtonskog kolosijeka da pisani stav o dubini integracije Vojske Federacije. Bošnjačka nacionalistička struja u Skupštini opire se punoj integraciji kao razvodnjavanju operativne nezavisnosti ARBiH; građansko-federalna struja traži punu integraciju kao institucionalnu krunu washingtonskog okvira; skepticizam Silajdžićeve linije traži sredinu. Vaši politički spisi traže pisani odgovor: puna integracija, selektivna integracija, paralelne komande (dokumentovani historijski stav) ili odbijanje integracije.",
         "staff_assessment": "Paralelne komande čuvaju operativnu nezavisnost ARBiH i unutrašnju koheziju u Skupštini, ali prihvataju cijenu institucionalnih trvenja; puna integracija donosi nagradu pokrovitelja iz SAD-a i Kontakt grupe i učvršćenje saveza u Federaciji po cijenu trvenja s bošnjačkom nacionalističkom frakcijom; selektivna integracija traži sredinu, s tanjim dobicima na obje strane; odbijanje integracije kida washingtonski okvir i gubi podršku SAD-a dok se međunarodni ugled urušava.",
         "response_options": {
           "parallel_commands": {
@@ -2690,6 +2709,29 @@
     "localizations": {
       "en": {
         "source_note": "Washington framework agreement, 1 March 1994, signed by Haris Silajdžić, Mate Granić and Krešimir Zubak; Constitution of the Federation, 30 March 1994. Balkan Battlegrounds Vol. II, Annex 47 (a Federation Army of two separate but cooperating forces, agreed in March 1994). ICTY Prlić et al. IT-04-74-T Trial Judgment (29 May 2013)."
+      },
+      "bcs": {
+        "title": "Vojska Federacije: koliko daleko Zagreb popušta?",
+        "narrative": "Washingtonski sporazum (1. i 18. marta 1994.) stvorio je Federaciju Bosne i Hercegovine s Vojskom Federacije (VF) zaduženom da formacije HVO-a i ARBiH apsorbuje u jedinstvenu vojnu strukturu Federacije. Šest mjeseci kasnije arhitektura na papiru nije zaživjela. Brigade HVO-a u srednjoj Bosni, Mostaru i zapadnoj Hercegovini na papiru drže mjesta u formacijskoj tabeli Vojske Federacije, ali odgovaraju preko Odjela odbrane u Mostaru i kanala Zagreb-Šušak, a ne preko generalštaba Federacije. Terenski izvještaji MKCK-a i UNPROFOR-a bilježe uporne dvojne komandne strukture; oficir za vezu Ministarstva odbrane SAD-a pritiska Predsjedništvo u Mostaru da prije bečkog nastavka kolosijeka da pisani stav o dubini komandne integracije HVO-a. Hrvatska nacionalistička struja oko Bobana, koji se u februaru 1994. povukao s mjesta predsjednika HR HB, opire se punoj integraciji kao razvodnjavanju operativne nezavisnosti HVO-a i gubitku kanala pokrovitelja u Zagrebu; građansko-federalna struja traži punu integraciju kao institucionalnu krunu washingtonskog okvira; oprez Zubakove linije traži sredinu. Vaši politički spisi traže pisani odgovor: puna integracija, selektivna integracija, paralelne komande (dokumentovani historijski stav) ili odbijanje integracije.",
+        "staff_assessment": "Paralelne komande čuvaju operativnu nezavisnost HVO-a i kanal pokrovitelja u Zagrebu, ali prihvataju cijenu institucionalnih trvenja; puna integracija donosi učvršćenje saveza u Federaciji po cijenu trvenja s hrvatskom nacionalističkom frakcijom i gubitka zagrebačke komandne poluge; selektivna integracija traži sredinu, s tanjim dobicima na obje strane; odbijanje integracije kida washingtonski okvir i urušava međunarodni ugled, uz zadovoljan Zagreb, ali razbijen savez u Federaciji.",
+        "response_options": {
+          "parallel_commands": {
+            "label": "Prihvatiti paralelne komande (status quo)",
+            "description": "Dopustiti da Vojska Federacije ostane arhitektura na papiru: brigade HVO-a i ARBiH dijele mjesto u formacijskoj tabeli Federacije, ali HVO zadržava svoj lanac preko Odjela odbrane u Mostaru, odvojena logistička skladišta, odvojene komunikacijske mreže i kanal pokrovitelja Zagreb-Šušak. Federalna retorika prema van, operativna nezavisnost HVO-a prema unutra: dokumentovani historijski stav kroz Beč, okvir Kontakt grupe i Dayton."
+          },
+          "full_integration": {
+            "label": "Spojiti HVO i ARBiH u jedinstvenu Vojsku Federacije",
+            "description": "Progurati punu integraciju: zajednički komandni lanac, jedinstvena logistika, zajedničko operativno planiranje. Brigade HVO-a potčinjavaju se generalštabu Federacije. Vojska Federacije postaje stvarna vojna institucija koju je Washington stavio na papir. Ambasada SAD-a i Kontakt grupa pozdravljaju taj potez; hrvatska nacionalistička struja oko rukovodstva Bobanovih nasljednika zamjera razvodnjavanje operativne nezavisnosti HVO-a; Zagreb gubi polugu paralelne komande, a njegovo povjerenje u Mostar pada dok Šušak protestuje kroz Tuđmanov kanal."
+          },
+          "selective_integration": {
+            "label": "Selektivna integracija - zajednički štab, odvojene trupe",
+            "description": "Integrisati na nivou generalštaba Federacije (zajedničko operativno planiranje, zajednički obavještajni podaci), a trupne formacije HVO-a i ARBiH zadržati pod odvojenim nacionalnim lancima. Srednji stav: tanji dobitak u savezu u Federaciji, manja cijena u unutrašnjoj koheziji, uz izgubljenu pregovaračku poziciju jer institucionalna dvosmislenost slabi argument Mostara o Federaciji na daytonskom kolosijeku."
+          },
+          "refuse_integration": {
+            "label": "Odbiti integraciju u Vojsku Federacije",
+            "description": "Potpuno odbaciti arhitekturu Vojske Federacije. HVO zadržava punu institucionalnu nezavisnost pod Odjelom odbrane u Mostaru i kanalom pokrovitelja Zagreb-Šušak; ARBiH se tretira kao paralelna savezička snaga, a ne kao ravnopravni dio Vojske Federacije. Washingtonski okvir puca na nivou hrvatske vojne institucije, a savez u Federaciji slabi. Zagreb je zadovoljan jer njegova poluga paralelne komande opstaje, ali međunarodni ugled se urušava, a okvir Kontakt grupe gubi institucionalno uporište."
+          }
+        }
       }
     }
   },
