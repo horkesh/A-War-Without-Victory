@@ -121,9 +121,9 @@ describe('1993 HVO-ARBiH cards: map truth', () => {
 describe('1993 HVO-ARBiH cards: persisted strings stay put', () => {
     // These titles are copied into turn_summaries[].events_fired inside the hashed save. Changing
     // them moves the 188w hash; the corrected English is localizations.en.title.
-    // gornji_vakuf_clashes_1993 left this list at the O2 flip (rulings §574): its baked I8 row
-    // persists the corrected title itself, and the baseline was re-pinned for it (§575).
     it.each([
+        // O2 panel 14b (0d3560a0f, default ON a5de8bb0c, §574) re-authored the persisted title on the
+        // hash-moving onset-incidents change; persisted and display now agree.
         ['gornji_vakuf_clashes_1993', 'Ultimatum at Gornji Vakuf', 'Ultimatum at Gornji Vakuf'],
         ['east_mostar_siege_1993', 'HVO Besieges East Mostar', 'Mostar Divided'],
         ['maglaj_enclave_blockade_1993', 'Maglaj Enclave Under Joint HVO-VRS Blockade', 'Maglaj Between the VRS and the HVO'],
@@ -136,7 +136,7 @@ describe('1993 HVO-ARBiH cards: persisted strings stay put', () => {
     it('keeps the historical-default notification text that bots persist', () => {
         const gornji = row('gornji_vakuf_clashes_1993');
         expect(gornji.historical_default_response_id).toBe('escalate');
-        // O2 I8 (rulings §574): the escalate answer enforces the ultimatum; the attack itself is a record card.
+        // O2 panel 14b re-authored this persisted headline (0d3560a0f; joined with §574).
         expect(gornji.notifications_to_other_factions?.escalate?.RBiH?.headline).toBe('HVO enforces its Gornji Vakuf ultimatum');
         const pocket = row('hrhb_central_bosnia_defense_1993');
         expect(pocket.historical_default_response_id).toBe('defend_pocket');
