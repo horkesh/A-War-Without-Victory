@@ -3835,7 +3835,7 @@
     "id": "mostar_liberation_1992",
     "image": "event_mostar_1992_liberated.webp",
     "title": "Mostar Liberated",
-    "narrative": "Joint HVO-ARBiH forces have pushed the VRS out of Mostar. The city is free — but the question of who controls it is already causing friction between your allies. The east bank is mostly Bosniak. The west bank is mostly Croat. The liberation was shared. The city may not be.",
+    "narrative": "The VRS has been pushed out of Mostar. In the historical offensive of June 1992, Croatian Army (HV) and HVO forces led the attack and ARBiH troops played at most a secondary part. The city is free — but the question of who controls it is already causing friction between your allies. The east bank is mostly Bosniak. The west bank is mostly Croat. Bosniaks fought for the city too, in the HVO's ranks as well as the ARBiH's. The city may not be shared.",
     "category": "territorial",
     "source_tier": "icty_icj_un",
     "source_note": "Editorial provenance: the cited records anchor chronology, actors, and bounded military context; this essay is an original synthesis and does not reproduce source prose.",
@@ -3890,7 +3890,7 @@
     "localizations": {
       "bcs": {
         "title": "Mostar oslobođen",
-        "narrative": "Udružene snage HVO-a i ARBiH potisnule su VRS iz Mostara. Grad je slobodan, ali pitanje ko ga kontroliše već izaziva trvenja među vašim saveznicima. Istočna obala je pretežno bošnjačka. Zapadna obala je pretežno hrvatska. Oslobođenje je bilo zajedničko. Grad možda neće biti."
+        "narrative": "VRS je potisnuta iz Mostara. U historijskoj ofanzivi iz juna 1992. napad su predvodile snage Hrvatske vojske (HV) i HVO-a, a jedinice ARBiH imale su najviše sporednu ulogu. Grad je slobodan, ali pitanje ko ga kontroliše već izaziva trvenja među vašim saveznicima. Istočna obala je pretežno bošnjačka. Zapadna obala je pretežno hrvatska. I Bošnjaci su se borili za grad, u redovima HVO-a kao i ARBiH. Grad možda neće biti zajednički."
       }
     }
   },

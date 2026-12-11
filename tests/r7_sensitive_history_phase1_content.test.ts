@@ -77,7 +77,7 @@ describe('R7 Phase 1.1 sensitive-history content', () => {
         expect(event.narrative).toMatch(/Uzdol on 14 September 1993, ARBiH personnel kill 25 civilians\./);
         expect(prose).toMatch(/acquitted/i);
         expect(prose).toMatch(/effective (?:command|control)/i);
-        expect(prose).toMatch(/Appeal Chamber.*affirmed/is);
+        expect(prose).toMatch(/Appeals Chamber.*affirmed/is);
         expect(prose).not.toMatch(forbiddenSymmetry);
     });
 

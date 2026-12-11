@@ -1709,10 +1709,10 @@
     "authored_by_choice": false,
     "image": "event_ahmici_massacre_1993.webp",
     "title": "Ahmići Massacre",
-    "narrative": "HVO forces, supported by the Jokers special police unit, launch a coordinated attack on the Bosniak village of Ahmići in the Lašva Valley. Over 100 civilians are killed, including women and children, and the village is systematically burned. The massacre becomes one of the most documented war crimes of the conflict and a defining atrocity of the Croat-Bosniak war.",
+    "narrative": "HVO forces, among them the Jokers, the anti-terrorist platoon of the HVO's 4th Military Police Battalion, launch a coordinated attack on the Bosniak village of Ahmići in the Lašva Valley. Over 100 civilians are killed, including women and children, and the village is systematically burned. The massacre becomes one of the most documented war crimes of the conflict and a defining atrocity of the Croat-Bosniak war. In 2004 the ICTY Appeals Chamber upheld Dario Kordić's conviction for planning, instigating and ordering the crimes at Ahmići. In a separate appeal the same year it reversed, by majority, the Ahmići convictions of the HVO commander in central Bosnia, Tihomir Blaškić, because it was not proved that he ordered the crimes or had effective control over the units that committed them.",
     "source_note": "Existing ICTY/UN and same-id essay sources ground the row's provenance and institutional context. This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
     "category": "humanitarian",
-    "historical_source": "ICTY Blaškić Trial Judgment (IT-95-14-T); ICTY Kordić Trial Judgment (IT-95-14/2-T), Ahmići findings; ICTY Kupreškić et al. Trial Judgment (IT-95-16-T)",
+    "historical_source": "ICTY Blaškić Trial Judgment (IT-95-14-T); ICTY Kordić and Čerkez Trial Judgment (IT-95-14/2-T), Ahmići findings and para. 612; ICTY Kupreškić et al. Trial Judgment (IT-95-16-T); ICTY Kordić and Čerkez Appeal Judgement (IT-95-14/2-A, 17 December 2004), paras 693-700 and Disposition; ICTY Blaškić Appeal Judgement (IT-95-14-A, 29 July 2004), paras 348, 374, 421-422 and Disposition",
     "source_tier": "icty_icj_un",
     "trigger": {
       "turn_min": 54,
@@ -1779,7 +1779,7 @@
     "localizations": {
       "bcs": {
         "title": "Masakr u Ahmićima",
-        "narrative": "Snage HVO-a, uz podršku jedinice specijalne policije Džokeri, pokreću koordiniran napad na bošnjačko selo Ahmići u Lašvanskoj dolini. Ubijeno je više od 100 civila, uključujući žene i djecu, a selo je sistematski spaljeno. Masakr postaje jedan od najdokumentovanijih ratnih zločina u sukobu i zvjerstvo koje obilježava hrvatsko-bošnjački rat."
+        "narrative": "Snage HVO-a, među njima Džokeri, antiteroristički vod 4. bataljona vojne policije HVO-a, pokreću koordiniran napad na bošnjačko selo Ahmići u Lašvanskoj dolini. Ubijeno je više od 100 civila, uključujući žene i djecu, a selo je sistematski spaljeno. Masakr postaje jedan od najdokumentovanijih ratnih zločina u sukobu i zvjerstvo koje obilježava hrvatsko-bošnjački rat. Žalbeno vijeće MKSJ-a 2004. godine potvrdilo je osuđujuću presudu Dariju Kordiću za planiranje, poticanje i naređivanje zločina u Ahmićima. U zasebnom žalbenom postupku iste godine većinom glasova ukinulo je presude za Ahmiće komandantu HVO-a u srednjoj Bosni Tihomiru Blaškiću, jer nije dokazano da je naredio zločine niti da je imao efektivnu kontrolu nad jedinicama koje su ih počinile."
       }
     }
   },
@@ -1844,7 +1844,7 @@
     "narrative": "ARBiH forces kill 15 Croat civilians and 7 HVO prisoners of war in the village of Trusina near Konjic. In the historical record the killings took place on 16 April 1993, the same day as the Ahmići massacre.",
     "category": "humanitarian",
     "source_tier": "icty_icj_un",
-    "source_note": "The final Memic et al. proceeding supplies the adjudicated aggregate record of fifteen civilian and seven HVO deaths at Trusina; the separate Edin Dzeko appellate proceeding corroborates executions of surrendered HVO personnel and killings of civilians. The essay is original synthesis and does not use Trusina to mitigate, equate, or justify crimes committed elsewhere.",
+    "source_note": "The final Memic et al. proceeding supplies the adjudicated aggregate record of fifteen civilian and seven HVO deaths at Trusina; the separate Edin Dzeko appellate proceeding corroborates executions of surrendered HVO personnel and killings of civilians. The essay is original synthesis.",
     "trigger": {
       "turn_min": 54,
       "phase": "war",
@@ -1866,7 +1866,7 @@
       },
       {
         "kind": "narrative",
-        "text": "The Trusina killings are documented as war crimes against Croat civilians and prisoners of war. They neither mitigate the HVO crimes committed in the same war nor establish equivalent culpability between the parties."
+        "text": "The Trusina killings are documented as war crimes against Croat civilians and prisoners of war."
       }
     ],
     "dimension_shifts": [
@@ -3199,7 +3199,7 @@
     "id": "battle_of_bugojno_1993",
     "image": "event_central_bosnia_front.webp",
     "title": "Battle of Bugojno",
-    "narrative": "The ARBiH 307th Brigade attacks HVO positions in Bugojno in central Bosnia, where the defending Eugen Kvaternik Brigade can muster only 200-400 effective troops. After ten days of street fighting the ARBiH secures control of the town and captures significant military equipment, including tanks and artillery, consolidating control over the Vrbas River valley.",
+    "narrative": "The ARBiH 307th Brigade attacks HVO positions in Bugojno in central Bosnia, where the defending Eugen Kvaternik Brigade can muster only 200-400 effective troops. After ten days of street fighting the ARBiH secures control of the town and captures significant military equipment, including tanks and artillery, consolidating control over the Vrbas River valley. In the historical record, from July 1993 the 307th Brigade and the town's war authorities held captured HVO soldiers and Croat civilians at several sites in Bugojno, among them the Iskra stadium, where detainees were beaten and kept in harsh conditions; on 5 August 1993 two of the brigade's soldiers beat six prisoners, one of whom died. The ICTY Trial Chamber found the mistreatment proven. The Appeals Chamber later reversed the convictions of the 3rd Corps commander, Enver Hadžihasanović, for the Bugojno sites, because it was not proven that he failed to punish that beating adequately or that he had reason to know of the later abuse.",
     "category": "military",
     "source_tier": "icty_icj_un",
     "source_note": "The Hadžihasanović Trial Judgment supplies adjudicated findings concerning the Bugojno fighting and detention record; Balkan Battlegrounds Vol. II pp. 429-430 independently anchors the July 1993 operational chronology and force context. The essay is original synthesis and does not extend the judgment's responsibility findings.",
@@ -3252,7 +3252,7 @@
         "delta": 3
       }
     ],
-    "historical_source": "ICTY Hadžihasanović Trial Judgment (IT-01-47-T).",
+    "historical_source": "ICTY Hadžihasanović and Kubura Trial Judgement (IT-01-47-T, 15 March 2006), paras 1158, 1614, 1696-1718, 1737; ICTY Hadžihasanović and Kubura Appeal Judgement (IT-01-47-A, 22 April 2008), paras 146-164, 297 and Disposition.",
     "effect": {
       "kind": "morale_change",
       "faction": "RBiH",
@@ -3261,7 +3261,7 @@
     "localizations": {
       "bcs": {
         "title": "Bitka za Bugojno",
-        "narrative": "307. brigada ARBiH napada položaje HVO-a u Bugojnu u srednjoj Bosni, gdje brigada „Eugen Kvaternik“, koja brani grad, može okupiti samo 200-400 borbeno sposobnih vojnika. Nakon deset dana uličnih borbi ARBiH preuzima kontrolu nad gradom i zaplijenjuje značajnu vojnu opremu, uključujući tenkove i artiljeriju, čime učvršćuje kontrolu nad dolinom rijeke Vrbas."
+        "narrative": "307. brigada ARBiH napada položaje HVO-a u Bugojnu u srednjoj Bosni, gdje brigada „Eugen Kvaternik“, koja brani grad, može okupiti samo 200-400 borbeno sposobnih vojnika. Nakon deset dana uličnih borbi ARBiH preuzima kontrolu nad gradom i zaplijenjuje značajnu vojnu opremu, uključujući tenkove i artiljeriju, čime učvršćuje kontrolu nad dolinom rijeke Vrbas. U historijskom zapisu, od jula 1993. ratne vlasti u gradu i 307. brigada držale su zarobljene vojnike HVO-a i hrvatske civile na nekoliko mjesta u Bugojnu, među njima na stadionu Iskra, gdje su zatočenike tukli i držali u teškim uslovima; 5. augusta 1993. dvojica vojnika brigade pretukla su šest zarobljenika, a jedan od njih je umro. Pretresno vijeće MKSJ-a utvrdilo je da je zlostavljanje dokazano. Žalbeno vijeće je kasnije ukinulo presude komandantu 3. korpusa Enveru Hadžihasanoviću za mjesta u Bugojnu, jer nije dokazano da je propustio primjereno kazniti to batinanje niti da je imao razloga znati za kasnije zlostavljanje."
       }
     }
   },
@@ -4945,11 +4945,11 @@
   {
     "id": "grabovica_uzdol_massacres_1993",
     "title": "Grabovica and Uzdol Massacres",
-    "narrative": "During September 1993 operations in Herzegovina, ARBiH soldiers kill at least 13 Croat civilians at Grabovica on 8-9 September 1993. At Uzdol on 14 September 1993, ARBiH personnel kill 25 civilians. The ICTY Trial Chamber finds that the crimes occurred but acquits Sefer Halilović because his superior authority and effective control over the perpetrators were not proved beyond reasonable doubt; the Appeal Chamber affirms the acquittal.",
+    "narrative": "During September 1993 operations in Herzegovina, ARBiH soldiers kill at least 13 Croat civilians at Grabovica on 8-9 September 1993. At Uzdol on 14 September 1993, ARBiH personnel kill 25 civilians. The ICTY Trial Chamber finds that the crimes occurred but acquits Sefer Halilović because his superior authority and effective control over the perpetrators were not proved beyond reasonable doubt; the Appeals Chamber affirms the acquittal.",
     "category": "humanitarian",
     "source_tier": "icty_icj_un",
     "historical_source": "ICTY Halilović Trial Judgment (IT-01-48-T, 16 November 2005), Grabovica/Uzdol crime findings and superior-responsibility acquittal; ICTY Halilović Appeal Judgment (IT-01-48-A, 16 October 2007), prosecution appeal dismissed and acquittal affirmed; Balkan Battlegrounds Vol. II, pp. 434-435, September 1993 fighting east of Prozor and along the Neretva.",
-    "source_note": "The Trial Judgment establishes the Grabovica and Uzdol crime findings while separately acquitting Sefer Halilović because the required superior authority and effective control were not proved; the Appeal Judgment affirmed that outcome. Balkan Battlegrounds anchors the September 1993 operational chronology and Uzdol date. This is an informational consequence with no response option or reward, and it makes no claim of collective or equivalent guilt.",
+    "source_note": "The Trial Judgment establishes the Grabovica and Uzdol crime findings while separately acquitting Sefer Halilović because the required superior authority and effective control were not proved; the Appeal Judgment affirmed that outcome. Balkan Battlegrounds anchors the September 1993 operational chronology and Uzdol date.",
     "trigger": {
       "turn_min": 77,
       "turn_max": 77,
@@ -5703,9 +5703,9 @@
     "id": "mostar_bridge_destroyed_1993",
     "image": "event_siege_city_HRHB.webp",
     "title": "Stari Most Destroyed in Mostar",
-    "narrative": "HVO forces destroy the iconic Stari Most, the 16th-century Ottoman bridge spanning the Neretva River in Mostar. The deliberate destruction of this monument becomes a global symbol of the war's cultural devastation. The act draws widespread international condemnation and deepens the stigma on the Bosnian Croat war effort.",
+    "narrative": "HVO tank fire brings down the Stari Most, the 16th-century Ottoman bridge over the Neretva in Mostar. The ARBiH and civilians from both banks had used it. Its fall leaves the Bosniaks of Donja Mahala almost completely cut off, and the empty place where it stood becomes a worldwide image of what the war destroyed. International condemnation deepens the stigma on the Bosnian Croat war effort. The ICTY Trial Chamber later found that the bridge was a military target when it was attacked but, by a majority, that its destruction was disproportionate. The Appeals Chamber, with one judge dissenting, reversed the findings that its destruction was wanton destruction, persecution or terror. The other convictions for persecution and terror in Mostar stood.",
     "category": "humanitarian",
-    "historical_source": "ICTY Prlić et al. Trial Judgment (IT-04-74-T), Stari Most destruction; ICTY Prlić et al. Appeal Judgement (IT-04-74-A, 29 November 2017): the Appeals Chamber found the bridge a military target at the time of the attack and reversed the Trial Chamber's wanton-destruction finding on it, Judge Pocar dissenting; UNESCO World Heritage Committee records",
+    "historical_source": "ICTY Prlić et al. Trial Judgement (IT-04-74-T, 29 May 2013), Vol. 2 paras 1364-1366, Vol. 3 paras 1582-1587, 1711; ICTY Prlić et al. Appeal Judgement (IT-04-74-A, 29 November 2017), paras 411, 414, 423-426, 578, 798, 1781: the Trial Chamber found the bridge a military target at the time of the attack; the Appeals Chamber, Judge Pocar dissenting, reversed the wanton-destruction, persecution and terror findings on it; UNESCO World Heritage Committee records",
     "source_tier": "icty_icj_un",
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
     "trigger": {
@@ -5737,7 +5737,7 @@
     "localizations": {
       "bcs": {
         "title": "Srušen Stari most u Mostaru",
-        "narrative": "Snage HVO-a uništavaju znameniti Stari most, osmanski most iz 16. stoljeća preko rijeke Neretve u Mostaru. Namjerno uništenje ovog spomenika postaje svjetski simbol kulturnog pustošenja koje je donio rat. Čin izaziva široku međunarodnu osudu i produbljuje stigmu koja pogađa ratne napore bosanskih Hrvata."
+        "narrative": "Tenkovska vatra HVO-a ruši Stari most, osmanski most iz 16. stoljeća preko Neretve u Mostaru. Koristili su ga vojnici ARBiH i civili s obje obale. Njegovim padom Bošnjaci Donje Mahale ostaju gotovo potpuno odsječeni, a prazno mjesto na kojem je stajao postaje svjetska slika onoga što je rat uništio. Međunarodna osuda produbljuje stigmu koja pogađa ratne napore bosanskih Hrvata. Pretresno vijeće MKSJ-a kasnije je utvrdilo da je most u vrijeme napada bio vojni cilj, ali, većinom glasova, i da je njegovo rušenje bilo nesrazmjerno. Žalbeno vijeće je, uz izdvojeno mišljenje jednog sudije, ukinulo nalaze da je njegovo rušenje bilo bezobzirno razaranje, progon ili terorisanje. Ostale osude za progon i terorisanje u Mostaru ostale su na snazi."
       }
     }
   },
