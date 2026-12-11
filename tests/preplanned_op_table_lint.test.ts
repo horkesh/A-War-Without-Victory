@@ -51,6 +51,8 @@ const STAGING_CELL_ALLOWLIST: Record<string, string> = {
         '2026-12-06, RBiH in the apr1992 snapshot but RS in both 188w line runs until t142/t164, past the t128 prestage (calib2 oct1995 B, §291); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Gojčin–Šeher Hold 1993 (Model) | op:kalesija:seher_2':
         '2026-12-07, RBiH in the apr1992 snapshot but RS by the t46 prestage: the 2nd Majevica stands on it t49-77 in both 188w base runs (calib-oct95s P+K1+GA+J, §360); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
+    'Seher Line Hold 1995 (Model) | op:kalesija:seher_2':
+        '2026-12-11, the same cell as the Gojčin–Šeher row above (RBiH in the apr1992 snapshot, RS from the t46 prestage); the p73 split lever (§165, §230, a7dc26ab9, the A95 base of §591) holds it with the 1st Birač t108-160; calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Ilijaš Line Hold 1993 (Model) | op:ilijas:dragoradi':
         '2026-12-07, RBiH in the apr1992 snapshot but RS by the t60 prestage: the 1st Romanija stands on it t60-105 in both 188w I1+B1 runs (calib-oct95t, §362); calibration assumption (owner directive 2026-11-05), not a sourced roster.',
     'Ilijaš Line Hold 1993 (Model) | op:ilijas:krivajevici':
