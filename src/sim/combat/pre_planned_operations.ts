@@ -3190,32 +3190,6 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 objectives: ['op:konjic:bijela_2'],
                 staging_osid: 'op:konjic:dzepi_2',
             },
-            // part 74 bundle 4: the Glavatičevo–Ljuta axis moved to Ljuta Attack (Model) below.
-        ],
-    },
-    {
-        // part 74 bundle 4: calibration assumption, not sourced. The Glavatičevo–Ljuta axis of
-        // the Bijela Attack (Model), on its own. That op waits for the 4th Muslim, which the Konjic
-        // September Offensive holds to t138. It is built only at t141 and stands down at t142,
-        // still in planning (P74b3, both modes). Meanwhile the 443rd stands idle on Glavatičevo
-        // from t137. Dated by enqueue_from only, with no prestage and no available_from: the 443rd
-        // is already on its staging cell, and nothing is reserved. It stands down before the
-        // COHA (combat suspended t143-161). Quality 3.0, as on the axis. Ordinary combat; no
-        // control write. Injected at runtime.
-        corps: 'arbih_4th_corps',
-        faction: 'RBiH',
-        name: 'Ljuta Attack (Model)',
-        staging_osid: 'op:konjic:glavaticevo_2',
-        outside_authored_queue: true,
-        enqueue_from: 137,
-        stand_down_from: 143,
-        min_attack_outcome: 'repulsed',
-        planning_duration: 1,
-        execution_attack_power_mult: 3.0,
-        forecast_uses_execution_mult: true,
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        axes: [
             {
                 axis_id: 'glavaticevo_ljuta',
                 name: 'Glavatičevo–Ljuta',
