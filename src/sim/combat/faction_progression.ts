@@ -19,6 +19,7 @@ import type { FactionId, FormationState, GameState } from '../../state/game_stat
 import type { WarTimeline } from '../../state/war_timeline.js';
 import { computeMaintenanceMult as computeMaintenanceMultFromConfig, resolveCohesionBound } from '../../state/war_timeline.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import { isEquipmentFewestAllocationEnabled, pickFewestEquipmentRecipient } from './equipment_fewest_allocation.js';
 
 function interpolateKeyframes(turn: number, keyframes: Array<[number, number]>, fallback: number): number {
     for (let i = 0; i < keyframes.length - 1; i++) {
@@ -246,7 +247,11 @@ function distributeEquipmentToFaction(
 ): void {
     let bestId: string | null = null;
     let bestCount = -1;
-    for (const fid of formationIds) {
+    if (isEquipmentFewestAllocationEnabled()) {
+        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default OFF): the lot goes to the
+        // motorized/mechanized brigade with the fewest of this type (no compounding).
+        bestId = pickFewestEquipmentRecipient(formations, faction, type) ?? null;
+    } else for (const fid of formationIds) {
         const f = formations[fid];
         if (!f || f.status !== 'active' || f.faction !== faction) continue;
         if (f.kind !== 'brigade' && f.kind !== 'og') continue;

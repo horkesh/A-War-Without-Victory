@@ -13,6 +13,11 @@ import {
 } from './active_modifiers.js';
 import { recordBattleCasualties } from '../../state/casualty_ledger.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import {
+    isEquipmentFewestAllocationEnabled,
+    pickFewestEquipmentRecipient,
+    type AllocatedEquipmentType,
+} from '../combat/equipment_fewest_allocation.js';
 import { invalidateBrigadeJourney } from '../combat/brigade_journey_lifecycle.js';
 import { applyPatronSupportDelta } from '../negotiation/patron_pressure.js';
 // The cached OSID contact adjacency (operational_contact_graph.json), the same graph the turn uses.
@@ -614,6 +619,26 @@ function applyEquipmentGrant(
     target_municipality?: string
 ): void {
     const formations = state.military.formations;
+    if (isEquipmentFewestAllocationEnabled()) {
+        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default OFF): each type is its own lot,
+        // to the motorized/mechanized brigade with the fewest of it (target municipality first).
+        const lots: Array<[AllocatedEquipmentType, number | undefined]> = [
+            ['tanks', tanks], ['artillery', artillery], ['aa_systems', aa_systems],
+        ];
+        for (const [type, amount] of lots) {
+            if (!amount || amount <= 0) continue;
+            const recipientId = pickFewestEquipmentRecipient(formations, faction, type, target_municipality);
+            const recipient = recipientId ? formations[recipientId]?.composition : undefined;
+            if (!recipient) continue;
+            applyGrantedEquipment(
+                recipient,
+                type === 'tanks' ? amount : undefined,
+                type === 'artillery' ? amount : undefined,
+                type === 'aa_systems' ? amount : undefined,
+            );
+        }
+        return;
+    }
     const formationIds = Object.keys(formations).sort();
 
     // Find best recipient: prefer brigade in target municipality, else best-equipped
@@ -632,8 +657,16 @@ function applyEquipmentGrant(
     }
 
     if (!bestId || !formations[bestId]?.composition) return;
-    const comp = formations[bestId].composition!;
+    applyGrantedEquipment(formations[bestId].composition!, tanks, artillery, aa_systems);
+}
 
+/** Add granted equipment to one composition (seized stock: 70% operational, 20% degraded). */
+function applyGrantedEquipment(
+    comp: NonNullable<GameState['military']['formations'][string]['composition']>,
+    tanks?: number,
+    artillery?: number,
+    aa_systems?: number,
+): void {
     if (tanks && tanks > 0) {
         const oldCount = comp.tanks;
         comp.tanks += tanks;
