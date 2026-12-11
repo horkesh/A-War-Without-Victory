@@ -3292,7 +3292,9 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         // Mostar Hodbina and takes the 447th to Blagaj (t94-98). From there it reached Tušila only at
         // t131, the stand-down, and the 444th raided alone (0.36, 0.15).
         prestage_from: 121,
-        stand_down_from: 131,
+        // part 74 bundle 5: the stand-down moves 131 → 136 to give the second objective (Ljuta) its
+        // turns. The COHA starts at t143.
+        stand_down_from: 136,
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
         execution_attack_power_mult: 1.5,
@@ -3304,7 +3306,10 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'tusila_glavaticevo',
                 name: 'Tušila–Glavatičevo',
                 brigades: ['arbih_447th_liberation'],
-                objectives: ['op:konjic:glavaticevo_2'],
+                // part 74 bundle 5: calibration assumption, not sourced. Ljuta is the second
+                // objective. Tušila borders it, and the 447th stood idle there from t131 (P74b4p)
+                // while Ljuta (painted RBiH at April 1995) was never attacked before the COHA.
+                objectives: ['op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
                 staging_osid: 'op:trnovo:tusila',
             },
             {

@@ -86,6 +86,11 @@ const KONJIC_AXES: readonly OpportunityAxisDef[] = [{
         'arbih_450th_light' as FormationId,
         'arbih_4th_muslim_light' as FormationId,
         'arbih_448th_liberation' as FormationId,
+        // part 74 bundle 5: calibration assumption, not sourced. The 441st stands idle on Mostar
+        // Potoci (next to Bijela, beside the 448th) from t131. Without it the offensive's costly
+        // wins on Bijela (1.02-1.48, t131-138) stay below the decisive band, so the Kalinovik
+        // brigade's morale holds the cell (absorption, EI §9.6).
+        'arbih_441st_vitezka_mountain' as FormationId,
     ],
     objectives: KONJIC_OBJECTIVES,
     staging_osid: KONJIC_STAGING,
