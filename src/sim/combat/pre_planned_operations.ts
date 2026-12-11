@@ -2391,11 +2391,16 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 staging_osid: 'op:lopare:lopare_selo_2',
             },
             {
-                axis_id: 'gojcin_hold',
-                name: 'Gojčin',
+                // §615 L-c (engine audit 17c): was the Gojčin axis (op:kalesija:gojcin_2). Moving the
+                // 3rd Semberija to Gojčin at t176 emptied Lopare Jablanica, its only holder since the
+                // Jablanica Line Hold (t80-170); Biser 2 took the empty cell at t178 (h188_EA17cL613).
+                // It now stays on Jablanica to the end. No spare RS brigade exists for a third cell:
+                // the 2nd and 3rd Majevica face Teočak Krstac, the Panthers the Brčko front.
+                axis_id: 'jablanica_hold',
+                name: 'Lopare Jablanica',
                 brigades: ['rs_3rd_semberija_light_infantry'],
                 objectives: ['op:tuzla:husino_2'],
-                staging_osid: 'op:kalesija:gojcin_2',
+                staging_osid: 'op:lopare:jablanica_2',
             },
         ],
     },
