@@ -1,5 +1,5 @@
 /**
- * CATALOG-EXECUTION-MULT (a10 A95 re-close, rulings §638; engine change, §205.4 flag; DEFAULT OFF).
+ * CATALOG-EXECUTION-MULT (a10 A95 re-close, rulings §638; engine change, §205.4 flag; DEFAULT ON since §642).
  *
  * A pre-planned operation may author `execution_attack_power_mult`: `buildCorpsOperation` copies
  * it (clamped 0.5-3) onto the live CorpsOperation, and two generic readers apply it: the battle
@@ -14,7 +14,8 @@
  * OFF: the pre-change behaviour; the authored value is ignored.
  *
  * Reads `process.env.AWWV_CATALOG_EXECUTION_MULT` unless a test override is set.
- * DEFAULT OFF: unset or any other value => OFF; '1' / 'true' / 'on' / 'yes' => ON.
+ * DEFAULT ON (§642, A95 closed at 712 in both modes): unset or any other value => ON; '0' /
+ * 'false' / 'off' / 'no' => OFF.
  */
 
 let _override: boolean | null = null;
@@ -22,9 +23,9 @@ let _override: boolean | null = null;
 export function isCatalogExecutionMultEnabled(): boolean {
     if (_override !== null) return _override;
     const raw = typeof process === 'undefined' ? undefined : process.env.AWWV_CATALOG_EXECUTION_MULT;
-    if (raw === undefined) return false;
+    if (raw === undefined) return true;
     const v = raw.trim().toLowerCase();
-    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+    return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
 }
 
 /** Test-only: force the flag on/off; `null` falls back to the env. */

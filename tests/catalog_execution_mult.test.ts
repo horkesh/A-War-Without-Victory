@@ -8,7 +8,7 @@ import { buildCorpsOperation, clampExecutionAttackPowerMult } from '../src/sim/c
 import { VLASIC_RIDGE_95_OPPORTUNITY } from '../src/sim/combat/operation_opportunity_catalog_central_bosnia.js';
 import { OPERATION_OPPORTUNITY_CATALOG } from '../src/sim/combat/operation_opportunities.js';
 
-// CATALOG-EXECUTION-MULT (§638, §205.4): default OFF. A catalog definition's authored execution
+// CATALOG-EXECUTION-MULT (§638, §205.4): default ON since §642. A catalog definition's authored execution
 // multiplier reaches the live operation only while the flag is ON, through the same
 // buildCorpsOperation seam (and clamp) a pre-planned definition uses.
 describe('CATALOG-EXECUTION-MULT flag', () => {
@@ -19,19 +19,19 @@ describe('CATALOG-EXECUTION-MULT flag', () => {
         else process.env.AWWV_CATALOG_EXECUTION_MULT = saved;
     });
 
-    it('is OFF when the env is unset or not an ON word', () => {
+    it('is ON when the env is unset or not an OFF word (default ON since §642)', () => {
         delete process.env.AWWV_CATALOG_EXECUTION_MULT;
-        expect(isCatalogExecutionMultEnabled()).toBe(false);
-        for (const v of ['0', 'false', 'off', 'no', '', 'maybe']) {
+        expect(isCatalogExecutionMultEnabled()).toBe(true);
+        for (const v of ['1', 'true', 'ON', ' yes ', '', 'maybe']) {
             process.env.AWWV_CATALOG_EXECUTION_MULT = v;
-            expect(isCatalogExecutionMultEnabled()).toBe(false);
+            expect(isCatalogExecutionMultEnabled()).toBe(true);
         }
     });
 
-    it('is ON for 1 / true / on / yes (any case, trimmed)', () => {
-        for (const v of ['1', 'true', 'ON', ' yes ']) {
+    it('is OFF for 0 / false / off / no (any case, trimmed)', () => {
+        for (const v of ['0', 'false', 'OFF', ' no ']) {
             process.env.AWWV_CATALOG_EXECUTION_MULT = v;
-            expect(isCatalogExecutionMultEnabled()).toBe(true);
+            expect(isCatalogExecutionMultEnabled()).toBe(false);
         }
     });
 
