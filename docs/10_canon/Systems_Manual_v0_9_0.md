@@ -837,6 +837,7 @@ Army HQ gathering follows the existing deterministic staff-execution boundary: i
 | `morale_average_below` | faction, threshold | Average morale of active brigades < threshold |
 | `week_since_event` | event_id, min_weeks?, max_weeks? | Weeks since event last fired within range |
 | `event_fire_count` | event_id, min_count?, max_count? | Event fire count within range |
+| `rbih_hrhb_ceasefire_reached` | value | OS-2 (2026-12-11): `true` once the RBiH-HRHB war has reached a ceasefire or Washington: `rbih_hrhb_state.ceasefire_since_turn != null` (set by `bilateral_ceasefire.ts`, `washington_agreement.ts`) or `washington_signed`. Both are set once and never cleared, so the answer never reverts. The five onset-keyed 1993 cards (Ahmići, Sovići-Doljani, Trusina, Vitez-Kiseljak pockets, Stupni Do) require `value: false`: a late war still produces them before its ceasefire (AH-1-CSQ/SIBLINGS kept, no `turn_max`), never after it. |
 | `enclave_supply_status` | municipality, status | Placeholder — deferred to supply integration |
 | `peace_plan_response` | plan_id, faction, response (`accepted`/`rejected`) | A RESOLVED `negotiation.peace_plan_history` entry for `plan_id` whose answer for `faction` is `response`. Reads the plan record, never a card or a pending plan; the loader checks the plan id, faction and response (§6 E4 round 3, 2026-11-17). Gates `belgrade_embargo_rs_1994` on the RS rejection of the Contact Group plan |
 
