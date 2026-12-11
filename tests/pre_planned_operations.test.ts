@@ -892,7 +892,10 @@ describe('pre-planned operations', () => {
         // calib-oct95az R (§458, §453) added the Rudnik Line Hold 1994 (Model), outside the queue: 82 -> 83.
         // calib-oct95az K′ (§462, §453) added the Glavatičevo Attack (Model), outside the queue: 83 -> 84.
         // calib-oct95ba GH (§463, §453) added the Kalesija Line Hold 1995 (Model), outside the queue: 84 -> 85.
-        assert.equal(_ALL_PRE_PLANNED.length, 85);
+        // engine audit 17c (§628) line-debt pin: parts 62-74 added 13 holds/raids, all outside
+        // the authored queue (names in the deepEqual below; commits in the pin commit message).
+        // The list already held 86 names (Neretva '93) while this count said 85: 86 + 13 -> 99.
+        assert.equal(_ALL_PRE_PLANNED.length, 99);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -928,6 +931,14 @@ describe('pre-planned operations', () => {
                 'Lukavica Line Hold 1993 (Model)',
                 'Rudnik Line Hold 1994 (Model)',
                 'Gluha Bukovica Hold 1993 (Model)',
+                'Gluha Bukovica Second Hold 1993 (Model)',
+                'Kreševo Line Hold 1993 (Model)',
+                'Kiseljak Line Hold 1993 (Model)',
+                'Sutina Line Hold 1993 (Model)',
+                'Lise Line Hold 1993 (Model)',
+                'Kongora Line Hold 1993 (Model)',
+                'Srednje Line Hold 1995 (Model)',
+                'Seher Line Hold 1995 (Model)',
                 'Matuzići Line Hold 1993 (Model)',
                 'Jablanica Line Hold (Model)',
                 'Škugrić Line Hold 1994 (Model)',
@@ -943,10 +954,13 @@ describe('pre-planned operations', () => {
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',
                 'Kalesija Line Hold 1995 (Model)',
+                'Gojčin Stack Hold 1995 (Model)',
                 'Lopare Line Hold (Model)',
                 'Šekovići Line Hold (Model)',
                 'Donji Vakuf Line Hold (Model)',
                 'Ozren Line Hold (Model)',
+                'Briješnica Krnjin Hold 1993 (Model)',
+                'Briješnica Ozren Hold 1994 (Model)',
                 'Ripac Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
@@ -965,6 +979,8 @@ describe('pre-planned operations', () => {
                 'Bijela Attack (Model)',
                 'Glavatičevo Attack (Model)',
                 'Kružanj Support (Model)',
+                'Glavatičevo Raid 1994 (Model)',
+                'Mostar Istok Hold 1994 (Model)',
                 'Brčko Town Attack (Model)',
                 'Srednje Attack (Model)',
                 'Podgora Counterattack (Model)',
