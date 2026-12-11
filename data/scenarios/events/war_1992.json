@@ -3835,7 +3835,7 @@
     "id": "mostar_liberation_1992",
     "image": "event_mostar_1992_liberated.webp",
     "title": "Mostar Liberated",
-    "narrative": "Joint HVO-ARBiH forces have pushed the JNA out of Mostar. The city is free — but the question of who controls it is already causing friction between your allies. The east bank is mostly Bosniak. The west bank is mostly Croat. The liberation was shared. The city may not be.",
+    "narrative": "Joint HVO-ARBiH forces have pushed the VRS out of Mostar. The city is free — but the question of who controls it is already causing friction between your allies. The east bank is mostly Bosniak. The west bank is mostly Croat. The liberation was shared. The city may not be.",
     "category": "territorial",
     "source_tier": "icty_icj_un",
     "source_note": "Editorial provenance: the cited records anchor chronology, actors, and bounded military context; this essay is an original synthesis and does not reproduce source prose.",
@@ -3886,7 +3886,13 @@
     "sets_flags": {
       "mostar_liberated": true
     },
-    "historical_source": "BB Vol. I. Joint HVO-ARBiH operation against JNA, June 1992."
+    "historical_source": "BB Vol. I, pp. 155-157. HV-HVO operation against the VRS (Operation Jackal), June 1992.",
+    "localizations": {
+      "bcs": {
+        "title": "Mostar oslobođen",
+        "narrative": "Udružene snage HVO-a i ARBiH potisnule su VRS iz Mostara. Grad je slobodan, ali pitanje ko ga kontroliše već izaziva trvenja među vašim saveznicima. Istočna obala je pretežno bošnjačka. Zapadna obala je pretežno hrvatska. Oslobođenje je bilo zajedničko. Grad možda neće biti."
+      }
+    }
   },
   {
     "id": "srebrenica_enclave_forms_1992",
@@ -4609,7 +4615,13 @@
     "source": "Balkan Battlegrounds, Vol. I, pp. 131 and 142",
     "historical_source": "Balkan Battlegrounds, Vol. I, pp. 131 and 142 (UN arms embargo; a trickle of weapons from Croatia).",
     "source_tier": "balkan_battlegrounds",
-    "source_note": "Balkan Battlegrounds, Vol. I, pp. 131 and 142 support the narrow Croatia transit channel and the continuing equipment asymmetry under the embargo. This note makes no quantitative claim about shipment volume or parity beyond that bounded comparison."
+    "source_note": "Balkan Battlegrounds, Vol. I, pp. 131 and 142 support the narrow Croatia transit channel and the continuing equipment asymmetry under the embargo. This note makes no quantitative claim about shipment volume or parity beyond that bounded comparison.",
+    "localizations": {
+      "bcs": {
+        "title": "Kroz Hrvatsku teče tek uzak dotok snabdijevanja",
+        "narrative": "Sredinom 1992. jedinice bosanske vlade i dalje su zarobljene embargom UN-a na oružje, ali ograničene nabavke preko Hrvatske počinju stvarati uzak i osporavan dotok snabdijevanja. Taj dotok ostaje daleko od izjednačenja sa zalihama JNA koje je naslijedila VRS."
+      }
+    }
   },
   {
     "id": "omarska_camp_1992",
@@ -5290,10 +5302,10 @@
     "id": "jajce_falls_1992",
     "image": "event_highland_offensive.webp",
     "title": "Jajce Falls to VRS Forces",
-    "narrative": "Jajce falls to the VRS after a slow offensive that lasted months. Its Croat and Muslim defenders, HVO and Territorial Defence, had quarrelled for weeks, but they fought the final assault together and then withdrew together down the road to Travnik, with some 40,000 civilians in the column. Afterwards each side blames the other for the loss, and the recriminations deepen the rift between them.",
+    "narrative": "Jajce falls to the VRS after a slow offensive that has lasted months. Its Croat and Muslim defenders, HVO and Territorial Defence, have been at odds for weeks, and their units on the supply road have fired on each other. Even so, they hold off the final assault together for four days before the town falls, and a column of soldiers and some 40,000 civilians makes its way down the road to Travnik. Each side now blames the other for the loss, and the recriminations deepen the rift between them.",
     "source_note": "Existing Jajce essay and project sources ground the row's institutional and operational context. This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
     "category": "territorial",
-    "historical_source": "Balkan Battlegrounds, Vol. I, pp. 146-147 (joint defence and withdrawal); ICTY Kordić and Čerkez Trial Judgment (IT-95-14/2-T), para. 536 (combined Muslim and Croat defence; refugees into Travnik and Zenica); ICTY Prlić et al. Trial Judgment (IT-04-74-T), Jajce recriminations",
+    "historical_source": "Balkan Battlegrounds, Vol. I, pp. 147-148 (the 21 October exchange of fire, the joint defence and the column to Travnik); ICTY Kordić and Čerkez Trial Judgment (IT-95-14/2-T), para. 536 (combined Muslim and Croat defence; refugees into Travnik and Zenica); ICTY Prlić et al. Trial Judgment (IT-04-74-T), Jajce recriminations",
     "source_tier": "icty_icj_un",
     "trigger": {
       "turn_min": 28,
@@ -5339,7 +5351,7 @@
       },
       {
         "kind": "narrative",
-        "text": "Jajce falls to the VRS. Its HVO and Territorial Defence defenders withdraw together to Travnik with some 40,000 civilians, and the blame that follows strains the alliance."
+        "text": "Jajce falls to the VRS. Morale and cohesion drop in both the ARBiH and the HVO, and the blame each lays on the other strains their alliance."
       }
     ],
     "dimension_shifts": [
@@ -5361,6 +5373,12 @@
     ],
     "sets_flags": {
       "jajce_fell": true
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Jajce pada u ruke VRS-a, branioci se povlače",
+        "narrative": "Jajce pada u ruke VRS-a nakon spore ofanzive koja traje mjesecima. Njegovi hrvatski i muslimanski branioci, HVO i Teritorijalna odbrana, sedmicama su u razmiricama, a njihove jedinice na putu snabdijevanja otvorile su vatru jedne na druge. Ipak, četiri dana zajedno odbijaju završni napad prije nego što grad padne, a kolona vojnika i oko 40.000 civila kreće se cestom prema Travniku. Svaka strana sada krivi drugu za gubitak, a međusobne optužbe produbljuju raskol među njima."
+      }
     }
   }
 ]

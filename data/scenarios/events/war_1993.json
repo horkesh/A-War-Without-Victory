@@ -1636,6 +1636,12 @@
       "kind": "morale_change",
       "faction": "HRHB",
       "delta": 3
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Hrvatska jača kontrolu nad Herceg-Bosnom",
+        "narrative": "Republika Hrvatska produbljuje de facto kontrolu nad Hrvatskom zajednicom Herceg-Bosna: oficiri HV-a služe na komandnim položajima u HVO-u, državni resursi Hrvatske teku preko granice, a direktive Zagreba sve više određuju vojnu strategiju HVO-a. Suđenje Prliću pred MKSJ-om utvrđuje udruženi zločinački poduhvat u koji su bili uključeni Tuđmanov uži krug i komandanti HVO-a, s ciljem stvaranja etnički homogene hrvatske teritorije radi njenog konačnog pripajanja."
+      }
     }
   },
   {
@@ -1709,7 +1715,13 @@
         "dimension": "international_standing",
         "delta": -25
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Masakr u Ahmićima",
+        "narrative": "Snage HVO-a, uz podršku jedinice specijalne policije Džokeri, pokreću koordiniran napad na bošnjačko selo Ahmići u Lašvanskoj dolini. Ubijeno je više od 100 civila, uključujući žene i djecu, a selo je sistematski spaljeno. Masakr postaje jedan od najdokumentovanijih ratnih zločina u sukobu i zvjerstvo koje obilježava hrvatsko-bošnjački rat."
+      }
+    }
   },
   {
     "id": "sovici_doljani_attack_1993",
@@ -1809,6 +1821,12 @@
       "kind": "humanitarian_impact",
       "faction": "RBiH",
       "war_crimes_delta": 1
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Ubistva u Trusini",
+        "narrative": "Snage ARBiH ubijaju 15 hrvatskih civila i 7 ratnih zarobljenika iz HVO-a u selu Trusina kod Konjica. U historijskom zapisu ubistva su se dogodila 16. aprila 1993., istog dana kao i masakr u Ahmićima."
+      }
     }
   },
   {
@@ -2485,7 +2503,7 @@
     "id": "battle_of_travnik_1993",
     "image": "event_central_bosnia_front.webp",
     "title": "Battle of Travnik — HVO Position Falls",
-    "narrative": "The ARBiH 3rd Corps attacks HVO positions around Travnik. A local HVO position falls after fighting while ARBiH retains the town it already held. In the historical record the fighting came in early June 1993.",
+    "narrative": "The ARBiH 3rd Corps attacks HVO positions around Travnik. A local HVO position falls after fighting, and the town of Travnik, which the two armies had shared, is now held by the ARBiH alone. In the historical record the fighting came in early June 1993.",
     "category": "military",
     "source_tier": "icty_icj_un",
     "source_note": "The listed adjudicative and institutional sources bound the chronology, actors, and findings described. The essay is original synthesis and does not extend individual liability, command responsibility, or institutional findings beyond the cited record.",
@@ -2546,6 +2564,12 @@
       "kind": "morale_change",
       "faction": "RBiH",
       "delta": 5
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Bitka za Travnik: pada položaj HVO-a",
+        "narrative": "Treći korpus ARBiH napada položaje HVO-a oko Travnika. Jedan lokalni položaj HVO-a pada nakon borbi, a grad Travnik, koji su dvije vojske dijelile, sada drži samo ARBiH. U historijskom zapisu borbe su se vodile početkom juna 1993."
+      }
     }
   },
   {
@@ -2661,7 +2685,13 @@
       "faction": "HRHB",
       "war_crimes_delta": 3
     },
-    "source_note": "ICTY findings in Prosecutor v. Prlić et al. (IT-04-74-T) and Prosecutor v. Naletilić & Martinović (IT-98-34-T) ground this row's provenance for the HVO detention facilities at Dretelj, Gabela, and Heliodrom. Per Sensitive History Design Gate §1.3 Ring 3 #2 and §3.6: this is a representation-only historical-record row with no player response options; any descendant row MUST NOT re-author cleansing, forced-displacement, civilian-targeting, paramilitary deployment, detention-camp expansion, or detainee-population selection — the camp-system process is canon-refused. This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing."
+    "source_note": "ICTY findings in Prosecutor v. Prlić et al. (IT-04-74-T) and Prosecutor v. Naletilić & Martinović (IT-98-34-T) ground this row's provenance for the HVO detention facilities at Dretelj, Gabela, and Heliodrom. Per Sensitive History Design Gate §1.3 Ring 3 #2 and §3.6: this is a representation-only historical-record row with no player response options; any descendant row MUST NOT re-author cleansing, forced-displacement, civilian-targeting, paramilitary deployment, detention-camp expansion, or detainee-population selection — the camp-system process is canon-refused. This note adds no casualty figures, causal claims, prohibited player choices, or alternate-outcome prevention framing.",
+    "localizations": {
+      "bcs": {
+        "title": "Uspostavljeni zatočenički logori HVO-a",
+        "narrative": "Nakon izbijanja sveobuhvatnog hrvatsko-bošnjačkog rata, snage HVO-a provode masovna hapšenja bošnjačkih muškaraca širom Hercegovine, uključujući i Bošnjake pripadnike samog HVO-a. Hiljade ih je zatočeno u mreži logora, među kojima su zatvor Dretelj, Gabela i kompleks Heliodrom kod Mostara. Uslovi su brutalni: prenatrpanost, izgladnjivanje, premlaćivanja i prisilni rad, nalik logorima pod srpskom upravom otkrivenim u Omarskoj prethodne godine."
+      }
+    }
   },
   {
     "id": "sarajevo_tunnel_completed_1993",
@@ -3102,6 +3132,12 @@
       "kind": "morale_change",
       "faction": "RBiH",
       "delta": 3
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Bitka za Bugojno",
+        "narrative": "307. brigada ARBiH napada položaje HVO-a u Bugojnu u srednjoj Bosni, gdje brigada „Eugen Kvaternik“, koja brani grad, može okupiti samo 200-400 borbeno sposobnih vojnika. Nakon deset dana uličnih borbi ARBiH preuzima kontrolu nad gradom i zaplijenjuje značajnu vojnu opremu, uključujući tenkove i artiljeriju, čime učvršćuje kontrolu nad dolinom rijeke Vrbas."
+      }
     }
   },
   {
@@ -3989,7 +4025,28 @@
         }
       }
     },
-    "historical_source": "David Owen, Balkan Odyssey (Harcourt 1995) Ch. 7 (HMS Invincible package, 20 September 1993; Mate Boban signature for HZ HB; Union of Three Republics framework). ICTY Prlić et al. IT-04-74-T Trial Judgment (29 May 2013) (HR HB Owen-Stoltenberg acceptance posture via Federation-tier diplomacy) (Tudjman Presidential Transcripts on HZ HB Owen-Stoltenberg directive). ICTY Karadžić IT-95-5/18-T (autumn 1993 Owen-Stoltenberg outcomes; cross-faction context). Tudjman Presidential Transcripts admitted at Prlić (Zagreb directive to Boban). Balkan Battlegrounds Vol. II (HR HB Owen-Stoltenberg posture via Zagreb channel; territorial allocation favoring Croat claims in central Bosnia and western Herzegovina)."
+    "historical_source": "David Owen, Balkan Odyssey (Harcourt 1995) Ch. 7 (HMS Invincible package, 20 September 1993; Mate Boban signature for HZ HB; Union of Three Republics framework). ICTY Prlić et al. IT-04-74-T Trial Judgment (29 May 2013) (HR HB Owen-Stoltenberg acceptance posture via Federation-tier diplomacy) (Tudjman Presidential Transcripts on HZ HB Owen-Stoltenberg directive). ICTY Karadžić IT-95-5/18-T (autumn 1993 Owen-Stoltenberg outcomes; cross-faction context). Tudjman Presidential Transcripts admitted at Prlić (Zagreb directive to Boban). Balkan Battlegrounds Vol. II (HR HB Owen-Stoltenberg posture via Zagreb channel; territorial allocation favoring Croat claims in central Bosnia and western Herzegovina).",
+    "localizations": {
+      "bcs": {
+        "title": "Owen-Stoltenberg: Mostar bilježi svoj stav",
+        "narrative": "Owenov i Stoltenbergov plan Unije triju republika iznesen je na brodu HMS Invincible 20. septembra 1993. Mapa potvrđuje Herceg-Bosnu kao jednu od tri konstitutivne etničke republike, s teritorijalnom raspodjelom u srednjoj Bosni i zapadnoj Hercegovini povoljnom za hrvatske zahtjeve. Direktiva Zagreba je nedvosmislena: Tuđman je Bobanu dao do znanja da Predsjedništvo HZ HB treba potpisati. Predsjedništvo u Mostaru mora zabilježiti svoj stav prema paketu s Invinciblea: prihvatiti okvir Unije triju republika, odbiti plan i raskinuti s direktivom Zagreba ili uslovno prihvatiti uz teritorijalne izmjene u srednjoj Bosni.",
+        "staff_assessment": "Prihvatanje je dokumentovani stav Mate Bobana i direktiva Zagreba: mapa potvrđuje HZ HB kao konstitutivnu republiku u tripartitnoj Bosni. Odbijanje znači raskid s Tuđmanovom direktivom i donosi slom povjerenja pokrovitelja u Zagrebu, uz paradoksalno otvaranje prema diplomatiji zajedničkog fronta s RBiH. Uslovno prihvatanje čuva kanal pokrovitelja uz signaliziranje teritorijalnih rezervi u srednjoj Bosni.",
+        "response_options": {
+          "accept_union_three_republics": {
+            "label": "Prihvatiti okvir Unije triju republika",
+            "description": "Priznati Owen-Stoltenbergovu mapu: HZ HB je jedna od tri konstitutivne etničke republike s povoljnom teritorijalnom raspodjelom u srednjoj Bosni i zapadnoj Hercegovini. Mate Boban potpisuje u ime Predsjedništva HZ HB; direktiva Zagreba se poštuje."
+          },
+          "accept_with_modifications": {
+            "label": "Uslovno prihvatiti uz izmjene u srednjoj Bosni",
+            "description": "Priznati okvir Unije triju republika, ali potpis uslovljavati teritorijalnim izmjenama u srednjoj Bosni: Vitez, Kiseljak, Busovača, Prozor. Zagreb trpi uslovni stav bez punog usklađivanja; trvenja u srednjoj Bosni ostaju neriješena."
+          },
+          "reject_plan": {
+            "label": "Odbiti Uniju triju republika",
+            "description": "Odbiti Owen-Stoltenbergovu mapu. Predsjedništvo HZ HB prkosi direktivi Zagreba: Tuđmanovo povjerenje pokrovitelja se urušava, ali se pojavljuje paradoksalno otvaranje prema diplomatiji zajedničkog fronta s RBiH, jer plan koji podržava Zagreb odbija strana HVO-a. Međunarodni ugled pada; rat u srednjoj Bosni nastavlja se bez okvira za rješenje."
+          }
+        }
+      }
+    }
   },
   {
     "id": "rs_owen_stoltenberg_response_1993",
@@ -4745,6 +4802,12 @@
       "kind": "humanitarian_impact",
       "faction": "RBiH",
       "war_crimes_delta": 2
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Masakri u Grabovici i Uzdolu",
+        "narrative": "Tokom septembarskih operacija 1993. u Hercegovini, vojnici ARBiH ubijaju najmanje 13 hrvatskih civila u Grabovici 8. i 9. septembra 1993. U Uzdolu 14. septembra 1993. pripadnici ARBiH ubijaju 29 civila i jednog zarobljenog vojnika HVO-a. Pretresno vijeće MKSJ-a utvrđuje da su se zločini dogodili, ali oslobađa Sefera Halilovića jer van razumne sumnje nije dokazano da je imao nadređeni autoritet i efektivnu kontrolu nad počiniocima; Žalbeno vijeće potvrđuje oslobađajuću presudu."
+      }
     }
   },
   {
@@ -5093,10 +5156,10 @@
   {
     "id": "stupni_do_massacre_1993",
     "title": "Stupni Do Massacre",
-    "narrative": "HVO special units 'Apostoli' and 'Maturice' under Ivica Rajic attack the Bosniak village of Stupni Do near Vareš, killing approximately 31 civilians and destroying the village. Over 250 Bosniak men in nearby Vareš are rounded up and subjected to inhuman treatment. When UNPROFOR attempts to investigate, HVO forces obstruct access for days before the evidence is documented.",
+    "narrative": "HVO special units 'Apostoli' and 'Maturice' under Ivica Rajić attack the Bosniak village of Stupni Do near Vareš, killing at least 37 people, approximately 31 of them civilians, and destroying the village. Over 250 Bosniak men in nearby Vareš are rounded up and subjected to inhuman treatment. When UNPROFOR attempts to investigate, HVO forces obstruct access for days before the evidence is documented.",
     "category": "humanitarian",
     "source_tier": "icty_icj_un",
-    "source_note": "The Rajic Sentencing Judgment supplies the adjudicated crime and command record following the guilty plea; Balkan Battlegrounds Vol. II pp. 437-440 independently anchors the Vareš and Stupni Do operational chronology. The essay is original synthesis and keeps legal findings distinct from broader military context. Timing: the attack took place on 23 October 1993, the turn-81 week, while the HVO still held Vareš; the ARBiH entered the abandoned town on 3-4 November (BB2 printed pp. 438-440). The row therefore opens at turn 81 and requires HVO control of Vareš town.",
+    "source_note": "The Rajić Sentencing Judgment supplies the adjudicated crime and command record following the guilty plea; Balkan Battlegrounds Vol. II pp. 437-440 independently anchors the Vareš and Stupni Do operational chronology. The essay is original synthesis and keeps legal findings distinct from broader military context. Timing: the attack took place on 23 October 1993, the turn-81 week, while the HVO still held Vareš; the ARBiH entered the abandoned town on 3-4 November (BB2 printed pp. 438-440). The row therefore opens at turn 81 and requires HVO control of Vareš town.",
     "trigger": {
       "turn_min": 81,
       "phase": "war",
@@ -5134,11 +5197,17 @@
         "delta": -10
       }
     ],
-    "historical_source": "ICTY Rajic Sentencing Judgment (IT-95-12-S).",
+    "historical_source": "ICTY Rajić Sentencing Judgment (IT-95-12-S).",
     "effect": {
       "kind": "humanitarian_impact",
       "faction": "HRHB",
       "war_crimes_delta": 2
+    },
+    "localizations": {
+      "bcs": {
+        "title": "Masakr u Stupnom Dolu",
+        "narrative": "Specijalne jedinice HVO-a „Apostoli“ i „Maturice“ pod komandom Ivice Rajića napadaju bošnjačko selo Stupni Do kod Vareša, ubijaju najmanje 37 ljudi, među kojima je približno 31 civil, i uništavaju selo. Više od 250 bošnjačkih muškaraca u obližnjem Varešu pohapšeno je i podvrgnuto nečovječnom postupanju. Kada UNPROFOR pokuša provesti istragu, snage HVO-a danima ometaju pristup prije nego što dokazi budu dokumentovani."
+      }
     }
   },
   {
@@ -5438,7 +5507,13 @@
         "dimension": "international_standing",
         "delta": -10
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Srušen Stari most u Mostaru",
+        "narrative": "Snage HVO-a uništavaju znameniti Stari most, osmanski most iz 16. stoljeća preko rijeke Neretve u Mostaru. Namjerno uništenje ovog spomenika postaje svjetski simbol kulturnog pustošenja koje je donio rat. Čin izaziva široku međunarodnu osudu i produbljuje stigmu koja pogađa ratne napore bosanskih Hrvata."
+      }
+    }
   },
   {
     "id": "strategic_posture_review_rbih",

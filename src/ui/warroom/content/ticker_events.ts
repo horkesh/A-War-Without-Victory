@@ -225,6 +225,8 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     // April 1993
     { turn: onDate(1993, 4, 12), text: 'NATO BEGINS ENFORCING NO-FLY ZONE — OPERATION DENY FLIGHT', category: 'bih_international' },
     { turn: onDate(1993, 4, 15), text: 'HVO-ARBIH ALLIANCE BREAKS DOWN IN CENTRAL BOSNIA', category: 'military', requiresEventId: 'croat_bosniak_war_begins_1993' },
+    // Kordić TJ para. 607; Hadžihasanović TJ paras. 522-524, 553 and 1429 (mujahedin; 3rd Corps and 7th Brigade involvement not proved).
+    { turn: onDate(1993, 4, 15), text: 'HVO ZENICA BRIGADE COMMANDER ZIVKO TOTIC ABDUCTED, FOUR ESCORTS AND A PASSER-BY KILLED', category: 'military', requiresEventId: 'croat_bosniak_war_begins_1993' },
     { turn: onDate(1993, 4, 16), text: 'SREBRENICA DECLARED SAFE AREA BY UN - UNSCR 819', category: 'bih_international', requiresEventId: 'srebrenica_demilitarization_1993' },
     { turn: onDate(1993, 4, 16), text: 'AHMICI MASSACRE — HVO KILLS BOSNIAK CIVILIANS IN CENTRAL BOSNIA', category: 'humanitarian', requiresEventId: 'ahmici_massacre_1993', receiptAnchorTurn: 54 },
 
