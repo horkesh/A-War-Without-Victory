@@ -1245,6 +1245,12 @@ export const KONJIC_SEPTEMBER_94_OPPORTUNITY: OperationOpportunityDef = {
     axes: KONJIC_AXES,
     staging_osid: KONJIC_STAGING,
     planning_duration: 2,
+    // §619 re-close A95 (engine audit 17c): calibration assumption (§230), the catalog floor
+    // other catalog entries use. Unset it defaulted to costly_victory: in h188_RC5r
+    // (AWWV_DEBUG_AXIS_READINESS=Konjic) all three axis brigades stand adjacent to Bijela at t132,
+    // the staged forecast reads 1.47 and the morale downgrade makes it a stalemate, so the op
+    // ended opening_readiness:zero_eligible_axis at t133 without an attack.
+    min_attack_outcome: 'repulsed',
     // Existing authored option only: after a decisive actual capture, advance
     // at most one same-axis supporter. This is a model coordination choice for
     // the concentration problem, not proved exact historical orders. It does

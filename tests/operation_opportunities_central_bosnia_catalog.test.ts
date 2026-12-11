@@ -1873,7 +1873,7 @@ describe('Konjic September 94 opportunity', () => {
             historical_exit_class: 'partial_success',
             staff_recommendation: 'approve',
         });
-        expect(def.min_attack_outcome).toBeUndefined();
+        expect(def.min_attack_outcome).toBe('repulsed');
         expect(def.preparation_probe_delivery).toBeUndefined();
         expect(def.coordinated_advance).toBe(true);
         expect(def.axes).toEqual([expect.objectContaining({
@@ -1966,7 +1966,7 @@ describe('Konjic September 94 opportunity', () => {
             .find((entry) => entry.opportunity_id === 'konjic_september_94')).toBeUndefined();
     });
 
-    it('approves the exact three-unit operation without a preparation or attack override (fixture roster)', () => withKonjicFixtureRoster(() => {
+    it('approves the exact three-unit operation with the catalog repulsed floor and no preparation override (fixture roster)', () => withKonjicFixtureRoster(() => {
         const state = buildKonjicState({ turn: 127 });
         const def = konjicDef();
         runOpportunityEvaluationStep(state, 127);
@@ -1999,7 +1999,7 @@ describe('Konjic September 94 opportunity', () => {
             assigned_brigades: ['arbih_443rd_mountain', 'arbih_450th_light', 'arbih_4th_muslim_light'],
             objectives: ['op:konjic:bijela_2', 'op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
         });
-        expect(op.min_attack_outcome).toBeUndefined();
+        expect(op.min_attack_outcome).toBe('repulsed');
         expect(op.preparation_probe_delivery).toBeUndefined();
         expect(op.coordinated_advance).toBe(true);
     }));
