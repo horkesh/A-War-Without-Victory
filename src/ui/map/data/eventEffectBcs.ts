@@ -143,8 +143,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "Snage HVO-a napadaju Soviće i Doljane kod Jablanice.",
     },
     "trusina_killings_1993#0": {
-        en: "The Trusina killings are documented as war crimes against Croat civilians and prisoners of war. They neither mitigate the HVO crimes committed in the same war nor establish equivalent culpability between the parties.",
-        bcs: "Ubistva u Trusini dokumentovana su kao ratni zločini nad hrvatskim civilima i ratnim zarobljenicima. Ona ne ublažavaju zločine HVO-a počinjene u istom ratu, niti uspostavljaju jednaku krivicu između strana.",
+        en: "The Trusina killings are documented as war crimes against Croat civilians and prisoners of war.",
+        bcs: "Ubistva u Trusini dokumentovana su kao ratni zločini nad hrvatskim civilima i ratnim zarobljenicima.",
     },
     "un_resolution_819_srebrenica_1993#0": {
         en: "Srebrenica is declared a UN safe area. The VRS ignores the ceasefire demand while the UN lacks any credible enforcement mechanism.",
