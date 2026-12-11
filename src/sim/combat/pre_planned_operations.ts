@@ -3530,11 +3530,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 132,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
-        // §619 re-close A95 (engine audit 17c): calibration assumption (§230), 3.8, was 3.0. With
-        // the contact-graph fix the 11th Mrkonjić holds Paklarevo at 2000 / cohesion 68 (tip 1730 /
-        // 56) and the 712th comes in at cohesion 66 (tip 85): 0.83 / 0.94 stalemates, then repulsed
-        // (h/i188_RC3); the tip read 1.05 / 1.51.
-        execution_attack_power_mult: 3.8,
+        execution_attack_power_mult: 3.0,
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
