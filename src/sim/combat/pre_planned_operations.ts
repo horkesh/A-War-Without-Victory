@@ -3220,36 +3220,6 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
-        // §619 re-close A95 (engine audit 17c), §624 single-lever measurement: calibration
-        // assumption (§230), not a sourced order. The 4th Muslim waits at Džepi for the Konjic
-        // September Offensive (t127). Without it, an emergent 4th Corps probe on Glavatičevo at t123
-        // spends it (catastrophic 0.30, 1055 men lost; h188_RC6), and it enters Konjic at ~1420
-        // instead of the tip's 2200, so Bijela reads 1.15 / 1.09 / 0.60 and holds. The objective,
-        // Nevesinje Hrusta, is not adjacent to Džepi, so the hold never attacks. Outside the authored
-        // queue, dated by enqueue_from with no available_from (§453). Ordinary operation: no control write.
-        corps: 'arbih_4th_corps',
-        faction: 'RBiH',
-        name: 'Konjic Staging Hold 1994 (Model)',
-        staging_osid: 'op:konjic:dzepi_2',
-        outside_authored_queue: true,
-        enqueue_from: 118,
-        prestage_from: 118,
-        planning_duration: 9, // a hold stands in planning until its stand-down (118 + 9 = 127)
-        min_attack_outcome: 'decisive_victory',
-        minimum_viable_participants: 1,
-        minimum_assembled_participants: 1,
-        stand_down_from: 127,
-        axes: [
-            {
-                axis_id: 'konjic_staging_hold_1994',
-                name: 'Džepi (4th Muslim)',
-                brigades: ['arbih_4th_muslim_light'],
-                objectives: ['op:nevesinje:hrusta_2'],
-                staging_osid: 'op:konjic:dzepi_2',
-            },
-        ],
-    },
-    {
         // calib2 apr1995-d (§270.4): calibration assumption (owner directive 2026-11-05), not a
         // sourced roster. Bijela and Ljuta are painted RBiH at April 1995. The 4th Corps' Konjic
         // September Offensive (opportunity, t127) ends zero_eligible_axis at t132 against a

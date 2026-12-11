@@ -150,7 +150,6 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Maglaj Jablanica Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
-            'Konjic Staging Hold 1994 (Model)',
             'Bijela Attack (Model)',
             'Glavatičevo Attack (Model)',
             'Kružanj Support (Model)',
