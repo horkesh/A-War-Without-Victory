@@ -37,7 +37,7 @@ import { armyClashSummary, armyClashTitle } from './armyClashCopy';
 import { buildForceableReadyPlans } from './backTheOfficer';
 import { buildProposalDossier } from './proposalDossier';
 import { sidePickerFactionLabel } from '../utils/sidePickerLabels';
-import { getPlayerSafeCorpsName, getPlayerSafeEnclaveName, getPlayerSafeRecordDetail } from '../utils/playerSafeText';
+import { displayOperationName, getPlayerSafeCorpsName, getPlayerSafeEnclaveName, getPlayerSafeRecordDetail } from '../utils/playerSafeText';
 import { countFiledChronicleDecisionRecords } from './filedRecordTruth';
 import { isOperationOpportunityReview } from './operationOpportunityDossiers';
 import {
@@ -808,7 +808,7 @@ function addOpportunityCards(state: LoadedGameState, cards: CandidateCard[]): vo
         ? stopOpDirective(matches[0], playerFaction) : undefined;
       const explanation = opportunity.decision_outcome === 'defensive_commitment'
         ? t('opportunity.defensiveCommitment')
-        : launch ? t('opportunity.launchedReceipt', { operation: launch.op_name })
+        : launch ? t('opportunity.launchedReceipt', { operation: displayOperationName(launch.op_name) })
           : t('opportunity.noLiveLaunch');
       const evidence = [
         launch?.commander_name,
@@ -1402,7 +1402,7 @@ function addProposalReviewDirectiveCards(
       category: historicalOp ? 'decision' : 'command',
       severity: historicalOp ? 'blocking' : 'warning',
       title: historicalOp
-        ? historicalOp.operationName
+        ? displayOperationName(historicalOp.operationName)
         : dossier?.title ?? t('decisionRoom.card.reviewProposal.title', {
           domain: domainLabel,
         }),

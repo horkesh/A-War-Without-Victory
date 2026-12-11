@@ -40,6 +40,7 @@ import { strictCompare } from '../../../state/validateGameState.js';
 import { shouldNarrateTerritorySummary } from './territorySummaryGuard.js';
 import { t } from '../i18n/index.js';
 import { formatCorpsDisplayName } from '../utils/formatters.js';
+import { displayOperationName } from '../utils/playerSafeText.js';
 
 /** Canonical player factions. */
 export type DigestFaction = 'RBiH' | 'RS' | 'HRHB';
@@ -126,7 +127,7 @@ export function assertDigestProseClean(text: string): void {
  * never renders it. `assertDigestProseClean` (test-only) is the loud tripwire for drift.
  */
 function formatOpName(raw: string | null | undefined): string {
-    const name = (raw ?? '').trim();
+    const name = displayOperationName((raw ?? '').trim());
     if (!name) return t('chronicle.generated.generals.fallbackOperation');
     const humanized = /\s/.test(name) || /[A-Z]/.test(name)
         // Already a human label (has spaces / mixed case) → keep verbatim.

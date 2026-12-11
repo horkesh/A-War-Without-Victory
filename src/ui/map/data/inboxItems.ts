@@ -22,7 +22,7 @@ import { isRequiredPendingEventDecision } from './eventDecisionRouting';
 import { getPlayerFacingCorpsName } from '../../shared/playerFacingLabels';
 import { getActiveLocale, t, type MessageKey } from '../i18n';
 import { buildReserveRequestPresentation, buildReserveRequestSummary } from './reserveRequestPresentation';
-import { looksLikeRawPlayerFacingToken } from '../utils/playerSafeText';
+import { displayOperationName, looksLikeRawPlayerFacingToken } from '../utils/playerSafeText';
 import { isPeacePlanOwnedByPendingEvent } from '../utils/peacePlanDismissal';
 import { PARAMILITARY_TARGET_AVG_POPULATION } from '../../../state/formation_constants';
 import {
@@ -327,7 +327,7 @@ export function deriveInboxItems(
                     id: `opportunity:${proposalId}`,
                     type: 'operation_opportunity',
                     severity: 'normal',
-                    title,
+                    title: displayOperationName(title),
                     subtitle: formatOpportunityRecommendationDetail(prop.proposed_value, detail),
                     sourceIds: [proposalId],
                     action: operationSurface.inboxAction,
@@ -363,7 +363,7 @@ export function deriveInboxItems(
                     id: `command:review-proposal:${review.prop.id}`,
                     type: 'autonomy_proposal',
                     severity: 'blocking',
-                    title: review.operationName,
+                    title: displayOperationName(review.operationName),
                     subtitle: t('inbox.item.historicalOperation.subtitle'),
                     action: autonomySurface.inboxAction,
                     priority: 20,
