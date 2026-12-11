@@ -429,6 +429,14 @@ const KUPRES_CINCAR_AXES: readonly OpportunityAxisDef[] = [
         name: 'Kupres Line',
         corps: KUPRES_CINCAR_PRIMARY_CORPS,
         brigades: [
+            // engine audit 17c §631 C1 (sourced): BB2 Annex 58 (printed pp. 508-511, Chart 2)
+            // names the 1st HVO Guards Brigade (it stayed at Kupres after Cincar-94) and the
+            // 2nd (-) and 3rd (-) HVO Guards: "three of the four Guards brigades" were the
+            // backbone, with HVO corps-level artillery (p. 508; BB1 p. 243). Main-staff reserves:
+            // named here they join by elite loan at spawn (in window), so nothing is held earlier.
+            'hvo_1st_guard_abb' as FormationId,
+            'hvo_2nd_guard_mechanized' as FormationId,
+            'hvo_3rd_guard_jastrebovi' as FormationId,
             'hrhb_kralj_petar_kreimir_iv_brigade' as FormationId,
             'hrhb_kralj_tomislav_brigade' as FormationId,
             'hvo_rama_brigade' as FormationId,
