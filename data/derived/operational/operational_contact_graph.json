@@ -4475,7 +4475,7 @@
     {
       "a": "op:bosanska_dubica:medjedja_2",
       "b": "op:bosanska_dubica:vojskova",
-      "min_dist": 0.0007223863232369161,
+      "min_dist": 0,
       "shared_segments": 1
     },
     {
@@ -4667,7 +4667,7 @@
     {
       "a": "op:bosanska_gradiska:nova_topola_2",
       "b": "op:laktasi:laktasi_2",
-      "min_dist": 0.017024028724129753,
+      "min_dist": 0,
       "shared_segments": 1
     },
     {
@@ -6023,7 +6023,7 @@
     {
       "a": "op:bugojno:prijaci",
       "b": "op:donji_vakuf:komar_2",
-      "min_dist": 0.00040040604391132533,
+      "min_dist": 3.396693464749114e-7,
       "shared_segments": 0
     },
     {
@@ -6377,7 +6377,7 @@
     {
       "a": "op:cajnice:miljeno_2",
       "b": "op:cajnice:todorovici",
-      "min_dist": 0.011433776847567363,
+      "min_dist": 0,
       "shared_segments": 0
     },
     {
@@ -6497,7 +6497,7 @@
     {
       "a": "op:capljina:visici_2",
       "b": "op:neum:gornje_hrasno_2",
-      "min_dist": 0.0007102288363626222,
+      "min_dist": 0.0006989825761583298,
       "shared_segments": 0
     },
     {
@@ -7943,7 +7943,7 @@
     {
       "a": "op:foca:prevrac",
       "b": "op:gorazde:ustipraca_2",
-      "min_dist": 0.16185080027296686,
+      "min_dist": 0,
       "shared_segments": 1
     },
     {
@@ -8555,7 +8555,7 @@
     {
       "a": "op:gorazde:kolovarice",
       "b": "op:gorazde:ustipraca_2",
-      "min_dist": 0.08997629782337044,
+      "min_dist": 0,
       "shared_segments": 0
     },
     {
@@ -8657,7 +8657,7 @@
     {
       "a": "op:gorazde:ustipraca_2",
       "b": "op:rogatica:varosiste_2",
-      "min_dist": 0.0394907750493714,
+      "min_dist": 0,
       "shared_segments": 3
     },
     {
@@ -8867,7 +8867,7 @@
     {
       "a": "op:gracanica:dzakule",
       "b": "op:modrica:skugric_gornji_2",
-      "min_dist": 0.0008530345831180326,
+      "min_dist": 0.0008451729116585639,
       "shared_segments": 0
     },
     {
@@ -9767,7 +9767,7 @@
     {
       "a": "op:jablanica:jablanica_2",
       "b": "op:mostar:potoci",
-      "min_dist": 0.004254652159698027,
+      "min_dist": 0.0038776933851155395,
       "shared_segments": 0
     },
     {
@@ -9791,7 +9791,7 @@
     {
       "a": "op:jablanica:ostrozac_2",
       "b": "op:konjic:gorani_2",
-      "min_dist": 0.0005461364298445276,
+      "min_dist": 0.00039809837562445347,
       "shared_segments": 0
     },
     {
@@ -9809,7 +9809,7 @@
     {
       "a": "op:jablanica:ostrozac_2",
       "b": "op:prozor:uzdol_2",
-      "min_dist": 0.06480434054135671,
+      "min_dist": 0,
       "shared_segments": 4
     },
     {
@@ -9827,7 +9827,7 @@
     {
       "a": "op:jablanica:slatina_2",
       "b": "op:prozor:uzdol_2",
-      "min_dist": 0.05910606635532997,
+      "min_dist": 0,
       "shared_segments": 2
     },
     {
@@ -10613,7 +10613,7 @@
     {
       "a": "op:kiseljak:azapovici_2",
       "b": "op:kiseljak:brnjaci_2",
-      "min_dist": 0.0024514699671835945,
+      "min_dist": 0,
       "shared_segments": 3
     },
     {
@@ -10649,7 +10649,7 @@
     {
       "a": "op:kiseljak:brnjaci_2",
       "b": "op:kiseljak:bukovica",
-      "min_dist": 0.0321053293551109,
+      "min_dist": 0,
       "shared_segments": 1
     },
     {
@@ -11189,7 +11189,7 @@
     {
       "a": "op:konjic:buturovic_polje_2",
       "b": "op:prozor:uzdol_2",
-      "min_dist": 0.03339233686041904,
+      "min_dist": 0,
       "shared_segments": 0
     },
     {
@@ -11741,7 +11741,7 @@
     {
       "a": "op:ljubinje:bancici",
       "b": "op:trebinje:trebimlja_2",
-      "min_dist": 0.013189907694895978,
+      "min_dist": 0.0127010131744444,
       "shared_segments": 0
     },
     {
@@ -13145,7 +13145,7 @@
     {
       "a": "op:pale:mokro",
       "b": "op:sokolac:sokolac_2",
-      "min_dist": 0.013891837963350686,
+      "min_dist": 0.013838432683277859,
       "shared_segments": 0
     },
     {
@@ -13565,7 +13565,7 @@
     {
       "a": "op:prozor:ustirama_3",
       "b": "op:prozor:uzdol_2",
-      "min_dist": 0.033100789507200884,
+      "min_dist": 0,
       "shared_segments": 3
     },
     {
@@ -15659,7 +15659,7 @@
     {
       "a": "op:zenica:orahovica_2",
       "b": "op:zepce:zepce_2",
-      "min_dist": 0.005124549248471967,
+      "min_dist": 0,
       "shared_segments": 1
     },
     {

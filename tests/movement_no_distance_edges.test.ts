@@ -91,9 +91,11 @@ describe('MOVEMENT-NO-DISTANCE-EDGES', () => {
         // §551.2: slivers (<= 0.001°) are corner contacts and stay.
         expect(isDistanceOnlyEdge({ a: 'P', b: 'Q', min_dist: 0.00085, shared_segments: 0 })).toBe(false);
         expect(isDistanceOnlyEdge({ a: 'P', b: 'Q', min_dist: 0.0039, shared_segments: 0 })).toBe(true);
-        // §551.2: misclassified shared-boundary pairs stay, in either order.
+        // §553: the §551.2 stopgap pairs are no longer special-cased. The graph now measures them at
+        // min_dist 0 (exact segment distance), so they stay as corner contacts; see
+        // contact_graph_min_dist_segment_distance.test.ts. A real gap is a gap, whatever the pair.
         expect(
-            isDistanceOnlyEdge({ a: 'op:gorazde:ustipraca_2', b: 'op:gorazde:kolovarice', min_dist: 0.09, shared_segments: 0 }),
+            isDistanceOnlyEdge({ a: 'op:gorazde:ustipraca_2', b: 'op:gorazde:kolovarice', min_dist: 0, shared_segments: 0 }),
         ).toBe(false);
         expect(
             isDistanceOnlyEdge({ a: 'op:travnik:cukle_2', b: 'op:skender_vakuf:donji_koricani', min_dist: 0.0787, shared_segments: 0 }),

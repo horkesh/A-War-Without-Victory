@@ -51,29 +51,14 @@ export function setMovementNoDistanceEdgesOverride(value: boolean | null): void 
 const SLIVER_MAX_GAP = 0.001;
 
 /**
- * Real neighbours the graph misclassifies (§551.2 edge audit). `tools/enrich_contact_graph_min_dist.cjs`
- * measures vertex-to-vertex on the largest outer ring only; these three pairs share a boundary
- * through a smaller part of a MultiPolygon (exact segment distance 0), so the graph shows
- * shared_segments 0 and a large min_dist. Movement keeps them. Keys are `a|b` with a < b.
- */
-const SHARED_BOUNDARY_MISCLASSIFIED = new Set<string>([
-    'op:cajnice:miljeno_2|op:cajnice:todorovici',
-    'op:gorazde:kolovarice|op:gorazde:ustipraca_2',
-    'op:konjic:buturovic_polje_2|op:prozor:uzdol_2',
-]);
-
-function pairKey(a: string, b: string): string {
-    return a < b ? `${a}|${b}` : `${b}|${a}`;
-}
-
-/**
  * True for an edge with no shared boundary segment whose polygons lie apart by more than a
- * sliver, excluding the misclassified real neighbours.
+ * sliver. `min_dist` is the exact segment-to-segment distance over every ring of every part
+ * (§553), so real neighbours that meet through a smaller MultiPolygon part read 0 and are kept;
+ * the three-pair stopgap of the §551.2 edge audit is no longer needed.
  */
 export function isDistanceOnlyEdge(e: EdgeRecord): boolean {
     if (e.shared_segments !== 0 || e.min_dist === undefined) return false;
-    if (e.min_dist <= DISTANCE_EDGE_THRESHOLD || e.min_dist <= SLIVER_MAX_GAP) return false;
-    return !SHARED_BOUNDARY_MISCLASSIFIED.has(pairKey(String(e.a), String(e.b)));
+    return e.min_dist > DISTANCE_EDGE_THRESHOLD && e.min_dist > SLIVER_MAX_GAP;
 }
 
 const filteredCache = new WeakMap<EdgeRecord[], EdgeRecord[]>();
