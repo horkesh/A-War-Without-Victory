@@ -898,9 +898,17 @@ describe('pre-planned operations', () => {
         // Hold 1993; p69 bundle 2 (52c6a966f) the Kreševo Line Hold 1993; p70 bundle 3 (708e51940) the
         // Kreševo Second Hold 1993; p70 bundle 4 (9db09a423) the Briješnica Krnjin Hold 1993. All (Model),
         // outside the queue: 85 -> 93.
-        assert.equal(_ALL_PRE_PLANNED.length, 93);
+        // P74b2 (§597, §599): the class, not a literal list. Calibration levers (§230) keep adding
+        // "(Model)" plans outside the authored queue, and a literal 98-name list broke on each one.
+        // The authored queue order is load-bearing (slot-0 queue order at load), so it stays pinned
+        // exactly; the outside-queue plans are pinned as a class and by name in
+        // calib2_apr1994_opt_in_flags.test.ts (only dated "(Model)" plans, none of the known ones lost).
+        const outsideQueue = _ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue === true);
+        for (const def of outsideQueue) assert.match(def.name, /\(Model\)$/, def.name);
+        assert.equal(new Set(_ALL_PRE_PLANNED.map((def) => def.name)).size, _ALL_PRE_PLANNED.length, 'names are unique');
+        assert.ok(outsideQueue.length >= 49, 'no outside-queue plan dropped (49 on P74b2)');
         assert.deepEqual(
-            _ALL_PRE_PLANNED.map((def) => def.name),
+            _ALL_PRE_PLANNED.filter((def) => def.outside_authored_queue !== true).map((def) => def.name),
             [
                 'Operation Koridor',
                 // Second vrs_east_bosnian op. It runs ONLY because the corps has a
@@ -928,56 +936,15 @@ describe('pre-planned operations', () => {
                 'Operation Bosanski Novi',
                 'Brcko Corridor Counterpressure (Model)',
                 'Brka Attack (Model)',
-                'Brka Attack 1995 (Model)',
-                'Krupa Line Hold (Model)',
-                'Gojčin–Šeher Hold 1993 (Model)',
-                'Lukavica Line Hold 1993 (Model)',
-                'Rudnik Line Hold 1994 (Model)',
-                'Gluha Bukovica Hold 1993 (Model)',
-                'Gluha Bukovica Second Hold 1993 (Model)',
-                'Kreševo Line Hold 1993 (Model)',
-                'Kreševo Second Hold 1993 (Model)',
-                'Sutina Line Hold 1993 (Model)',
-                'Matuzići Line Hold 1993 (Model)',
-                'Jablanica Line Hold (Model)',
-                'Ilidža Line Hold (Model)',
-                'Ilijaš Line Hold 1993 (Model)',
-                'Binježevo Line Hold 1992 (Model)',
-                'Lukavica Barracks Hold (Model)',
-                'Nevesinje Line Hold (Model)',
-                'Kalinovik Sela Line Hold (Model)',
-                'Vranjevići Line Hold (Model)',
                 'Gojčin Line Hold (Model)',
-                'Bijela Line Hold 1993 (Model)',
                 'Konjic Line Hold (Model)',
-                'Kalesija Line Hold (Model)',
-                'Kalesija Line Hold 1995 (Model)',
-                'Gojčin Stack Hold 1995 (Model)',
-                'Lopare Line Hold (Model)',
-                'Šekovići Line Hold (Model)',
-                'Donji Vakuf Line Hold (Model)',
-                'Ozren Line Hold (Model)',
-                'Briješnica Krnjin Hold 1993 (Model)',
-                'Briješnica Ozren Hold 1994 (Model)',
-                'Ripac Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
                 'Bučovača Attack (Model)',
                 'Osječani Counterattack (Model)',
-                'Preočica Counterattack (Model)',
-                'Brekovica Line Hold (Model)',
                 'Toljenak Attack (Model)',
-                'Toljenak Raid (Model)',
-                'Krivajevići Attack (Model)',
-                'Maglaj Jablanica Attack (Model)',
                 'Kružanj Attack (Model)',
                 'Gradačac Reserve Hold (Model)',
-                'Brka Counterattack (Model)',
-                'Bijela Raid 1994 (Model)',
-                'Bijela Attack (Model)',
-                'Glavatičevo Attack (Model)',
-                'Kružanj Support (Model)',
-                'Mostar Istok Hold 1994 (Model)',
                 'Brčko Town Attack (Model)',
                 'Srednje Attack (Model)',
                 'Podgora Counterattack (Model)',
@@ -987,15 +954,12 @@ describe('pre-planned operations', () => {
                 'Trnovo Eastern Counterattack (Model)',
                 'Operation Circle',
                 'Breza Line Hold (Model)',
-                'Breza Line Hold 1993 (Model)',
-                'Olovo Gurdići Hold (Model)',
                 'Gorazde Local Counterattack (Model)',
                 'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',
                 'Maglaj Local Counterattack',
                 'Central Bosnia Counteroffensive',
                 'Battle of Bugojno',
-                'Kula Line Hold (Model)',
                 'Vareš November Offensive',
                 // Catalog order is the 4th Corps' slot-0 queue order at scenario
                 // load, so the local Jablanica-Doljani plan must precede Neretva.
