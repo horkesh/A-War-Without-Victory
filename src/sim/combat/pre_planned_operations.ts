@@ -1347,6 +1347,13 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         faction: 'RS',
         name: 'Brka Attack (Model)',
         staging_osid: 'op:brcko:donji_rahic',
+        // §619 re-close A94 bundle 3 (engine audit 17c): outside the authored queue, dated by its
+        // own enqueue_from 84. In the queue it formed only at t92; with the contact-graph fix
+        // Brka stands empty t82-86, and the 211th and 225th (back from Operacija Zamah) are on
+        // it from t87-88, where morale absorbs the RS costly victories (h/i188_RC2).
+        // available_from 85 is unchanged (§455 t0 reservation).
+        outside_authored_queue: true,
+        stand_down_from: 98,
         enqueue_from: 84,
         // calib-oct95ar B1 (rulings §433.3): calibration assumption, not sourced. On the Jan93 line
         // the 2nd Semberija stands at Lopare Koraj 4, not on Donji Rahić, and the 1-hop staging

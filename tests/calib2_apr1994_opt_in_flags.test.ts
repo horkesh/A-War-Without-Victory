@@ -118,6 +118,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
         // Jablanica Line Hold and the Preočica Counterattack (Model); calib-oct95t I1+B1 (§362) the
         // Ilijaš Line Hold 1993 (Model).
         assert.deepEqual(flagged, [
+            'Brka Attack (Model)',
             'Brka Attack 1995 (Model)',
             'Krupa Line Hold (Model)',
             'Gojčin–Šeher Hold 1993 (Model)',
@@ -162,6 +163,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
         // (calib2 apr1995-d/e). Pinned so a new one is a deliberate, measured change; every other
         // outside-queue plan is a hold.
         const OUTSIDE_QUEUE_ATTACKS = new Set([
+            // §619 re-close A94 bundle 3: dated by enqueue_from 84 outside the queue.
+            'Brka Attack (Model)',
             'Brka Attack 1995 (Model)',
             'Toljenak Raid (Model)',
             'Krivajevići Attack (Model)',
