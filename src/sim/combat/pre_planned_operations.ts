@@ -3205,7 +3205,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         stand_down_from: 106, // apr1995-e Q26: ends the raid before it can flip Bijela (Q22: costly victories t104-107, flip t108 at 1.55, then Ćuprija 2 took Sitnik t139 and Vranjevići t142)
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
-        execution_attack_power_mult: 2.5,
+        // engine audit 17c §629 A94 re-close (lever, calibration assumption): 2.5 -> 2.1. Under
+        // EQUIPMENT-FEWEST-ALLOCATION the 4th Muslim (motorized) holds 10-13 guns at t100-104
+        // instead of 4-5, and a fresh raid read 2.23 (decisive, flips Bijela t102). The window
+        // above was tuned for the old guns; 2.1 puts a fresh raid near 1.9, under the 2.0 line.
+        execution_attack_power_mult: 2.1,
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
