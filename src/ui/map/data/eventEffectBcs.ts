@@ -91,8 +91,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "Snage HVO-a i ARBiH sukobljavaju se u Prozoru i Novom Travniku. Krhki savez Hrvata i Bošnjaka pokazuje sve dublje pukotine.",
     },
     "jajce_falls_1992#0": {
-        en: "Jajce falls to the VRS. Refugee columns flood central Bosnia; mutual blame between HVO and ARBiH accelerates the breakdown of their alliance.",
-        bcs: "Jajce pada u ruke VRS-a. Kolone izbjeglica preplavljuju srednju Bosnu; uzajamno okrivljavanje HVO-a i ARBiH ubrzava raspad njihovog saveza.",
+        en: "Jajce falls to the VRS. Its HVO and Territorial Defence defenders withdraw together to Travnik with some 40,000 civilians, and the blame that follows strains the alliance.",
+        bcs: "Jajce pada u ruke VRS-a. Njegovi branioci iz HVO-a i Teritorijalne odbrane zajedno se povlače prema Travniku s oko 40.000 civila, a međusobno okrivljavanje koje slijedi opterećuje savez.",
     },
     "kravica_attack_1993#0": {
         en: "The Christmas raid on Kravica galvanizes VRS commanders. The Drina Corps begins preparations for an offensive to crush the eastern enclaves once and for all.",

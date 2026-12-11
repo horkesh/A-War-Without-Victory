@@ -295,10 +295,12 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1994, 2, 17), text: 'VRS BEGINS HEAVY WEAPON WITHDRAWAL FROM SARAJEVO EXCLUSION ZONE', category: 'military', requiresEventId: 'sarajevo_exclusion_zone_1994' },
     { turn: onDate(1994, 2, 21), text: 'GROWING INTERNATIONAL PRESSURE FOR CROAT-BOSNIAK RECONCILIATION', category: 'international' },
     { turn: onDate(1994, 2, 25), text: 'TONYA HARDING DRAMA DOMINATES LILLEHAMMER — KERRIGAN TAKES SILVER', category: 'world' },
+    // BB2 p. 469: the ARBiH and HVO commanders signed the ceasefire in Zagreb on 23 February 1994 (game turn 98).
+    // The row waits for the engine's own ceasefire card and moves with it when that card fires late.
+    { turn: onDate(1994, 2, 23), text: 'ARBIH AND HVO COMMANDERS SIGN CEASEFIRE IN ZAGREB', category: 'military', requiresEventId: 'zagreb_orders_hrhb_ceasefire', receiptAnchorTurn: 98 },
     { turn: onDate(1994, 2, 28), text: 'FIRST NATO COMBAT ACTION — 4 VRS AIRCRAFT SHOT DOWN OVER BANJA LUKA', category: 'bih_international' },
 
     // March 1994
-    { turn: onDate(1994, 3, 1), text: 'HVO-ARBIH CEASEFIRE TAKES EFFECT - JOINT COMMAND STRUCTURES PLANNED', category: 'military', requiresAnyEventId: ['rbih_washington_agreement_1994', 'hrhb_washington_agreement_1994'] },
     { turn: onDate(1994, 3, 18), text: 'WASHINGTON AGREEMENT SIGNED - CROAT-BOSNIAK FEDERATION ESTABLISHED', category: 'international', requiresAnyEventId: ['rbih_washington_agreement_1994', 'hrhb_washington_agreement_1994'] },
     { turn: onDate(1994, 3, 21), text: 'SCHINDLER\'S LIST WINS 7 ACADEMY AWARDS INCLUDING BEST PICTURE', category: 'world' },
     { turn: onDate(1994, 3, 29), text: 'GORAZDE COMES UNDER VRS ATTACK — SAFE AREA THREATENED', category: 'military', requiresEventId: 'gorazde_crisis_1994' },
