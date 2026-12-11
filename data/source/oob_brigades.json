@@ -2667,7 +2667,6 @@
     "available_from": 0,
     "mandatory": true,
     "initial_personnel": 1000,
-    "max_personnel": 3000,
     "initial_cohesion": 67
   },
   {
@@ -2683,7 +2682,6 @@
     "available_from": 0,
     "mandatory": true,
     "initial_personnel": 1000,
-    "max_personnel": 3000,
     "initial_cohesion": 67
   },
   {
@@ -2699,7 +2697,6 @@
     "available_from": 0,
     "mandatory": true,
     "initial_personnel": 1000,
-    "max_personnel": 3000,
     "initial_cohesion": 67
   },
   {
