@@ -3,7 +3,7 @@
     "id": "hrhb_herceg_bosna_consolidation_1992",
     "image": "event_herceg_bosna_takes_shape.webp",
     "title": "Herceg-Bosna Takes Shape",
-    "narrative": "Mostar, summer 1992. The Croatian Community of Herceg-Bosna — proclaimed back in November 1991 — is being put on a statutory footing. The HVO is to be declared its supreme defence body; an executive, courts, and a civilian administration are taking form across the Herzegovinian heartland, the Banovina-1939 frame quietly underwriting the territorial claim. Zagreb's hand is visible behind Boban's rise. The joint HV-HVO command has just relieved Mostar from the JNA in Operation Jackal, so the Croat-Bosniak front against the Serbs still holds. But every institution you stand up is also a fact on the ground when the political map is finally drawn. The Presidency files require a posture on how far to formalize Herceg-Bosna this summer.",
+    "narrative": "Mostar, summer 1992. The Croatian Community of Herceg-Bosna — proclaimed back in November 1991 — is being put on a statutory footing. The HVO has been its supreme defence body since April, and a decree of 3 July sets out its armed forces; an executive, courts, and a civilian administration are taking form across the Herzegovinian heartland, the Banovina-1939 frame quietly underwriting the territorial claim. Zagreb's hand is visible behind Boban's rise. The joint HV-HVO command has just relieved Mostar from the VRS in Operation Jackal, so the Croat-Bosniak front against the Serbs still holds. But every institution you stand up is also a fact on the ground when the political map is finally drawn. The Presidency files require a posture on how far to formalize Herceg-Bosna this summer.",
     "category": "political",
     "family": "hrhb_political_goal",
     "source_tier": "icty_icj_un",
@@ -31,19 +31,19 @@
     "responding_faction": "HRHB",
     "bot_response_logic": "historical",
     "historical_default_response_id": "formalize_institutions",
-    "source_note": "HZ HB first proclaimed November 1991 (Balkan Battlegrounds I, PDF p.181 / printed 144: 'the first overt steps toward Bosnian Croat political autonomy came in November 1991 with the formation of the Croatian Community of Herceg-Bosna'); statutory consolidation on 3 July 1992 declared the HVO the supreme defence body of HZ HB and established its executive (ICTY Prlić et al. IT-04-74 Trial Judgement Vol. 1 §§490-525 (the earlier cite, imprecise: the 3 July 1992 amended decision is Vol. 1 §§493-495, the HVO's executive decree of 15 May 1992 is §§437 and 515, the HVO as supreme defence body of 8 April 1992 is §436, and Graz is §439; historian check 2026-11-15)). Mate Boban rose to political dominance over HZ HB 'through the workings of Tudjman's visible hand' (BB1 PDF p.195 / printed 158). Mostar = seat; 1939 Banovina territorial template (Prlić Appeals §§601-650 (the earlier cite, imprecise: the chapter on the ultimate purpose of the JCE, Tudjman and the Banovina, is Appeals paras 592-599 and 661-675, and the Trial Chamber finding is Vol. 4 §§22 and 24; historian check 2026-11-15)). Operation Jackal (June 1992) relieved Mostar from the JNA under joint HV-HVO command (BB1 PDF p.193 / printed 156), so the anti-VRS alliance held through summer 1992. PAGE CONVENTION: BB1 references in this file give the PDF page with the printed folio alongside; the offset is PDF = printed + 37, read off docs/Balkan_BattlegroundsI.pdf directly. Each page above was confirmed to contain its quoted text. ADJUDICATION BOUNDARY: the Prlić Appeals Chamber did not reverse the Trial Chamber's finding that the JCE included Tudjman, Šušak and Bobetko; it left that finding in place and held that the details of their membership were not needed for any conviction (Appeals §§1521, 1751-1752, 1910-1911; historian check 2026-11-15 against the Appeals text, which found no passage saying the Trial Chamber 'made no explicit findings concerning their participation in the JCE', the quotation this note carried before, and docs/50_research/icty_hrhb_political_goal.md:55 repeats it unverified). Nothing in this row asserts, or may be read to assert, an adjudicated finding of JCE membership against any of them; the row states institutional consolidation and Boban's political rise, which BB1 supports directly. Historical bot formalizes the institutions per the documented HZ HB statutory record.",
+    "source_note": "HZ HB first proclaimed November 1991 (Balkan Battlegrounds I, PDF p.181 / printed 144: 'the first overt steps toward Bosnian Croat political autonomy came in November 1991 with the formation of the Croatian Community of Herceg-Bosna'); the 3 July 1992 amended decision and decree on the armed forces consolidated HZ HB (the HVO had been its supreme defence body since 8 April 1992: Kordić TJ para. 483(d); the armed-forces decree: Prlić AJ fn. 879) (ICTY Prlić et al. IT-04-74 Trial Judgement Vol. 1 §§490-525 (the earlier cite, imprecise: the 3 July 1992 amended decision is Vol. 1 §§493-495, the HVO's executive decree of 15 May 1992 is §§437 and 515, the HVO as supreme defence body of 8 April 1992 is §436, and Graz is §439; historian check 2026-11-15)). Mate Boban rose to political dominance over HZ HB 'through the workings of Tudjman's visible hand' (BB1 PDF p.195 / printed 158). Mostar = seat; 1939 Banovina territorial template (Prlić Appeals §§601-650 (the earlier cite, imprecise: the chapter on the ultimate purpose of the JCE, Tudjman and the Banovina, is Appeals paras 592-599 and 661-675, and the Trial Chamber finding is Vol. 4 §§22 and 24; historian check 2026-11-15)). Operation Jackal (June 1992) relieved Mostar from the VRS under joint HV-HVO command (BB1 PDF p.193 / printed 156), so the anti-VRS alliance held through summer 1992. PAGE CONVENTION: BB1 references in this file give the PDF page with the printed folio alongside; the offset is PDF = printed + 37, read off docs/Balkan_BattlegroundsI.pdf directly. Each page above was confirmed to contain its quoted text. ADJUDICATION BOUNDARY: the Prlić Appeals Chamber did not reverse the Trial Chamber's finding that the JCE included Tudjman, Šušak and Bobetko; it left that finding in place and held that the details of their membership were not needed for any conviction (Appeals §§1521, 1751-1752, 1910-1911; historian check 2026-11-15 against the Appeals text, which found no passage saying the Trial Chamber 'made no explicit findings concerning their participation in the JCE', the quotation this note carried before, and docs/50_research/icty_hrhb_political_goal.md:55 repeats it unverified). Nothing in this row asserts, or may be read to assert, an adjudicated finding of JCE membership against any of them; the row states institutional consolidation and Boban's political rise, which BB1 supports directly. Historical bot formalizes the institutions per the documented HZ HB statutory record.",
     "staff_assessment": "Standing up Herceg-Bosna's institutions this summer matches the documented 3 July 1992 statutory record and raises the political ceiling for the Croat project, at the cost of harder questions later about parallel institutions inside Bosnia. A dual-track posture preserves more room with Sarajevo; a minimal entity keeps the joint front cleanest but forfeits the institutional fact-on-the-ground.",
     "trigger_evidence": [
-      "The HZ HB statutory decision of 3 July 1992 is on the table; the HVO is to be named its supreme defence body.",
-      "The joint HV-HVO command has relieved Mostar from the JNA (Operation Jackal, June 1992) — the anti-VRS alliance still holds."
+      "The HZ HB decree on the armed forces of 3 July 1992 is on the table; the HVO has been its supreme defence body since 8 April 1992.",
+      "The joint HV-HVO command has relieved Mostar from the VRS (Operation Jackal, June 1992) — the anti-VRS alliance still holds."
     ],
     "response_options": [
       {
         "id": "formalize_institutions",
         "branch_tag": "hrhb_hzhb_formalize_institutions",
         "historical_marker": "historical_default",
-        "label": "Formalize the institutions — HVO as supreme defence body",
-        "description": "Adopt the 3 July statute. The HVO becomes the supreme defence body of Herceg-Bosna; an executive, courts, and a civil administration consolidate across Herzegovina under the Banovina frame. The anti-Serb front holds for now, but Herceg-Bosna is now an institutional fact, not an aspiration.",
+        "label": "Formalize the institutions — HVO as the armed forces",
+        "description": "Adopt the 3 July decrees. The HVO, the supreme defence body since April, becomes Herceg-Bosna's armed forces in law; an executive, courts, and a civil administration consolidate across Herzegovina under the Banovina frame. The anti-Serb front holds for now, but Herceg-Bosna is now an institutional fact, not an aspiration.",
         "sets_flags": {
           "hrhb_1992_institutionalization": "formalized"
         },
@@ -138,7 +138,28 @@
         "aggression_affinity": -0.5,
         "risk_level": 0.3
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Herceg-Bosna se uobličava",
+        "narrative": "Mostar, ljeto 1992. Hrvatska zajednica Herceg-Bosna, proglašena još u novembru 1991., dobija statutarni temelj. HVO je njeno vrhovno tijelo odbrane od aprila, a odluka od 3. jula uređuje njene oružane snage; izvršna vlast, sudovi i civilna uprava uobličavaju se širom hercegovačkog jezgra, a okvir Banovine iz 1939. tiho podupire teritorijalni zahtjev. Ruka Zagreba vidljiva je iza Bobanovog uspona. Zajednička komanda HV-a i HVO-a upravo je u operaciji Čagalj oslobodila Mostar od VRS-a, pa hrvatsko-bošnjački front protiv Srba još drži. Ali svaka institucija koju uspostavite ujedno je i činjenica na terenu kada se politička mapa konačno bude crtala. Spisi Predsjedništva traže stav o tome koliko daleko ovog ljeta formalizovati Herceg-Bosnu.",
+        "staff_assessment": "Uspostavljanje institucija Herceg-Bosne ovog ljeta odgovara dokumentovanom statutarnom zapisu od 3. jula 1992. i podiže politički plafon hrvatskog projekta, po cijenu težih pitanja kasnije o paralelnim institucijama unutar Bosne. Stav dvostrukog kolosijeka čuva više prostora sa Sarajevom; minimalni entitet održava zajednički front najčišćim, ali odustaje od institucionalne činjenice na terenu.",
+        "response_options": {
+          "formalize_institutions": {
+            "label": "Formalizovati institucije - HVO kao oružane snage",
+            "description": "Usvojiti odluke od 3. jula. HVO, vrhovno tijelo odbrane od aprila, po zakonu postaje oružane snage Herceg-Bosne; izvršna vlast, sudovi i civilna uprava konsoliduju se širom Hercegovine u okviru Banovine. Front protiv Srba zasad drži, ali Herceg-Bosna je sada institucionalna činjenica, a ne težnja."
+          },
+          "dual_track_institutions": {
+            "label": "Dvostruki kolosijek - graditi tiho, držati Sarajevo za stolom",
+            "description": "Uspostaviti upravu tamo gdje nije osporena, ali institucije zadržati privremenima, a vrata prema Sarajevu otvorenima. Zagreb trpi to ograđivanje; zajednički front je sačuvan; ali hrvatsko nacionalističko krilo unutar Herceg-Bosne to čita kao oklijevanje."
+          },
+          "minimal_entity": {
+            "label": "Minimalni entitet - odgoditi statut, držati front",
+            "description": "Odgoditi statutarnu konsolidaciju. Herceg-Bosna ostaje ratno koordinaciono tijelo, ništa više; HVO odgovara lokalno. Zajednički front protiv VRS-a je najčišći, ali Zagreb je nezadovoljan, a hrvatski projekat gubi institucionalno uporište."
+          }
+        }
+      }
+    }
   },
   {
     "id": "hrhb_summer_alliance_strain_1992",
@@ -280,7 +301,28 @@
         "aggression_affinity": -0.1,
         "risk_level": 0.5
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Kasarne, fabrike i trvenja",
+        "narrative": "Juli 1992. Sukobi se još ne vode oko rata protiv Srba, nego oko toga čije je oružje. Hrvatske i bošnjačke snage sukobljavaju se oko kasarne Kaonik kod Busovače, oko fabrike oružja „Bratstvo“ u Novom Travniku, oko sadržaja skladišta Teritorijalne odbrane u Ljuti. Sporovi se šire na Vareš i Vitez. Ništa od toga nije otvoreni rat, jer zajednički front protiv VRS-a još drži, ali lokalni komandanti HVO-a nameću nadležnost Herceg-Bosne nad punktovima, fabrikama i skladištima brže nego što ih Predsjedništvo može disciplinovati. Sarajevo posmatra. Spisi traže stav o ljetnim trvenjima.",
+        "staff_assessment": "Prepuštanje lokalnih konsolidacija da ostanu na snazi odgovara dokumentovanom klizanju iz ljeta 1992. (zajednički front slabi kroz sporove, a ne kroz centralnu odluku o raskidu) i podiže institucionalni plafon Herceg-Bosne, po cijenu osipanja saveza protiv VRS-a. Disciplinovanje komandanata čuva minimum saveza, ali prepušta kasarne i skladišta. Pregovori o lokalnoj podjeli oružja zahtijevaju najteži balans.",
+        "response_options": {
+          "accept_local_consolidation": {
+            "label": "Pustiti da lokalna konsolidacija ostane",
+            "description": "Predsjedništvo ne intervenira. Lokalni komandanti HVO-a zadržavaju kasarnu, fabriku i skladišta; zajednički front protiv VRS-a slabi kroz sporove, a ne kroz odluku o raskidu. Međunarodni posmatrači počinju bilježiti raskol između HVO-a i ARBiH, ali tog ljeta nijedan hitac ne prelazi tu crtu."
+          },
+          "discipline_commanders": {
+            "label": "Disciplinovati komandante - sačuvati zajednički front",
+            "description": "Predsjedništvo intervenira na komandnom nivou. Lokalni komandanti HVO-a povlače se iz spornih kasarni i skladišta; lokacije s oružjem vraćaju se pod zajedničku kontrolu ili kontrolu TO; savez protiv VRS-a održava se ručno. Zagreb kao odgovor priteže logističku polugu nad borbenim sastavom HVO-a, a hrvatsko nacionalističko krilo kipti od bijesa."
+          },
+          "negotiate_arms_sharing": {
+            "label": "Pregovarati o lokalnoj podjeli oružja",
+            "description": "Niti prepustiti lokacije niti ih otvoreno zauzeti, nego posredovati lokalni dogovor o podjeli oružja iz spornih kasarni i skladišta. To kupuje vrijeme i čuva front, ali nikoga ne zadovoljava u potpunosti: komandanti se osjećaju sputanima, Sarajevo ostaje oprezno, a Zagreb pazi na znakove udaljavanja."
+          }
+        }
+      }
+    }
   },
   {
     "id": "hrhb_zagreb_supply_channel_1992",
@@ -423,7 +465,28 @@
         "aggression_affinity": -0.6,
         "risk_level": 0.6
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Ruka Zagreba na dva kolosijeka",
+        "narrative": "August-septembar 1992. HVO se ne naoružava sam. „Dobrovoljci“ Hrvatske vojske od 1991. organizuju i opremaju domaće bosanskohrvatske jedinice, a redovne snage HV-a i MUP-a raspoređuju se preko granice pod kontrolom Zagreba. Kanal vodi ministar odbrane Šušak; iza njega stoji Tuđmanova ruka. Oružje, gorivo, upućeni oficiri: sve to dolazi iz Zagreba, a s tim dolazi i zagrebačka agenda za bosanske Hrvate. Vaši komandanti žele više. Ali svaki sanduk produbljuje zavisnost, i što je HVO više instrument Zagreba, to je manje vaš. Spisi traže stav o kanalu pokrovitelja.",
+        "staff_assessment": "Produbljivanje zagrebačkog kanala dokumentovani je stav: oružje, gorivo i upućeni oficiri koji drže HVO na terenu dolaze iz Šuškove logistike, a s njima dolaze povjerenje pokrovitelja i jasniji borbeni sastav, po cijenu sve čvršćeg vezivanja HVO-a za agendu Zagreba. Diversifikacija snabdijevanja kupuje autonomiju uz stvarnu cijenu u povjerenju pokrovitelja. Insistiranje na punoj autonomiji HVO-a najčišći je raskid i najskuplji.",
+        "response_options": {
+          "deepen_patron_channel": {
+            "label": "Produbiti zagrebački kanal",
+            "description": "Uzeti ono što Šušak nudi. Više oružja, više goriva, više upućenih oficira HV-a u borbeni sastav HVO-a. HVO se bori bolje snabdjeven, a povjerenje Zagreba u Herceg-Bosnu raste, i HVO postaje, više nego ikad, instrument Zagreba u Bosni."
+          },
+          "diversify_supply": {
+            "label": "Diversifikovati snabdijevanje",
+            "description": "Zadržati zagrebački kanal otvorenim, ali graditi alternative: lokalnu proizvodnju, prikupljanje opreme na bojištu, tihe dogovore s ARBiH oko zajedničkih skladišta. To iritira Šuška i košta povjerenja pokrovitelja, ali HVO-u kupuje određenu nezavisnost od agende Zagreba."
+          },
+          "assert_autonomy": {
+            "label": "Insistirati na autonomiji HVO-a od Zagreba",
+            "description": "Reći Šušku da HVO odgovara Mostaru, a ne Zagrebu. Odbiti upućene oficire; insistirati na bosanskohrvatskoj komandi nad bosanskohrvatskim jedinicama. To je najčišće iskazivanje nezavisnosti i najskuplje. Zagreb priteže kanal, što smanjuje borbenu efikasnost HVO-a."
+          }
+        }
+      }
+    }
   },
   {
     "id": "hrhb_posavina_orasje_posture_1992",
@@ -538,7 +601,28 @@
         "aggression_affinity": -0.5,
         "risk_level": 0.4
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Nakon Bosanskog Broda",
+        "narrative": "6. oktobar 1992. Bosanski Brod je pao nakon što je VRS premjestila težište napada i probila mostobran HV-a i HVO-a. Povlačenje je izvedeno u redu, ali položaja u zapadnoj Posavini više nema. Ostaje Orašje: snage HVO-a i Armije RBiH tamo i dalje ugrožavaju koridor, a u oktobru su ponovo nakratko presjekle cestu, dok se očekuje nova ofanziva VRS-a. Predsjedništvo mora odlučiti da li Orašje ostaje prioritet ili se angažman na sjeveru smanjuje.",
+        "staff_assessment": "Bosanski Brod se ne može vratiti proglasom. Historijski utemeljen pravac jeste sačuvati preostali mostobran u Orašju i održati pritisak na koridor. Protivnapad na Brod bio bi kocka s povučenim snagama protiv proboja VRS-a; napuštanje sjevera oslobodilo bi formacije, ali bi se predao jedini posavski položaj koji je ostao u borbi.",
+        "response_options": {
+          "hold_orasje_bridgehead": {
+            "label": "Držati Orašje; očuvati prijetnju koridoru",
+            "description": "Prihvatiti gubitak Bosanskog Broda i preostale snage na sjeveru držati koncentrisane na Orašje. Mostobran ostaje stvarna prijetnja koridoru i priprema se za predstojeću ofanzivu VRS-a."
+          },
+          "counterattack_brod": {
+            "label": "Narediti hitan protivnapad na Bosanski Brod",
+            "description": "Okrenuti uredno povlačenje i pokušati vratiti izgubljeni mostobran prije nego što se VRS učvrsti. To je kontrafaktički angažman visokog rizika protiv snaga proboja."
+          },
+          "reduce_northern_commitment": {
+            "label": "Smanjiti angažman na sjeveru",
+            "description": "Sačuvati povučene formacije za hercegovačko i srednjobosansko jezgro. Orašje dobija stav zadržavanja umjesto dokumentovanog trajnog angažmana."
+          }
+        }
+      }
+    }
   },
   {
     "id": "hrhb_jajce_joint_defense_1992",
@@ -658,6 +742,27 @@
         "aggression_affinity": -0.7,
         "risk_level": 0.5
       }
-    ]
+    ],
+    "localizations": {
+      "bcs": {
+        "title": "Jajce: savez pod vatrom",
+        "narrative": "Kraj oktobra 1992. VRS je pojačala napad na Jajce iz tri pravca. Zasebno hrvatsko-srpsko primirje potpisano je 9. oktobra, a zatim su 21. oktobra jedinice HVO-a i muslimanske jedinice na glavnom putu snabdijevanja razmijenile vatru. Ipak, kada 25. oktobra počne završni napad VRS-a, branioci iz HVO-a i Teritorijalne odbrane i dalje mu se suprotstavljaju zajedno. Predsjedništvo mora odlučiti da li da tu zajedničku odbranu zadrži netaknutom kroz napad ili da raskine komandni aranžman u trenutku kada je najizloženiji.",
+        "staff_assessment": "Savez je istrošen, ali nije nestao. Očuvanje zajedničke odbrane odgovara dokumentovanom četverodnevnom otporu i odbacuje nepotkrijepljenu priču o dogovoru. Razdvajanje komande tokom napada daje prednost komandnom lancu Herceg-Bosne nad jedinstvom na bojištu; rano povlačenje čuva snage, ali predaje izbočinu prije nego što se dokumentovana odbrana iscrpi.",
+        "response_options": {
+          "maintain_joint_defense": {
+            "label": "Održati zajedničku odbranu",
+            "description": "Zadržati jedinice HVO-a i Teritorijalne odbrane na liniji kroz završni napad. Branioci se bore zajedno dok izbočina ne bude vojno savladana, a povlačenje se organizuje prema Travniku."
+          },
+          "separate_hvo_command": {
+            "label": "Odvojiti komandu HVO-a",
+            "description": "Izvući jedinice HVO-a u zaseban komandni lanac tokom napada. Politička kontrola je jasnija, ali već razbijena komanda na bojištu gubi ono jedinstva što joj je preostalo."
+          },
+          "withdraw_before_assault": {
+            "label": "Povući se prije završnog napada",
+            "description": "Napustiti izbočinu prije dokumentovane četverodnevne odbrane. Više formacija preživljava netaknuto, ali Jajce i dvije elektrane predaju se bez historijskog otpora."
+          }
+        }
+      }
+    }
   }
 ]

@@ -102,7 +102,7 @@ const FACTION_TO_PRESIDENT_PERSONA_ID: Record<PersonaFaction, string> = {
 const FACTION_LONG_NAMES: Record<PersonaFaction, string> = {
     RBiH: 'Republic of Bosnia and Herzegovina',
     RS: 'Republika Srpska',
-    HRHB: 'Croatian Republic of Herzeg-Bosnia',
+    HRHB: 'Herzeg-Bosnia',
 };
 
 // ─── Env-flag opt-in gate ──────────────────────────────────────────────────

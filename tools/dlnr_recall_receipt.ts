@@ -31,6 +31,7 @@ import { spatialFriendlyDistance } from '../src/sim/spatial_context.js';
 import { isEnclaveMovementDestinationAllowed } from '../src/sim/combat/enclave_resilience.js';
 import { TRUTHFUL_SECTOR_REACHABILITY_MAX_HOPS } from '../src/sim/combat/brigade_assignment.js';
 import { homeRecallTargetOsidsFromSectors } from '../src/sim/combat/brigade_routine_scope.js';
+import { dlnrReceiptSpare } from './lib/dlnr_release.js';
 import { strictCompare } from '../src/state/validateGameState.js';
 
 type Any = any;
@@ -124,7 +125,8 @@ function census(save: Any, adjacency: ReadonlyMap<string, readonly string[]>): C
         const homeLine = (home.s.assigned_brigade_ids ?? []).length;
         const need = homeLine <= home.min || (home.s.threat_ratio ?? 0) > 250;
         const srcLine = (p.x.s.assigned_brigade_ids ?? []).length;
-        const spare = p.tier < 2 || (srcLine > p.x.min && (p.x.s.threat_ratio ?? 0) <= 250);
+        // Codex #919: includes the §97 line-donor release (home threat over 250, one line brigade stays).
+        const spare = dlnrReceiptSpare({ tier: p.tier, sourceLine: srcLine, sourceMin: p.x.min, sourceThreat: p.x.s.threat_ratio ?? 0, homeThreat: home.s.threat_ratio ?? 0 });
         const free = !opParticipants.has(id) && !(f.disrupted_turns > 0) && !f.elite_loan_state?.on_loan;
         if (free && need && spare) {
             const short = (s: string) => s.replace('sector:', '');

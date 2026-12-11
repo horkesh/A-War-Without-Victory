@@ -109,7 +109,7 @@ describe('chronicle endgame narrative mounts', () => {
         for (const [faction, label] of [
             ['RBiH', 'Republic of Bosnia and Herzegovina'],
             ['RS', 'Republika Srpska'],
-            ['HRHB', 'Croatian Republic of Herzeg-Bosnia'],
+            ['HRHB', 'Herzeg-Bosnia'],
         ] as const) {
             const html = renderToStaticMarkup(
                 React.createElement(WrappedSlideComponent, {
@@ -138,7 +138,7 @@ describe('chronicle endgame narrative mounts', () => {
         for (const [faction, label] of [
             ['RBiH', 'Republika Bosna i Hercegovina'],
             ['RS', 'Republika Srpska'],
-            ['HRHB', 'Hrvatska Republika Herceg-Bosna'],
+            ['HRHB', 'Herceg-Bosna'],
         ] as const) {
             const html = renderToStaticMarkup(
                 React.createElement(WrappedSlideComponent, {
@@ -159,7 +159,7 @@ describe('chronicle endgame narrative mounts', () => {
 
             expect(html).toContain(label);
             expect(html).not.toContain('Republic of Bosnia and Herzegovina');
-            expect(html).not.toContain('Croatian Republic of Herzeg-Bosnia');
+            expect(html).not.toContain('Herzeg-Bosnia');
             expect(html).not.toMatch(new RegExp(`>${faction}<`));
         }
     });

@@ -81,4 +81,32 @@ describe('eastern scorer', () => {
         const lines: string[] = scorer.score({ unmodDir: mk('u2', [capture, westFall]), cfgDir: mk('c2', [capture, westFall]), baseWeek: 0, cell: CELL, repoRoot });
         expect(lines.find((l) => l.includes('T1/T2'))).toMatch(/^FAIL/);
     });
+
+    it('Codex #948: the documented <mun>:<cell> argument matches the op:-prefixed battle targets (T6a, T8)', () => {
+        const u = mk('u3', [capture, westFall]);
+        const c = mk('c3', [westFall]);
+        const short = CELL.replace(/^op:/, '');
+        expect(scorer.opCell(short)).toBe(CELL);
+        expect(scorer.opCell(CELL)).toBe(CELL);
+        const lines: string[] = scorer.score({ unmodDir: u, cfgDir: c, baseWeek: 0, cell: short, repoRoot });
+        expect(lines.find((l) => l.includes('T6a'))).toMatch(/^PASS .* cfg 1 unmod 1$/);
+        expect(lines.filter((l) => l.startsWith('T8 '))).toHaveLength(2);
+        expect(scorer.score({ unmodDir: u, cfgDir: c, baseWeek: 0, cell: CELL, repoRoot })).toEqual(lines);
+    });
+
+    it('Codex #948: T7 caps a formation without max_personnel at MAX_BRIGADE_PERSONNEL (3000)', () => {
+        const u = mk('u4', [capture, westFall]);
+        const c = mk('c4', [westFall]);
+        const fin = JSON.parse(readFileSync(join(c, 'final_save.json'), 'utf8'));
+        fin.military.formations.uncapped_ok = { id: 'uncapped_ok', personnel: 3000 };
+        writeFileSync(join(c, 'final_save.json'), JSON.stringify(fin));
+        expect(scorer.score({ unmodDir: u, cfgDir: c, baseWeek: 0, cell: CELL, repoRoot }).find((l: string) => l.includes('T7'))).toMatch(/^PASS/);
+        fin.military.formations.uncapped_over = { id: 'uncapped_over', personnel: 3200 };
+        writeFileSync(join(c, 'final_save.json'), JSON.stringify(fin));
+        const t7 = scorer.score({ unmodDir: u, cfgDir: c, baseWeek: 0, cell: CELL, repoRoot }).find((l: string) => l.includes('T7'));
+        expect(t7).toMatch(/^FAIL/);
+        expect(t7).toMatch(/uncapped_over 3200>3000 \(default cap\)/);
+        expect(scorer.MAX_BRIGADE_PERSONNEL).toBe(3000);
+        expect(readFileSync(new URL('src/state/formation_constants.ts', ROOT), 'utf8')).toMatch(/export const MAX_BRIGADE_PERSONNEL = 3_000;/);
+    });
 });

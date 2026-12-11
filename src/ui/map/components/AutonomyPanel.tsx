@@ -21,7 +21,7 @@ import { Z } from '../../shared/zIndex';
 import { OfficerDossierPanel } from './OfficerDossierPanel';
 import { isCanonicalPlayerFaction, playerFactionMatch } from '../data/playerFactionMatch';
 import { PARAMILITARY_POLICY_CARD_BY_FACTION } from '../../../sim/events/paramilitary_policy_card';
-import { getPlayerSafeCorpsName } from '../utils/playerSafeText';
+import { displayOperationName, getPlayerSafeCorpsName } from '../utils/playerSafeText';
 import { getPlayerSafeOperationBalancePresentation } from '../../../shared/playerSafeOperationBalance';
 import { toTitleCase } from '../utils/formatters';
 import { t, type MessageKey } from '../i18n';
@@ -165,6 +165,14 @@ function formatProposalDomain(domain: PendingProposalReview['domain']): string {
     return t(PROPOSAL_DOMAIN_LABEL_KEYS[domain] ?? 'autonomy.proposal.domain.generic');
 }
 
+// Operation reviews are written by the engine as "<operation name> — <detail>" (or " - ").
+// Show that leading name in its display form; the rest of the text is left as written.
+function formatProposalDescription(description: string): string {
+    const match = description.match(/^(.*?)(\s+(?:—|-)\s+[\s\S]*)$/);
+    if (!match) return displayOperationName(description);
+    return `${displayOperationName(match[1] ?? '')}${match[2] ?? ''}`;
+}
+
 // ── ProposalCard ───────────────────────────────────────────────────────────
 
 interface ProposalCardProps {
@@ -200,7 +208,7 @@ function ProposalCard({ proposal, opCard, onInspectOfficer, inspectable }: Propo
             parts[1].replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
         );
     } else {
-        corpsLabel = proposal.description.split('.')[0] ?? proposal.domain;
+        corpsLabel = formatProposalDescription(proposal.description).split('.')[0] ?? proposal.domain;
     }
     // Prefer the joined card's player-facing corps name when present.
     if (opCard?.corps_name) corpsLabel = opCard.corps_name;
@@ -282,7 +290,7 @@ function ProposalCard({ proposal, opCard, onInspectOfficer, inspectable }: Propo
 
             {/* Description (truncated) */}
             <p className="text-[13px] text-[#b8b3a8] leading-snug line-clamp-2">
-                {proposal.description}
+                {formatProposalDescription(proposal.description)}
             </p>
 
             {/* Action row */}

@@ -40,8 +40,16 @@ const REVIEWED_IDENTITY_FNV64 = '80be52532990ff34';
 // the hidden `historical_source` and `source` replace the A/54/549 §35 cite with para. 17, and a display-only
 // `localizations.en.notifications_to_other_factions` block names "HVO staff" (was "Mostar staff") in the three HRHB rows; the
 // persisted notification pairs are unchanged. Strings only; trigger, options, effects, flags and dimension shifts are byte-identical.
-const REVIEWED_POLICY_CANONICAL_LENGTH = 12021;
-const REVIEWED_POLICY_FNV64 = '550dec7d0eec4c6b';
+// Re-pinned 2026-12-11 (was 12021 / 550dec7d0eec4c6b) by panel OS-3/P (historian, narrative and independent seats, three rounds,
+// unanimous; record: AWWV-coordination evidence/content_hvo_war_1/panel_os3_policy_repin.md). The visible `source_note` makes three
+// changes:
+// - it drops the unverified "UN A/54/549" cite;
+// - it anchors the integration decision on Hadžihasanović and Kubura TJ ¶482;
+// - it cites Operation Trebević-1 (26 Oct 1993) to Balkan Battlegrounds Vol. I pp. 186-187, in place of an uncited
+//   "Caco/Celo disarming actions" line.
+// Strings only; trigger, options, effects, flags and dimension shifts are byte-identical.
+const REVIEWED_POLICY_CANONICAL_LENGTH = 12351;
+const REVIEWED_POLICY_FNV64 = '43ac2898ed6c45cd';
 
 /**
  * The two preview values RF-PM1 corrected, as a decision saved before the change carries them. Exactly these old values are

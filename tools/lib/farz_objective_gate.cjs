@@ -633,11 +633,25 @@ function splitEarlyFallExpectedRed(rows, { mode, expected = EXPECTED_RED }) {
   return { expected: hit, entries: hit ? entries : [], unused: hit ? [] : entries };
 }
 
+const NOT_STANDING_LIFECYCLE = new Set(['destroyed', 'disbanded', 'merged', 'withdrawn', 'displaced']);
+
+/**
+ * Codex #919: a destroyed or inactive brigade keeps its last location_osid in the temporal log, but
+ * it mans nothing. A row mans its cell only when it is active, not in a dead lifecycle state, and
+ * (when the row carries personnel) has personnel left.
+ */
+function isStandingRow(r) {
+  if (r.status != null && r.status !== 'active') return false;
+  if (r.lifecycle_status != null && NOT_STANDING_LIFECYCLE.has(r.lifecycle_status)) return false;
+  if (typeof r.personnel === 'number' && r.personnel <= 0) return false;
+  return true;
+}
+
 /**
  * The non-RBiH brigades standing on each cell after each week, from a run's
- * brigade_temporal_log.jsonl text (one post-turn snapshot per brigade per `turn`). Returns
- * `standingAt(osid, turn)` (sorted brigade ids), or null when the text is absent, so that
- * earlyFallGate fails closed.
+ * brigade_temporal_log.jsonl text (one post-turn snapshot per brigade per `turn`). Only rows that
+ * pass isStandingRow count. Returns `standingAt(osid, turn)` (sorted brigade ids), or null when the
+ * text is absent, so that earlyFallGate fails closed.
  */
 function standingFromTemporalLog(text) {
   if (text == null) return null;
@@ -647,6 +661,7 @@ function standingFromTemporalLog(text) {
     let r;
     try { r = JSON.parse(line); } catch { continue; }
     if (!r || r.location_osid == null || r.turn == null || r.faction === 'RBiH') continue;
+    if (!isStandingRow(r)) continue;
     const key = `${r.turn}|${r.location_osid}`;
     const list = at.get(key) || [];
     list.push(r.brigade_id);

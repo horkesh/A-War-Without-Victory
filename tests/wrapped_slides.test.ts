@@ -297,7 +297,7 @@ describe('generateWrappedSlides', () => {
             expect(slide.heroValue).toBe('73');
             expect(slide.detail).toContain('Republika Srpska: 73');
             expect(slide.detail).toContain('Republic of Bosnia and Herzegovina: 55');
-            expect(slide.detail).toContain('Croatian Republic of Herzeg-Bosnia: 40');
+            expect(slide.detail).toContain('Herzeg-Bosnia: 40');
             expect(slide.detail).not.toMatch(/\b(?:RBiH|RS|HRHB)\b/);
         });
 
@@ -312,9 +312,9 @@ describe('generateWrappedSlides', () => {
 
             expect(copy).toContain('Republika Srpska: 73');
             expect(copy).toContain('Republika Bosna i Hercegovina: 55');
-            expect(copy).toContain('Hrvatska Republika Herceg-Bosna: 40');
+            expect(copy).toContain('Herceg-Bosna: 40');
             expect(copy).not.toContain('Republic of Bosnia and Herzegovina');
-            expect(copy).not.toContain('Croatian Republic of Herzeg-Bosnia');
+            expect(copy).not.toContain('Herzeg-Bosnia');
             expect(copy).not.toMatch(/\b(?:RBiH|RS|HRHB)\b/);
         });
     });
@@ -455,9 +455,9 @@ describe('generateWrappedSlides', () => {
             .join(' ');
 
         expect(summaryText).toContain('Republika Bosna i Hercegovina');
-        expect(summaryText).toContain('Hrvatska Republika Herceg-Bosna');
+        expect(summaryText).toContain('Herceg-Bosna');
         expect(summaryText).not.toContain('Republic of Bosnia and Herzegovina');
-        expect(summaryText).not.toContain('Croatian Republic of Herzeg-Bosnia');
+        expect(summaryText).not.toContain('Herzeg-Bosnia');
         expect(summaryText).not.toMatch(/\b(?:RBiH|RS|HRHB)\b/);
     });
 

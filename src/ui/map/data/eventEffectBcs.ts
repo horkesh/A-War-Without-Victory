@@ -109,8 +109,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "Snage HVO-a napadaju Kadića Stranu, muslimanski dio Busovače.",
     },
     "jajce_falls_1992#0": {
-        en: "Jajce falls to the VRS. Refugee columns flood central Bosnia; mutual blame between HVO and ARBiH accelerates the breakdown of their alliance.",
-        bcs: "Jajce pada u ruke VRS-a. Kolone izbjeglica preplavljuju srednju Bosnu; uzajamno okrivljavanje HVO-a i ARBiH ubrzava raspad njihovog saveza.",
+        en: "Jajce falls to the VRS. Morale and cohesion drop in both the ARBiH and the HVO, and the blame each lays on the other strains their alliance.",
+        bcs: "Jajce pada u ruke VRS-a. Moral i kohezija opadaju i u ARBiH i u HVO-u, a međusobno okrivljavanje opterećuje njihov savez.",
     },
     "kravica_attack_1993#0": {
         en: "The Christmas raid on Kravica galvanizes VRS commanders. The Drina Corps begins preparations for an offensive to crush the eastern enclaves once and for all.",
@@ -137,8 +137,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "Rezolucija 808 upozorava sve komandante: međunarodna zajednica dokumentuje zločine i gradi okvir za krivično gonjenje.",
     },
     "zagreb_restrains_boban_vopp#0": {
-        en: "Zagreb quietly orders Boban to hold back HVO offensive operations during the Vance-Owen window.",
-        bcs: "Zagreb tiho nalaže Bobanu da obuzda ofanzivne operacije HVO-a tokom perioda Vance-Owenova plana.",
+        en: "Zagreb weighs pressing Boban to hold back HVO offensive operations during the Vance-Owen window.",
+        bcs: "Zagreb razmatra da izvrši pritisak na Bobana da obuzda ofanzivne operacije HVO-a tokom perioda Vance-Owenova plana.",
     },
     "morillon_enters_srebrenica_1993#0": {
         en: "Morillon's dramatic declaration creates an obligation the UN cannot fulfill. The gap between his promise and UNPROFOR's means defines the enclave's tragic position.",
@@ -237,7 +237,7 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "ARBiH otvara septembarsku ofanzivu istočno od Prozora.",
     },
     "grabovica_uzdol_massacres_1993#0": {
-        en: "ARBiH crimes against Croat civilians at Grabovica and Uždol enter the tribunal record; Halilović's acquittal resolves his individual superior responsibility, not whether the crimes occurred.",
+        en: "ARBiH crimes against Croat civilians at Grabovica and Uzdol enter the tribunal record; Halilović's acquittal resolves his individual superior responsibility, not whether the crimes occurred.",
         bcs: "Zločini ARBiH nad hrvatskim civilima u Grabovici i Uzdolu ulaze u sudski zapis MKSJ-a; oslobađajuća presuda Haliloviću rješava pitanje njegove individualne odgovornosti nadređenog, a ne pitanje jesu li se zločini dogodili.",
     },
     "bosnian_assembly_rejects_os_1993#0": {

@@ -1,3 +1,9 @@
+---
+historical_source: ICTY Kordić and Čerkez (IT-95-14/2) Trial Judgment (26 February 2001) and Appeal Judgment (17 December 2004) for Ahmići, 16 April 1993; ICTY Rajić (IT-95-12-S) Sentencing Judgment (8 May 2006) for Stupni Do, 23 October 1993; Balkan Battlegrounds Vol. 1, pp. 204-205.
+source_tier: icty_icj_un
+source_note: The judgments record Ahmići and Stupni Do as killings of Bosniak civilians by HVO forces. This entry reports a live-run divergence in the HVO-ARBiH alliance and does not revise, relativize, or counterfactually prevent the adjudicated crimes.
+---
+
 # The Federation That Did Not Fracture
 
 **Ring 2 — narrative observation. Path-not-taken. Ghost entry.**
@@ -8,4 +14,4 @@ In this campaign, that fracture did not occur. The federation that history achie
 
 The historical record of the fracture remains intact. The Trial Chamber in *Prosecutor v. Prlić et al.* (IT-04-74-T) found a joint criminal enterprise within the leadership of Herceg-Bosna directed at the ethnic restructuring of designated municipalities. Those convictions stand and are not displaced by counterfactual divergence in this campaign.
 
-What is recorded here is narrower: in this run, the formations that historically faced one another at Ahmići and Stupni Do remained pointed outward. The internal front that history opened was not opened. The cost of the war that did continue is recorded in its own ledger.
+What is recorded here is narrower: in this run, the HVO and ARBiH formations that historically fought one another in central Bosnia remained pointed outward. The internal front that history opened was not opened. At Ahmići on 16 April 1993 and at Stupni Do on 23 October 1993, HVO forces killed Bosniak civilians in their villages; the ICTY recorded both, and this run does not alter that record. The cost of the war that did continue is recorded in its own ledger.

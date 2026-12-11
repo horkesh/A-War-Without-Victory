@@ -1971,6 +1971,22 @@ describe('validate_run_consistency assignment completeness', () => {
             expect(result.lines.some((l) => l.includes('not credited') && l.includes('stale'))).toBe(true);
         });
 
+        it('Codex #928: after a resume (no log rows before the march) the order age is unknown, never fresh', () => {
+            // The resumed log starts at t39: the march shows on t39-t40, but t38 has no rows at all.
+            const resumed = evidenceWith([row('donor_a', 39, ['op:test:recipient_front']), row('donor_a', 40, ['op:test:recipient_front'])]);
+            const sub = collectUndefendedFrontSubsegmentIssues(orderedFrom('donor_a'), resumed);
+            expect(sub.relief_pending).toEqual([]);
+            expect(sub.missed_reinforcement).toEqual([expect.objectContaining({
+                relief_not_credited: [{ brigade_id: 'donor_a', reason: 'order age unknown (no brigade_temporal_log.jsonl rows for t38; the march may predate a resume)' }],
+            })]);
+            expect(collectAdjacentUncontestedTerritoryIssues(orderedFrom('donor_a'), resumed).missed_defender).toHaveLength(1);
+
+            // Control: t38 is logged (another brigade has a row) and donor_a has none there, so the march began
+            // at t39 and is credited at age 1, as before.
+            const logged = evidenceWith([row('other', 38, null), ...resumed.recent_turn_rows]);
+            expect(collectUndefendedFrontSubsegmentIssues(orderedFrom('donor_a'), logged).relief_pending[0]).toEqual(expect.objectContaining({ order_ages: [1] }));
+        });
+
         it("another corps's order never exempts the sector", () => {
             const state = orderedFrom('other_corps');
             state.military.formations.other_corps = makeBrigade('other_corps', { corps_id: 'vrs_herzegovina', location_osid: 'op:test:donor_front' });

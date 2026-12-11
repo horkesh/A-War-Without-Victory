@@ -30,7 +30,9 @@ const EVENT_DISPLAYS: Record<string, (event: Phase0Event, playerFaction: Faction
     declaration_HRHB: (_event, _pf) => ({
         title: 'HERCEG-BOSNA',
         subtitle: 'HAS BEEN ESTABLISHED',
-        body: 'The Croatian Defence Council has proclaimed the Croatian Community of Herceg-Bosna as an autonomous political entity. Relations between the communities will never be the same.',
+        // HDZ leaders proclaimed the Community (18 Nov 1991); it founded the HVO later (8 Apr 1992).
+        // Prlić et al. TJ (IT-04-74-T) Vol. 1 paras 420-421, 436.
+        body: 'Bosnian Croat leaders of the HDZ have proclaimed the Croatian Community of Herceg-Bosna as an autonomous political entity. Relations between the communities will never be the same.',
         color: '#00bcd4',
         bgOverlay: 'rgba(20, 50, 100, 0.4)',
     }),

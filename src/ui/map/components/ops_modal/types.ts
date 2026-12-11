@@ -64,3 +64,18 @@ export const FACTION_ARMY_HEADERS: Record<string, { republic: string; army: stri
     RS: { republic: 'REPUBLIKA SRPSKA', army: 'VOJSKA REPUBLIKE SRPSKE', crest: '🦅' },
     HRHB: { republic: 'HRVATSKA REPUBLIKA HERCEG-BOSNA', army: 'HRVATSKO VIJEĆE OBRANE', crest: '🛡' },
 };
+
+/** The Croatian Republic of Herceg-Bosna was proclaimed on 28 August 1993 (Prlić AJ para. 748; BB1 p. 12). */
+const HRHB_REPUBLIC_FROM_ISO = '1993-08-28';
+
+/**
+ * Order headers for a faction on a given ISO date. Before 28 August 1993 the Croat polity was the
+ * Croatian Community of Herceg-Bosna (HZ HB), so its orders carry that name.
+ */
+export function factionArmyHeaders(faction: string, isoDate: string): { republic: string; army: string; crest: string } {
+    const headers = FACTION_ARMY_HEADERS[faction] ?? FACTION_ARMY_HEADERS.RBiH;
+    if (faction === 'HRHB' && isoDate !== '' && isoDate < HRHB_REPUBLIC_FROM_ISO) {
+        return { ...headers, republic: 'HRVATSKA ZAJEDNICA HERCEG-BOSNA' };
+    }
+    return headers;
+}

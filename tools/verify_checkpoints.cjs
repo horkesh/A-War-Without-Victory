@@ -63,7 +63,7 @@ const {
 const {
   loadHistoricalAnchors, printEventAnchorsRow, printAreaBandsRow, loadOsidAreas,
 } = require('./lib/historical_anchor_rows.cjs');
-const { splitG1Recorded, operationCorpsOf } = require('./lib/g1_recorded.cjs');
+const { splitG1Recorded, opCorpsField } = require('./lib/g1_recorded.cjs');
 
 const runDir = process.argv[2];
 if (!runDir) {
@@ -484,11 +484,12 @@ for (const r of g1.matched) {
 }
 // §148.2/§149: a still-unexpected row that G1_RECORDED lists is main's engine from a PR-forked state.
 // It prints AHISTORICAL-RECORDED, never green; it does not break the gate and binds the freeze (D3).
-// The operation is read by who fights in it: op_corps is the corps behind the capture's operation ids.
+// The operation is read by who fights in it: op_corps is the corps behind the capture's operation ids
+// (Codex #939: operations of more than one corps give `mixed:...`, never the attacker's corps).
 const withOpCorps = (r) => {
   const e = events.find((x) => x.settlement_id === r.osid && x.turn === r.turn && x.attacker_brigade === r.attacker && x.to === 'RBiH' && x.mechanism === 'combat');
-  const opCorps = e ? operationCorpsOf(classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids) : null;
-  return opCorps ? { ...r, op_corps: opCorps } : r;
+  const opCorps = e ? opCorpsField(classifyCombatCapture(e, battleById.get(e.battle_id)).operation_ids) : undefined;
+  return opCorps != null ? { ...r, op_corps: opCorps } : r;
 };
 const g1Rec = splitG1Recorded(g1.unexpected.map(withOpCorps), { mode: farzMode, corpsOf });
 for (const r of g1Rec.recorded) {

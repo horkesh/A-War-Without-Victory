@@ -192,6 +192,24 @@ describe('G1_RECORDED (§148.2, §149): main\'s engine from a PR-forked state', 
         expect(rec.operationCorpsOf(undefined)).toBeNull();
     });
 
+    it('Codex #939: a mixed-corps operation never falls back to the attacker\'s corps', () => {
+        expect(rec.opCorpsField(['arbih_2nd_corps:Sjena 2:t168'])).toBe('arbih_2nd_corps');
+        expect(rec.opCorpsField(['arbih_3rd_corps:B:t2', 'arbih_2nd_corps:A:t1'])).toBe('mixed:arbih_2nd_corps+arbih_3rd_corps');
+        expect(rec.opCorpsField([])).toBeUndefined();
+        expect(rec.opCorpsField(undefined)).toBeUndefined();
+        // A 2nd Corps attacker in a 2nd + 3rd Corps capture: before #939 op_corps was dropped and the
+        // attacker's corps matched the 2nd Corps entry; now the row stays unexpected (red).
+        const mixed = rec.opCorpsField(['arbih_2nd_corps:A:t170', 'arbih_3rd_corps:B:t171']);
+        const s = split([row('op:lopare:lopare_2', 174, 'arbih_221st_mountain', { op_corps: mixed })]);
+        expect(s.recorded).toEqual([]);
+        expect(s.unexpected).toHaveLength(1);
+        // No operation: the attacker's corps still decides.
+        expect(split([row('op:lopare:lopare_2', 174)]).recorded).toHaveLength(1);
+        const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
+        expect(src).toMatch(/const opCorps = e \? opCorpsField\(classifyCombatCapture\(e, battleById\.get\(e\.battle_id\)\)\.operation_ids\) : undefined;/);
+        expect(src).toMatch(/return opCorps != null \? \{ \.\.\.r, op_corps: opCorps \} : r;/);
+    });
+
     it('verify_checkpoints runs the still-unexpected G1 rows through G1_RECORDED, never prints a recorded row as PASS, and does not fail on it', () => {
         const src = readFileSync(new URL('../tools/verify_checkpoints.cjs', import.meta.url), 'utf8');
         expect(src).toMatch(/require\('\.\/lib\/g1_recorded\.cjs'\)/);

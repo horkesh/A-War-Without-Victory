@@ -55,13 +55,13 @@ describe('Presidential Decision Room counter-offer surface', () => {
         expect(card).toMatchObject({
             category: 'counter_offer',
             severity: 'blocking',
-            title: 'Counter-offer from Croatian Republic of Herzeg-Bosnia',
+            title: 'Counter-offer from Herzeg-Bosnia',
             sourceOwner: 'Counter-offer docket',
             sourceLabel: 'Owen-Stoltenberg Plan',
             actionLabel: 'Review Counter',
             navigationTarget: { kind: 'counter-offer', counterOfferId: 'HRHB_001' },
         });
-        expect(card?.evidence).toContain('Republic of Bosnia and Herzegovina 33% / Republika Srpska 52% / Croatian Republic of Herzeg-Bosnia 15%');
+        expect(card?.evidence).toContain('Republic of Bosnia and Herzegovina 33% / Republika Srpska 52% / Herzeg-Bosnia 15%');
         expect(card?.title).not.toContain('HRHB');
         expect(card?.evidence.join(' ')).not.toMatch(/\bRBiH\b|\bHRHB\b/);
         expect(view.lenses.map((lens) => lens.id)).toContain('counter_offer');
@@ -74,8 +74,8 @@ describe('Presidential Decision Room counter-offer surface', () => {
             const view = buildPresidentialDecisionRoomView({ state: makeState() });
             const card = view.cards.find((entry) => entry.id === 'counter-offer:HRHB_001');
 
-            expect(card?.title).toBe('Kontra-ponuda od Hrvatska Republika Herceg-Bosna');
-            expect(card?.evidence).toContain('Republika Bosna i Hercegovina 33% / Republika Srpska 52% / Hrvatska Republika Herceg-Bosna 15%');
+            expect(card?.title).toBe('Kontra-ponuda od Herceg-Bosna');
+            expect(card?.evidence).toContain('Republika Bosna i Hercegovina 33% / Republika Srpska 52% / Herceg-Bosna 15%');
             expect(card?.evidence.join(' ')).not.toMatch(/\bRBiH\b|\bHRHB\b/);
         } finally {
             setLocale('en');

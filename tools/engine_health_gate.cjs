@@ -534,13 +534,18 @@ if (flags.update) {
       2
     );
   }
+  // Codex #921: the guards below compare the floors this --update would WRITE (withHeadroom
+  // subtracts CHECKPOINT_JITTER_TOLERANCE), not the raw measured counts. Comparing raw counts let
+  // a run equal to the floor (or up to 2 above it) write a floor 1-3 lower with no --force.
+  const nextBand = withHeadroom(defaultBand());
   // N3: never let --update silently LOWER the territory floor (that would defeat its
   // purpose — a degraded run could quietly ratchet the floor down). Require --force.
   const existingFloor = thresholds[horizon] && thresholds[horizon].matched_osids_min;
-  if (existingFloor != null && measured.matched_osids < existingFloor && !flags.force) {
+  if (existingFloor != null && nextBand.matched_osids_min < existingFloor && !flags.force) {
     die(
-      `refusing to lower matched_osids floor ${existingFloor} -> ${measured.matched_osids} ` +
-        `for ${horizon}. This run is WORSE than the blessed floor. Pass --force only if you ` +
+      `refusing to lower matched_osids floor ${existingFloor} -> ${nextBand.matched_osids_min} ` +
+        `(measured ${measured.matched_osids}) for ${horizon}. Blessing this run would drop the ` +
+        `floor. Pass --force only if you ` +
         `deliberately intend to drop the floor.`,
       2
     );
@@ -549,18 +554,20 @@ if (flags.update) {
   // ratchet a checkpoint DOWN. Without this, blessing a run that traded 8 points of
   // jan1993 for 1 point of oct1995 would lock the loss in as the new floor.
   const existingCp = (thresholds[horizon] && thresholds[horizon].checkpoint_matched_min) || {};
+  // A checkpoint floor the new band would drop entirely is a lowered floor too.
+  const nextCp = nextBand.checkpoint_matched_min || {};
   const lowered = Object.keys(existingCp)
-    .filter((k) => measured.checkpoint_matched[k] != null && measured.checkpoint_matched[k] < existingCp[k])
-    .map((k) => `${k} ${existingCp[k]} -> ${measured.checkpoint_matched[k]}`);
+    .filter((k) => nextCp[k] == null || nextCp[k] < existingCp[k])
+    .map((k) => `${k} ${existingCp[k]} -> ${nextCp[k] == null ? 'removed' : nextCp[k]}`);
   if (lowered.length && !flags.force) {
     die(
       `refusing to lower checkpoint floor(s) for ${horizon}: ${lowered.join(', ')}. ` +
-        `This run is WORSE at those checkpoints than the blessed floor. Pass --force only ` +
+        `Blessing this run would drop those floors. Pass --force only ` +
         `if you deliberately intend to drop them.`,
       2
     );
   }
-  thresholds[horizon] = withHeadroom(defaultBand());
+  thresholds[horizon] = nextBand;
   thresholds._note =
     'Engine-health gate thresholds (EH-1 Part B). Counts = ratcheting ceilings (+15%/+3 headroom); ' +
     'matched_osids = floor (no headroom); kw_ratio = advisory band. Re-bless via: ' +

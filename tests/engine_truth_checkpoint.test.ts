@@ -341,6 +341,20 @@ describe('engine truth checkpoint', () => {
         expect(check(buildEngineTruthCheckpoint(input), 'assignment_warning_stream')).toMatchObject({ ok: false });
     });
 
+    it('Codex #940: a fresh run after SEAL-RETIRE (no final-save marker) passes; a pre-retire run with one still passes', () => {
+        const fresh: any = fixture();
+        fresh.assignmentLog = fresh.assignmentLog.replace('[brigade_assignment] FINAL_SEAL kind=final_save turn=2 unresolved=0\n', '');
+        expect(fresh.assignmentLog).not.toMatch(/kind=final_save/);
+        const report = buildEngineTruthCheckpoint(fresh);
+        expect(report.assignment_log.final_seals).toMatchObject({ final_save_marker_count: 0, exactly_one_final_save_marker: false, final_save_marker_valid: true });
+        expect(check(report, 'assignment_warning_stream')).toMatchObject({ ok: true, detail: '2 turn seals; unresolved sum reconciles to warning emissions' });
+        expect(check(report, 'assignment_unresolved_health')).toMatchObject({ ok: true });
+
+        const legacy = buildEngineTruthCheckpoint(fixture());
+        expect(legacy.assignment_log.final_seals.final_save_marker_valid).toBe(true);
+        expect(check(legacy, 'assignment_warning_stream')).toMatchObject({ ok: true, detail: '2 turn seals plus 1 final-save seal (pre-SEAL-RETIRE run); unresolved sum reconciles to warning emissions' });
+    });
+
     it('positive control: rejects casualty faction drift and anchor-copy drift', () => {
         const casualty: any = fixture();
         delete casualty.finalSave.military.casualty_ledger.HRHB;

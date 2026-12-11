@@ -108,7 +108,7 @@ describe('warroom new campaign flow truth', () => {
     expect(html).not.toContain('HRHB (HVO)');
     expect(html).toContain('Republic of Bosnia and Herzegovina');
     expect(html).toContain('Republika Srpska');
-    expect(html).toContain('Croatian Republic of Herzeg-Bosnia');
+    expect(html).toContain('Herzeg-Bosnia');
     expect(html.match(/class="sp-player-role">Presidency</g)).toHaveLength(3);
     expect(html).toContain('Armed forces: ARBiH');
     expect(html).toContain('Armed forces: VRS');

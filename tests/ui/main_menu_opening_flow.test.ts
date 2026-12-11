@@ -170,7 +170,7 @@ describe('MainMenu cinematic opening flow', () => {
         fireEvent.click(screen.getByTestId('main-menu-faction-HRHB'));
 
         expect(openingScene()).toBe('HRHB');
-        expect(screen.getByRole('heading', { name: 'Croatian Republic of Herzeg-Bosnia' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Herzeg-Bosnia' })).toBeTruthy();
         await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Take command' })));
         fireEvent.click(screen.getByRole('button', { name: 'Take command' }));
         expect(openingScene()).toBe('HRHB');

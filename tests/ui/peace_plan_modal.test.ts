@@ -95,7 +95,7 @@ describe('PeacePlanModal', () => {
 
         expect(screen.getByRole('meter', { name: /republic of bosnia and herzegovina territory share/i }).getAttribute('aria-valuenow')).toBe('39');
         expect(screen.getByRole('meter', { name: /republika srpska territory share/i }).getAttribute('aria-valuenow')).toBe('43');
-        expect(screen.getByRole('meter', { name: /croatian republic of herzeg-bosnia territory share/i }).getAttribute('aria-valuenow')).toBe('18');
+        expect(screen.getByRole('meter', { name: /^herzeg-bosnia territory share$/i }).getAttribute('aria-valuenow')).toBe('18');
         expect(screen.getByText('Presidential Decision Required')).toBeTruthy();
     });
 

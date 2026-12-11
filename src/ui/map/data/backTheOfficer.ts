@@ -12,6 +12,7 @@
 // No state mutation; deterministic (sorted iteration via strictCompare).
 
 import {
+  displayOperationName,
   getPlayerSafeBrigadeName,
   getPlayerSafeCorpsName,
   getPlayerSafeDisplayLabel,
@@ -121,7 +122,7 @@ function playerSafeOperationNameCandidate(value: unknown): string | null {
   if (!raw) return null;
   if (/^operation[_:-]/i.test(raw)) return humanizeInternalOperationName(raw);
   if (isOpaqueOperationIdentifier(raw)) return null;
-  return raw;
+  return displayOperationName(raw);
 }
 
 function playerSafeOperationName(...values: unknown[]): string {

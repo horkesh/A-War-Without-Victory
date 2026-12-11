@@ -1,5 +1,6 @@
 import type { LoadedGameState, OperationOpportunityRecordView, OperationOpportunitySummaryView } from './types';
 import { playerFactionMatch } from './playerFactionMatch';
+import { displayOperationName } from '../utils/playerSafeText';
 
 type RawRecord = Record<string, unknown>;
 
@@ -141,10 +142,11 @@ export function deriveOperationOpportunityRecords(
         const opportunityId = typeof (proposal?.opportunity_id ?? resolution?.opportunity_id) === 'string'
             ? String(proposal?.opportunity_id ?? resolution?.opportunity_id)
             : 'unknown_opportunity';
-        const displayName =
+        const displayName = displayOperationName(
             (typeof resolution?.executed_op_name === 'string' ? resolution.executed_op_name : undefined)
             ?? opportunityNameFromReview(typeof review?.description === 'string' ? review.description : undefined)
-            ?? humanizeOpportunityId(opportunityId);
+            ?? humanizeOpportunityId(opportunityId),
+        );
         const faction =
             (typeof proposal?.approver_faction === 'string' ? proposal.approver_faction : undefined)
             ?? (typeof review?.faction === 'string' ? review.faction : undefined)
