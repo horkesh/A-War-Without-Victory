@@ -1,5 +1,5 @@
 /**
- * COMMANDER-OQ-RESERVATION (ruling §610; defect fix, default OFF).
+ * COMMANDER-OQ-RESERVATION (ruling §610; defect fix; default ON since §612).
  *
  * The commander's plan and probe pools read `getHeadQueuedPrePlannedBrigadeIds`. An
  * `outside_authored_queue` op is never the queue head, so its §453-reserved roster was free to
@@ -45,16 +45,16 @@ const brkaRoster = brka.axes.flatMap((axis) => axis.brigades);
 afterEach(() => setCommanderOutsideQueueReservationOverride(null));
 
 describe('COMMANDER-OQ-RESERVATION (§610)', () => {
-    it('is OFF by default; 1/true/on/yes turn it on', () => {
+    it('is ON by default (§612); 0/false/off/no turn it off', () => {
         const saved = process.env.AWWV_COMMANDER_OUTSIDE_QUEUE_RESERVATION;
         try {
             delete process.env.AWWV_COMMANDER_OUTSIDE_QUEUE_RESERVATION;
-            assert.equal(isCommanderOutsideQueueReservationEnabled(), false);
-            for (const v of ['1', 'true', 'ON', ' yes ']) {
+            assert.equal(isCommanderOutsideQueueReservationEnabled(), true);
+            for (const v of ['1', 'true', 'ON', ' yes ', '']) {
                 process.env.AWWV_COMMANDER_OUTSIDE_QUEUE_RESERVATION = v;
                 assert.equal(isCommanderOutsideQueueReservationEnabled(), true);
             }
-            for (const v of ['0', 'false', 'off', 'no', '']) {
+            for (const v of ['0', 'false', 'OFF', ' no ']) {
                 process.env.AWWV_COMMANDER_OUTSIDE_QUEUE_RESERVATION = v;
                 assert.equal(isCommanderOutsideQueueReservationEnabled(), false);
             }

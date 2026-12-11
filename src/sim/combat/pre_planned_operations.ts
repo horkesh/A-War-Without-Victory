@@ -6208,7 +6208,7 @@ export function getHeadQueuedPrePlannedBrigadeIds(
             for (const brigadeId of axis.brigades) reserved.add(brigadeId);
         }
     }
-    // COMMANDER-OQ-RESERVATION (§610, default OFF): an outside-queue op is never the queue head,
+    // COMMANDER-OQ-RESERVATION (§610; default ON since §612): an outside-queue op is never the queue head,
     // so its §453 roster is added here for its own dated window.
     if (isCommanderOutsideQueueReservationEnabled()) {
         for (const brigadeId of getOutsideQueueCommanderReservedBrigadeIds(state as GameState)) {
