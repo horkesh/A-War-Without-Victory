@@ -156,6 +156,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Briješnica Ozren Hold 1994 (Model)',
             'Briješnica Krnjin Hold 1994 (Model)',
             'Lopare Line Hold 1994 (Model)',
+            'Donja Trnova Line Hold 1994 (Model)',
             'Ripac Line Hold (Model)',
             'Preočica Counterattack (Model)',
             'Brekovica Line Hold (Model)',

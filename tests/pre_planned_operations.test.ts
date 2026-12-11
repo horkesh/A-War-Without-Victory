@@ -897,7 +897,8 @@ describe('pre-planned operations', () => {
         // The list already held 86 names (Neretva '93) while this count said 85: 86 + 13 -> 99.
         // engine audit 17c §633 C1b: the Cincar Guards Assembly 1994 (Model) prestage, outside the queue: 99 -> 100.
         // a10 A95 re-close (§636): Briješnica Krnjin Hold 1994 and Lopare Line Hold 1994 (Model), outside the queue: 100 -> 102.
-        assert.equal(_ALL_PRE_PLANNED.length, 102);
+        // a10 A95 re-close (§638) R2: Donja Trnova Line Hold 1994 (Model), outside the queue: 102 -> 103.
+        assert.equal(_ALL_PRE_PLANNED.length, 103);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -965,6 +966,7 @@ describe('pre-planned operations', () => {
                 'Briješnica Ozren Hold 1994 (Model)',
                 'Briješnica Krnjin Hold 1994 (Model)',
                 'Lopare Line Hold 1994 (Model)',
+                'Donja Trnova Line Hold 1994 (Model)',
                 'Ripac Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',

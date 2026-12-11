@@ -2726,6 +2726,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // a10 A95 re-close (§638, §230 op data, calibration assumption, not a sourced roster). With
+        // Lopare Selo held, the 2nd Corps' Operacija Jelen 2 picks Ugljevik Donja Trnova at t128 and
+        // takes it at t134 from the 2nd Majevica alone (632, pr 2.56). The 1st Bijeljina Panthers
+        // (2,000) stand idle on Lopare Selo t112-160 as its second brigade, in no operation. Dated
+        // the turn after Jelen 2 picks its objective by enqueue_from = prestage_from, with no
+        // available_from, so nothing is reserved before it injects (§453). The objective, Zvornik
+        // Rastošnica, borders Donja Trnova and is RBiH-held. Decisive-only. Ordinary operation: no
+        // control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Donja Trnova Line Hold 1994 (Model)',
+        staging_osid: 'op:ugljevik:donja_trnova_2',
+        outside_authored_queue: true,
+        enqueue_from: 129,
+        prestage_from: 129,
+        planning_duration: 8, // a hold stands in planning until its stand-down (129 + 8 = 137)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 137,
+        axes: [
+            {
+                axis_id: 'donja_trnova_hold_1994',
+                name: 'Donja Trnova (Panthers)',
+                brigades: ['rs_1st_bijeljina_light_infantry_panthers'],
+                objectives: ['op:zvornik:rastosnica_2'],
+                staging_osid: 'op:ugljevik:donja_trnova_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Bihać Ripac is painted RS at April 1995. The 5th Corps' Grmeč 94
         // takes it whenever the 1st Drvar and the 15th Bihać leave it for Gornja Suvaja (t132-133),
