@@ -1658,7 +1658,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 axis_id: 'kiseljak_hold_1993',
                 name: 'Kiseljak 1993',
                 brigades: ['hrhb_ban_jelai_brigade'],
-                objectives: ['op:kresevo:mratinici'],
+                // part 74 (§599): the objective must border the staging cell (§449.3). Kreševo
+                // Mratinići borders Kreševo town, not Brnjači; Kiseljak Draževići is RBiH-held
+                // (painted J93 and A94) and borders Brnjači.
+                objectives: ['op:kiseljak:drazevici'],
                 staging_osid: 'op:kiseljak:brnjaci_2',
             },
         ],
