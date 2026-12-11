@@ -38,7 +38,7 @@ import {
   plainReason,
   type DirectiveObjectionView,
 } from '../../data/opDirectiveObjection';
-import { getPlayerSafeCorpsName, getPlayerSafeOfficerName } from '../../utils/playerSafeText';
+import { displayOperationName, getPlayerSafeCorpsName, getPlayerSafeOfficerName } from '../../utils/playerSafeText';
 import { getOsidDisplayName } from '../../utils/osidDisplayName';
 // Lazy: the stance-matter answer and its detail copy stay out of the map entry chunk.
 const StanceMatterActions = lazy(() => import('../StanceMatterActions'));
@@ -102,7 +102,8 @@ function targetLabel(
   osidDisplayNames: Record<string, string> | null,
 ): string | null {
   const p = directive.payload;
-  if (typeof p.opName === 'string' && p.opName) return p.opName;
+  // Stop-op carries the RAW engine name (the IPC key); show its display form.
+  if (typeof p.opName === 'string' && p.opName) return displayOperationName(p.opName);
   if (typeof p.targetOsid === 'string' && p.targetOsid) return getOsidDisplayName(p.targetOsid, osidDisplayNames);
   // proposalId (authorize_op) / brigadeId (elite_deploy) are raw internal ids —
   // suppress rather than leak; the lever label alone is sufficient.

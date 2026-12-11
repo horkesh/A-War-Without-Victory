@@ -7,6 +7,7 @@ import type {
 import { playerFactionMatch } from './playerFactionMatch';
 import { humanizeOsid } from '../utils/osidDisplayName';
 import { hasDeveloperText } from '../../shared/developerText';
+import { displayOperationName } from '../utils/playerSafeText';
 
 type RawRecord = Record<string, unknown>;
 type ForceTraitBand = OperationOpportunityProposalView['force_quality_traits'][number]['band'];
@@ -272,7 +273,7 @@ export function deriveOperationOpportunityProposals(
         result.push({
             proposal_id: proposalId,
             opportunity_id: opportunityId,
-            display_name: descriptionParts.title ?? humanizeId(opportunityId),
+            display_name: displayOperationName(descriptionParts.title ?? humanizeId(opportunityId)),
             faction,
             status: status as OperationOpportunityProposalView['status'],
             eligibility_turn: typeof proposal.eligibility_turn === 'number' ? proposal.eligibility_turn : undefined,

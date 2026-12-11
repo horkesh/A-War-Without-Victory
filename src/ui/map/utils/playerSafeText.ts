@@ -421,11 +421,28 @@ export function getPlayerSafeCorridorLabel(
     return label ? t('desk.faction.corridor', { force: label }) : fallback;
 }
 
+// Calibration operations carry a " (Model)" tag in their engine name. The name lives in the
+// saved, hashed game state and is a join key, so it is never renamed; the tag is dropped
+// only where the name is shown to the player.
+const CALIBRATION_MODEL_SUFFIX = /\s*\(\s*model\s*\)\s*$/i;
+
+/**
+ * Display form of an engine operation name: strips a trailing " (Model)" (any case, any
+ * surrounding whitespace) and changes nothing else. A name that is only the tag is
+ * returned unchanged so callers never show an empty title.
+ */
+export function displayOperationName(name: string): string {
+    if (!CALIBRATION_MODEL_SUFFIX.test(name)) return name;
+    const stripped = name.replace(CALIBRATION_MODEL_SUFFIX, '');
+    return stripped.trim() ? stripped : name;
+}
+
 /** Player-facing operation name. Engine names are ASCII ("Operation Foca"); shown as "Operation Foča". */
 export function getPlayerSafeOperationName(
     name: string | null | undefined,
     opOrCorpsId?: string | null,
     fallback = 'Active operation',
 ): string {
-    return restoreBosnianPlaceNames(humanizeOperationName(name, opOrCorpsId, fallback));
+    const displayName = typeof name === 'string' ? displayOperationName(name) : name;
+    return restoreBosnianPlaceNames(humanizeOperationName(displayName, opOrCorpsId, fallback));
 }
