@@ -12,6 +12,8 @@ import { makeAdjacency } from './_helpers/adjacency.js';
 
 function makeState(formations: Record<string, any>): any {
     return {
+        // GameState.meta is required; the line's outside-queue prestage reader reads meta.turn (OQ sync, §492).
+        meta: { turn: 0 },
         military: {
             formations,
             brigade_movement_orders: {},
