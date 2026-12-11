@@ -157,12 +157,12 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
     });
 
     it('does not publish Washington and Dayton-adjacent endgame headlines without receipts', () => {
-        const headlines = [turnOf('WASHINGTON AGREEMENT SIGNED'), turnOf('ARBIH AND HVO COMMANDERS SIGN'), turnOf('FEDERATION OF BOSNIA AND HERZEGOVINA'), turnOf('CEASEFIRE TAKES EFFECT ACROSS'), turnOf('FEDERATION OFFENSIVE HALTED'), turnOf('NATO DEPLOYS IFOR'), turnOf('UNPROFOR MANDATE ENDS'), turnOf('DEMILITARIZED ZONES')]
+        const headlines = [turnOf('WASHINGTON AGREEMENT SIGNED'), turnOf('GRANIC AND IZETBEGOVIC CALL'), turnOf('FEDERATION OF BOSNIA AND HERZEGOVINA'), turnOf('CEASEFIRE TAKES EFFECT ACROSS'), turnOf('FEDERATION OFFENSIVE HALTED'), turnOf('NATO DEPLOYS IFOR'), turnOf('UNPROFOR MANDATE ENDS'), turnOf('DEMILITARIZED ZONES')]
             .flatMap((turn) => getTickerEventsForTurn(turn, {}).map((event) => event.text))
             .join('\n');
 
         expect(headlines).not.toContain('WASHINGTON AGREEMENT');
-        expect(headlines).not.toContain('CEASEFIRE IN ZAGREB');
+        expect(headlines).not.toContain('CEASEFIRE TALKS IN GENEVA');
         expect(headlines).not.toContain('FEDERATION OF BOSNIA AND HERZEGOVINA');
         expect(headlines).not.toContain('CEASEFIRE TAKES EFFECT ACROSS BOSNIA');
         expect(headlines).not.toContain('51% TERRITORY LINE');
@@ -176,9 +176,9 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
             firedEventIds: ['hrhb_washington_agreement_1994'],
         }).map((event) => event.text).join('\n')).toContain('FEDERATION OF BOSNIA AND HERZEGOVINA');
 
-        expect(getTickerEventsForTurn(turnOf('ARBIH AND HVO COMMANDERS SIGN'), {
+        expect(getTickerEventsForTurn(turnOf('GRANIC AND IZETBEGOVIC CALL'), {
             firedEventIds: ['zagreb_orders_hrhb_ceasefire'],
-        }).map((event) => event.text).join('\n')).toContain('ARBIH AND HVO COMMANDERS SIGN CEASEFIRE IN ZAGREB');
+        }).map((event) => event.text).join('\n')).toContain('GRANIC AND IZETBEGOVIC CALL FOR CROAT-BOSNIAK CEASEFIRE TALKS IN GENEVA');
 
         expect(getTickerEventsForTurn(turnOf('CEASEFIRE TAKES EFFECT ACROSS'), {
             firedEventIds: ['ceasefire_1995'],
@@ -201,7 +201,7 @@ describe('Warroom ticker event-owned safe-area receipts', () => {
             || event.text.includes('SREBRENICA DECLARED SAFE AREA')
             || event.text.includes('FIVE MORE SAFE AREAS DECLARED')
             || event.text.includes('WASHINGTON AGREEMENT SIGNED')
-            || event.text.includes('CEASEFIRE IN ZAGREB')
+            || event.text.includes('CEASEFIRE TALKS IN GENEVA')
             || event.text.includes('FEDERATION OF BOSNIA AND HERZEGOVINA')
             || event.text.includes('CEASEFIRE TAKES EFFECT ACROSS BOSNIA')
             || event.text.includes('51% TERRITORY LINE')

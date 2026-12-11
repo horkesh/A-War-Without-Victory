@@ -293,13 +293,14 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1994, 2, 5), text: 'MARKALE MARKETPLACE MASSACRE — DOZENS KILLED IN SARAJEVO', category: 'humanitarian', requiresEventId: 'markale_massacre_1994' },
     { turn: onDate(1994, 2, 7), text: 'MICHAEL JORDAN ANNOUNCES BASEBALL CAREER — JOINS MINOR LEAGUES', category: 'world' },
     { turn: onDate(1994, 2, 9), text: 'NATO ULTIMATUM: VRS MUST WITHDRAW HEAVY WEAPONS FROM SARAJEVO OR FACE AIR STRIKES', category: 'bih_international', requiresEventId: 'nato_ultimatum_sarajevo_1994' },
+    // BB2 p. 469: Tudjman ordered a diplomatic initiative; on 10 February 1994 Granic and Izetbegovic met in Geneva
+    // and called for talks on a ceasefire (game turn 96). The row reports that call, which zagreb_orders_hrhb_ceasefire
+    // delivers whatever HRHB answers; the ceasefire itself has its own engine headline (war_headline_templates.ts).
+    { turn: onDate(1994, 2, 10), text: 'GRANIC AND IZETBEGOVIC CALL FOR CROAT-BOSNIAK CEASEFIRE TALKS IN GENEVA', category: 'political', requiresEventId: 'zagreb_orders_hrhb_ceasefire', receiptAnchorTurn: 96 },
     { turn: onDate(1994, 2, 12), text: 'LILLEHAMMER WINTER OLYMPICS OPEN IN NORWAY', category: 'world' },
     { turn: onDate(1994, 2, 17), text: 'VRS BEGINS HEAVY WEAPON WITHDRAWAL FROM SARAJEVO EXCLUSION ZONE', category: 'military', requiresEventId: 'sarajevo_exclusion_zone_1994' },
     { turn: onDate(1994, 2, 21), text: 'GROWING INTERNATIONAL PRESSURE FOR CROAT-BOSNIAK RECONCILIATION', category: 'international' },
     { turn: onDate(1994, 2, 25), text: 'TONYA HARDING DRAMA DOMINATES LILLEHAMMER — KERRIGAN TAKES SILVER', category: 'world' },
-    // BB2 p. 469: the ARBiH and HVO commanders signed the ceasefire in Zagreb on 23 February 1994 (game turn 98).
-    // The row waits for the engine's own ceasefire card and moves with it when that card fires late.
-    { turn: onDate(1994, 2, 23), text: 'ARBIH AND HVO COMMANDERS SIGN CEASEFIRE IN ZAGREB', category: 'military', requiresEventId: 'zagreb_orders_hrhb_ceasefire', receiptAnchorTurn: 98 },
     { turn: onDate(1994, 2, 28), text: 'FIRST NATO COMBAT ACTION — 4 VRS AIRCRAFT SHOT DOWN OVER BANJA LUKA', category: 'bih_international' },
 
     // March 1994
