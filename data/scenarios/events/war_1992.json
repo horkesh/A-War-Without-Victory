@@ -2140,7 +2140,7 @@
     "responding_faction": "RBiH",
     "bot_response_logic": "historical",
     "historical_default_response_id": "always_deny",
-    "source_note": "UN A/54/549 and ICTY Hadzihasanovic/Kubura (IT-01-47) document ARBiH chain-of-command discipline relative to RS and HRHB paramilitary practice. The historical Sarajevo posture was integration of irregulars into the regular army with prosecution of those who refused — the Caco/Celo October 1993 disarming actions are the canonical operational expression of that posture. Sarajevo did not maintain a parallel paramilitary track.",
+    "source_note": "ICTY Hadzihasanovic/Kubura (IT-01-47) documents ARBiH chain-of-command discipline relative to RS and HRHB paramilitary practice. The historical Sarajevo posture was integration of irregulars into the regular army with prosecution of those who refused — the Caco/Celo October 1993 disarming actions are the canonical operational expression of that posture. Sarajevo did not maintain a parallel paramilitary track.",
     "staff_assessment": "Refusal mirrors the documented ARBiH integration policy and preserves international standing as legal-conduct evidence at The Hague accumulates. Per-deployment review introduces command friction and slower tempo. Standing authorization is ahistorical for the Presidency and exposes Sarajevo to ICTY-grade scrutiny on the RS/HRHB pattern.",
     "trigger_evidence": [
       "The Presidency state-identity platform has been recorded; the irregulars question follows.",
