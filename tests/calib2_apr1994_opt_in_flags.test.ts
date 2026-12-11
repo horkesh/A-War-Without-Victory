@@ -126,6 +126,7 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Gluha Bukovica Hold 1993 (Model)',
             'Matuzići Line Hold 1993 (Model)',
             'Jablanica Line Hold (Model)',
+            'Škugrić Line Hold 1994 (Model)',
             HOLD,
             'Ilijaš Line Hold 1993 (Model)',
             'Binježevo Line Hold 1992 (Model)',

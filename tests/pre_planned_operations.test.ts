@@ -930,6 +930,7 @@ describe('pre-planned operations', () => {
                 'Gluha Bukovica Hold 1993 (Model)',
                 'Matuzići Line Hold 1993 (Model)',
                 'Jablanica Line Hold (Model)',
+                'Škugrić Line Hold 1994 (Model)',
                 'Ilidža Line Hold (Model)',
                 'Ilijaš Line Hold 1993 (Model)',
                 'Binježevo Line Hold 1992 (Model)',

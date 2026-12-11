@@ -1888,7 +1888,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Jablanica Line Hold (Model)',
         staging_osid: 'op:lopare:jablanica_2',
         outside_authored_queue: true,
-        prestage_from: 80,
+        // §619 re-close A94 (engine audit 17c): prestaged from 76, was 80. With the contact-graph
+        // fix the 2nd Corps forms Operacija Zamah at t79 and the 211th takes the empty cell at t81
+        // (h/i188_CG2); the 3rd Semberija, released by the Gojčin–Šeher Hold at t76, routed via
+        // Zvornik Križevići and reached Jablanica only at t84. available_from stays 82 (§455).
+        prestage_from: 76,
         available_from: 82,
         planning_duration: 88, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
@@ -1902,6 +1906,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_3rd_semberija_light_infantry'],
                 objectives: ['op:tuzla:husino_2'],
                 staging_osid: 'op:lopare:jablanica_2',
+            },
+        ],
+    },
+    {
+        // §619 re-close A94 (engine audit 17c): calibration assumption (§230), not a sourced roster.
+        // With the contact-graph fix the 2nd Corps forms Operacija Snijeg 2 (h, t99) / Sjena 2 (i,
+        // t97): the 210th, 211th, 212th and 215th come down from Gradačac and take Modriča Škugrić
+        // Gornji (painted RS at Apr 1994 and Apr 1995) from the 1st Vujak, alone on it, at t99-102.
+        // The 1st Posavina, stacked with the 2nd Posavina on Šamac Domaljevac, stands beside the
+        // 1st Vujak from t92 to the April 1995 checkpoint. The objective, Srebrenik, is three hops
+        // behind ARBiH-held Gradačac, so the hold never attacks. Outside the authored queue, dated
+        // by enqueue_from with no available_from (§453). Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Škugrić Line Hold 1994 (Model)',
+        staging_osid: 'op:modrica:skugric_gornji_2',
+        outside_authored_queue: true,
+        enqueue_from: 92,
+        prestage_from: 92,
+        planning_duration: 65, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 157,
+        axes: [
+            {
+                axis_id: 'skugric_hold_1994',
+                name: 'Modriča Škugrić',
+                brigades: ['rs_1st_posavina_infantry'],
+                objectives: ['op:srebrenik:srebrenik_2'],
+                staging_osid: 'op:modrica:skugric_gornji_2',
             },
         ],
     },
