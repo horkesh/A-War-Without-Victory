@@ -1953,6 +1953,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // §619 re-close A95 (engine audit 17c), §623 single-lever measurement: calibration
+        // assumption (§230), not a sourced roster. From the Brka and Jablanica A94 re-close levers
+        // on, the 211th and 250th reach Rastošnica (t92-94) and the 250th probes Lopare Selo alone at
+        // t96 (decisive 3.83, 823 casualties on the lone 800-man 1st Majevica); Sjena 2 takes the cell
+        // at t105 (h188_RC5). The 1st Milići, idle beside the 1st Birač on Gojčin, stands on Lopare
+        // Selo until the Kalesija Line Hold 1995 takes it back at t122. The objective, Husino, is
+        // behind ARBiH-held Gornja Tuzla, so the hold never attacks. Outside the authored queue,
+        // dated by enqueue_from with no available_from (§453). Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Lopare Selo Line Hold 1994 (Model)',
+        staging_osid: 'op:lopare:lopare_selo_2',
+        outside_authored_queue: true,
+        enqueue_from: 92,
+        prestage_from: 92,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 122,
+        axes: [
+            {
+                axis_id: 'lopare_selo_hold_1994',
+                name: 'Lopare Selo',
+                brigades: ['rs_1st_milii'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:lopare_selo_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1994 i2 (rulings §230.4a, §251.3, §205.4): calibration assumption (owner
         // directive 2026-11-05), not a sourced roster. Ilidža Sarajevo-dio (painted RS) falls to
         // the ARBiH's Operacija Most at t71 (Put at t68 when the reserve forms). The Ilidža
