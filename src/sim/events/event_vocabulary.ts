@@ -74,6 +74,8 @@ export const KNOWN_EVENT_CONDITION_TYPES = [
     'patron_pressure_above',
     // §6 E4 round 3 (Q3): reads negotiation.peace_plan_history (resolved entries).
     'peace_plan_response',
+    // OS-2 (2026-12-11): set-once record that the RBiH-HRHB war reached a ceasefire or Washington.
+    'rbih_hrhb_ceasefire_reached',
     'rbih_hrhb_war_started',
     'territory_control',
     'territory_loss_window',

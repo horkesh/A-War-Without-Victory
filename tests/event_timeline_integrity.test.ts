@@ -107,6 +107,8 @@ describe('Event timeline historical integrity', () => {
                 // §6 panel 2026-11-16 (Ahmići windows and H6): withheld after H6 evacuate/federate_early.
                 { type: 'not', condition: { type: 'flag_equals', flag: 'hrhb_central_bosnia_defense', value: 'evacuate' } },
                 { type: 'not', condition: { type: 'flag_equals', flag: 'hrhb_central_bosnia_defense', value: 'federate_early' } },
+                // OS-2 (2026-12-11): never after the RBiH-HRHB ceasefire or Washington (set-once read).
+                { type: 'rbih_hrhb_ceasefire_reached', value: false },
             ],
         });
         expect(JSON.stringify(ahmici.trigger.condition)).not.toContain('op:vitez:preocica_3');
