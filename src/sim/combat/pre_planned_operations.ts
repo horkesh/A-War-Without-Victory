@@ -2666,6 +2666,66 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // a10 A95 re-close (§636, §230 op data, calibration assumption, not a sourced roster). On
+        // C1b the 2nd Krajina leaves Briješnica Donja for Maglaj Gornja Bočinja at t127 (Ozren Line
+        // Hold), and Operacija Izlaz 2 takes the cell that turn from the 2nd Ozren alone (pr 2.41).
+        // The 1st Krnjin, idle at Doboj Grapska Gornja t112-132 and in no 1994 roster, stood here
+        // in 1993 (Briješnica Krnjin Hold 1993). Dated by enqueue_from = prestage_from with no
+        // available_from, so nothing is reserved before it injects (§453). Decisive-only. Ordinary
+        // operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Briješnica Krnjin Hold 1994 (Model)',
+        staging_osid: 'op:lukavac:brijesnica_donja_2',
+        outside_authored_queue: true,
+        enqueue_from: 118,
+        prestage_from: 118,
+        planning_duration: 14, // a hold stands in planning until its stand-down (118 + 14 = 132)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 132,
+        axes: [
+            {
+                axis_id: 'brijesnica_krnjin_hold_1994',
+                name: 'Briješnica (Krnjin 1994)',
+                brigades: ['rs_1st_krnjin_light_infantry'],
+                objectives: ['op:lukavac:dobosnica_2'],
+                staging_osid: 'op:lukavac:brijesnica_donja_2',
+            },
+        ],
+    },
+    {
+        // a10 A95 re-close (§636, §230 op data, calibration assumption, not a sourced roster). On
+        // C1b Operacija Pravda 2 takes Lopare Selo at t106 (116th, 222nd, 240th, 242nd) from the
+        // 1st Majevica alone (647, pr 3.99). The 1st Bijeljina Panthers (2,000) stand idle at Brčko
+        // Skakava Donja t96-112, in no 1994 roster. Dated by enqueue_from = prestage_from with no
+        // available_from, so nothing is reserved before it injects (§453). The objective, Tuzla
+        // Husino, is the existing Lopare Line Hold's. Decisive-only. Ordinary operation: no control
+        // write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Lopare Line Hold 1994 (Model)',
+        staging_osid: 'op:lopare:lopare_selo_2',
+        outside_authored_queue: true,
+        enqueue_from: 99,
+        prestage_from: 99,
+        planning_duration: 13, // a hold stands in planning until its stand-down (99 + 13 = 112)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 112,
+        axes: [
+            {
+                axis_id: 'lopare_selo_hold_1994',
+                name: 'Lopare Selo (Panthers)',
+                brigades: ['rs_1st_bijeljina_light_infantry_panthers'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:lopare_selo_2',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Bihać Ripac is painted RS at April 1995. The 5th Corps' Grmeč 94
         // takes it whenever the 1st Drvar and the 15th Bihać leave it for Gornja Suvaja (t132-133),
