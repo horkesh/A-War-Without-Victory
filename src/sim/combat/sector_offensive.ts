@@ -121,7 +121,7 @@ import {
 import { resolveArmyHqOperation } from '../../state/operation_lifecycle_reconciliation.js';
 import { MIN_ATTACK_PERSONNEL } from '../../state/formation_constants.js';
 import { mayEliteJoinOperation } from './historical_elite_reservations.js';
-import { isVlasicCohaExceptionOperation } from './coha_operation_exception.js';
+import { isVlasicCohaExceptionOperation, isVlasicCohaPreparationWeek } from './coha_operation_exception.js';
 import { isFactionOffensiveOpsSuppressed } from '../events/active_modifiers.js';
 import {
     isCorpsBoundByOct1995Ceasefire,
@@ -1849,8 +1849,13 @@ export function advanceSectorOffensives(
 
         for (const [operationIndex, op] of [...cmd.active_operations].entries()) {
         if (op.type !== 'sector_attack' && op.type !== 'feint' && op.type !== 'probe') continue;
+        // VLASIC-COHA-PREPARATION (§205.4 flag, default OFF): before the exception week the
+        // authored Vlasic operation may run its preparation tick during the COHA, and stops
+        // right after it (below). Always false with the flag off, so OFF is the pre-fix path.
+        const cohaPreparationOnly = isVlasicCohaPreparationWeek(state, corpsId, op, state.meta?.turn ?? 0);
         if (state.military.event_flags?.coha_active === true
-            && !isVlasicCohaExceptionOperation(state, corpsId, op, state.meta?.turn ?? 0)) continue;
+            && !isVlasicCohaExceptionOperation(state, corpsId, op, state.meta?.turn ?? 0)
+            && !cohaPreparationOnly) continue;
 
         const operationName = op.name;
         op.participating_brigades = op.participating_brigades.filter((brigadeId) =>
@@ -2045,8 +2050,12 @@ export function advanceSectorOffensives(
                     // Preparation still in progress — skip the planning→execution transition
                     continue;
                 }
+                // VLASIC-COHA-PREPARATION: a COHA preparation-only week never launches.
+                if (cohaPreparationOnly) continue;
                 // Preparation complete (sub_phase === 'ready') — fall through to execution transition
             }
+            // VLASIC-COHA-PREPARATION: also when the preparation block was not entered.
+            if (cohaPreparationOnly) continue;
 
             // ── Loaned brigade arrival tracking ──
             // Check arrivals each planning turn. Extend staging if loans haven't arrived.

@@ -2,6 +2,7 @@ import type { CorpsOperation, FormationId, GameState } from '../../state/game_st
 import { strictCompare } from '../../state/validateGameState.js';
 import { VLASIC_RIDGE_95_OPPORTUNITY } from './operation_opportunity_catalog_central_bosnia.js';
 import { getBrigadeAxis } from './operation_approach_osids.js';
+import { isVlasicCohaPreparationEnabled } from './vlasic_coha_preparation.js';
 
 /**
  * The only operation admitted through the March 1995 COHA exception.
@@ -41,8 +42,11 @@ const VLASIC_AUTHORED_BRIGADES = new Set<FormationId>([
  * on 2026-11-06 as an unsourced calibration assumption and removed on 2026-11-07: once headless
  * kept its turn-1 event shifts, both ridge objectives fell by receipt 155 and 156 went unused.
  */
+const VLASIC_COHA_FIRST_TURN = 155;
+const VLASIC_COHA_LAST_TURN = 155;
+
 export function isVlasicCohaWindow(turn: number): boolean {
-    return turn >= 155 && turn <= 155;
+    return turn >= VLASIC_COHA_FIRST_TURN && turn <= VLASIC_COHA_LAST_TURN;
 }
 
 function operationObjectives(op: CorpsOperation): readonly string[] {
@@ -74,6 +78,24 @@ export function isVlasicCohaExceptionOperation(
 ): boolean {
     return state.military.event_flags?.coha_active === true
         && isVlasicCohaWindow(turn)
+        && isAuthoredVlasicOperation(state, corpsId, op);
+}
+
+/**
+ * VLASIC-COHA-PREPARATION (§205.4 flag, default OFF; see vlasic_coha_preparation.ts): a COHA week
+ * before the exception week in which the authored Vlasic operation, still in planning, may run its
+ * preparation tick and nothing else. Always false when the flag is off.
+ */
+export function isVlasicCohaPreparationWeek(
+    state: GameState,
+    corpsId: string,
+    op: CorpsOperation,
+    turn = state.meta?.turn ?? 0,
+): boolean {
+    return isVlasicCohaPreparationEnabled()
+        && state.military.event_flags?.coha_active === true
+        && op.phase === 'planning'
+        && turn < VLASIC_COHA_FIRST_TURN
         && isAuthoredVlasicOperation(state, corpsId, op);
 }
 
