@@ -64,11 +64,12 @@ describe('COMMANDER-OQ-RESERVATION (§610)', () => {
         }
     });
 
-    it('pins the Brka fixture: outside-queue, dated 128, available 136, four brigades', () => {
+    // §619 re-close A95 bundle A: available 133 (was 136).
+    it('pins the Brka fixture: outside-queue, dated 128, available 133, four brigades', () => {
         assert.equal(brka.outside_authored_queue, true);
         assert.equal(brka.prestage_from, 128);
         assert.equal(brka.enqueue_from, 128);
-        assert.equal(brka.available_from, 136);
+        assert.equal(brka.available_from, 133);
         assert.deepEqual([...brkaRoster].sort(), [
             'arbih_213th_vitezka_mountain',
             'arbih_215th_vitezka_mountain',
@@ -94,8 +95,8 @@ describe('COMMANDER-OQ-RESERVATION (§610)', () => {
         const heldAt = (turn: number) => getHeadQueuedPrePlannedBrigadeIds(state(turn)).has('arbih_213th_vitezka_mountain');
         assert.equal(heldAt(127), false);
         assert.equal(heldAt(128), true);
-        assert.equal(heldAt(135), true);
-        assert.equal(heldAt(136), false);
+        assert.equal(heldAt(132), true);
+        assert.equal(heldAt(133), false);
     });
 
     it('never from turn 0: nothing is held at t0, and every non-empty window starts after t0', () => {

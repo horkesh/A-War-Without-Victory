@@ -1839,7 +1839,13 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'seher_hold_1995',
                 name: 'Seher 1995',
-                brigades: ['rs_1st_birac'],
+                // §619 re-close A95 bundle A (engine audit 17c): the 1st Milići, was the 1st Birač.
+                // After the contact-graph fix and the re-close's Gojčin–Šeher stand-down at 72, the
+                // two brigades end the 1993 holds swapped: the 1st Birač on Gojčin, the 1st Milići
+                // idle at Šekovići Kastijelj (both modes, h/i188_RC3). Naming the Birač emptied
+                // Gojčin, and Naprijed 2 took it t127 (h). The Milići now plays the part the Birač
+                // played when this hold was written (idle at Kastijelj).
+                brigades: ['rs_1st_milii'],
                 objectives: ['op:kalesija:kalesija_selo'],
                 staging_osid: 'op:kalesija:seher_2',
             },
@@ -1949,6 +1955,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_1st_posavina_infantry'],
                 objectives: ['op:srebrenik:srebrenik_2'],
                 staging_osid: 'op:modrica:skugric_gornji_2',
+            },
+        ],
+    },
+    {
+        // §619 re-close A95 bundle A (engine audit 17c): calibration assumption (§230), not a
+        // sourced roster. With the contact-graph fix the 2nd Corps forms Operacija Sjena 2 (t100):
+        // the 120th, 210th, 211th, 212th and 221st take Lopare Selo (painted RS at April 1995) from
+        // the 1st Majevica, worn to 471 and alone on it, at t105 (h) or by Lavina 2 at t112 (i).
+        // The 3rd Majevica, idle on the adjacent Priboj from t90 in both modes, stands beside it
+        // from t96 to the April 1995 checkpoint. The objective, Husino, is three hops behind
+        // ARBiH-held Gornja Tuzla, so the hold never attacks. Outside the authored queue, dated by
+        // enqueue_from with no available_from (§453). Ordinary operation: no control write.
+        corps: 'vrs_east_bosnian',
+        faction: 'RS',
+        name: 'Lopare Selo Line Hold 1994 (Model)',
+        staging_osid: 'op:lopare:lopare_selo_2',
+        outside_authored_queue: true,
+        enqueue_from: 96,
+        prestage_from: 96,
+        planning_duration: 61, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 157,
+        axes: [
+            {
+                axis_id: 'lopare_selo_hold_1994',
+                name: 'Lopare Selo',
+                brigades: ['rs_3rd_majevica_infantry'],
+                objectives: ['op:tuzla:husino_2'],
+                staging_osid: 'op:lopare:lopare_selo_2',
             },
         ],
     },
@@ -2361,7 +2398,11 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'kalesija_hold_1995',
                 name: 'Gojčin (Kalesija) 1995',
-                brigades: ['rs_1st_milii'],
+                // §619 re-close A95 bundle A: the 1st Birač, was the 1st Milići. The Birač now
+                // ends the 1993 holds on Gojčin and the Milići goes to the Seher Line Hold 1995
+                // (see there); the hold still commits Gojčin's brigade before an emergent Drina
+                // plan can take it at t131.
+                brigades: ['rs_1st_birac'],
                 objectives: ['op:kalesija:kalesija_selo'],
                 staging_osid: 'op:kalesija:gojcin_2',
             },
@@ -3150,7 +3191,11 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 128,
         prestage_from: 128,
-        available_from: 136,
+        // §619 re-close A95 bundle A (engine audit 17c): 133, was 136. In i (i188_RC3) the
+        // emergent Operacija Vidik 2 forms t134 on Brka and its objective overlap keeps this op
+        // out until t142, inside the COHA pause; it took Brka only at t161. The reservation still
+        // starts at t0 (§455); it now ends three turns earlier.
+        available_from: 133,
         min_attack_outcome: 'repulsed',
         planning_duration: 2,
         execution_attack_power_mult: 3.0, // P8: 2.0 read 0.81 / 0.62 / 0.21 (the 213th never joined)
