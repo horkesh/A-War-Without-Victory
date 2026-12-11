@@ -1838,9 +1838,11 @@ export function computeDefenderPowerBreakdown(
     // means corps without computed depth produce zero behavior change.
     //
     // Historical basis: ICTY Gotovina IT-06-90-T + Mladić MICT-13-56 §3437-3450
-    // + BB v2 §28 — VRS Krajina post-Storm collapse stemmed from loss of rear
-    // depth (SVK destruction + 165k refugee paralysis + frontage overstretch
-    // from 30→50-60 km/bde), not from direct battle attrition. The corps did
+    // + BB Vol. I ch. 89, pp. 367-376 (SVK collapse in Storm, 4-7 Aug 1995) —
+    // modelled here as the VRS Krajina corps losing rear depth (SVK destruction
+    // + refugee paralysis + frontage overstretch; the 165k refugee and
+    // 30→50-60 km/bde frontage figures are model assumptions, not BB figures),
+    // not direct battle attrition. The corps did
     // not lose battles — it lost coordination. Universal military principle:
     // rear depth → sustained effective combat power.
     //
