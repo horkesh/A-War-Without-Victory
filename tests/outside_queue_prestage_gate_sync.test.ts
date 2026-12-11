@@ -8,6 +8,7 @@
  * it off (the 1st Milići at Gojčin, t133). With the flag ON the readers open with the caller.
  *
  * Fixture: part 64 KL (§497, 306aa359a) set the Kalesija Line Hold 1995 to prestage = enqueue = 130,
+ * and the §619 re-close (10cd56d7e) dated it 122/122,
  * so it no longer has the gap this test needs. The Vranjevići Line Hold (prestage 128, enqueue 135)
  * is used instead; the readers are the same.
  */
