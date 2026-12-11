@@ -898,7 +898,8 @@ describe('pre-planned operations', () => {
         // engine audit 17c §633 C1b: the Cincar Guards Assembly 1994 (Model) prestage, outside the queue: 99 -> 100.
         // a10 A95 re-close (§636): Briješnica Krnjin Hold 1994 and Lopare Line Hold 1994 (Model), outside the queue: 100 -> 102.
         // a10 A95 re-close (§638) R2: Donja Trnova Line Hold 1994 (Model), outside the queue: 102 -> 103.
-        assert.equal(_ALL_PRE_PLANNED.length, 103);
+        // a10 late guards (§644): Vozuća Attack (Model), outside the queue: 103 -> 104.
+        assert.equal(_ALL_PRE_PLANNED.length, 104);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -978,6 +979,7 @@ describe('pre-planned operations', () => {
                 'Toljenak Raid (Model)',
                 'Krivajevići Attack (Model)',
                 'Maglaj Jablanica Attack (Model)',
+                'Vozuća Attack (Model)',
                 'Kružanj Attack (Model)',
                 'Gradačac Reserve Hold (Model)',
                 'Brka Counterattack (Model)',

@@ -163,6 +163,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Toljenak Raid (Model)',
             'Krivajevići Attack (Model)',
             'Maglaj Jablanica Attack (Model)',
+            // a10 late guards (§644): Vozuća Attack (Model), outside the queue.
+            'Vozuća Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',
@@ -187,6 +189,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Toljenak Raid (Model)',
             'Krivajevići Attack (Model)',
             'Maglaj Jablanica Attack (Model)',
+            // a10 late guards (§644): dated by enqueue_from/prestage_from outside the queue.
+            'Vozuća Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
             'Bijela Attack (Model)',

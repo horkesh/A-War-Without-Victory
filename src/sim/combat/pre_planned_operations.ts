@@ -3167,6 +3167,43 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // a10 late guards (§644): calibration assumption, not a sourced roster. Vozuća (G3, 13 Sep
+        // 1995) is taken at t180, but by the 1st Corps' Smjer 2: its 162nd leads the battle and owns
+        // the capture, so the Farz/2nd-3rd Corps guard reads NEITHER (both modes, Cflip). The 2nd
+        // Corps' 225th wins a probe on it at t179 (4.76) that cannot capture. The 225th at Ribnica
+        // and the 2nd Tuzla at Seona, both idle beside Vozuća (held by the 4th Ozren LI alone),
+        // attack from their own cells in the Farz window. Outside the queue, enqueue_from and
+        // prestage_from only. Ordinary combat; no control write. Injected at runtime.
+        corps: 'arbih_2nd_corps',
+        faction: 'RBiH',
+        name: 'Vozuća Attack (Model)',
+        staging_osid: 'op:zavidovici:ribnica_dio',
+        outside_authored_queue: true,
+        enqueue_from: 178,
+        prestage_from: 177,
+        stand_down_from: 184,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'ribnica_vozuca',
+                name: 'Ribnica–Vozuća',
+                brigades: ['arbih_225th_muslim_mountain'],
+                objectives: ['op:zavidovici:vozuca_2'],
+                staging_osid: 'op:zavidovici:ribnica_dio',
+            },
+            {
+                axis_id: 'seona_vozuca',
+                name: 'Seona–Vozuća',
+                brigades: ['arbih_2nd_tuzla'],
+                objectives: ['op:zavidovici:vozuca_2'],
+                staging_osid: 'op:banovici:seona',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. Mostar Kružanj (painted RBiH at April 1995) stays RS from t2;
         // the 4th Corps' own Kiša 2 fails at 0.3-0.4 against the Nevesinje brigade (t121-123).
