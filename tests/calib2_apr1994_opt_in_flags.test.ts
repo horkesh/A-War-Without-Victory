@@ -125,6 +125,15 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Lukavica Line Hold 1993 (Model)',
             'Rudnik Line Hold 1994 (Model)',
             'Gluha Bukovica Hold 1993 (Model)',
+            // engine audit 17c §629 line debt: the 13 outside-queue plans parts 62-74 added.
+            'Gluha Bukovica Second Hold 1993 (Model)',
+            'Kreševo Line Hold 1993 (Model)',
+            'Kiseljak Line Hold 1993 (Model)',
+            'Sutina Line Hold 1993 (Model)',
+            'Lise Line Hold 1993 (Model)',
+            'Kongora Line Hold 1993 (Model)',
+            'Srednje Line Hold 1995 (Model)',
+            'Seher Line Hold 1995 (Model)',
             'Matuzići Line Hold 1993 (Model)',
             'Jablanica Line Hold (Model)',
             'Škugrić Line Hold 1994 (Model)',
@@ -138,10 +147,13 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Bijela Line Hold 1993 (Model)',
             'Kalesija Line Hold (Model)',
             'Kalesija Line Hold 1995 (Model)',
+            'Gojčin Stack Hold 1995 (Model)',
             'Lopare Line Hold (Model)',
             'Šekovići Line Hold (Model)',
             'Donji Vakuf Line Hold (Model)',
             'Ozren Line Hold (Model)',
+            'Briješnica Krnjin Hold 1993 (Model)',
+            'Briješnica Ozren Hold 1994 (Model)',
             'Ripac Line Hold (Model)',
             'Preočica Counterattack (Model)',
             'Brekovica Line Hold (Model)',
@@ -153,6 +165,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Bijela Attack (Model)',
             'Glavatičevo Attack (Model)',
             'Kružanj Support (Model)',
+            'Glavatičevo Raid 1994 (Model)',
+            'Mostar Istok Hold 1994 (Model)',
             'Breza Line Hold 1993 (Model)',
             'Olovo Gurdići Hold (Model)',
             'Kula Line Hold (Model)',
@@ -175,6 +189,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Glavatičevo Attack (Model)',
             // calib-oct95az KR′ (§457, §458): dated by enqueue_from/prestage_from outside the queue.
             'Kružanj Support (Model)',
+            // p71 K1a (§230): the Glavatičevo Raid 1994, dated outside the queue (line debt, §629).
+            'Glavatičevo Raid 1994 (Model)',
             // calib-oct95s (§349, §360): P-real, dated t74 outside the queue so it is not recorded
             // "satisfied" before Grom's battle in the same turn.
             'Preočica Counterattack (Model)',
