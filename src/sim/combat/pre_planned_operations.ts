@@ -2366,13 +2366,17 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // ARBiH-held ground, so the hold never attacks. Outside the East Bosnian authored queue
         // and dated by enqueue_from with no available_from, so nothing is reserved before it
         // injects. Ordinary operation: no control write.
+        // §613 L-a (engine audit 17c): dated 160, was 170. From t161 2nd Corps operations hit Lopare
+        // Selo while only the 1st Majevica stood on it (Ponos 2 / Odbrana 2 took it t164-166). No
+        // ARBiH Majevica gain in Sep-Oct 1995: BB1 ch.92 pp.384-389 (Ozren, Donji Vakuf, Krajina);
+        // BB1 p.464 (3rd Majevica Bde HQ Lopare); BB2 p.472 (Majevica lines barely moved).
         corps: 'vrs_east_bosnian',
         faction: 'RS',
         name: 'Lopare Line Hold (Model)',
         staging_osid: 'op:lopare:lopare_selo_2',
         outside_authored_queue: true,
-        enqueue_from: 170,
-        prestage_from: 170,
+        enqueue_from: 160,
+        prestage_from: 160,
         planning_duration: 30, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
