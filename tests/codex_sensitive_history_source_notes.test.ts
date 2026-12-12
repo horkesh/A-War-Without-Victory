@@ -30,7 +30,6 @@ const SOURCE_NOTE_EVENT_IDS = [
     'hvo_arbih_tensions_rise_1992',
     'jajce_falls_1992',
     'srebrenica_enclave_forms_1992',
-    'ahmici_massacre_1993',
     'central_bosnia_fighting_1993',
     'markale_area_shelling_1993',
     'morillon_enters_srebrenica_1993',
@@ -53,6 +52,26 @@ const SOURCE_NOTE_EVENT_IDS = [
     // response options, no hashed-state effects (narrative effect only).
     'srebrenica_column_breakout_1995',
     'un_safe_area_enforcement_1995',
+] as const;
+
+// Rows whose source_note names the judgments instead of carrying the
+// provenance-only boundary sentence (panel P2 R11, 2026-12-12). The note must
+// name the Kordić and Blaškić appeals and keep its date anchor, must not carry
+// the boundary meta phrases, and may contain no figures beyond the anchor.
+const CITED_SOURCE_NOTE_EVENT_IDS = [
+    'ahmici_massacre_1993',
+] as const;
+
+const CITED_SOURCE_NOTE_REQUIRED: Record<(typeof CITED_SOURCE_NOTE_EVENT_IDS)[number], readonly string[]> = {
+    ahmici_massacre_1993: ['Kordić', 'Blaškić', 'appeals', '16 April 1993'],
+};
+
+const SOURCE_NOTE_META_PHRASES = [
+    'same-id essay sources',
+    'adds no casualty figures',
+    'causal claims',
+    'prohibited player choices',
+    'alternate-outcome prevention framing',
 ] as const;
 
 const REQUIRED_BOUNDARY_PHRASES = [
@@ -103,9 +122,29 @@ test('sensitive-history Srebrenica/Zepa rows carry provenance-only source notes'
     }
 });
 
+test('cited sensitive-history source notes name their judgments and carry no figures', () => {
+    const rowsById = new Map(loadRows().map((row) => [row.id, row]));
+
+    for (const id of CITED_SOURCE_NOTE_EVENT_IDS) {
+        const row = rowsById.get(id);
+        assert.ok(row, `missing event row ${id}`);
+        const note = row.source_note;
+        assert.ok(note, `missing source_note for ${id}`);
+        for (const required of CITED_SOURCE_NOTE_REQUIRED[id]) {
+            assert.ok(note.includes(required), `source_note for ${id} must name: ${required}`);
+        }
+        for (const meta of SOURCE_NOTE_META_PHRASES) {
+            assert.ok(!note.includes(meta), `source_note for ${id} must not carry meta phrase: ${meta}`);
+        }
+        const rest = CITED_SOURCE_NOTE_REQUIRED[id].reduce((text, required) => text.split(required).join(''), note);
+        assert.ok(!/\d/.test(rest), `source_note for ${id} must carry no figures beyond its date anchor`);
+    }
+});
+
 test('Srebrenica/Zepa source notes do not introduce forbidden gameplay framing', () => {
+    const scannedIds: readonly string[] = [...SOURCE_NOTE_EVENT_IDS, ...CITED_SOURCE_NOTE_EVENT_IDS];
     const sourceNotes = loadRows()
-        .filter((row) => SOURCE_NOTE_EVENT_IDS.includes(row.id as (typeof SOURCE_NOTE_EVENT_IDS)[number]))
+        .filter((row) => scannedIds.includes(row.id))
         .map((row) => row.source_note ?? '')
         .join('\n');
 
