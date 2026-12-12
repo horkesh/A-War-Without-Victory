@@ -81,7 +81,8 @@ export interface DefenderPowerBreakdown {
      *  (byte-stable historical path). 0.65× for vrs_1st_krajina + vrs_2nd_krajina
      *  while `operation_storm_triggered === true`. Models the historical loss
      *  of rear-area cushion + refugee paralysis + frontage overstretch after
-     *  SVK destruction (ICTY Mladić MICT-13-56 §3437–3450; BB v2 ch 28).
+     *  SVK destruction (ICTY Mladić MICT-13-56 §3437–3450; BB Vol. I ch. 89,
+     *  pp. 367-376). The 0.65 magnitude is a calibration value, not a BB figure.
      *  Stacks multiplicatively with NATO Deliberate Force ×0.70 equipment-
      *  quality suppression (distinct mechanism: rear-area vs C2/ammo damage).
      *  Source: `getKrajinaCollapseMult` from strategic_depth.ts. */
@@ -1837,9 +1838,11 @@ export function computeDefenderPowerBreakdown(
     // means corps without computed depth produce zero behavior change.
     //
     // Historical basis: ICTY Gotovina IT-06-90-T + Mladić MICT-13-56 §3437-3450
-    // + BB v2 §28 — VRS Krajina post-Storm collapse stemmed from loss of rear
-    // depth (SVK destruction + 165k refugee paralysis + frontage overstretch
-    // from 30→50-60 km/bde), not from direct battle attrition. The corps did
+    // + BB Vol. I ch. 89, pp. 367-376 (SVK collapse in Storm, 4-7 Aug 1995) —
+    // modelled here as the VRS Krajina corps losing rear depth (SVK destruction
+    // + refugee paralysis + frontage overstretch; the 165k refugee and
+    // 30→50-60 km/bde frontage figures are model assumptions, not BB figures),
+    // not direct battle attrition. The corps did
     // not lose battles — it lost coordination. Universal military principle:
     // rear depth → sustained effective combat power.
     //
@@ -1860,10 +1863,12 @@ export function computeDefenderPowerBreakdown(
     // ── Post-Storm VRS Krajina coordination-collapse penalty ─────────────
     // Distinct from strategicDepthMult (geometric, slow-recovery oriented)
     // and from equipmentQualityMult (NATO C2/ammo air-campaign damage).
-    // Models the historical 4-day collapse pattern (BB v2 ch 28) caused by
-    // SVK destruction (lost rear cushion) + ~165k Krajina Serb refugee
-    // paralysis through Bosanski Petrovac/Drvar/Glamoč + frontage stretch
-    // from 30 to 50-60 km/bde. The corps did not lose battles — it lost
+    // Models the 4-7 Aug 1995 SVK collapse in Operation Storm (BB Vol. I
+    // ch. 89, pp. 367-376; BB Vol. II Addendum 3, pp. 11-20) as it spills onto
+    // the VRS Krajina corps, caused by SVK destruction (lost rear cushion) +
+    // ~165k Krajina Serb refugee paralysis through Bosanski Petrovac/Drvar/Glamoč
+    // + frontage stretch from 30 to 50-60 km/bde (model assumption, not in BB).
+    // The corps did not lose battles — it lost
     // coordination (ICTY Mladić MICT-13-56 §3437-3450). Engine reproduces
     // emergently via 0.65× defender power for vrs_1st_krajina + vrs_2nd_krajina
     // once operation_storm_triggered = true. Stacks with NATO ×0.70 → ~0.455×

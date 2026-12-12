@@ -179,7 +179,7 @@ export const GRAZ_EXEMPT_RS_CORPS = new Set([
 /** HRHB corps exempt from Graz — Posavina fighting + Cincar/Mistral 1/Jajce */
 export const GRAZ_EXEMPT_HRHB_CORPS = new Set([
     'hvo_northwest_bosnia',  // Orašje pocket — Posavina corridor fighting
-    'hvo_tomislavgrad',  // Op Cincar (Nov 1994) / Mistral 1 (Jun 1995) / Jajce 95 — documented HV-HVO bypasses of Graz against VRS Krajina (BB v2 ch. 28; ICTY Gotovina IT-06-90 §44-58)
+    'hvo_tomislavgrad',  // Op Cincar (Nov 1994, BB Vol. I pp. 242-244) / Skok-2 and Ljeto 95 (Jun-Jul 1995, BB Vol. I pp. 299-300, 364-367) / Maestral-Jajce (Sep 1995, pp. 379-383) — HV-HVO operations against VRS Krajina; ICTY Gotovina IT-06-90 §44-58
 ]);
 
 /**

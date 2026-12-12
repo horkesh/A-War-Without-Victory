@@ -132,7 +132,8 @@ const MISTRAL_AXES: readonly OpportunityAxisDef[] = [
             'hv_4th_guards_split' as FormationId,
             'hvo_2nd_guard_mechanized' as FormationId,
             // HV OG West 1995 phantom — corps=hvo_tomislavgrad matches axis host;
-            // pulls Drvar exploitation mass per BB v2 ch. 28 + HVO catalog synthesis §2.2.
+            // pulls Drvar exploitation mass (BB Vol. I pp. 379-383, Operation Maestral;
+            // the 112th phantom is a game proxy, not in BB) + HVO catalog synthesis §2.2.
             'hv_112th_infantry_1995' as FormationId,
         ],
         objectives: MISTRAL_DRVAR_GRAHOVO_OBJECTIVES,
@@ -189,7 +190,8 @@ const MISTRAL_DRVAR_GRAHOVO_AXIS: readonly OpportunityAxisDef[] = [
             'hv_4th_guards_split' as FormationId,
             'hvo_2nd_guard_mechanized' as FormationId,
             // HV OG West 1995 phantom — corps=hvo_tomislavgrad matches axis host;
-            // pulls Drvar exploitation mass per BB v2 ch. 28 + HVO catalog synthesis §2.2.
+            // pulls Drvar exploitation mass (BB Vol. I pp. 379-383, Operation Maestral;
+            // the 112th phantom is a game proxy, not in BB) + HVO catalog synthesis §2.2.
             'hv_112th_infantry_1995' as FormationId,
         ],
         objectives: MISTRAL_DRVAR_GRAHOVO_OBJECTIVES,
@@ -396,15 +398,16 @@ export const MISTRAL_2_95_OPPORTUNITY: OperationOpportunityDef = {
 // ═══════════════════════════════════════════════════════════════════════════
 // MISTRAL_1_95 — Operation Mistral 1 / "Skok 1" (Jun 1995)
 //
-// Historical record: HV/HVO Operation Mistral 1 ran 4-11 June 1995 against the
-// RS 2nd Krajina Corps' southern shoulder, capturing Bosansko Grahovo and the
-// Glamoč salient. This was the *precondition* for Operation Storm (4 August
-// 1995, cutting the Knin-Banja Luka land bridge) and for Operation Mistral 2
-// (September 1995). Sources:
+// Historical record: the 4-11 Jun 1995 HV/HVO drive (Operation Skok-2, BB
+// Vol. I pp. 299-300: 4th Guards, Crni Lug, Sator) set up the Grahovo/Glamoč
+// capture of Ljeto 95 (25-29 Jul, BB Vol. I pp. 364-367). "Mistral 1" is the
+// game's label, not BB's. Together they were the *precondition* for Operation
+// Storm (4 August 1995, cutting the Knin-Banja Luka land bridge) and for
+// Operation Mistral 2 (September 1995). Sources:
 //   - ICTY Prosecutor v. Gotovina et al., IT-06-90-T, Judgment 15 Apr 2011,
 //     §44-58 (Mistral 1 as Storm precondition).
-//   - Balkan Battlegrounds v2 ch. 28 (HVO Tomislavgrad axis, HV 4th Guards
-//     Split as joint instrument).
+//   - Balkan Battlegrounds Vol. I pp. 299-300 (Skok-2) and pp. 364-367
+//     (Ljeto 95).
 //
 // Catalog rationale: existing catalog has Mistral 2 (t≥175, Drvar/Šipovo) but
 // no Jun-Jul 1995 prelude. Without Mistral 1 the painted Oct 1995 transfers of
@@ -844,7 +847,8 @@ const enemyWeaknessMistral1: AxisPredicate = (state, turn) => {
 const allianceContextMistral1: AxisPredicate = (state) => {
     // INVERTED SENSE vs Mistral 2: Mistral 1 must run BEFORE Operation Storm has
     // fired — Mistral 1 is the operational *precondition* for Storm, not an
-    // exploitation of it. Per ICTY Gotovina §44-58 / BB v2 ch. 28.
+    // exploitation of it. Per ICTY Gotovina §44-58 and BB Vol. I pp. 299-300,
+    // 364-374 (Skok-2 / Ljeto 95 as the Dinara-Livno preparation for Storm).
     if (!isPreStormWesternTheater(state)) {
         return { green: false, reason: 'western theater rupture (Storm) has already fired — Mistral 1 window closed' };
     }

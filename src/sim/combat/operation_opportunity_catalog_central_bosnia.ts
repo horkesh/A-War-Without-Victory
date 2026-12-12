@@ -201,11 +201,13 @@ const KUPRES_CINCAR_STAGING_ANCHORS: readonly string[] = [
 // Added op:kupres:kupres_2 as an explicit objective so a successful Cincar
 // actually flips the Kupres-town anchor that gates the downstream
 // staging_access predicate of mistral_1_95 and jajce_95. The historical
-// Operation Cincar (Nov 1994) DID take Kupres town itself per BB v2 ch. 28
-// — the previous three-objective shoulder-only definition was a calibration
-// artefact, not a historical reconstruction. Insertion order
-// (bucovaca → kupres_2 → donji_malovan → novo_selo_2) follows the
-// Tomislavgrad → Bučovača → Kupres axis described in BB v2 ch. 28.
+// Operation Cincar (Nov 1994) DID take Kupres town itself per BB Vol. I
+// p. 243 (Kupres fell 3 Nov 1994; Donji Malovan 1 Nov) and Vol. II Annex 58,
+// pp. 507-511 — the previous three-objective shoulder-only definition was a
+// calibration artefact, not a historical reconstruction. Insertion order
+// (bucovaca → kupres_2 → donji_malovan → novo_selo_2) follows the axis in
+// BB Vol. I p. 243 (Sujica - Donji Malovan - Kupres). Bučovača as a named
+// objective is a game-data choice, not a BB toponym.
 // Wave 22 (2026-05-23): reordered for OSID-adjacency reachability.
 // docs/40_reports/audits/20260523_SUBSEGMENT_REFRESH_INVESTIGATION.md verified
 // sub-segment refresh works correctly after bucovaca capture, but bucovaca and
@@ -394,15 +396,21 @@ const DONJI_VAKUF_AXES: readonly OpportunityAxisDef[] = [
 // defender_power_too_high). Root cause: hv_5th_guards_karlovac and
 // hv_7th_guards_varazdin were both status=inactive at runtime (HVO undelivery
 // investigation 20260522_HVO_UNDELIVERY_INVESTIGATION.md), and hv_4th_guards_split
-// — the principal HV loan brigade for the Cincar/Kupres axis per BB v2 ch. 28
+// — HV loan brigade, a scenario choice. BB Vol. I p. 243 says only that the HV
+// probably helped plan and execute Cincar; the 4th Guards is documented in
+// Skok-2 (BB Vol. I pp. 299-300) and Ljeto 95 (pp. 364-367)
 // — was never in the catalog pool at all. Pool now includes 4 historically
 // attestable ACTIVE-at-t=132 brigades plus the two legacy HV entries (kept for
 // when HV undelivery is fixed):
-//   - hrhb_kralj_petar_kreimir_iv_brigade — HVO Tomislavgrad, af=0 (BB v2 ch. 28)
-//   - hrhb_kralj_tomislav_brigade — HVO Tomislavgrad, af=8 (BB v2 ch. 28)
-//   - hvo_rama_brigade — HVO Tomislavgrad, af=0 (BB v2 ch. 28: Rama covered
-//     Prozor-Kupres approach for the Cincar axis; ICTY Prlić IT-04-74-T
-//     trial record on HVO Tomislavgrad operative group composition)
+//   - hrhb_kralj_petar_kreimir_iv_brigade — HVO Tomislavgrad, af=0 (OOB data;
+//     not named in BB. BB names the 1st-3rd HVO Guards for Cincar: Vol. II
+//     Annex 58, p. 511.)
+//   - hrhb_kralj_tomislav_brigade — HVO Tomislavgrad, af=8 (OOB data; not
+//     named in BB. BB names the 1st-3rd HVO Guards for Cincar: Vol. II
+//     Annex 58, p. 511.)
+//   - hvo_rama_brigade — HVO Tomislavgrad, af=0 (OOB/ICTY Prlić; not in BB:
+//     Rama covered Prozor-Kupres approach for the Cincar axis; ICTY Prlić
+//     IT-04-74-T trial record on HVO Tomislavgrad operative group composition)
 //   - hv_4th_guards_split — HV loan brigade, hvo_tomislavgrad after
 //     HV_PREPARATION_DELAY. Its retained-n13 four-turn lead before the t132
 //     Cincar window is a scenario choice anchored to BB1 printed p.243, which
@@ -432,10 +440,11 @@ const KUPRES_CINCAR_AXES: readonly OpportunityAxisDef[] = [
 ];
 
 // 2026-05-22 Wave 7: HRHB-only (no HV loan) variant now includes hvo_rama_brigade
-// alongside the two HVO Tomislavgrad core brigades — this is the historical
-// HVO-alone composition for the Kupres approach per BB v2 ch. 28 before the
-// HV cross-border integration; with this addition the variant carries 3
-// brigades and is a more credible fallback when the HV pool is unavailable.
+// alongside the two HVO Tomislavgrad core brigades. HVO-alone composition:
+// the 1st-3rd HVO Guards, 60th Bn, special police and corps artillery per
+// BB Vol. I p. 243 and Vol. II Annex 58 p. 511; the Tomislavgrad brigades are
+// the game's OOB proxy, before the HV cross-border integration; with this
+// addition the variant carries 3 brigades and is a more credible fallback when the HV pool is unavailable.
 const KUPRES_LINE_ONLY_AXES: readonly OpportunityAxisDef[] = [
     {
         axis_id: 'kupres_cincar_line_only',
@@ -1367,7 +1376,8 @@ export const TRESKAVICA_95_OPPORTUNITY: OperationOpportunityDef = {
 // ═══════════════════════════════════════════════════════════════════════════
 // KUPRES_PHASE_2_94 — Operation Cincar Phase 2 / Kupres Town (Nov 1994)
 //
-// Historical record: BB v2 ch. 28 (pp.529-530) and Historija.ba "Početak
+// Historical record: BB Vol. I pp. 242-244 and Vol. II Annex 58 pp. 507-511,
+// and Historija.ba "Početak
 // operacije Cincar" (https://historija.ba/d/188-pocetak-operacije-cincar)
 // document Cincar/Kupres-94 as a multi-step HVO-Tomislavgrad campaign:
 //   - 3 Nov 1994: HVO Tomislavgrad takes the Bučovača-Kupres shoulder
@@ -1375,9 +1385,9 @@ export const TRESKAVICA_95_OPPORTUNITY: OperationOpportunityDef = {
 //     captured op:kupres:bucovaca as a 4-star Solid Victory at t138).
 //   - 3-7 Nov 1994: follow-on push from the captured shoulder into Kupres
 //     town and the surrounding Goravci / Donji Malovan / Novo Selo ring.
-//     HV cross-border reinforcement (4th Guards Split, BB v2 ch. 28; ICTY
-//     Gotovina IT-06-90-T §44-58) arrived mid-campaign and integrated into
-//     the HVO operational group.
+//     HV cross-border reinforcement (4th Guards Split) is a model assumption
+//     for Cincar; BB Vol. I p. 243 says only that the HV probably helped;
+//     ICTY Gotovina IT-06-90-T §44-58 is the cite for the HV 4th Guards.
 //
 // Catalog rationale: n1968 (audit memo
 // docs/40_reports/audits/20260522_WAVE_8_CASCADE_N1968.md) showed Cincar
@@ -1395,7 +1405,8 @@ export const TRESKAVICA_95_OPPORTUNITY: OperationOpportunityDef = {
 // cohesion/morale; (3) forward-staging from the captured bucovaca shoulder
 // gives short planning (2 turns) versus another long Livno-Tomislavgrad
 // march; (4) preserves Cincar's working Wave 7B brigade pool untouched;
-// (5) matches the BB v2 ch. 28 historical sequencing rather than collapsing
+// (5) matches the BB Vol. I p. 243 sequence (Donji Malovan 1 Nov, Kupres
+// 3 Nov) rather than collapsing
 // a multi-day campaign into one mass push.
 //
 // Window: t148-t158. Lower bound = Cincar recovery completes t149 (per n1968
@@ -1404,8 +1415,9 @@ export const TRESKAVICA_95_OPPORTUNITY: OperationOpportunityDef = {
 // at latest, giving Mistral 1 a clean t160 launch.
 //
 // Citations:
-//   - Balkan Battlegrounds v2 ch. 28 (pp.529-530) — Kupres / Cincar OOB and
-//     control shift, multi-day campaign sequencing.
+//   - Balkan Battlegrounds Vol. I pp. 242-244; Vol. II Annex 58, pp. 507-511
+//     (OOB chart p. 511) — Cincar/Kupres narrative and HVO OOB; sequencing
+//     per BB Vol. I p. 243 (1-3 Nov).
 //   - Historija.ba "Početak operacije Cincar"
 //     (https://historija.ba/d/188-pocetak-operacije-cincar) — 3-7 Nov
 //     campaign timeline.
