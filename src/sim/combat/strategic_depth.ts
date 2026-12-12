@@ -63,8 +63,10 @@ const VRS_2KK_CORPS_ID: FormationId = 'vrs_2nd_krajina';
 
 /**
  * VRS Krajina corps subject to post-Storm coordination-collapse penalty.
- * Historical mechanism per ICTY Mladić MICT-13-56 §3437–3450 + BB v2 ch 28:
- * after SVK destruction in Operation Storm (4–7 Aug 1995), VRS 1st + 2nd
+ * Historical mechanism per ICTY Mladić MICT-13-56 §3437–3450; BB Vol. I ch. 89
+ * (pp. 367-376) for the Storm timeline (4-7 Aug 1995). The VRS refugee and
+ * frontage figures below are model assumptions.
+ * After SVK destruction in Operation Storm (4–7 Aug 1995), VRS 1st + 2nd
  * Krajina lost their rear-area cushion AND absorbed ~165k Krajina Serb
  * refugees through Bosanski Petrovac / Drvar / Glamoč, paralyzing supply,
  * billet, and command-control. Frontage stretched from ~30 km/bde to
@@ -88,7 +90,8 @@ export const KRAJINA_COLLAPSE_CORPS: ReadonlySet<FormationId> = new Set<Formatio
  * overstretch — distinct from and stacking with NATO Deliberate Force's ×0.70
  * equipment-quality suppression (which models air-campaign C2/ammo damage).
  * Combined post-Storm RS Krajina defender power: ~0.455× baseline (×0.70 ×0.65).
- * Sources: BB v2 ch 28 (4-day collapse pattern); ICTY Mladić MICT-13-56 §3437–3450.
+ * Sources: BB Vol. I ch. 89, pp. 367-376 (4-7 Aug 1995 SVK collapse); ICTY
+ * Mladić MICT-13-56 §3437–3450. The 0.65 magnitude is calibration op data.
  */
 export const KRAJINA_COLLAPSE_DEFENDER_MULT = 0.65;
 

@@ -792,7 +792,8 @@ test('inventory documents the summer 1992 Herceg-Bosna posture packet', async ()
     ));
 
     // 90: +27 for the Bosnian text of these three cards (content-hvo-war-1, B42, 2026-12-11).
-    assert.strictEqual(claims.length, 90);
+    // 96: +6 for their Bosnian trigger evidence, two lines per card (content-hvo-war-6, B57b, 2026-12-12).
+    assert.strictEqual(claims.length, 96);
     assert.strictEqual(claims.every((claim: { status: string }) => (
         claim.status === 'documented'
     )), true);

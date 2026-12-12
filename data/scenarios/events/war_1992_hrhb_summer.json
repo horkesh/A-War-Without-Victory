@@ -157,7 +157,14 @@
             "label": "Minimalni entitet - odgoditi statut, držati front",
             "description": "Odgoditi statutarnu konsolidaciju. Herceg-Bosna ostaje ratno koordinaciono tijelo, ništa više; HVO odgovara lokalno. Zajednički front protiv VRS-a je najčišći, ali Zagreb je nezadovoljan, a hrvatski projekat gubi institucionalno uporište."
           }
-        }
+        },
+        "trigger_evidence": [
+          "Uredba HZ HB o oružanim snagama od 3. jula 1992. je na stolu; HVO je njen vrhovni organ odbrane od 8. aprila 1992.",
+          "Zajednička komanda HV-a i HVO-a deblokirala je Mostar od VRS-a (operacija Čagalj, juni 1992.) — savez protiv VRS-a još drži."
+        ],
+        "source_note": "Balkan Battlegrounds Vol. I, PDF pp. 181, 193 i 195 / štampano 144, 156 i 158 (provjereno prema izvornom PDF-u); MKSJ, prvostepena presuda u predmetu Prlić i drugi (IT-04-74-T); MKSJ, drugostepena presuda u predmetu Prlić i drugi (IT-04-74-A).",
+        "historical_source": "Balkan Battlegrounds Vol. I, PDF pp. 181, 193 i 195 / štampano 144, 156 i 158 (provjereno prema izvornom PDF-u); MKSJ, prvostepena presuda u predmetu Prlić i drugi (IT-04-74-T); MKSJ, drugostepena presuda u predmetu Prlić i drugi (IT-04-74-A).",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -320,7 +327,14 @@
             "label": "Pregovarati o lokalnoj podjeli oružja",
             "description": "Niti prepustiti lokacije niti ih otvoreno zauzeti, nego posredovati lokalni dogovor o podjeli oružja iz spornih kasarni i skladišta. To kupuje vrijeme i čuva front, ali nikoga ne zadovoljava u potpunosti: komandanti se osjećaju sputanima, Sarajevo ostaje oprezno, a Zagreb pazi na znakove udaljavanja."
           }
-        }
+        },
+        "trigger_evidence": [
+          "Lokalni sukobi oko kasarne Kaonik (Busovača), fabrike „Bratstvo“ u Novom Travniku i skladišta Ljuta dokumentovani su za juli 1992.",
+          "Trvenja se šire na Vareš i Vitez, ali zajednički front protiv VRS-a još drži."
+        ],
+        "source_note": "Balkan Battlegrounds Vol. I, PDF p. 195 / štampano 158 (sukobi u julu 1992. oko kasarne Kaonik, fabrike oružja Bratstvo i skladišta Teritorijalne odbrane Ljuta); doslovno provjereno prema izvornom PDF-u.",
+        "historical_source": "Balkan Battlegrounds Vol. I, PDF p. 195 / štampano 158 (sukobi u julu 1992. oko kasarne Kaonik, fabrike oružja Bratstvo i skladišta Teritorijalne odbrane Ljuta); doslovno provjereno prema izvornom PDF-u.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -484,7 +498,14 @@
             "label": "Insistirati na autonomiji HVO-a od Zagreba",
             "description": "Reći Šušku da HVO odgovara Mostaru, a ne Zagrebu. Odbiti upućene oficire; insistirati na bosanskohrvatskoj komandi nad bosanskohrvatskim jedinicama. To je najčišće iskazivanje nezavisnosti i najskuplje. Zagreb priteže kanal, što smanjuje borbenu efikasnost HVO-a."
           }
-        }
+        },
+        "trigger_evidence": [
+          "Zagrebački plan naoružavanja na dva kolosijeka — dobrovoljci Hrvatske vojske uz redovna raspoređivanja HV-a i MUP-a — djeluje tokom cijelog ljeta 1992. (BB1 PDF p.181 / štampano 144).",
+          "HVO zavisi od Šuškovog logističkog kanala za oružje, gorivo i upućene oficire."
+        ],
+        "source_note": "Balkan Battlegrounds I, PDF p.181 / štampano 144: Zagreb je provodio „plan na dva kolosijeka za organizovanje i naoružavanje domaćih bosanskohrvatskih vojnih jedinica — započet 1991. s dobrovoljcima Hrvatske vojske pod kontrolom Zagreba — uz raspoređivanje redovnih trupa Hrvatske vojske (HV) i MUP-a u republiku.“ HVO je opisan kao „HVO pod kontrolom Zagreba“ (ista stranica). BB1 kanal pripisuje Zagrebu i „dobrovoljcima Hrvatske vojske pod kontrolom Zagreba“; ne imenuje nijednog ministra, i ovdje se takvo pripisivanje ne čini. Historijski izbor bota produbljuje kanal pokrovitelja — dokumentovani stav iz ljeta 1992.",
+        "historical_source": "Balkan Battlegrounds Vol. I, PDF p. 181 / štampano 144 (zagrebački plan na dva kolosijeka za naoružavanje domaćih bosanskohrvatskih jedinica uz raspoređivanje redovnih trupa HV-a i MUP-a; „HVO pod kontrolom Zagreba“).",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -620,7 +641,14 @@
             "label": "Smanjiti angažman na sjeveru",
             "description": "Sačuvati povučene formacije za hercegovačko i srednjobosansko jezgro. Orašje dobija stav zadržavanja umjesto dokumentovanog trajnog angažmana."
           }
-        }
+        },
+        "trigger_evidence": [
+          "Bosanski Brod je pao 6. oktobra nakon što je premješteni napad VRS-a probio mostobran.",
+          "Orašje ostaje u rukama HVO-a i ARBiH i nastavlja ugrožavati koridor."
+        ],
+        "source_note": "Balkan Battlegrounds I, PDF pp.182-184 / štampano 145-147: snage HV-a i HVO-a najprije su zaustavile srpsko preuzimanje Bosanskog Broda, a zatim držale suženi mostobran do proboja VRS-a 4. oktobra i zauzimanja grada 6. oktobra. Povlačenje ljudi i opreme provedeno je u redu. Preostali položaj HVO-a i ARBiH kod Orašja nastavio je ugrožavati i povremeno presijecati koridor od septembra do novembra 1992.; novembarska ofanziva VRS-a nije uspjela. Historijski zadani izbor čuva dokumentovano angažovanje kod Orašja, bez izmišljanja ponovnog zauzimanja Bosanskog Broda.",
+        "historical_source": "Balkan Battlegrounds Vol. I, PDF pp. 182-184 / štampano 145-147 (mostobran Bosanski Brod, proboj od 4. do 6. oktobra i povlačenje, te nastavak pritiska na koridor kod Orašja).",
+        "source_tier": "balkan_battlegrounds"
       }
     }
   },
@@ -761,7 +789,14 @@
             "label": "Povući se prije završnog napada",
             "description": "Napustiti izbočinu prije dokumentovane četverodnevne odbrane. Više formacija preživljava netaknuto, ali Jajce i dvije elektrane predaju se bez historijskog otpora."
           }
-        }
+        },
+        "trigger_evidence": [
+          "Završni napad VRS-a napreduje na tri pravca nakon mjeseci postepenog pritiska.",
+          "Uprkos politici prekida vatre i sukobu od 21. oktobra, jedinice HVO-a i Teritorijalne odbrane ostaju zajedno u odbrani Jajca."
+        ],
+        "source_note": "Balkan Battlegrounds I, PDF pp.184-185 / štampano 147-148: HVO i bosanska Teritorijalna odbrana imali su u Jajcu više od 5.500 motivisanih branilaca, oslabljenih nedostatkom jedinstvene komande i sporovima unutar saveza. Bosanski Hrvati potpisali su zaseban prekid vatre 9. oktobra; hrvatske i muslimanske jedinice razmijenile su vatru na putu snabdijevanja 21. oktobra. Ipak, obje strane su žestoko branile Jajce tokom napada VRS-a od 25. do 29. oktobra i povukle se tek nakon četiri dana. BB1 izričito ne nalazi dokaze o hrvatsko-srpskom dogovoru oko pada grada. Historijski zadani izbor zadržava zajedničku odbranu do poraza.",
+        "historical_source": "Balkan Battlegrounds Vol. I, PDF pp. 184-185 / štampano 147-148 (zajednička odbrana Jajca, napetosti u savezu i napad VRS-a od 25. do 29. oktobra 1992.).",
+        "source_tier": "balkan_battlegrounds"
       }
     }
   }
