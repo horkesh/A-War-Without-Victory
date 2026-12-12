@@ -236,6 +236,10 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1993, 4, 16), text: 'ARBIH TROOPS KILL CROAT CIVILIANS AND HVO PRISONERS AT TRUSINA NEAR KONJIC', category: 'humanitarian', requiresEventId: 'trusina_killings_1993', receiptAnchorTurn: 54 },
     // Prlić AJ paras. 227(3) and 2199; Prlić TJ Vol. 2 para. 609 (HVO attack on Sovići and Doljani from 17 April 1993; some 450 women, children and elderly detained there, besides the men held at the Sovići School).
     { turn: onDate(1993, 4, 17), text: 'HVO ATTACKS BOSNIAK VILLAGES OF SOVICI AND DOLJANI NEAR JABLANICA, DETAINING HUNDREDS OF CIVILIANS', category: 'military', requiresEventId: 'sovici_doljani_attack_1993', receiptAnchorTurn: 54 },
+    // Kordić TJ paras. 665-667; Kordić AJ paras. 537, 539 and 543 (Rotilj: attack had a military purpose but civilians were targeted; seven Muslim civilians executed; affirmed). Blaškić AJ para. 557 (Blaškić not responsible).
+    { turn: onDate(1993, 4, 18), text: 'HVO ATTACKS BOSNIAK VILLAGES AROUND KISELJAK; SEVEN CIVILIANS EXECUTED AT ROTILJ', category: 'humanitarian', requiresEventId: 'croat_bosniak_war_begins_1993', receiptAnchorTurn: 43 },
+    // Hadžihasanović TJ paras. 1068-1102 (four villagers murdered by foreign and local mujahedin from the Poljanice camp; 7th and 306th Brigade involvement not shown); acquittals not appealed (Hadžihasanović AJ paras. 4-5).
+    { turn: onDate(1993, 4, 24), text: 'MUJAHEDIN KILL CROAT VILLAGERS AT MILETICI NEAR TRAVNIK', category: 'humanitarian', requiresEventId: 'croat_bosniak_war_begins_1993', receiptAnchorTurn: 43 },
     // Kordić TJ para. 680.
     { turn: onDate(1993, 4, 25), text: 'IZETBEGOVIC AND BOBAN AGREE AN IMMEDIATE CEASEFIRE AT A ZAGREB MEETING', category: 'political', requiresEventId: 'croat_bosniak_war_begins_1993', receiptAnchorTurn: 43 },
     // May 1993
@@ -243,13 +247,19 @@ export const PHASE0_TICKER_EVENTS: readonly TickerEvent[] = [
     { turn: onDate(1993, 5, 6), text: 'FIVE MORE SAFE AREAS DECLARED - SARAJEVO, TUZLA, ZEPA, GORAZDE, BIHAC', category: 'bih_international', requiresEventId: 'un_safe_areas_declared_1993' },
     { turn: onDate(1993, 5, 9), text: 'MOSTAR DIVIDED BETWEEN HVO AND ARBIH', category: 'military', requiresEventId: 'east_mostar_siege_1993' },
     { turn: onDate(1993, 5, 16), text: 'BOSNIAN SERB REFERENDUM REJECTS VANCE-OWEN PLAN', category: 'political', requiresEventId: 'rs_assembly_rejects_voplan_1993' },
+    // Hadžihasanović TJ paras. 490 and 522 (17 May 1993 exchange of mujahedin for Totić); Kordić TJ para. 607. Trial findings only.
+    { turn: onDate(1993, 5, 17), text: 'HVO COMMANDER ZIVKO TOTIC FREED IN EXCHANGE FOR MUJAHEDIN HELD BY THE HVO', category: 'military', requiresEventId: 'croat_bosniak_war_begins_1993', receiptAnchorTurn: 43 },
     { turn: onDate(1993, 5, 22), text: 'JOINT ACTION PROGRAMME PROPOSED — LIFT AND STRIKE DEBATED', category: 'international' },
     { turn: onDate(1993, 5, 26), text: 'MARSEILLE WINS FIRST CHAMPIONS LEAGUE TITLE IN MUNICH', category: 'world' },
 
     // June 1993
     // Hadžihasanović TJ paras. 1111-1127, 1148 and 1152 (24 Croat prisoners, HVO soldiers who had surrendered and civilians, taken from the Maline column and killed by local and foreign mujahedin near Bikoši, 8 June 1993; no subordination to the 3rd Corps or effective control established; the court's "massacre committed in Maline").
     { turn: onDate(1993, 6, 8), text: 'MALINE MASSACRE — MUJAHEDIN KILL 24 CROAT PRISONERS NEAR TRAVNIK', category: 'humanitarian', requiresEventId: 'battle_of_travnik_1993', receiptAnchorTurn: 62 },
+    // Kordić TJ paras. 705-715 (eight drivers shot and killed at Rankovići; crowds under the control of Kordić and Blaškić, para. 715). Trial finding only; the judgment gives no exact day (after 7 June, before 11 June 1993).
+    { turn: onDate(1993, 6, 10), text: 'CONVOY OF JOY BLOCKED AND LOOTED NEAR NOVI TRAVNIK; EIGHT DRIVERS SHOT DEAD', category: 'humanitarian', requiresEventId: 'battle_of_travnik_1993', receiptAnchorTurn: 62 },
     { turn: onDate(1993, 6, 11), text: 'JURASSIC PARK OPENS IN CINEMAS — SHATTERS BOX OFFICE RECORDS', category: 'world' },
+    // Kordić TJ paras. 720-723; Kordić AJ paras. 570-571 and 579-580 (Tulica: twelve people in HVO custody killed; Han Ploča: many of the missing killed after capture; affirmed).
+    { turn: onDate(1993, 6, 12), text: 'HVO TAKES TULICA AND HAN PLOCA NEAR KISELJAK; VILLAGERS IN ITS CUSTODY KILLED', category: 'humanitarian', requiresEventId: 'vitez_kiseljak_pockets_1993', receiptAnchorTurn: 55 },
     // Kordić TJ para. 716 (ABiH attack from 4 June; Travnik taken by 13 June; large Croat exodus, its causes disputed).
     { turn: onDate(1993, 6, 13), text: 'ARBIH 3RD CORPS TAKES TRAVNIK; LARGE CROAT EXODUS FROM THE AREA', category: 'military', requiresEventId: 'battle_of_travnik_1993', receiptAnchorTurn: 62 },
     { turn: onDate(1993, 6, 20), text: 'CHICAGO BULLS WIN THIRD STRAIGHT NBA TITLE — JORDAN THREE-PEAT', category: 'world' },
