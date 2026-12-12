@@ -79,6 +79,18 @@ describe('R7 Phase 1.1 sensitive-history content', () => {
         expect(prose).toMatch(/effective (?:command|control)/i);
         expect(prose).toMatch(/Appeals Chamber.*affirmed/is);
         expect(prose).not.toMatch(forbiddenSymmetry);
+        // S1e-b: the +2 war-crimes delta rests on a final finding (Halilović TJ ¶728, ¶730;
+        // AJ ¶3, ¶5 and Part V left the findings standing). Pin the cite; never claim no one was convicted.
+        expect(event.historical_source).toMatch(/IT-01-48-T/);
+        expect(event.historical_source).toMatch(/\b728\b/);
+        expect(event.historical_source).toMatch(/IT-01-48-A\), para 3/);
+        expect(event.historical_source).toMatch(/para 5 \(the Prosecution appealed only the Grabovica acquittal\)/);
+        expect(event.historical_source).toMatch(/No conviction for these crimes is cited\./);
+        expect(event.localizations.bcs.historical_source).toMatch(/IT-01-48-T\), paragrafi 728-731/);
+        expect(event.localizations.bcs.historical_source).toMatch(/Ne navodi se nijedna osuđujuća presuda za ove zločine\./);
+        // TJ ¶729/¶731 leave who killed them, or victim status, unproved; never that the deaths were not proved.
+        expect(event.historical_source).not.toMatch(/deaths not proved/i);
+        expect(`${event.historical_source}\n${event.localizations.bcs.historical_source}`).not.toMatch(/\b(?:no one|nobody|no-one)\b[^.]*\bconvicted\b|\b(?:niko|nitko)\b[^.]*\bosu[dđ]en/i);
     });
 
     it('keeps the Grabovica/Uzdol atrocity record informational and unrewarded', () => {
