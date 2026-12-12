@@ -944,7 +944,10 @@
             "label": "Zadržati naš stav",
             "description": "Zadržati naš stav i insistirati na mapi provincija uprkos pozivu Zagreba na suzdržanost. Povjerenje Zagreba dodatno pada; vaša pregovaračka pozicija i vojni kredibilitet rastu. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim prestaje zauvijek: napetost u savezu zbog raseljavanja i zagrebački pritisak se vraćaju, a regrutacija HVO-a se oporavlja."
           }
-        }
+        },
+        "source_note": "MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (prihvatanje VOPP-a od strane Predsjedništva HZ HB i okvir provincijske karte za provincije 3, 8 i 10); drugostepena presuda u predmetu Prlić (29. novembar 2017.); tekst sporazuma o Vance-Owenovom planu UN S/25221 Annex VII (29. januar 1993.) i UN S/25403 Annex II (12. mart 1993.); Prlić (upućivanje oficira HV-a i podrška gorivom i municijom uslovljena osovinom prema Zagrebu); Balkan Battlegrounds Vol. II, diplomatska hronologija januar-maj 1993.",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (prihvatanje VOPP-a od strane Predsjedništva HZ HB i okvir provincijske karte za provincije 3, 8 i 10); drugostepena presuda u predmetu Prlić (29. novembar 2017.); tekst sporazuma o Vance-Owenovom planu UN S/25221 Annex VII (29. januar 1993.) i UN S/25403 Annex II (12. mart 1993.); Prlić (upućivanje oficira HV-a i podrška gorivom i municijom uslovljena osovinom prema Zagrebu); Balkan Battlegrounds Vol. II, diplomatska hronologija januar-maj 1993.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -1313,6 +1316,56 @@
           "reject_plan": {
             "label": "Odbiti Vance-Owenov okvir od deset provincija",
             "description": "Odbiti mapu Vance-Owenovog plana. Predsjedništvo HZ HB prkosi direktivi Zagreba: Tuđmanovo povjerenje pokrovitelja se urušava, savez s RBiH dodatno puca, a međunarodni ugled pada. Rat u srednjoj Bosni nastavlja se bez okvira za rješenje; provincije s hrvatskom većinom ostaju sporan zahtjev, a ne potvrđena raspodjela."
+          }
+        },
+        "trigger_evidence": [
+          "Vance-Owenov plan je predstavljen.",
+          "Mate Boban je 2. januara 1993. u Ženevi potpisao Vance-Owenovu provincijsku kartu u ime HZ HB.",
+          "Bobanov potpis imao je Tuđmanovo odobrenje (Prlić AJ ¶¶734-745)."
+        ],
+        "source_note": "David Owen, Balkan Odyssey (Harcourt 1995) Ch. 4-5 (predstavljanje VOPP-a u Ženevi 2. januara 1993.; Bobanov potpis provincijske karte u Ženevi 2. januara 1993.; okvir od deset provincija). UN S/25221 (29. januar 1993., kopredsjedavajući dostavljaju okvir VOPP-a) i UN S/25403 (12. mart 1993., dogovoreni tekst s provincijskom kartom, Annex II). UN S/25479 (8. april 1993., pismo kopredsjedavajućih kojim se dostavlja dogovoreni Vance-Owenov mirovni plan). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (stav HR HB o prihvatanju VOPP-a kao preteča diplomatije na nivou Federacije). MKSJ Karadžić IT-95-5/18-T (kontekst VOPP-a za sve strane, hronologija Atina-Pale). Balkan Battlegrounds Vol. II (hronologija mart-maj 1993.; stav HR HB prema Vance-Owenovom planu preko zagrebačkog kanala; raspodjela provincija naklonjena hrvatskim zahtjevima u srednjoj Bosni i zapadnoj Hercegovini). MKSJ Kordić TJ ¶559; Prlić AJ ¶¶734-745; BB1 pp.6-8, 182.",
+        "historical_source": "David Owen, Balkan Odyssey (Harcourt 1995) Ch. 4-5 (predstavljanje VOPP-a u Ženevi 2. januara 1993.; Bobanov potpis provincijske karte u Ženevi 2. januara 1993.; okvir od deset provincija). UN S/25221 (29. januar 1993., kopredsjedavajući dostavljaju okvir VOPP-a) i UN S/25403 (12. mart 1993., dogovoreni tekst s provincijskom kartom, Annex II). UN S/25479 (8. april 1993., pismo kopredsjedavajućih kojim se dostavlja dogovoreni Vance-Owenov mirovni plan). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (stav HR HB o prihvatanju VOPP-a kao preteča diplomatije na nivou Federacije). MKSJ Karadžić IT-95-5/18-T (kontekst VOPP-a za sve strane, hronologija Atina-Pale). Balkan Battlegrounds Vol. II (hronologija mart-maj 1993.; stav HR HB prema Vance-Owenovom planu preko zagrebačkog kanala; raspodjela provincija naklonjena hrvatskim zahtjevima u srednjoj Bosni i zapadnoj Hercegovini). MKSJ Kordić TJ ¶559; Prlić AJ ¶¶734-745; BB1 pp.6-8, 182.",
+        "source_tier": "agreement_text",
+        "notifications_to_other_factions": {
+          "accept_vance_owen_plan": {
+            "RBiH": {
+              "headline": "Mostar potpisuje Vance-Owenov plan",
+              "body": "HZ HB prihvata Vance-Owenov okvir od deset provincija. Sarajevo taj potez čita kao konsolidaciju podjele po uputama Zagreba; tri provincije s hrvatskom većinom (Provincija 8, Mostar i zapadna Hercegovina; Provincija 10, srednja Bosna oko Travnika; i Provincija 3 na sjeveru) su potvrđene, a trvenja u srednjoj Bosni oko raspodjele provincija nastavljaju se bez dogovora o zajedničkom frontu."
+            },
+            "RS": {
+              "headline": "Boban potpisuje Vance-Owenov plan u ime HZ HB",
+              "body": "HZ HB prihvata Vance-Owenov okvir. Pale vide drugi potpis na karti podjele i odmjeravaju predstojeći odgovor Skupštine na Palama na isti okvir."
+            }
+          },
+          "accept_with_modifications": {
+            "RBiH": {
+              "headline": "Mostar uslovljava potpis Vance-Owenovog plana",
+              "body": "HZ HB potpisuje okvir od deset provincija uz uslov izmjene granica u provincijama 8 i 10. Sarajevo vidi da kanal pokrovitelja taktički drži, dok lokalni sporovi oko granica provincija ostaju neriješeni."
+            },
+            "RS": {
+              "headline": "HZ HB potpisuje Vance-Owenov plan uz izmjene",
+              "body": "Mostar prihvata okvir od deset provincija, ali potpis uslovljava izmjenama granica provincija. Pale vide da karta podjele napreduje, dok unutrašnja trvenja između HZ HB i RBiH i dalje traju."
+            }
+          },
+          "condition_on_arbih_reciprocity": {
+            "RBiH": {
+              "headline": "Mostar uslovljava potpis recipročnim potezom Sarajeva",
+              "body": "HZ HB svoj potpis Vance-Owenovog plana veže za recipročno prihvatanje od strane ARBiH. Sarajevo taj potez čita kao paradoksalnu ponudu zajedničkog fronta: trvenja u srednjoj Bosni mogu se obuzdati ako Sarajevo potpiše istovremeno, ali uslovni potpis odlaže usmjeravanje pokrovitelja do bošnjačkog supotpisa."
+            },
+            "RS": {
+              "headline": "HZ HB veže potpis za recipročan potez ARBiH",
+              "body": "Mostar svoj potpis Vance-Owenovog plana uslovljava istovremenim potpisom Sarajeva. Pale taj potez čitaju kao signal hrvatsko-bošnjačke koordinacije u okviru od deset provincija."
+            }
+          },
+          "reject_plan": {
+            "RBiH": {
+              "headline": "Mostar odbija Vance-Owenov plan",
+              "body": "HZ HB odbija Vance-Owenov okvir uprkos Tuđmanovoj uputi. Sarajevo taj potez čita kao raskid kanala pokrovitelja na hrvatskoj strani; savez dalje slabi dok se rat u srednjoj Bosni nastavlja bez okvira za rješenje."
+            },
+            "RS": {
+              "headline": "HZ HB prkosi Zagrebu oko Vance-Owenovog plana",
+              "body": "Mostar odbija okvir od deset provincija uprkos Tuđmanovoj uputi. Pale taj potez čitaju kao raskid kanala pokrovitelja na hrvatskoj strani i odmjeravaju vlastiti stav bez drugog potpisa."
+            }
           }
         }
       }
@@ -1700,7 +1753,10 @@
     "localizations": {
       "bcs": {
         "title": "Hrvatska jača kontrolu nad Herceg-Bosnom",
-        "narrative": "Republika Hrvatska produbljuje de facto kontrolu nad Hrvatskom zajednicom Herceg-Bosna: oficiri HV-a služe na komandnim položajima u HVO-u, državni resursi Hrvatske teku preko granice, a direktive Zagreba sve više određuju vojnu strategiju HVO-a. MKSJ je kasnije u predmetu Prlić (prvostepena presuda 2013., žalbena presuda 2017.) utvrdio da su politički i vojni rukovodioci Herceg-Bosne, zajedno s Tuđmanom, Šuškom i Bobetkom, učestvovali u udruženom zločinačkom poduhvatu čija je svrha bila hrvatska dominacija putem etničkog čišćenja muslimanskog stanovništva, radi stvaranja hrvatskog entiteta po uzoru na Banovinu iz 1939. koji je trebao biti pripojen Hrvatskoj ili tijesno povezan s njom."
+        "narrative": "Republika Hrvatska produbljuje de facto kontrolu nad Hrvatskom zajednicom Herceg-Bosna: oficiri HV-a služe na komandnim položajima u HVO-u, državni resursi Hrvatske teku preko granice, a direktive Zagreba sve više određuju vojnu strategiju HVO-a. MKSJ je kasnije u predmetu Prlić (prvostepena presuda 2013., žalbena presuda 2017.) utvrdio da su politički i vojni rukovodioci Herceg-Bosne, zajedno s Tuđmanom, Šuškom i Bobetkom, učestvovali u udruženom zločinačkom poduhvatu čija je svrha bila hrvatska dominacija putem etničkog čišćenja muslimanskog stanovništva, radi stvaranja hrvatskog entiteta po uzoru na Banovinu iz 1939. koji je trebao biti pripojen Hrvatskoj ili tijesno povezan s njom.",
+        "source_note": "Prvostepena i drugostepena presuda u predmetu Prlić daju sudski utvrđen zapis o političko-vojnoj koordinaciji Hrvatske i Herceg-Bosne i konačnu odluku Žalbenog vijeća. Esej je izvorna sinteza i pravne zaključke pripisuje samo navedenim postupcima.",
+        "historical_source": "MKSJ, Prlić i drugi, prvostepena presuda (IT-04-74-T, 29. maj 2013.), Vol. 4 paras 24, 65-66; drugostepena presuda (IT-04-74-A, 29. novembar 2017.), paras 225-226, 580, 592-593, 661-671, 759, 804.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -1779,7 +1835,10 @@
     "localizations": {
       "bcs": {
         "title": "Masakr u Ahmićima",
-        "narrative": "Snage HVO-a, među njima Džokeri, antiteroristički vod 4. bataljona vojne policije HVO-a, pokreću koordiniran napad na bošnjačko selo Ahmići u Lašvanskoj dolini. Ubijeno je više od 100 civila, uključujući žene i djecu, a selo je sistematski spaljeno. Masakr postaje jedan od najdokumentovanijih ratnih zločina u sukobu i zvjerstvo koje obilježava hrvatsko-bošnjački rat. Žalbeno vijeće MKSJ-a 2004. godine potvrdilo je osuđujuću presudu Dariju Kordiću za planiranje, poticanje i naređivanje zločina u Ahmićima. U zasebnom žalbenom postupku iste godine većinom glasova ukinulo je presude za Ahmiće komandantu HVO-a u srednjoj Bosni Tihomiru Blaškiću, jer nije dokazano da je naredio zločine niti da je imao efektivnu kontrolu nad jedinicama koje su ih počinile."
+        "narrative": "Snage HVO-a, među njima Džokeri, antiteroristički vod 4. bataljona vojne policije HVO-a, pokreću koordiniran napad na bošnjačko selo Ahmići u Lašvanskoj dolini. Ubijeno je više od 100 civila, uključujući žene i djecu, a selo je sistematski spaljeno. Masakr postaje jedan od najdokumentovanijih ratnih zločina u sukobu i zvjerstvo koje obilježava hrvatsko-bošnjački rat. Žalbeno vijeće MKSJ-a 2004. godine potvrdilo je osuđujuću presudu Dariju Kordiću za planiranje, poticanje i naređivanje zločina u Ahmićima. U zasebnom žalbenom postupku iste godine većinom glasova ukinulo je presude za Ahmiće komandantu HVO-a u srednjoj Bosni Tihomiru Blaškiću, jer nije dokazano da je naredio zločine niti da je imao efektivnu kontrolu nad jedinicama koje su ih počinile.",
+        "source_note": "Prvostepene i drugostepene presude u predmetima Kordić i Blaškić bilježe napad na Ahmiće 16. aprila 1993.; i predmet Kupreškić i drugi odnosio se na Ahmiće. Esej je izvorna sinteza.",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Blaškić (IT-95-14-T); MKSJ, prvostepena presuda u predmetu Kordić i Čerkez (IT-95-14/2-T), nalazi o Ahmićima i para. 612; MKSJ, prvostepena presuda u predmetu Kupreškić i drugi (IT-95-16-T); MKSJ, drugostepena presuda u predmetu Kordić i Čerkez (IT-95-14/2-A, 17. decembar 2004.), paras 693-700 i dispozitiv; MKSJ, drugostepena presuda u predmetu Blaškić (IT-95-14-A, 29. juli 2004.), paras 348, 374, 421-422 i dispozitiv",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -1885,7 +1944,10 @@
     "localizations": {
       "bcs": {
         "title": "Ubistva u Trusini",
-        "narrative": "Snage ARBiH ubijaju 15 hrvatskih civila i 7 ratnih zarobljenika iz HVO-a u selu Trusina kod Konjica. U historijskom zapisu ubistva su se dogodila 16. aprila 1993., istog dana kao i masakr u Ahmićima."
+        "narrative": "Snage ARBiH ubijaju 15 hrvatskih civila i 7 ratnih zarobljenika iz HVO-a u selu Trusina kod Konjica. U historijskom zapisu ubistva su se dogodila 16. aprila 1993., istog dana kao i masakr u Ahmićima.",
+        "source_note": "Pravosnažni postupak Memić i drugi daje sudski utvrđen zbirni zapis o petnaest ubijenih civila i sedam pripadnika HVO-a u Trusini; zaseban drugostepeni postupak protiv Edina Džeke potvrđuje pogubljenja predatih pripadnika HVO-a i ubijanje civila. Esej je izvorna sinteza.",
+        "historical_source": "Sud Bosne i Hercegovine, predmet S1 1 K 017327 16 Kre2.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -2628,7 +2690,10 @@
     "localizations": {
       "bcs": {
         "title": "Bitka za Travnik: pada položaj HVO-a",
-        "narrative": "Treći korpus ARBiH napada položaje HVO-a oko Travnika. Jedan lokalni položaj HVO-a pada nakon borbi, a grad Travnik, koji su dvije vojske dijelile, sada drži samo ARBiH. U historijskom zapisu borbe su se vodile početkom juna 1993."
+        "narrative": "Treći korpus ARBiH napada položaje HVO-a oko Travnika. Jedan lokalni položaj HVO-a pada nakon borbi, a grad Travnik, koji su dvije vojske dijelile, sada drži samo ARBiH. U historijskom zapisu borbe su se vodile početkom juna 1993.",
+        "source_note": "Navedeni sudski i institucionalni izvori omeđuju opisanu hronologiju, aktere i nalaze. Esej je izvorna sinteza i ne proširuje individualnu odgovornost, komandnu odgovornost ni institucionalne nalaze izvan navedenog zapisa.",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Hadžihasanović (IT-01-47-T).",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -2749,7 +2814,10 @@
     "localizations": {
       "bcs": {
         "title": "Uspostavljeni zatočenički logori HVO-a",
-        "narrative": "Nakon izbijanja sveobuhvatnog hrvatsko-bošnjačkog rata, snage HVO-a provode masovna hapšenja bošnjačkih muškaraca širom Hercegovine, uključujući i Bošnjake pripadnike samog HVO-a. Hiljade ih je zatočeno u mreži logora, među kojima su zatvor Dretelj, Gabela i kompleks Heliodrom kod Mostara. Uslovi su brutalni: prenatrpanost, izgladnjivanje, premlaćivanja i prisilni rad, nalik logorima pod srpskom upravom otkrivenim u Omarskoj prethodne godine."
+        "narrative": "Nakon izbijanja sveobuhvatnog hrvatsko-bošnjačkog rata, snage HVO-a provode masovna hapšenja bošnjačkih muškaraca širom Hercegovine, uključujući i Bošnjake pripadnike samog HVO-a. Hiljade ih je zatočeno u mreži logora, među kojima su zatvor Dretelj, Gabela i kompleks Heliodrom kod Mostara. Uslovi su brutalni: prenatrpanost, izgladnjivanje, premlaćivanja i prisilni rad, nalik logorima pod srpskom upravom otkrivenim u Omarskoj prethodne godine.",
+        "source_note": "MKSJ, prvostepena presuda u predmetu Prlić (IT-04-74-T), Vol. 3. MKSJ, prvostepena presuda u predmetu Naletilić i Martinović (IT-98-34-T).",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Prlić (IT-04-74-T), Vol. 3. MKSJ, prvostepena presuda u predmetu Naletilić i Martinović (IT-98-34-T).",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -3191,6 +3259,56 @@
             "label": "Maksimalistički zahtjev uz formalizovanu osovinu Boban-Karadžić iz Graza",
             "description": "Formalizovati osovinu Boban-Karadžić iz Graza (zajednička izjava od 6. maja 1992. proširena u operativni aranžman podjele protiv onoga što Sarajevo još drži u srednjoj Bosni). Plafon Tuđmanovog povjerenja pokrovitelja puca (otvorena osovina s Palama izlaže Zagreb u inostranstvu). Savez s RBiH u Federaciji potpuno je isključen; međunarodni ugled se urušava pod međunarodnom odbojnošću zbog otvorene formalizacije osovine Boban-Karadžić; diplomatski krugovi Ženeve, Owen-Stoltenberga, Kontakt grupe i Washingtona zatvaraju se u okviru izloženosti osovini iz Graza; pregovaračka pozicija na svakom kasnijem kolosijeku sužava se na koridor Beograd-Pale."
           }
+        },
+        "trigger_evidence": [
+          "U ljeto 1993. HZ HB kontroliše najveću teritoriju u ratu (zapadna obala Mostara konsolidovana 9. maja 1993.; džepovi u srednjoj Bosni kod Viteza i Busovače, Kiseljaka, Vareša i Žepča; hercegovačko jezgro).",
+          "Linija Zagreba tokom ljeta 1993. nije suzdržanost: Tuđman govori svojim saradnicima da Hrvati ne mogu pristati na gubitak područja koja su bila dio Banovine (20. maj 1993.), dok u inostranstvu Hrvatska mora izbjeći da bude izložena kao strana koja otvoreno osvaja.",
+          "Diplomatski kolosijeci u Ženevi, oko Owen-Stoltenbergovog plana, u Kontakt grupi, u Washingtonu i u Daytonu svi čitaju stav HZ HB o teritorijalnom obimu kao važeću liniju zahtjeva za raspodjelu teritorije."
+        ],
+        "source_note": "MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (osnivanje HZ HB 18. novembra 1991.; prerastanje u Republiku HR HB 28. augusta 1993.) (stav Operativne zone Srednja Bosna) (konsolidacija zapadne obale Mostara, maj 1993.). Prlić AJ ¶¶592-593, 661-671 (krajnji cilj UZP-a: entitet koji bi, barem djelimično, obnovio Banovinu iz 1939.; Tuđmanova zaokupljenost Banovinom od januara 1993. do marta 1994.). MKSJ Karadžić IT-95-5/18-T Vol. III o zajedničkoj izjavi Bobana i Karadžića u Grazu 6. maja 1992. i logici podjele. MKSJ Kordić i Čerkez IT-95-14/2-T, prvostepena presuda (26. februar 2001.) (stav HVO-a u srednjoj Bosni). MKSJ Blaškić IT-95-14-T, prvostepena presuda (3. mart 2000.) (Operativna zona Srednja Bosna). Balkan Battlegrounds Vol. II (CIA Office of Russian and European Analysis 2002), hronologija 1993. — period najvećeg teritorijalnog dosega i diplomatski stav HZ HB. David Owen, Balkan Odyssey (Harcourt 1995) chs. 4-7 (Vance-Owenovih deset provincija i Owen-Stoltenbergova Unija triju republika — obrasci kantona i više od toga). Richard Holbrooke, To End a War (Random House 1998) chs. 4-6 (okvir Washingtona i Federacije koji u martu 1994. zatvara prostor za teritorijalni obim). Opći okvirni sporazum iz Daytona (parafiran 21. novembra 1995.; Pariz, 14. decembra 1995.) — Aneks 4, Ustav BiH, potvrđuje da je teritorija Federacije manja od teritorije pod kontrolom HZ HB na vrhuncu 1993.",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (osnivanje HZ HB 18. novembra 1991.; prerastanje u Republiku HR HB 28. augusta 1993.) (stav Operativne zone Srednja Bosna) (konsolidacija zapadne obale Mostara, maj 1993.). Prlić AJ ¶¶592-593, 661-671 (krajnji cilj UZP-a: entitet koji bi, barem djelimično, obnovio Banovinu iz 1939.; Tuđmanova zaokupljenost Banovinom od januara 1993. do marta 1994.). MKSJ Karadžić IT-95-5/18-T Vol. III o zajedničkoj izjavi Bobana i Karadžića u Grazu 6. maja 1992. i logici podjele. MKSJ Kordić i Čerkez IT-95-14/2-T, prvostepena presuda (26. februar 2001.) (stav HVO-a u srednjoj Bosni). MKSJ Blaškić IT-95-14-T, prvostepena presuda (3. mart 2000.) (Operativna zona Srednja Bosna). Balkan Battlegrounds Vol. II (CIA Office of Russian and European Analysis 2002), hronologija 1993. — period najvećeg teritorijalnog dosega i diplomatski stav HZ HB. David Owen, Balkan Odyssey (Harcourt 1995) chs. 4-7 (Vance-Owenovih deset provincija i Owen-Stoltenbergova Unija triju republika — obrasci kantona i više od toga). Richard Holbrooke, To End a War (Random House 1998) chs. 4-6 (okvir Washingtona i Federacije koji u martu 1994. zatvara prostor za teritorijalni obim). Opći okvirni sporazum iz Daytona (parafiran 21. novembra 1995.; Pariz, 14. decembra 1995.) — Aneks 4, Ustav BiH, potvrđuje da je teritorija Federacije manja od teritorije pod kontrolom HZ HB na vrhuncu 1993.",
+        "source_tier": "balkan_battlegrounds",
+        "notifications_to_other_factions": {
+          "pragmatic_maximum": {
+            "RBiH": {
+              "headline": "Mostar drži obim „kantoni i više“ na vrhuncu teritorijalnog dosega",
+              "body": "Predsjedništvo HZ HB zadržava obim Vance-Owenovog i Owen-Stoltenbergovog plana kao važeću liniju zahtjeva. Sarajevo okvir „kantoni i više“ čita kao čuvanje mogućnosti puta prema Federaciji kada se pritisak sankcijama na Hrvatsku pojača uz okvir iz Washingtona."
+            },
+            "RS": {
+              "headline": "Mostar odbija okvir otvorenog osvajanja",
+              "body": "Predsjedništvo HZ HB ostaje unutar linije „kantoni i više“ koju Zagreb može javno braniti. Pale čuvanje diplomatskog kolosijeka mjere prema logici podjele koju je najavila zajednička izjava iz Graza 1992."
+            }
+          },
+          "minimum_consolidation": {
+            "RBiH": {
+              "headline": "Mostar se diplomatski odriče džepova u srednjoj Bosni",
+              "body": "Predsjedništvo HZ HB napušta džepove u Lašvanskoj dolini, Kiseljaku i Žepču kao neodržive i povlači se na Mostar i zapadnu Hercegovinu. Sarajevo jednostrano otvaranje puta prema Federaciji mjeri prema pobuni hrvatske nacionalističke frakcije koju napuštanje džepova izaziva unutar HZ HB."
+            },
+            "RS": {
+              "headline": "Mostar se povlači na hercegovačko jezgro",
+              "body": "Predsjedništvo HZ HB svodi se na hercegovačku teritoriju. Pale sužavanje teritorijalne legitimnosti mjere prema slomu Tuđmanovog povjerenja koji jednostrano povlačenje izaziva."
+            }
+          },
+          "expansive_conquest": {
+            "RBiH": {
+              "headline": "Mostar iznosi teritorijalni okvir otvorenog osvajanja",
+              "body": "Predsjedništvo HZ HB iznosi puni zahtjev za historijske hrvatske zemlje, uključujući istočnu Hercegovinu. Sarajevo bilježi odbojnu reakciju UN-a i EU, prijetnju međunarodnim sankcijama Hrvatskoj i raskid s javnom linijom Zagreba koje okvir otvorenog osvajanja izaziva."
+            },
+            "RS": {
+              "headline": "Mostar gura maksimalističku liniju zahtjeva",
+              "body": "Predsjedništvo HZ HB gura okvir otvorenog osvajanja. Pale bilježe sužavanje diplomatskog kolosijeka pod pritiskom sankcija i raskid s javnom linijom Zagreba koji stav otvorenog osvajanja izaziva."
+            }
+          },
+          "maximalist_with_serb_alliance": {
+            "RBiH": {
+              "headline": "Mostar formalizuje osovinu Boban-Karadžić iz Graza",
+              "body": "Predsjedništvo HZ HB formalizuje dogovor o podjeli Boban-Karadžić iz Graza 1992. protiv onoga što Sarajevu ostaje u srednjoj Bosni. Sarajevo bilježi zatvaranje puta prema Federaciji i međunarodnu odbojnost koju otvorena osovina s Palama izaziva."
+            },
+            "RS": {
+              "headline": "Mostar kreće u formalizaciju osovine podjele iz Graza",
+              "body": "Predsjedništvo HZ HB formalizuje zajedničku osovinu Boban-Karadžić protiv onoga što Sarajevu ostaje. Pale operativno usklađivanje mjere uz raskid Tuđmanovog povjerenja i međunarodnu odbojnost prema otvorenoj formalizaciji osovine iz Graza."
+            }
+          }
         }
       }
     }
@@ -3261,7 +3379,10 @@
     "localizations": {
       "bcs": {
         "title": "Bitka za Bugojno",
-        "narrative": "307. brigada ARBiH napada položaje HVO-a u Bugojnu u srednjoj Bosni, gdje brigada „Eugen Kvaternik“, koja brani grad, može okupiti samo 200-400 borbeno sposobnih vojnika. Nakon deset dana uličnih borbi ARBiH preuzima kontrolu nad gradom i zaplijenjuje značajnu vojnu opremu, uključujući tenkove i artiljeriju, čime učvršćuje kontrolu nad dolinom rijeke Vrbas. U historijskom zapisu, od jula 1993. ratne vlasti u gradu i 307. brigada držale su zarobljene vojnike HVO-a i hrvatske civile na nekoliko mjesta u Bugojnu, među njima na stadionu Iskra, gdje su zatočenike tukli i držali u teškim uslovima; 5. augusta 1993. dvojica vojnika brigade pretukla su šest zarobljenika, a jedan od njih je umro. Pretresno vijeće MKSJ-a utvrdilo je da je zlostavljanje dokazano. Žalbeno vijeće je kasnije ukinulo presude komandantu 3. korpusa Enveru Hadžihasanoviću za mjesta u Bugojnu, jer nije dokazano da je propustio primjereno kazniti to batinanje niti da je imao razloga znati za kasnije zlostavljanje."
+        "narrative": "307. brigada ARBiH napada položaje HVO-a u Bugojnu u srednjoj Bosni, gdje brigada „Eugen Kvaternik“, koja brani grad, može okupiti samo 200-400 borbeno sposobnih vojnika. Nakon deset dana uličnih borbi ARBiH preuzima kontrolu nad gradom i zaplijenjuje značajnu vojnu opremu, uključujući tenkove i artiljeriju, čime učvršćuje kontrolu nad dolinom rijeke Vrbas. U historijskom zapisu, od jula 1993. ratne vlasti u gradu i 307. brigada držale su zarobljene vojnike HVO-a i hrvatske civile na nekoliko mjesta u Bugojnu, među njima na stadionu Iskra, gdje su zatočenike tukli i držali u teškim uslovima; 5. augusta 1993. dvojica vojnika brigade pretukla su šest zarobljenika, a jedan od njih je umro. Pretresno vijeće MKSJ-a utvrdilo je da je zlostavljanje dokazano. Žalbeno vijeće je kasnije ukinulo presude komandantu 3. korpusa Enveru Hadžihasanoviću za mjesta u Bugojnu, jer nije dokazano da je propustio primjereno kazniti to batinanje niti da je imao razloga znati za kasnije zlostavljanje.",
+        "source_note": "Prvostepena presuda u predmetu Hadžihasanović daje sudski utvrđene nalaze o borbama u Bugojnu i o pritvaranju; Balkan Battlegrounds Vol. II pp. 429-430 nezavisno utvrđuje operativnu hronologiju i kontekst snaga u julu 1993. Esej je izvorna sinteza i ne proširuje nalaze presude o odgovornosti.",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Hadžihasanović i Kubura (IT-01-47-T, 15. mart 2006.), paras 1158, 1614, 1696-1718, 1737; MKSJ, drugostepena presuda u predmetu Hadžihasanović i Kubura (IT-01-47-A, 22. april 2008.), paras 146-164, 297 i dispozitiv.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -4169,6 +4290,46 @@
             "label": "Odbiti Uniju triju republika",
             "description": "Odbiti Owen-Stoltenbergovu mapu. Predsjedništvo HZ HB prkosi direktivi Zagreba: Tuđmanovo povjerenje pokrovitelja se urušava, ali se pojavljuje paradoksalno otvaranje prema diplomatiji zajedničkog fronta s RBiH, jer plan koji podržava Zagreb odbija strana HVO-a. Međunarodni ugled pada; rat u srednjoj Bosni nastavlja se bez okvira za rješenje."
           }
+        },
+        "trigger_evidence": [
+          "Owen-Stoltenbergov plan stigao je do Predsjedništva HZ HB.",
+          "Mate Boban je 20. septembra 1993. na brodu HMS Invincible potpisao plan u ime HZ HB.",
+          "Tuđman je uputio Predsjedništvo HZ HB da zabilježi prihvatanje (MKSJ Prlić i drugi, prvostepena presuda, Vol. 3)."
+        ],
+        "source_note": "David Owen, Balkan Odyssey (Harcourt 1995) Ch. 7 (paket s HMS Invincible, 20. septembar 1993.; potpis Mate Bobana u ime HZ HB; okvir Unije triju republika). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (stav HR HB o prihvatanju Owen-Stoltenbergovog plana kroz diplomatiju na nivou Federacije) (Tuđmanovi predsjednički transkripti o uputi HZ HB u vezi s Owen-Stoltenbergovim planom). MKSJ Karadžić IT-95-5/18-T (ishodi Owen-Stoltenbergovog plana u jesen 1993.; kontekst za sve strane). Tuđmanovi predsjednički transkripti uvršteni u dokaze u predmetu Prlić (uputa Zagreba Bobanu). Balkan Battlegrounds Vol. II (stav HR HB prema Owen-Stoltenbergovom planu preko zagrebačkog kanala; raspodjela teritorije naklonjena hrvatskim zahtjevima u srednjoj Bosni i zapadnoj Hercegovini).",
+        "historical_source": "David Owen, Balkan Odyssey (Harcourt 1995) Ch. 7 (paket s HMS Invincible, 20. septembar 1993.; potpis Mate Bobana u ime HZ HB; okvir Unije triju republika). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (stav HR HB o prihvatanju Owen-Stoltenbergovog plana kroz diplomatiju na nivou Federacije) (Tuđmanovi predsjednički transkripti o uputi HZ HB u vezi s Owen-Stoltenbergovim planom). MKSJ Karadžić IT-95-5/18-T (ishodi Owen-Stoltenbergovog plana u jesen 1993.; kontekst za sve strane). Tuđmanovi predsjednički transkripti uvršteni u dokaze u predmetu Prlić (uputa Zagreba Bobanu). Balkan Battlegrounds Vol. II (stav HR HB prema Owen-Stoltenbergovom planu preko zagrebačkog kanala; raspodjela teritorije naklonjena hrvatskim zahtjevima u srednjoj Bosni i zapadnoj Hercegovini).",
+        "source_tier": "agreement_text",
+        "notifications_to_other_factions": {
+          "accept_union_three_republics": {
+            "RBiH": {
+              "headline": "Mostar potpisuje paket s broda Invincible",
+              "body": "HR HB prihvata Owen-Stoltenbergov okvir Unije triju republika. Sarajevo taj potez čita kao konsolidaciju hrvatsko-srpske podjele; put prema Federaciji se udaljava, dok se rat u srednjoj Bosni nastavlja bez dogovora o zajedničkom frontu."
+            },
+            "RS": {
+              "headline": "Boban potpisuje Uniju triju republika",
+              "body": "HR HB prihvata Owen-Stoltenbergov okvir kao konstitutivna etnička republika. Pale vide drugi potpis na karti podjele i odmjeravaju vlastiti stav."
+            }
+          },
+          "accept_with_modifications": {
+            "RBiH": {
+              "headline": "Mostar uslovljava potpis Owen-Stoltenbergovog plana",
+              "body": "HR HB potpisuje okvir Unije triju republika uz teritorijalne izmjene u srednjoj Bosni (Vitez, Kiseljak, Busovača, Prozor). Sarajevo vidi da kanal pokrovitelja taktički drži, dok lokalni teritorijalni sporovi ostaju neriješeni."
+            },
+            "RS": {
+              "headline": "HR HB potpisuje uz izmjene",
+              "body": "Mostar prihvata Owen-Stoltenbergov okvir, ali potpis uslovljava izmjenama u srednjoj Bosni. Pale vide da karta podjele napreduje, dok unutrašnja trvenja između HR HB i RBiH i dalje traju."
+            }
+          },
+          "reject_plan": {
+            "RBiH": {
+              "headline": "Mostar odbija Uniju triju republika",
+              "body": "HR HB odbija Owen-Stoltenbergov okvir uprkos Tuđmanovoj uputi. Sarajevo taj potez čita kao paradoksalnu priliku za diplomatiju zajedničkog fronta — plan koji podržava Zagreb odbijen je sa strane HVO-a, iako se operacije u srednjoj Bosni nastavljaju."
+            },
+            "RS": {
+              "headline": "HR HB prkosi Zagrebu oko Owen-Stoltenbergovog plana",
+              "body": "Mostar odbija okvir Unije triju republika uprkos Tuđmanovoj uputi. Pale taj potez čitaju kao raskid kanala pokrovitelja na hrvatskoj strani i odmjeravaju vlastiti stav bez drugog potpisa."
+            }
+          }
         }
       }
     }
@@ -4629,6 +4790,41 @@
             "label": "Dozvoliti neograničenu inspekciju MKCK-a",
             "description": "Otvoriti lokacije zatočenja koje su još u upotrebi, kao i evidenciju o onima koje su već zatvorene, za puni pristup MKCK-a i međunarodne štampe. Dokumentovani režim zatočenja ulazi u međunarodni zapis onakav kakav stvarno jeste."
           }
+        },
+        "source_note": "MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (nalazi o pritvaranju u Heliodromu, Dretelju i Gabeli); MKSJ, drugostepena presuda u predmetu Prlić i drugi, IT-04-74-A (29. novembar 2017.) (zločini u vezi s pritvaranjem u okviru udruženog zločinačkog poduhvata).",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (nalazi o pritvaranju u Heliodromu, Dretelju i Gabeli); MKSJ, drugostepena presuda u predmetu Prlić i drugi, IT-04-74-A (29. novembar 2017.) (zločini u vezi s pritvaranjem u okviru udruženog zločinačkog poduhvata).",
+        "source_tier": "icty_icj_un",
+        "notifications_to_other_factions": {
+          "deny": {
+            "RBiH": {
+              "headline": "Predsjedništvo HR HB poriče sistem pritvaranja (MKSJ Prlić IT-04-74-T)",
+              "body": "Predsjedništvo HR HB i dalje naziva pritvorenike u Heliodromu, Dretelju i Gabeli „ratnim zarobljenicima“ i osporava izvještaje MKCK-a i štampe. Sarajevo bilježi da podrška Zagreba Mostaru slabi dok se međunarodna pažnja usmjerava na mjesta pritvaranja u Hercegovini."
+            },
+            "RS": {
+              "headline": "Predsjedništvo HR HB poriče sistem pritvaranja (MKSJ Prlić IT-04-74-T)",
+              "body": "Predsjedništvo HR HB osporava kako MKCK opisuje Heliodrom i Dretelj. Pale gledaju kako se isti međunarodni nadzor koji je u augustu 1992. pao na logore bosanskih Srba sada okreće prema logorima HVO-a."
+            }
+          },
+          "obstruct": {
+            "RBiH": {
+              "headline": "Komanda HVO-a ograničava pristup MKCK-a mjestima pritvaranja (MKSJ Prlić Vol. 3)",
+              "body": "Vlasti HR HB dozvoljavaju ograničen nadzor, a odgađaju pristup mjestima koja su još u upotrebi i evidencijama o premještanju pritvorenika. Sarajevo bilježi takvo ograničavanje pristupa pod rastućim međunarodnim pritiskom."
+            },
+            "RS": {
+              "headline": "Komanda HVO-a ograničava pristup MKCK-a mjestima pritvaranja (MKSJ Prlić Vol. 3)",
+              "body": "Vlasti HR HB organizuju selektivne obilaske mjesta pritvaranja u Hercegovini. Pale vide da Mostar prihvata ometanje pristupa dok podrška Zagreba slabi."
+            }
+          },
+          "cooperate": {
+            "RBiH": {
+              "headline": "HVO dozvoljava MKCK-u neograničen nadzor mjesta pritvaranja",
+              "body": "Predsjedništvo HR HB otvara mjesta pritvaranja i njihove evidencije za puni pristup MKCK-a i međunarodne štampe. Sarajevo bilježi taj pristup; ono što inspektori nađu ulazi u međunarodni zapis."
+            },
+            "RS": {
+              "headline": "HVO dozvoljava MKCK-u neograničen nadzor mjesta pritvaranja",
+              "body": "Predsjedništvo HR HB dozvoljava nadzor MKCK-a i pristup štampe mjestima pritvaranja u Hercegovini. Pale taj potez čitaju kao raskid Mostara s linijom poricanja; međunarodni zapis o sistemu pritvaranja HVO-a postaje čvršći."
+            }
+          }
         }
       }
     }
@@ -4948,7 +5144,7 @@
     "narrative": "During September 1993 operations in Herzegovina, ARBiH soldiers kill at least 13 Croat civilians at Grabovica on 8-9 September 1993. At Uzdol on 14 September 1993, ARBiH personnel kill 25 civilians. The ICTY Trial Chamber finds that the crimes occurred but acquits Sefer Halilović because his superior authority and effective control over the perpetrators were not proved beyond reasonable doubt; the Appeals Chamber affirms the acquittal.",
     "category": "humanitarian",
     "source_tier": "icty_icj_un",
-    "historical_source": "ICTY Halilović Trial Judgment (IT-01-48-T, 16 November 2005), Grabovica/Uzdol crime findings and superior-responsibility acquittal; ICTY Halilović Appeal Judgment (IT-01-48-A, 16 October 2007), prosecution appeal dismissed and acquittal affirmed; Balkan Battlegrounds Vol. II, pp. 434-435, September 1993 fighting east of Prozor and along the Neretva.",
+    "historical_source": "ICTY Halilović Trial Judgment (IT-01-48-T, 16 November 2005), Grabovica/Uzdol crime findings and superior-responsibility acquittal; ICTY Halilović Appeal Judgment (IT-01-48-A, 16 October 2007), prosecution appeal dismissed and acquittal affirmed; Balkan Battlegrounds Vol. II, pp. 434-435, September 1993 fighting east of Prozor and along the Neretva. ICTY Halilović Trial Judgment (IT-01-48-T), paras 728-731: para 728, Grabovica, 8 and/or 9 September 1993, 13 persons taking no active part in hostilities killed, seven by members of the 9th Brigade and six by unidentified ABiH members; para 729, for 14 more named persons, killing by ABiH members was not proved; para 730, Uzdol, 14 September 1993, 25 persons taking no active part in hostilities killed by members of units under ABiH command; para 731, for two more it was not proved they were taking no active part in hostilities, and for two others it was not proved that units under ABiH command killed them. ICTY Halilović Appeal Judgment (IT-01-48-A), para 3 (the trial findings on the killings recalled), para 5 (the Prosecution appealed only the Grabovica acquittal) and Part V, Disposition (appeal dismissed, acquittal affirmed); the findings on the killings were left standing. No conviction for these crimes is cited.",
     "source_note": "The Trial Judgment establishes the Grabovica and Uzdol crime findings while separately acquitting Sefer Halilović because the required superior authority and effective control were not proved; the Appeal Judgment affirmed that outcome. Balkan Battlegrounds anchors the September 1993 operational chronology and Uzdol date.",
     "trigger": {
       "turn_min": 77,
@@ -4985,7 +5181,10 @@
     "localizations": {
       "bcs": {
         "title": "Masakri u Grabovici i Uzdolu",
-        "narrative": "Tokom septembarskih operacija 1993. u Hercegovini, vojnici ARBiH ubijaju najmanje 13 hrvatskih civila u Grabovici 8. i 9. septembra 1993. U Uzdolu 14. septembra 1993. pripadnici ARBiH ubijaju 25 civila. Pretresno vijeće MKSJ-a utvrđuje da su se zločini dogodili, ali oslobađa Sefera Halilovića jer van razumne sumnje nije dokazano da je imao nadređeni autoritet i efektivnu kontrolu nad počiniocima; Žalbeno vijeće potvrđuje oslobađajuću presudu."
+        "narrative": "Tokom septembarskih operacija 1993. u Hercegovini, vojnici ARBiH ubijaju najmanje 13 hrvatskih civila u Grabovici 8. i 9. septembra 1993. U Uzdolu 14. septembra 1993. pripadnici ARBiH ubijaju 25 civila. Pretresno vijeće MKSJ-a utvrđuje da su se zločini dogodili, ali oslobađa Sefera Halilovića jer van razumne sumnje nije dokazano da je imao nadređeni autoritet i efektivnu kontrolu nad počiniocima; Žalbeno vijeće potvrđuje oslobađajuću presudu.",
+        "source_note": "Prvostepena presuda utvrđuje nalaze o zločinima u Grabovici i Uzdolu, a Sefera Halilovića zasebno oslobađa jer potrebna vlast nadređenog i efektivna kontrola nisu dokazane; drugostepena presuda potvrdila je taj ishod. Balkan Battlegrounds utvrđuje operativnu hronologiju iz septembra 1993. i datum Uzdola.",
+        "historical_source": "MKSJ, prvostepena presuda u predmetu Halilović (IT-01-48-T, 16. novembar 2005.), nalazi o zločinima u Grabovici i Uzdolu i oslobađanje od odgovornosti nadređenog; MKSJ, drugostepena presuda u predmetu Halilović (IT-01-48-A, 16. oktobar 2007.), žalba tužilaštva odbijena i oslobađajuća presuda potvrđena; Balkan Battlegrounds Vol. II, pp. 434-435, borbe u septembru 1993. istočno od Prozora i duž Neretve. MKSJ, prvostepena presuda u predmetu Halilović (IT-01-48-T), paragrafi 728-731: paragraf 728, Grabovica, 8. i/ili 9. septembar 1993., ubijeno 13 osoba koje nisu aktivno učestvovale u neprijateljstvima, sedam od strane pripadnika 9. brigade i šest od strane neidentifikovanih pripadnika ARBiH; paragraf 729, za još 14 poimenično navedenih osoba nije dokazano da su ih ubili pripadnici ARBiH; paragraf 730, Uzdol, 14. septembar 1993., 25 osoba koje nisu aktivno učestvovale u neprijateljstvima ubili su pripadnici jedinica pod komandom ARBiH; paragraf 731, za još dvije osobe nije dokazano da nisu aktivno učestvovale u neprijateljstvima, a za druge dvije nije dokazano da su ih ubile jedinice pod komandom ARBiH. MKSJ, drugostepena presuda u predmetu Halilović (IT-01-48-A), paragraf 3 (podsjećanje na prvostepene nalaze o ubijanjima), paragraf 5 (tužilaštvo se žalilo samo na oslobađajuću presudu za Grabovicu) i dio V, dispozitiv (žalba odbijena, oslobađajuća presuda potvrđena); nalazi o ubijanjima ostali su na snazi. Ne navodi se nijedna osuđujuća presuda za ove zločine.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -5385,7 +5584,10 @@
     "localizations": {
       "bcs": {
         "title": "Masakr u Stupnom Dolu",
-        "narrative": "Specijalne jedinice HVO-a „Apostoli“ i „Maturice“ pod komandom Ivice Rajića napadaju bošnjačko selo Stupni Do kod Vareša, ubijaju najmanje 37 ljudi, među kojima je približno 31 civil, i uništavaju selo. Više od 250 bošnjačkih muškaraca u obližnjem Varešu pohapšeno je i podvrgnuto nečovječnom postupanju. Kada UNPROFOR pokuša provesti istragu, snage HVO-a danima ometaju pristup prije nego što dokazi budu dokumentovani."
+        "narrative": "Specijalne jedinice HVO-a „Apostoli“ i „Maturice“ pod komandom Ivice Rajića napadaju bošnjačko selo Stupni Do kod Vareša, ubijaju najmanje 37 ljudi, među kojima je približno 31 civil, i uništavaju selo. Više od 250 bošnjačkih muškaraca u obližnjem Varešu pohapšeno je i podvrgnuto nečovječnom postupanju. Kada UNPROFOR pokuša provesti istragu, snage HVO-a danima ometaju pristup prije nego što dokazi budu dokumentovani.",
+        "source_note": "MKSJ, presuda o kazni u predmetu Rajić (IT-95-12-S).",
+        "historical_source": "MKSJ, presuda o kazni u predmetu Rajić (IT-95-12-S).",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -5695,13 +5897,65 @@
             "label": "Prihvatiti de facto podjelu - odustati od maksimalističkog zahtjeva za građanskom državom",
             "description": "Predsjedništvo signalizira prihvatanje postojećih linija fronta kao osnove de facto podjele: RS zadržava Krajinu, Posavinu, istočnu Hercegovinu i dolinu Drine; HVO zadržava zapadnu Hercegovinu i džepove u srednjoj Bosni; RBiH se konsoliduje unutar postojećeg perimetra. Od maksimalističkog zahtjeva za građanskom državom odustaje se na ustavnom nivou; sarajevsko odbijanje podjele se poništava. Unutrašnja kohezija puca jer nacionalistička struja u Skupštini ustupak čita kao temeljnu izdaju. Međunarodni ugled se urušava zbog dojma da je Sarajevo pristalo na de facto podjelu prije nego što je ijedan okvir dogovoren za pregovaračkim stolom; zamah saveza u Federaciji slabi jer HR HB izbor čita kao bošnjački ustupak koji isključuje hrvatske zahtjeve za teritorijalnom reintegracijom. Vojni kredibilitet se urušava zbog dojma da je ofanzivnu doktrinu ARBiH zastarjelom proglasilo upravo Sarajevo."
           }
+        },
+        "trigger_evidence": [
+          "Odbijanje Vance-Owenovog plana u Skupštini RS (maj 1993.) i uslovno glasanje Skupštine RBiH o Owen-Stoltenbergovom planu (29. septembar 1993., BB1 p.13) zatvorili su oba međunarodno posredovana okvira podjele.",
+          "Otprilike 70% predratne teritorije Bosne nalazi se izvan efektivne kontrole Sarajeva — Krajina, Posavina, istočna Hercegovina i dolina Drine pod VRS-om; zapadna Hercegovina i džepovi u srednjoj Bosni pod HVO-om.",
+          "Unutrašnja rasprava u SDA iznijela je prijedloge okvira šire autonomije za zajednice sa srpskom i hrvatskom većinom izvan kontrole RBiH; bošnjačka tvrdolinijaška frakcija opire se svakom simetričnom okviru ustupaka prema RS.",
+          "Američka šatl-diplomatija (Christopher / Galbraith / Redman) otvorila je kanal federacije s HR HB prije Washingtona; nikakav sličan okvir nije ponuđen zajednicama koje drži RS.",
+          "Diplomatija ministra vanjskih poslova Silajdžića u Generalnoj skupštini UN-a i na putovanjima Washington-London-Bonn građena je na maksimalističkom okviru legitimnosti građanske države kao apelu s moralno uzvišene pozicije."
+        ],
+        "source_note": "MKSJ, Tužilac protiv Prlića i drugih, prvostepena presuda (IT-04-74-T, 29. maj 2013.), vol. 1, paras 480-489 (plan, Washingtonski sporazum od 1. marta 1994. i Ustav Federacije od 30. marta 1994.). Balkan Battlegrounds, Vol. I, pp. 11-13 i 18 (hronologija, septembar 1993. i mart 1994.) i p. 183.",
+        "historical_source": "MKSJ, Tužilac protiv Prlića i drugih, prvostepena presuda (IT-04-74-T, 29. maj 2013.), vol. 1, paras 480-489 (plan, Washingtonski sporazum od 1. marta 1994. i Ustav Federacije od 30. marta 1994.). Balkan Battlegrounds, Vol. I, pp. 11-13 i 18 (hronologija, septembar 1993. i mart 1994.) i p. 183.",
+        "source_tier": "balkan_battlegrounds",
+        "notifications_to_other_factions": {
+          "maintain_offensive_posture": {
+            "RS": {
+              "headline": "Sarajevo zadržava maksimalistički teritorijalni zahtjev",
+              "body": "Predsjedništvo u Sarajevu bilježi svoju važeću politiku: jedna Bosna, ravnopravno građanstvo, sva predratna teritorija legitimno pripada RBiH. Reintegracija se odvija prvenstveno vojnim pritiskom uz zagovaranje diplomatske legitimnosti. Zajednicama koje drži RS ne nudi se ni federacija ni autonomija. Pale taj stav čitaju kao kontinuitet s odbijanjem Owen-Stoltenbergove podjele od strane Sarajeva."
+            },
+            "HRHB": {
+              "headline": "Sarajevo drži maksimalistički zahtjev, a kanal s HR HB ostaje otvoren",
+              "body": "Predsjedništvo u Sarajevu bilježi maksimalistički zahtjev građanske države kao važeću politiku, ali drži otvorenim kanal federacije s HR HB prije Washingtona kroz američku šatl-diplomatiju. Mostar taj stav čita kao spojiv s kolosijekom hrvatsko-bošnjačkog približavanja na kojem rade Tuđman i Boban."
+            }
+          },
+          "offer_federation_status": {
+            "RS": {
+              "headline": "Sarajevo nudi federaciju srpskim zajednicama",
+              "body": "Predsjedništvo u Sarajevu simetrično proširuje kanal federacije s HR HB prije Washingtona i na zajednice koje drži RS. Pale ponudu ocjenjuju kao veliki diplomatski ustupak koji čuva arhitekturu građanske države, a uvažava etničko-teritorijalnu stvarnost."
+            },
+            "HRHB": {
+              "headline": "Sarajevo proširuje okvir Federacije",
+              "body": "Predsjedništvo u Sarajevu simetrično nudi status federacije zajednicama sa srpskom i hrvatskom većinom. Mostar ponudu čita kao prirodno proširenje okvira prije Washingtona; hrvatsko-bošnjački savez jača."
+            }
+          },
+          "conditional_autonomy_proposal": {
+            "RS": {
+              "headline": "Sarajevo nudi uslovnu autonomiju uz prihvatanje suvereniteta",
+              "body": "Predsjedništvo u Sarajevu nudi široku lokalnu autonomiju zajednicama sa srpskom većinom uz preduslov prihvatanja suvereniteta RBiH u okviru unitarnog ustava građanske države. Pale okvir ocjenjuju kao konstruktivan potez Sarajeva koji zadržava odbijanje podjele, a otvara uređen kanal reintegracije."
+            },
+            "HRHB": {
+              "headline": "Sarajevo otvara uslovni okvir reintegracije",
+              "body": "Predsjedništvo u Sarajevu nudi široku lokalnu autonomiju uz prihvatanje suvereniteta RBiH. Mostar uslovni okvir čita kao spojiv s osnovnom logikom kanala prije Washingtona, a zamah saveza u Federaciji jača."
+            }
+          },
+          "accept_de_facto_partition": {
+            "RS": {
+              "headline": "Sarajevo signalizira prihvatanje podjele po postojećim linijama",
+              "body": "Predsjedništvo u Sarajevu signalizira prihvatanje postojećih linija fronta kao osnove de facto podjele. Pale ocjenjuju najveći mogući diplomatski dobitak: maksimalistički zahtjev građanske države napušten je na ustavnom nivou, a odbijanje podjele od strane Sarajeva poništeno."
+            },
+            "HRHB": {
+              "headline": "Sarajevo odustaje od maksimalističkog zahtjeva",
+              "body": "Predsjedništvo u Sarajevu signalizira prihvatanje postojećih linija fronta. Mostar taj izbor čita kao bošnjački ustupak koji zatvara hrvatske zahtjeve za teritorijalnu reintegraciju, a zamah saveza u Federaciji slabi."
+            }
+          }
         }
       }
     }
   },
   {
     "id": "mostar_bridge_destroyed_1993",
-    "image": "event_siege_city_HRHB.webp",
+    "image": "event_mostar_bridge_gap_1993.webp",
     "title": "Stari Most Destroyed in Mostar",
     "narrative": "HVO tank fire brings down the Stari Most, the 16th-century Ottoman bridge over the Neretva in Mostar. The ARBiH and civilians from both banks had used it. Its fall leaves the Bosniaks of Donja Mahala almost completely cut off, and the empty place where it stood becomes a worldwide image of what the war destroyed. International condemnation deepens the stigma on the Bosnian Croat war effort. The ICTY Trial Chamber later found that the bridge was a military target when it was attacked but, by a majority, that its destruction was disproportionate. The Appeals Chamber, with one judge dissenting, reversed the findings that its destruction was wanton destruction, persecution or terror. The other convictions for persecution and terror in Mostar stood.",
     "category": "humanitarian",
@@ -5737,7 +5991,10 @@
     "localizations": {
       "bcs": {
         "title": "Srušen Stari most u Mostaru",
-        "narrative": "Tenkovska vatra HVO-a ruši Stari most, osmanski most iz 16. stoljeća preko Neretve u Mostaru. Koristili su ga vojnici ARBiH i civili s obje obale. Njegovim padom Bošnjaci Donje Mahale ostaju gotovo potpuno odsječeni, a prazno mjesto na kojem je stajao postaje svjetska slika onoga što je rat uništio. Međunarodna osuda produbljuje stigmu koja pogađa ratne napore bosanskih Hrvata. Pretresno vijeće MKSJ-a kasnije je utvrdilo da je most u vrijeme napada bio vojni cilj, ali, većinom glasova, i da je njegovo rušenje bilo nesrazmjerno. Žalbeno vijeće je, uz izdvojeno mišljenje jednog sudije, ukinulo nalaze da je njegovo rušenje bilo bezobzirno razaranje, progon ili terorisanje. Ostale osude za progon i terorisanje u Mostaru ostale su na snazi."
+        "narrative": "Tenkovska vatra HVO-a ruši Stari most, osmanski most iz 16. stoljeća preko Neretve u Mostaru. Koristili su ga vojnici ARBiH i civili s obje obale. Njegovim padom Bošnjaci Donje Mahale ostaju gotovo potpuno odsječeni, a prazno mjesto na kojem je stajao postaje svjetska slika onoga što je rat uništio. Međunarodna osuda produbljuje stigmu koja pogađa ratne napore bosanskih Hrvata. Pretresno vijeće MKSJ-a kasnije je utvrdilo da je most u vrijeme napada bio vojni cilj, ali, većinom glasova, i da je njegovo rušenje bilo nesrazmjerno. Žalbeno vijeće je, uz izdvojeno mišljenje jednog sudije, ukinulo nalaze da je njegovo rušenje bilo bezobzirno razaranje, progon ili terorisanje. Ostale osude za progon i terorisanje u Mostaru ostale su na snazi.",
+        "source_note": "Navedeni sudski i institucionalni izvori omeđuju opisanu hronologiju, aktere i nalaze. Esej je izvorna sinteza i ne proširuje individualnu odgovornost, komandnu odgovornost ni institucionalne nalaze izvan navedenog zapisa.",
+        "historical_source": "MKSJ, Prlić i drugi, prvostepena presuda (IT-04-74-T, 29. maj 2013.), Vol. 2 paras 1364-1366, Vol. 3 paras 1582-1587, 1711; MKSJ, Prlić i drugi, drugostepena presuda (IT-04-74-A, 29. novembar 2017.), paras 411, 414, 423-426, 578, 798, 1781: Pretresno vijeće utvrdilo je da je most u vrijeme napada bio vojni cilj; Žalbeno vijeće je, uz izdvojeno mišljenje sudije Pocara, poništilo nalaze o bezobzirnom razaranju, progonu i teroru u vezi s mostom; evidencije UNESCO-vog Komiteta za svjetsku baštinu",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -8723,6 +8980,56 @@
           "reject_federation_path": {
             "label": "Odbaciti put federacije; obavezati se na trajnu odvojenu hrvatsku republiku",
             "description": "Potpuno odbaciti zakulisni kanal za federaciju. Predsjedništvo HR HB obavezuje se na trajnu odvojenu hrvatsku republiku izvan bilo kakve arhitekture Federacije sa Sarajevom. Zagrebački jastrebovi su zadovoljni; povjerenje među zagrebačkim jastrebovima naglo raste (+10); ali kanal federacije koji je Zagreb otvorio puca PRIJE nego što se uspostavi. Međunarodni ugled se urušava (-25), pregovaračka pozicija se urušava (-25), teritorijalni legitimitet popušta na dugoročnom putu izolacije (-10), a maksimalistička platforma hrvatske republike obavezuje se na put koji će Washingtonski sporazum iz marta 1994. (još tri mjeseca daleko) na kraju morati poništiti pod prijetnjom sankcijama. Ovo je kontrafaktička opcija s najvećom cijenom. Ako je vaš dogovor o prihvatu raseljenih na snazi, ovim prestaje zauvijek: napetost u savezu zbog raseljavanja i zagrebački pritisak se vraćaju, a regrutacija HVO-a se oporavlja."
+          }
+        },
+        "trigger_evidence": [
+          "Owen-Stoltenbergovi pregovori propali su u jesen 1993.: skupština HR HB podržala je plan 28. augusta pod uslovom da dobije više teritorije, a 1. oktobra povukla je svoje ustupke.",
+          "Kontraofanziva ARBiH u srednjoj Bosni u septembru i oktobru 1993. smanjila je teritorijalnu polugu HVO-a.",
+          "Zagreb je otvorio razgovore s bosanskom vladom o ujedinjenju hrvatskih i muslimanskih područja (Granić, 23. septembar 1993.), a američki diplomati u Zagrebu vrše pritisak za hrvatsko-bošnjačko rješenje."
+        ],
+        "source_note": "Balkan Battlegrounds, BB1 hronologija pp.12-18; BB2 Annex 47. MKSJ Prlić IT-04-74-T, prvostepena presuda (29. maj 2013.) (obrazac razmatranja federacije u Predsjedništvu HZ HB 1993-94.).",
+        "historical_source": "Balkan Battlegrounds, BB1 hronologija pp.12-18; BB2 Annex 47. MKSJ Prlić IT-04-74-T, prvostepena presuda (29. maj 2013.) (obrazac razmatranja federacije u Predsjedništvu HZ HB 1993-94.).",
+        "source_tier": "balkan_battlegrounds",
+        "notifications_to_other_factions": {
+          "extend_federation_overture": {
+            "RBiH": {
+              "headline": "Mostar otvara Sarajevu tajni kanal o federaciji",
+              "body": "Herceg-Bosna SADA (oktobar-decembar 1993.) koristi jezik federacije, preduhitrujući američki pritisak i oblikujući arhitekturu budućeg okvira iz Washingtona. Sarajevo tajni kanal čita kao Tuđmanovo strateško preispitivanje i početak puta prema Federaciji tri mjeseca prije formalnog potpisa."
+            },
+            "RS": {
+              "headline": "HR HB otvara tajni kanal o federaciji sa Sarajevom",
+              "body": "Mostar preko zagrebačkog kanala nudi Sarajevu jezik federacije. Pale čitaju diplomatsko prilagođavanje: Tuđman popušta međunarodnom pritisku umjesto da mu se opire, a napetost hrvatsko-bošnjačkog rata mogla bi popustiti prije okvira Washingtonskog sporazuma."
+            }
+          },
+          "maintain_separate_state": {
+            "RBiH": {
+              "headline": "Mostar drži liniju posebne države i odbija tajni kanal",
+              "body": "Herceg-Bosna odbija zagrebački kanal federacije i jastrebovima u Zagrebu signalizira da Mostar neće unaprijed ponuditi jezik federacije. Sarajevo odbijanje čita kao opstanak platforme hrvatske republike i vraćanje prepuštenog pregovaračkog prostora."
+            },
+            "RS": {
+              "headline": "HR HB se opire tajnom kanalu o federaciji",
+              "body": "Mostar odbija ponuditi jezik federacije prije američkog pritiska. Pale čitaju stav odbrane platforme: linija hrvatske republike drži, a kanal pokrovitelja se ponovo svrstava oko tvrdolinijaške frakcije u Zagrebu."
+            }
+          },
+          "conditional_federation_with_canton_caveats": {
+            "RBiH": {
+              "headline": "Mostar ponudu federacije uslovljava zaštitom kantona",
+              "body": "Herceg-Bosna nudi jezik federacije, ali prihvatanje uslovljava institucionalnom zaštitom na nivou kantona za teritorije s hrvatskom većinom. Sarajevo uslovljavanje čita kao oklijevanje prema federaciji, a međunarodna zajednica šalje signale umjerenog odobravanja; pregovarački stav gubi zamah u odnosu na bezuslovnu ponudu."
+            },
+            "RS": {
+              "headline": "HR HB jezik federacije uslovljava hrvatskim kantonima",
+              "body": "Mostar nudi djelimičan jezik federacije, ali prihvatanje uslovljava hrvatskom institucionalnom zaštitom na nivou kantona. Pale čitaju ograđeni stav: federacija se prihvata kao neizbježna, ali se hrvatska institucionalna arhitektura čuva kroz uslove."
+            }
+          },
+          "reject_federation_path": {
+            "RBiH": {
+              "headline": "Mostar potpuno odbija put federacije",
+              "body": "Herceg-Bosna se opredjeljuje za trajnu zasebnu hrvatsku republiku izvan bilo kakve arhitekture Federacije sa Sarajevom. Zagrebački kanal federacije puca prije nego što je uspostavljen. Sarajevo odbijanje čita kao opredjeljenje maksimalističke platforme hrvatske republike za dugoročni put izolacije."
+            },
+            "RS": {
+              "headline": "HR HB se opredjeljuje za trajnu zasebnu hrvatsku republiku",
+              "body": "Mostar potpuno odbija tajni kanal o federaciji. Pale čitaju pobjedu Tuđmanovih jastrebova: jastrebovi u Zagrebu drže, a put prema Federaciji puca prije nego što je uspostavljen. Povjerenje pokrovitelja kod jastrebova u Zagrebu naglo raste; međunarodna izolacija se produbljuje."
+            }
           }
         }
       }

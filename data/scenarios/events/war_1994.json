@@ -2202,6 +2202,45 @@
             "label": "Uslovno prihvatiti uz izmjene u srednjoj Bosni",
             "description": "Prihvatiti okvir Kontakt grupe, ali potpis uslovljavati teritorijalnim izmjenama u srednjoj Bosni: Vitez, Kiseljak, Busovača. Kanal Federacije taktički drži; Zagreb trpi uslovni stav bez punog usklađivanja."
           }
+        },
+        "trigger_evidence": [
+          "Kontakt grupa je svim trima stranama predstavila kartu 51:49.",
+          "Zagreb je signalizirao Tuđmanovu spremnost da uputi HR HB na prihvatanje kroz kanal Federacije."
+        ],
+        "source_note": "Prijedlog Kontakt grupe, juli 1994. (okvir 51:49 SAD-a, UK-a, Francuske, Njemačke i Rusije). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (prihvatanje HR HB kroz kanal Federacije). Washingtonski sporazum, 1. i 18. mart 1994. (okvir Federacije). UNSCR 942 (23. septembar 1994.) — plan Kontakt grupe i pozdrav Vijeća sigurnosti prihvatanju od strane Federacije. Balkan Battlegrounds Vol. II (stav HR HB prema Kontakt grupi kroz kanal Federacije).",
+        "historical_source": "Prijedlog Kontakt grupe, juli 1994. (okvir 51:49 SAD-a, UK-a, Francuske, Njemačke i Rusije). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (prihvatanje HR HB kroz kanal Federacije). Washingtonski sporazum, 1. i 18. mart 1994. (okvir Federacije). UNSCR 942 (23. septembar 1994.) — plan Kontakt grupe i pozdrav Vijeća sigurnosti prihvatanju od strane Federacije. Balkan Battlegrounds Vol. II (stav HR HB prema Kontakt grupi kroz kanal Federacije).",
+        "source_tier": "agreement_text",
+        "notifications_to_other_factions": {
+          "accept_51_49_plan": {
+            "RBiH": {
+              "headline": "Mostar prihvata okvir Kontakt grupe",
+              "body": "HR HB prihvata kartu 51:49 kroz kanal Federacije. Sarajevo taj potez čita kao konsolidaciju washingtonskog kolosijeka, uz očuvan status Hrvata kao konstitutivnog naroda unutar entiteta Federacije."
+            },
+            "RS": {
+              "headline": "HR HB potpisuje okvir Kontakt grupe",
+              "body": "Mostar djeluje kroz kanal Federacije uspostavljen Washingtonskim sporazumom. Pale vide da je put Federacije diplomatski ojačan; odbijanje RS postaje izolovan stav."
+            }
+          },
+          "reject_51_49_plan": {
+            "RBiH": {
+              "headline": "Mostar odbija kartu 51/49; Federacija pod pritiskom",
+              "body": "HR HB odbija okvir Kontakt grupe. Sarajevo odbijanje čita kao trvenje u savezu Federacije; washingtonski kolosijek slabi, a okvir prekida vatre u srednjoj Bosni je ugrožen."
+            },
+            "RS": {
+              "headline": "HR HB prkosi Zagrebu oko karte Kontakt grupe",
+              "body": "Mostar odbija okvir 51:49 uprkos Tuđmanovoj uputi. Pale taj potez čitaju kao trvenje u savezu Federacije, pri čemu se HR HB kladi na lokalnu autonomiju nauštrb statusa Hrvata kao konstitutivnog naroda unutar Federacije."
+            }
+          },
+          "accept_with_amendments": {
+            "RBiH": {
+              "headline": "Mostar prihvatanje uslovljava srednjom Bosnom",
+              "body": "HR HB potpisuje okvir Kontakt grupe uz teritorijalne izmjene u srednjoj Bosni (Vitez, Kiseljak, Busovača). Sarajevo vidi da kanal Federacije taktički drži, dok lokalni teritorijalni sporovi ostaju neriješeni."
+            },
+            "RS": {
+              "headline": "HR HB potpisuje uz izmjene",
+              "body": "Mostar prihvata okvir 51:49, ali potpis uslovljava izmjenama u srednjoj Bosni. Pale vide da diplomatija Federacije drži, dok unutrašnja trvenja između HR HB i RBiH i dalje traju."
+            }
+          }
         }
       }
     }
@@ -2464,6 +2503,56 @@
           "refuse_integration": {
             "label": "Odbiti integraciju u Vojsku Federacije",
             "description": "Potpuno odbaciti arhitekturu Vojske Federacije. ARBiH zadržava punu institucionalnu nezavisnost; HVO se tretira kao paralelna savezička snaga, a ne kao podređeni dio Vojske Federacije. Washingtonski okvir puca, a slabe i podrška SAD-a i savez u Federaciji. Bošnjačka struja tvrde linije u Skupštini aplaudira; međunarodni ugled se urušava."
+          }
+        },
+        "trigger_evidence": [
+          "Washingtonski sporazum formalno je uspostavio Vojsku Federacije (VF) 1. i 18. marta 1994.",
+          "Terenski izvještaji MKCK-a i UNPROFOR-a iz Mostara, Viteza, Gornjeg Vakufa, Prozora, Konjica i Jablanice bilježe trajne dvojne komandne strukture ARBiH i HVO-a šest mjeseci nakon što je Vojska Federacije uspostavljena na papiru.",
+          "Arhivirani izvještaji američke ambasade (kanali Christophera / Galbraitha / Redmana) dokumentuju ponovljene demarše o integraciji Vojske Federacije koji čekaju pisani stav Sarajeva."
+        ],
+        "source_note": "Washingtonski okvirni sporazum, 1. mart 1994. (okvir Federacije koji su u Washingtonu potpisali premijer RBiH Haris Silajdžić, predstavnik HR HB Krešimir Zubak i ministar vanjskih poslova Hrvatske Mate Granić); Ustavni sporazum Federacije Bosne i Hercegovine, 18. mart 1994. (Vojska Federacije (VF) uspostavljena na potpisivanju u Bijeloj kući, koje su potpisali predsjednik RBiH Alija Izetbegović, predstavnik HR HB Krešimir Zubak i predsjednik Hrvatske Franjo Tuđman). Bečki okvirni sporazum, 26. mart 1994. (institucionalni nastavak Federacije). Balkan Battlegrounds Vol. II pp. 451-455 + Ch. 12 (obrazac paralelnih komandi Vojske Federacije kroz Beč, okvir Kontakt grupe i Dayton; trajnost institucionalnih trvenja). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (put prihvatanja Federacije i razmatranja u Predsjedništvu Bosne) (zapisi o Tuđman-Izetbegović šatl-diplomatiji; operativna samostalnost HVO-a unutar Federacije). MKSJ Karadžić IT-95-5/18-T, prvostepena presuda (24. mart 2016.) (reakcija bosanskih Srba na institucionalnu krhkost Vojske Federacije). Terenski izvještaji MKCK-a iz Mostara, Viteza, Gornjeg Vakufa, Prozora, Konjica i Jablanice (dokumentacija obrasca dvojne strukture Vojske Federacije). Arhivirani izvještaji američke ambasade, sarajevski kanal (demarši Christophera / Galbraitha / Redmana o dubini integracije Vojske Federacije).",
+        "historical_source": "Washingtonski okvirni sporazum, 1. mart 1994. (okvir Federacije koji su u Washingtonu potpisali premijer RBiH Haris Silajdžić, predstavnik HR HB Krešimir Zubak i ministar vanjskih poslova Hrvatske Mate Granić); Ustavni sporazum Federacije Bosne i Hercegovine, 18. mart 1994. (Vojska Federacije (VF) uspostavljena na potpisivanju u Bijeloj kući, koje su potpisali predsjednik RBiH Alija Izetbegović, predstavnik HR HB Krešimir Zubak i predsjednik Hrvatske Franjo Tuđman). Bečki okvirni sporazum, 26. mart 1994. (institucionalni nastavak Federacije). Balkan Battlegrounds Vol. II pp. 451-455 + Ch. 12 (obrazac paralelnih komandi Vojske Federacije kroz Beč, okvir Kontakt grupe i Dayton; trajnost institucionalnih trvenja). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (put prihvatanja Federacije i razmatranja u Predsjedništvu Bosne) (zapisi o Tuđman-Izetbegović šatl-diplomatiji; operativna samostalnost HVO-a unutar Federacije). MKSJ Karadžić IT-95-5/18-T, prvostepena presuda (24. mart 2016.) (reakcija bosanskih Srba na institucionalnu krhkost Vojske Federacije). Terenski izvještaji MKCK-a iz Mostara, Viteza, Gornjeg Vakufa, Prozora, Konjica i Jablanice (dokumentacija obrasca dvojne strukture Vojske Federacije). Arhivirani izvještaji američke ambasade, sarajevski kanal (demarši Christophera / Galbraitha / Redmana o dubini integracije Vojske Federacije).",
+        "source_tier": "balkan_battlegrounds",
+        "notifications_to_other_factions": {
+          "parallel_commands": {
+            "RS": {
+              "headline": "Sarajevo prihvata paralelne komande u Federaciji",
+              "body": "RBiH dopušta da arhitektura Vojske Federacije ostane na papiru, dok ARBiH i HVO zadržavaju odvojene nacionalne lance komande. Pale ocjenjuju okvir Federacije s trajnim institucionalnim trvenjima; vojna integracija je nominalna, a ne suštinska."
+            },
+            "HRHB": {
+              "headline": "Vojska Federacije ostaje na papiru",
+              "body": "Sarajevo prihvata postojeće stanje paralelnih komandi. Mostar taj potez čita kao bošnjačko poštovanje operativne samostalnosti HVO-a; arhitektura Vojske Federacije nominalno drži, bez prisilnog institucionalnog spajanja."
+            }
+          },
+          "full_integration": {
+            "RS": {
+              "headline": "Vojska Federacije se spaja pod jedinstvenom komandom",
+              "body": "RBiH se obavezuje na punu integraciju Vojske Federacije. Pale se suočavaju sa suštinski ujedinjenom vojnom strukturom Federacije sa zajedničkom logistikom i zajedničkim operativnim planiranjem; okvir iz Washingtona dobija institucionalnu snagu."
+            },
+            "HRHB": {
+              "headline": "Sarajevo traži spajanje ARBiH i HVO-a",
+              "body": "RBiH zahtijeva punu integraciju Vojske Federacije. Mostar odmjerava suštinsko spajanje naspram operativne samostalnosti HVO-a i zagrebačkog kanala pokrovitelja; savez u Federaciji se učvršćuje po cijenu autonomije HR HB."
+            }
+          },
+          "selective_integration": {
+            "RS": {
+              "headline": "Sarajevo predlaže selektivnu integraciju u Federaciji",
+              "body": "RBiH integriše štapske funkcije Vojske Federacije, a jedinice zadržava u odvojenim nacionalnim lancima komande. Pale taj potez čitaju kao djelimično učvršćivanje Federacije uz očuvanu institucionalnu nejasnoću."
+            },
+            "HRHB": {
+              "headline": "Vojska Federacije bira srednje rješenje",
+              "body": "Sarajevo predlaže zajednički štab uz odvojene jedinice. Mostar vidi okvir Federacije koji integriše obavještajni rad i planiranje, a čuva operativnu kontrolu nacionalnog lanca komande HVO-a."
+            }
+          },
+          "refuse_integration": {
+            "RS": {
+              "headline": "Sarajevo odbija spajanje Vojske Federacije",
+              "body": "RBiH potpuno odbija arhitekturu Vojske Federacije. Pale vide okvir iz Washingtona napregnut u institucionalnom jezgru, uz opadanje američke podrške Sarajevu i slabljenje saveza u Federaciji."
+            },
+            "HRHB": {
+              "headline": "Sarajevo raskida s Vojskom Federacije",
+              "body": "RBiH odbija integraciju Vojske Federacije. Mostar vidi kako okvir iz Washingtona puca na nivou vojnih institucija; HVO se tretira kao paralelna savezna sila, a ne kao jedinica podređena Vojsci Federacije."
+            }
           }
         }
       }
@@ -2730,6 +2819,56 @@
           "refuse_integration": {
             "label": "Odbiti integraciju u Vojsku Federacije",
             "description": "Potpuno odbaciti arhitekturu Vojske Federacije. HVO zadržava punu institucionalnu nezavisnost pod Odjelom odbrane u Mostaru i kanalom pokrovitelja Zagreb-Šušak; ARBiH se tretira kao paralelna savezička snaga, a ne kao ravnopravni dio Vojske Federacije. Washingtonski okvir puca na nivou hrvatske vojne institucije, a savez u Federaciji slabi. Zagreb je zadovoljan jer njegova poluga paralelne komande opstaje, ali međunarodni ugled se urušava, a okvir Kontakt grupe gubi institucionalno uporište."
+          }
+        },
+        "trigger_evidence": [
+          "Washingtonski sporazum formalno je uspostavio Vojsku Federacije (VF) 1. i 18. marta 1994.",
+          "Terenski izvještaji MKCK-a i UNPROFOR-a iz Mostara, Viteza, Gornjeg Vakufa, Prozora, Konjica i Jablanice bilježe trajne dvojne komandne strukture ARBiH i HVO-a šest mjeseci nakon što je Vojska Federacije uspostavljena na papiru.",
+          "Arhivirani izvještaji američke ambasade (kanali Christophera / Galbraitha / Redmana) dokumentuju ponovljene demarše o integraciji Vojske Federacije koji čekaju pisani stav Mostara; prepiska Tuđmana i Šuška, za koju se navodi da je uvrštena u dokaze u predmetu Prlić, Vol. 3 (nije provjereno), bilježi da Zagreb više voli da HVO zadrži paralelnu hrvatsku komandnu liniju."
+        ],
+        "source_note": "Washingtonski okvirni sporazum, 1. mart 1994., koji su potpisali Haris Silajdžić, Mate Granić i Krešimir Zubak; Ustav Federacije, 30. mart 1994. Balkan Battlegrounds Vol. II, Annex 47 (Vojska Federacije od dvije odvojene, ali saradničke snage, dogovorena u martu 1994.). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.).",
+        "historical_source": "Washingtonski okvirni sporazum, 1. mart 1994. (okvir Federacije koji su u Washingtonu potpisali premijer RBiH Haris Silajdžić, predstavnik HR HB Krešimir Zubak i ministar vanjskih poslova Hrvatske Mate Granić); Ustavni sporazum Federacije Bosne i Hercegovine, 18. mart 1994. (Vojska Federacije (VF) uspostavljena na potpisivanju u Bijeloj kući, koje su potpisali predsjednik RBiH Alija Izetbegović, predstavnik HR HB Krešimir Zubak i predsjednik Hrvatske Franjo Tuđman). Bečki okvirni sporazum, 26. mart 1994. (institucionalni nastavak Federacije). Balkan Battlegrounds, Vol. II, Annex 47 (Vojska Federacije od dvije odvojene, ali saradničke oružane snage, dogovorena splitskim sporazumom u martu 1994.). MKSJ, prvostepena presuda u predmetu Prlić i drugi, IT-04-74-T (29. maj 2013.) (put prihvatanja Federacije i razmatranja u Predsjedništvu HR HB pod Zubakom od 21. februara 1994.) (operativna samostalnost HVO-a unutar Federacije; paralelna komanda mostarskog Odjela odbrane). MKSJ Karadžić IT-95-5/18-T, prvostepena presuda (24. mart 2016.) (reakcija bosanskih Srba na institucionalnu krhkost Vojske Federacije). Terenski izvještaji MKCK-a iz Mostara, Viteza, Gornjeg Vakufa, Prozora, Konjica i Jablanice (dokumentacija obrasca dvojne strukture Vojske Federacije). Arhivirani izvještaji američke ambasade, kanal Mostar / Zagreb (demarši Christophera / Galbraitha / Redmana o dubini integracije Vojske Federacije na hrvatskoj strani).",
+        "source_tier": "balkan_battlegrounds",
+        "notifications_to_other_factions": {
+          "parallel_commands": {
+            "RS": {
+              "headline": "Mostar prihvata paralelne komande u Federaciji",
+              "body": "HR HB dopušta da arhitektura Vojske Federacije ostane na papiru, dok HVO i ARBiH zadržavaju odvojene nacionalne lance komande. Pale ocjenjuju okvir Federacije s trajnim institucionalnim trvenjima na hrvatskoj strani; vojna integracija HVO-a je nominalna, a ne suštinska."
+            },
+            "RBiH": {
+              "headline": "HVO zadržava paralelni lanac komande",
+              "body": "Mostar prihvata postojeće stanje paralelnih komandi. Sarajevo taj potez čita kao HVO-ovo čuvanje kanala Zagreb-Šušak i linije mostarskog Odjela odbrane; arhitektura Vojske Federacije nominalno drži, bez prisilnog institucionalnog spajanja na hrvatskoj strani."
+            }
+          },
+          "full_integration": {
+            "RS": {
+              "headline": "HVO se spaja pod jedinstvenom komandom Federacije",
+              "body": "HR HB se obavezuje na punu integraciju Vojske Federacije na hrvatskoj strani. Pale se suočavaju sa suštinski ujedinjenom vojnom strukturom Federacije sa zajedničkom logistikom i zajedničkim operativnim planiranjem; okvir iz Washingtona dobija institucionalnu snagu, a paralelni lanac HVO-a se gasi."
+            },
+            "RBiH": {
+              "headline": "Mostar prihvata spajanje HVO-a i ARBiH",
+              "body": "HR HB se obavezuje na punu integraciju Vojske Federacije. Sarajevo pozdravlja suštinsko spajanje; HVO se podređuje Generalštabu Federacije, a kanal Zagreb-Šušak gubi polugu paralelne komande."
+            }
+          },
+          "selective_integration": {
+            "RS": {
+              "headline": "Mostar predlaže selektivnu integraciju u Federaciji",
+              "body": "HR HB integriše štapske funkcije Vojske Federacije na hrvatskoj strani, a jedinice HVO-a zadržava u lancu mostarskog Odjela odbrane. Pale taj potez čitaju kao djelimično učvršćivanje Federacije uz očuvanu institucionalnu nejasnoću na hrvatskoj strani."
+            },
+            "RBiH": {
+              "headline": "Vojska Federacije bira srednje rješenje na hrvatskoj strani",
+              "body": "Mostar predlaže zajednički štab uz odvojene jedinice. Sarajevo vidi okvir Federacije koji integriše obavještajni rad i planiranje, a čuva operativnu kontrolu nacionalnog lanca komande HVO-a."
+            }
+          },
+          "refuse_integration": {
+            "RS": {
+              "headline": "Mostar odbija spajanje Vojske Federacije",
+              "body": "HR HB na hrvatskoj strani potpuno odbija arhitekturu Vojske Federacije. Pale vide okvir iz Washingtona napregnut u institucionalnom jezgru. Međunarodni ugled Mostara se urušava i savez u Federaciji slabi, dok zagrebačka poluga paralelne komande opstaje."
+            },
+            "RBiH": {
+              "headline": "HVO raskida s Vojskom Federacije",
+              "body": "HR HB odbija integraciju Vojske Federacije. Sarajevo vidi kako okvir iz Washingtona puca na nivou vojnih institucija; HVO se tretira kao paralelna savezna sila pod kanalom Zagreb-Šušak, a ne kao ravnopravni dio Vojske Federacije."
+            }
           }
         }
       }

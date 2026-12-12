@@ -3890,7 +3890,10 @@
     "localizations": {
       "bcs": {
         "title": "Mostar oslobođen",
-        "narrative": "VRS je potisnuta iz Mostara. U historijskoj ofanzivi iz juna 1992. napad su predvodile snage Hrvatske vojske (HV) i HVO-a, a jedinice ARBiH imale su najviše sporednu ulogu. Grad je slobodan, ali pitanje ko ga kontroliše već izaziva trvenja među vašim saveznicima. Istočna obala je pretežno bošnjačka. Zapadna obala je pretežno hrvatska. I Bošnjaci su se borili za grad, u redovima HVO-a kao i ARBiH. Grad možda neće biti zajednički."
+        "narrative": "VRS je potisnuta iz Mostara. U historijskoj ofanzivi iz juna 1992. napad su predvodile snage Hrvatske vojske (HV) i HVO-a, a jedinice ARBiH imale su najviše sporednu ulogu. Grad je slobodan, ali pitanje ko ga kontroliše već izaziva trvenja među vašim saveznicima. Istočna obala je pretežno bošnjačka. Zapadna obala je pretežno hrvatska. I Bošnjaci su se borili za grad, u redovima HVO-a kao i ARBiH. Grad možda neće biti zajednički.",
+        "source_note": "Napomena o izvorima: navedeni zapisi utvrđuju hronologiju, aktere i ograničeni vojni kontekst; esej je izvorna sinteza i ne prenosi tekst izvora.",
+        "historical_source": "BB Vol. I, pp. 155-157. Operacija HV-a i HVO-a protiv VRS-a (operacija Čagalj), juni 1992.",
+        "source_tier": "icty_icj_un"
       }
     }
   },
@@ -4619,7 +4622,10 @@
     "localizations": {
       "bcs": {
         "title": "Kroz Hrvatsku teče tek uzak dotok snabdijevanja",
-        "narrative": "Sredinom 1992. jedinice bosanske vlade i dalje su zarobljene embargom UN-a na oružje, ali ograničene nabavke preko Hrvatske počinju stvarati uzak i osporavan dotok snabdijevanja. Taj dotok ostaje daleko od izjednačenja sa zalihama JNA koje je naslijedila VRS."
+        "narrative": "Sredinom 1992. jedinice bosanske vlade i dalje su zarobljene embargom UN-a na oružje, ali ograničene nabavke preko Hrvatske počinju stvarati uzak i osporavan dotok snabdijevanja. Taj dotok ostaje daleko od izjednačenja sa zalihama JNA koje je naslijedila VRS.",
+        "source_note": "Balkan Battlegrounds, Vol. I, pp. 131 i 142 potkrepljuju uski kanal tranzita preko Hrvatske i trajnu neravnotežu u naoružanju pod embargom. Ova napomena ne iznosi nikakvu kvantitativnu tvrdnju o obimu pošiljki ili o ravnoteži izvan tog ograničenog poređenja.",
+        "historical_source": "Balkan Battlegrounds, Vol. I, pp. 131 i 142 (embargo UN-a na oružje; mali dotok oružja iz Hrvatske).",
+        "source_tier": "balkan_battlegrounds"
       }
     }
   },
@@ -5377,7 +5383,10 @@
     "localizations": {
       "bcs": {
         "title": "Jajce pada u ruke VRS-a, branioci se povlače",
-        "narrative": "Jajce pada u ruke VRS-a nakon spore ofanzive koja traje mjesecima. Njegovi hrvatski i muslimanski branioci, HVO i Teritorijalna odbrana, sedmicama su u razmiricama, a njihove jedinice na putu snabdijevanja otvorile su vatru jedne na druge. Ipak, četiri dana zajedno odbijaju završni napad prije nego što grad padne, a kolona vojnika i oko 40.000 civila kreće se cestom prema Travniku. Svaka strana sada krivi drugu za gubitak, a međusobne optužbe produbljuju raskol među njima."
+        "narrative": "Jajce pada u ruke VRS-a nakon spore ofanzive koja traje mjesecima. Njegovi hrvatski i muslimanski branioci, HVO i Teritorijalna odbrana, sedmicama su u razmiricama, a njihove jedinice na putu snabdijevanja otvorile su vatru jedne na druge. Ipak, četiri dana zajedno odbijaju završni napad prije nego što grad padne, a kolona vojnika i oko 40.000 civila kreće se cestom prema Travniku. Svaka strana sada krivi drugu za gubitak, a međusobne optužbe produbljuju raskol među njima.",
+        "source_note": "Balkan Battlegrounds, Vol. I, pp. 147-148 (razmjena vatre 21. oktobra, zajednička odbrana i kolona prema Travniku); MKSJ, prvostepena presuda u predmetu Kordić i Čerkez (IT-95-14/2-T), para. 536 (zajednička odbrana Muslimana i Hrvata; izbjeglice u Travnik i Zenicu); MKSJ, prvostepena presuda u predmetu Prlić i drugi (IT-04-74-T), međusobne optužbe oko Jajca",
+        "historical_source": "Balkan Battlegrounds, Vol. I, pp. 147-148 (razmjena vatre 21. oktobra, zajednička odbrana i kolona prema Travniku); MKSJ, prvostepena presuda u predmetu Kordić i Čerkez (IT-95-14/2-T), para. 536 (zajednička odbrana Muslimana i Hrvata; izbjeglice u Travnik i Zenicu); MKSJ, prvostepena presuda u predmetu Prlić i drugi (IT-04-74-T), međusobne optužbe oko Jajca",
+        "source_tier": "icty_icj_un"
       }
     }
   }
