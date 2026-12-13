@@ -14,7 +14,7 @@
 import type { GameState, FormationId, CorpsOperation } from '../../state/game_state.js';
 import type { AttackResolutionOsidReport } from './attack_resolution_osid.js';
 import { emptyPendingCasualties, type PendingOperationCasualties } from './operation_aar.js';
-import { findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
+import { findBrigadeCombatOperationAnywhere } from './corps_operation_helpers.js';
 import { KIA_FRACTION, WIA_FRACTION } from './attack_casualty_distribution.js';
 import { strictCompare } from '../../state/validateGameState.js';
 
@@ -46,7 +46,7 @@ interface BrigadeOpContext {
 function getBrigadeOpContext(state: GameState, brigadeId: FormationId): BrigadeOpContext | null {
     const formation = state.military.formations?.[brigadeId];
     if (!formation) return null;
-    const match = findBrigadeOperationAnywhere(state, brigadeId);
+    const match = findBrigadeCombatOperationAnywhere(state, brigadeId);
     if (!match) return null;
     const { op } = match;
     if (op.type !== 'sector_attack') return null;

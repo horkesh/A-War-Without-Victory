@@ -121,7 +121,7 @@ import {
 import { resolveArmyHqOperation } from '../../state/operation_lifecycle_reconciliation.js';
 import { MIN_ATTACK_PERSONNEL } from '../../state/formation_constants.js';
 import { mayEliteJoinOperation } from './historical_elite_reservations.js';
-import { isVlasicCohaExceptionOperation } from './coha_operation_exception.js';
+import { isVlasicCohaExceptionOperation, isCohaExceptionPreparationWeek } from './coha_operation_exception.js';
 import { isFactionOffensiveOpsSuppressed } from '../events/active_modifiers.js';
 import {
     isCorpsBoundByOct1995Ceasefire,
@@ -169,6 +169,11 @@ import {
     shouldStallAxisForRecentCatastrophicObjective,
 } from './sector_offensive_launch_helpers.js';
 import type { OpeningAttackPredictionContext } from './sector_offensive_launch_helpers.js';
+import {
+    ODDS_REFUSED_STALL_TURNS,
+    axisBrigadesInContactWithObjective,
+    isOddsRefusedStallEnabled,
+} from './odds_refused_stall.js';
 
 export {
     assignBrigadeRoles,
@@ -1844,8 +1849,13 @@ export function advanceSectorOffensives(
 
         for (const [operationIndex, op] of [...cmd.active_operations].entries()) {
         if (op.type !== 'sector_attack' && op.type !== 'feint' && op.type !== 'probe') continue;
+        // COHA-EXCEPTION-PREPARATION (§205.4 flag, default ON since §629): before the exception week the
+        // authored COHA exception operation may run its preparation tick during the COHA, and stops
+        // right after it (below). Always false with the flag off, so OFF is the pre-fix path.
+        const cohaPreparationOnly = isCohaExceptionPreparationWeek(state, corpsId, op, state.meta?.turn ?? 0);
         if (state.military.event_flags?.coha_active === true
-            && !isVlasicCohaExceptionOperation(state, corpsId, op, state.meta?.turn ?? 0)) continue;
+            && !isVlasicCohaExceptionOperation(state, corpsId, op, state.meta?.turn ?? 0)
+            && !cohaPreparationOnly) continue;
 
         const operationName = op.name;
         op.participating_brigades = op.participating_brigades.filter((brigadeId) =>
@@ -2040,8 +2050,12 @@ export function advanceSectorOffensives(
                     // Preparation still in progress — skip the planning→execution transition
                     continue;
                 }
+                // COHA-EXCEPTION-PREPARATION: a COHA preparation-only week never launches.
+                if (cohaPreparationOnly) continue;
                 // Preparation complete (sub_phase === 'ready') — fall through to execution transition
             }
+            // COHA-EXCEPTION-PREPARATION: also when the preparation block was not entered.
+            if (cohaPreparationOnly) continue;
 
             // ── Loaned brigade arrival tracking ──
             // Check arrivals each planning turn. Extend staging if loans haven't arrived.
@@ -2612,6 +2626,9 @@ function updateMultiAxisResults(
         return { idx, remaining };
     });
 
+    // Built at most once per call, and only when ODDS-REFUSED-STALL is ON and an axis idles.
+    let oddsRefusedAdjacency: Map<string, string[]> | undefined;
+
     // Second pass: advance each axis
     for (const [axisIndex, axis] of axes.entries()) {
         if (axis.status !== 'executing') continue;
@@ -2765,7 +2782,17 @@ function updateMultiAxisResults(
                     const hasAdvancingSiblingOnSameObjective = eligibleSiblingPaths.some(entry =>
                         entry !== null && entry.idx !== axisIndex && entry.remaining.includes(currentObjective));
 
-                    const idleStallThreshold = op.type === 'probe' ? 1 : 4;
+                    // ODDS-REFUSED-STALL (§584, default OFF): brigades already in contact with the
+                    // objective need no march grace; their idle turns are refusals on the odds.
+                    const inContactRefusal = op.type !== 'probe'
+                        && isOddsRefusedStallEnabled()
+                        && axisBrigadesInContactWithObjective(
+                            state,
+                            axis.assigned_brigades,
+                            currentObjective,
+                            (oddsRefusedAdjacency ??= buildOsidAdjacencyFromFrontEdges(state)),
+                        );
+                    const idleStallThreshold = op.type === 'probe' ? 1 : (inContactRefusal ? ODDS_REFUSED_STALL_TURNS : 4);
                     const wouldIdleStall = !anyMoved && axis.attack_attempt_count === 0
                         && axis.idle_execution_turn_streak >= idleStallThreshold;
 

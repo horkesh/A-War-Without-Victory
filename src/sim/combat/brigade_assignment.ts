@@ -32,7 +32,11 @@ import { isEnclaveMovementDestinationAllowed } from './enclave_resilience.js';
 import type { SectorTopologyMutationRecorder } from './sector_topology_mutation_journal.js';
 import type { SectorTopologyDiagnosticCollector } from './sector_topology_diagnostic.js';
 import type { SectorTopologyNarrowReadState } from './sector_topology_narrow_reads.js';
-import { getCrossCorpsAuthoredHeldBrigadeIds, getQueuedDatedPrestageBrigadeIds } from './pre_planned_operations.js';
+import {
+    getCrossCorpsAuthoredHeldBrigadeIds,
+    getOutsideQueueHoldPrestageReservedBrigadeIds,
+    getQueuedDatedPrestageBrigadeIds,
+} from './pre_planned_operations.js';
 import type { GameState } from '../../state/game_state.js';
 import type { SectorTopologyWorkingFormation } from './sector_topology_narrow_formation.js';
 import {
@@ -41,6 +45,14 @@ import {
     standsOnContactCell,
     type ContactOsidsByFaction,
 } from './contact_cells.js';
+import { COVERAGE_DONOR_SOLE_DEFENDER_GUARD, OUTSIDE_QUEUE_PRESTAGE_RESERVE } from './bot_constants.js';
+import {
+    buildWarFrontCellsByFaction,
+    getSolveOriginLocations,
+    isCoverageDonorSoleFrontDefender,
+    isTwoOrMoreHops,
+    type CoverageDonorSoleDefenderGuardMode,
+} from './coverage_donor_sole_defender_guard.js';
 
 const REAR_GUARD_CORPS = new Set<string>(['vrs_1st_krajina', 'vrs_2nd_krajina']);
 const COLLAPSED_REAR_GUARD_ABSORPTION_CORPS = new Set<string>(['vrs_2nd_krajina']);
@@ -254,7 +266,10 @@ export function buildOneHopReserveBand(
     return oneHopBehind;
 }
 
-export function buildOperationParticipantSet(state: SectorTopologyNarrowReadState | undefined): Set<FormationId> {
+export function buildOperationParticipantSet(
+    state: SectorTopologyNarrowReadState | undefined,
+    outsideQueuePrestageReserve: boolean = OUTSIDE_QUEUE_PRESTAGE_RESERVE,
+): Set<FormationId> {
     const participants = new Set<FormationId>();
     if (!state) return participants;
     const corpsCommand = state.military.corps_command ?? {};
@@ -269,6 +284,11 @@ export function buildOperationParticipantSet(state: SectorTopologyNarrowReadStat
     // CROSS-CORPS-ROSTER (rulings §240): borrowed brigades another corps' plan owns. The
     // turn pipeline passes the full state; the helper reads only optional fields defensively.
     for (const brigadeId of getCrossCorpsAuthoredHeldBrigadeIds(state as GameState)) participants.add(brigadeId);
+    // OUTSIDE-QUEUE-PRESTAGE-RESERVE (rulings §430.4, §205.4 flag, default off): an outside-queue
+    // hold is never queued, so the queued reader above misses its same-corps roster brigade.
+    if (outsideQueuePrestageReserve) {
+        for (const brigadeId of getOutsideQueueHoldPrestageReservedBrigadeIds(state as GameState)) participants.add(brigadeId);
+    }
     return participants;
 }
 
@@ -1576,6 +1596,7 @@ export function ensureMinimumSectorCoverage(
     perfTime: EnsureMinimumSectorCoveragePerfTimer = (_label, fn) => fn(),
     occupancyStrategy: EnsureMinimumSectorCoverageOccupancyStrategy = 'dense-index',
     mutationRecorder?: SectorTopologyMutationRecorder,
+    coverageDonorSoleDefenderGuard: CoverageDonorSoleDefenderGuardMode = COVERAGE_DONOR_SOLE_DEFENDER_GUARD,
 ): void {
     if (occupancyStrategy !== 'dense-index' && occupancyStrategy !== 'test-only-legacy-scan') {
         throw new Error(`Unknown occupancy strategy: ${String(occupancyStrategy)}`);
@@ -1604,11 +1625,43 @@ export function ensureMinimumSectorCoverage(
         );
         return standsOnContactCell(formations[bid], contactByFaction);
     };
+    // COVERAGE-DONOR-SOLE-DEFENDER-GUARD (§325, opt-in). "Sole front defender" = the last
+    // same-faction brigade on an own front cell (a war front edge endpoint), read against the
+    // working formations as moved so far. Mode 'all': the four donor filters refuse such a donor.
+    // Mode 'two_hop' (§327): such a donor may still move, unless its destination is two or more
+    // hops from the cell it held when the turn's solve began. Mode 'off': neither applies.
+    let warFrontCellsByFaction: Map<string, Set<string>> | undefined;
+    const isSoleFrontDefender = (bid: FormationId): boolean => {
+        warFrontCellsByFaction ??= buildWarFrontCellsByFaction(state?.military.war_front_edges_osid);
+        return isCoverageDonorSoleFrontDefender(
+            bid,
+            formations,
+            warFrontCellsByFaction,
+            brigadeMovementState,
+            brigadeMovementOrders,
+        );
+    };
+    const leavesSoleFrontDefence = (bid: FormationId): boolean => (
+        coverageDonorSoleDefenderGuard === 'all' && isSoleFrontDefender(bid)
+    );
+    // Captured before this call moves anyone: the first call of a turn fixes the turn's origins.
+    const solveOrigin = coverageDonorSoleDefenderGuard === 'two_hop'
+        ? getSolveOriginLocations(formations, state?.meta.turn)
+        : undefined;
+    const refusesFarSoleDefenderMove = (bid: FormationId, target: string): boolean => {
+        if (!solveOrigin) return false;
+        const current = formations[bid]?.location_osid;
+        if (!current) return false;
+        const origin = solveOrigin.get(bid) ?? current;
+        if (!isTwoOrMoreHops(origin, target, adjacency)) return false;
+        return isSoleFrontDefender(bid);
+    };
     const isZeroAssignedRescueEligible = (bid: FormationId): boolean => {
         const formation = formations[bid];
         if (!formation?.location_osid) return false;
         if (opParticipants.has(bid)) return false;
         if (leavesContactCell(bid)) return false;
+        if (leavesSoleFrontDefence(bid)) return false;
         if ((formation.disrupted_turns ?? 0) > 0 || formation.disrupted === true) return false;
         if (formation.posture === 'dig_in' || pendingDigIn.has(bid)) return false;
         if (formation.elite_loan_state?.on_loan) return false;
@@ -1927,6 +1980,7 @@ export function ensureMinimumSectorCoverage(
                     );
                     if (target) {
                         if (!targetPreservesHomeDistance(bid, target.target)) continue;
+                        if (refusesFarSoleDefenderMove(bid, target.target)) continue;
                         sector.reserve_brigade_ids.splice(ri, 1);
                         moveBrigadeToFrontTarget(bid, target.target, activeCounts);
                         sector.assigned_brigade_ids.push(bid);
@@ -1953,6 +2007,7 @@ export function ensureMinimumSectorCoverage(
                             (candidate) => targetPreservesHomeDistance(bid, candidate),
                         );
                         if (target && !targetPreservesHomeDistance(bid, target.target)) return null;
+                        if (target && refusesFarSoleDefenderMove(bid, target.target)) return null;
                         return target ? { bid, dist: target.dist, target: target.target } : null;
                     })
                     .filter((entry): entry is { bid: FormationId; dist: number; target: string } => entry != null)
@@ -2205,6 +2260,7 @@ export function ensureMinimumSectorCoverage(
                         if (brigadeMovementState?.[entry.bid]?.status === 'in_transit') return null;
                         if (brigadeMovementOrders?.[entry.bid]) return null;
                         if (leavesContactCell(entry.bid)) return null;
+                        if (leavesSoleFrontDefence(entry.bid)) return null;
                         const target = pickVacantLocalFrontTarget(
                             entry.bid,
                             sector,
@@ -2214,6 +2270,7 @@ export function ensureMinimumSectorCoverage(
                         );
                         if (!target) return null;
                         if (!targetPreservesHomeDistance(entry.bid, target.target)) return null;
+                        if (refusesFarSoleDefenderMove(entry.bid, target.target)) return null;
                         return { ...entry, target: target.target, dist: target.dist };
                     })
                     .filter((entry): entry is { bid: FormationId; role: 'rear' | 'reserve'; target: string; dist: number } => entry != null)
@@ -2299,6 +2356,7 @@ export function ensureMinimumSectorCoverage(
                     if (brigadeMovementState?.[entry.bid]?.status === 'in_transit') return null;
                     if (brigadeMovementOrders?.[entry.bid]) return null;
                     if (leavesContactCell(entry.bid)) return null;
+                    if (leavesSoleFrontDefence(entry.bid)) return null;
                     if (entry.donorRole === 'front') {
                         if (claimTypeForSector(entry.donor, entry.bid) !== 'front') return null;
                         if (entry.donor.assigned_brigade_ids.length <= needed(entry.donor)) return null;
@@ -2343,6 +2401,9 @@ export function ensureMinimumSectorCoverage(
             for (const candidate of candidates) {
                 if (transferred >= Math.min(deficit, FLOOR_COMPLETION_MAX_TRANSFERS)) break;
                 if (recipient.assigned_brigade_ids.includes(candidate.bid)) continue;
+                // Candidates are filtered once per recipient; an earlier transfer from the same
+                // cell can leave this one its last defender, so the guard is asked again here.
+                if (leavesSoleFrontDefence(candidate.bid)) continue;
                 if (candidate.donorRole === 'front' && candidate.donor.assigned_brigade_ids.length <= needed(candidate.donor)) continue;
 
                 const retargeted = pickVacantLocalFrontTarget(
@@ -2354,6 +2415,7 @@ export function ensureMinimumSectorCoverage(
                 );
                 if (!retargeted) continue;
                 if (!targetPreservesHomeDistance(candidate.bid, retargeted.target)) continue;
+                if (refusesFarSoleDefenderMove(candidate.bid, retargeted.target)) continue;
 
                 if (candidate.donorRole === 'rear') {
                     candidate.donor.rear_brigade_ids = (candidate.donor.rear_brigade_ids ?? [])
@@ -2436,6 +2498,7 @@ export function ensureMinimumSectorCoverage(
                             if (brigadeMovementState?.[entry.bid]?.status === 'in_transit') return null;
                             if (brigadeMovementOrders?.[entry.bid]) return null;
                             if (leavesContactCell(entry.bid)) return null;
+                            if (leavesSoleFrontDefence(entry.bid)) return null;
                             if (entry.donorRole === 'front') {
                                 if (claimTypeForSector(entry.donor, entry.bid) !== 'front') return null;
                                 if (entry.donor.assigned_brigade_ids.length <= needed(entry.donor)) return null;
@@ -2481,6 +2544,8 @@ export function ensureMinimumSectorCoverage(
             for (const candidate of candidates) {
                 if (transferred >= Math.min(deficit, SEVERE_MAX_TRANSFERS)) break;
                 if (recipient.assigned_brigade_ids.includes(candidate.bid)) continue;
+                // As in floor completion: re-asked at take time, after earlier transfers this batch.
+                if (leavesSoleFrontDefence(candidate.bid)) continue;
                 const retargeted = pickVacantLocalFrontTarget(
                     candidate.bid,
                     recipient,
@@ -2490,6 +2555,7 @@ export function ensureMinimumSectorCoverage(
                 );
                 if (!retargeted) continue;
                 if (!targetPreservesHomeDistance(candidate.bid, retargeted.target)) continue;
+                if (refusesFarSoleDefenderMove(candidate.bid, retargeted.target)) continue;
                 const formation = formations[candidate.bid];
                 if (!formation?.location_osid) continue;
 

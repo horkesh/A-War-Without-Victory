@@ -559,6 +559,80 @@ export function correctMarchOrders(state: GameState, adjacency: Map<string, stri
     }
 }
 
+export type TransitCorrectionVerdict = 'keep' | 'cancel_hold' | 'cancel_reroute';
+
+/**
+ * The single decision `correctTransitStates` (commander-correct-march-orders, ph80) makes for one
+ * brigade: keep its in-transit state, cancel it and hold the current line position, or cancel it
+ * and re-route to the nearest assigned front OSID. Pure: reads state, writes nothing.
+ *
+ * The one predicate for that decision: `correctTransitStates` acts on it and returns the ids it
+ * cancelled; the triggered-operation admission (TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT,
+ * rulings §433.2, §434, §436) reads only that list, so it uses ph80's own verdict.
+ */
+export function classifyTransitCorrection(
+    state: GameState,
+    bid: string,
+    adjacency: Map<string, string[]>,
+): { verdict: TransitCorrectionVerdict; frontOsids: ReadonlySet<string> } {
+    const keep = { verdict: 'keep' as const, frontOsids: new Set<string>() };
+    const f = state.military.formations?.[bid];
+    if (!f || f.status === 'inactive') return keep;
+    const scope = resolveRoutineMovementScope(state, f, 'correction');
+    if (!scope.restricted) return keep;
+    const frontOsids = scope.destinations;
+
+    // Only act on brigades currently in transit
+    const transitState = state.military.brigade_movement_state?.[bid];
+    if (!transitState || transitState.status !== 'in_transit') return keep;
+
+    // Dated historical concentrations can begin while their operation is
+    // still queued behind another authored operation. They outrank the
+    // brigade's routine front assignment until that concentration ends.
+    if (transitState.owner === 'authored_preplanned') return keep;
+    // SOLE-DEFENDER-STRIP (§82, §90): the return of a drawn sole defender to the cell it left.
+    if (transitState.owner === 'sole_defender_return') return keep;
+
+    const loc = f.location_osid;
+    if (!loc) return keep;
+
+    const transitDest = transitState.destination_sids?.[0];
+    if (!transitDest) return keep;
+    const pc = state.political?.political_controllers ?? {};
+    const brigadeAlreadyAtValidFront = frontOsids.has(loc);
+    if (frontOsids.has(transitDest)) {
+        // Destination is in assigned front OSIDs, but check if it is now an isolated island.
+        // A corridor collapse can leave the destination with 0 friendly-controlled neighbors;
+        // continuing transit would strand the brigade on an unreachable island.
+        const destNeighbors = adjacency.get(transitDest) ?? [];
+        const destIsIsolated = !destNeighbors.some(n => pc[n] === f.faction);
+        if (!destIsIsolated) return keep; // Destination is reachable — leave transit intact
+        // Destination became isolated — fall through to cancel + re-route below
+    }
+
+    // A corps-directive reassignment authorizes its march whether or not the brigade stands on
+    // its sub-segment's front. DISPLACED-LINE-NO-RETURN (ruling §90, Fable 15 appendix A): it is
+    // tested before the on-front split, so a recalled brigade standing off its front (a rear or
+    // reserve brigade carrying a sub-segment id) keeps its march. That authority only; the
+    // operation and completed-prefix authorities stay on-front-only below.
+    if (!frontOsids.has(transitDest) && isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)) {
+        return keep;
+    }
+
+    if (
+        brigadeAlreadyAtValidFront
+        && !frontOsids.has(transitDest)
+        && (isDestinationAuthorizedByOperation(state, bid, transitDest, adjacency)
+            || isActiveAxisCompletedPrefixTransit(state, bid, f, transitState, adjacency))
+    ) {
+        return keep;
+    }
+
+    // If the brigade is already sitting on one of its valid front OSIDs, the truthful
+    // correction is to stop the stale transit and hold the current line position.
+    return { verdict: brigadeAlreadyAtValidFront ? 'cancel_hold' : 'cancel_reroute', frontOsids };
+}
+
 /**
  * Cancel in-transit movement states whose destination falls outside the brigade's
  * assigned sub-segment friendly_osids, then issue a corrected march order.
@@ -566,11 +640,16 @@ export function correctMarchOrders(state: GameState, adjacency: Map<string, stri
  * Must run AFTER correctMarchOrders so the new order is set in the same pass.
  * osid-column-movement (step 576) runs the NEXT turn and will consume the new order.
  *
+ * Returns the ids whose transit this call cancelled (cancel_hold and cancel_reroute), sorted with
+ * strictCompare. Only TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT (rulings §433.2, §434, §436)
+ * reads it; the state writes are the same whether or not the caller reads it.
+ *
  * Deterministic: sorted iteration via strictCompare, no Math.random(), no timestamps.
  */
-export function correctTransitStates(state: GameState, adjacency: Map<string, string[]>): void {
+export function correctTransitStates(state: GameState, adjacency: Map<string, string[]>): FormationId[] {
     const formations = state.military.formations ?? {};
     const moveStates = state.military.brigade_movement_state ?? {};
+    const cancelled: FormationId[] = [];
 
     // Build friendly OSID set per faction for BFS pathing
     const friendlyByFaction = new Map<string, Set<string>>();
@@ -583,74 +662,24 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
     }
 
     for (const [bid, f] of Object.entries(formations).sort(([a], [b]) => strictCompare(a, b))) {
-        if (!f || f.status === 'inactive') continue;
-        const scope = resolveRoutineMovementScope(state, f, 'correction');
-        if (!scope.restricted) continue;
-        const frontOsids = scope.destinations;
+        const correction = classifyTransitCorrection(state, bid, adjacency);
+        if (correction.verdict === 'keep') continue;
+        // A cancel verdict already required the formation and its location; this only narrows.
+        const loc = f?.location_osid;
+        if (!f || !loc) continue;
 
-        // Only act on brigades currently in transit
-        const transitState = moveStates[bid];
-        if (!transitState || transitState.status !== 'in_transit') continue;
-
-        // Dated historical concentrations can begin while their operation is
-        // still queued behind another authored operation. They outrank the
-        // brigade's routine front assignment until that concentration ends.
-        if (transitState.owner === 'authored_preplanned') continue;
-        // SOLE-DEFENDER-STRIP (§82, §90): the return of a drawn sole defender to the cell it left.
-        if (transitState.owner === 'sole_defender_return') continue;
-
-        const loc = f.location_osid;
-        if (!loc) continue;
-
-        const transitDest = transitState.destination_sids?.[0];
-        if (!transitDest) continue;
-        const brigadeAlreadyAtValidFront = frontOsids.has(loc);
-        if (frontOsids.has(transitDest)) {
-            // Destination is in assigned front OSIDs, but check if it is now an isolated island.
-            // A corridor collapse can leave the destination with 0 friendly-controlled neighbors;
-            // continuing transit would strand the brigade on an unreachable island.
-            const destNeighbors = adjacency.get(transitDest) ?? [];
-            const destIsIsolated = !destNeighbors.some(n => pc[n] === f.faction);
-            if (!destIsIsolated) continue; // Destination is reachable — leave transit intact
-            // Destination became isolated — fall through to cancel + re-route below
-        }
-
-        // A corps-directive reassignment authorizes its march whether or not the brigade stands on
-        // its sub-segment's front. DISPLACED-LINE-NO-RETURN (ruling §90, Fable 15 appendix A): it is
-        // tested before the on-front split, so a recalled brigade standing off its front (a rear or
-        // reserve brigade carrying a sub-segment id) keeps its march. That authority only; the
-        // operation and completed-prefix authorities stay on-front-only below.
-        if (!frontOsids.has(transitDest) && isMovementAuthorizedByCorpsReassignment(state, f, transitDest, adjacency)) {
-            continue;
-        }
-
-        // Wrong transit destination — cancel transit state first, then issue corrected order
-        if (
-            brigadeAlreadyAtValidFront
-            && !frontOsids.has(transitDest)
-            && (isDestinationAuthorizedByOperation(state, bid, transitDest, adjacency)
-                || isActiveAxisCompletedPrefixTransit(state, bid, f, transitState, adjacency))
-        ) {
-            continue;
-        }
-
-        if (brigadeAlreadyAtValidFront && !frontOsids.has(transitDest)) {
-            delete moveStates[bid];
-            delete state.military.brigade_movement_orders?.[bid];
-            continue;
-        }
-
+        // Wrong transit destination — cancel transit state first, then issue corrected order.
+        // A brigade already on a valid front OSID only has the stale transit stopped: it holds
+        // its current line position (cancel_hold).
         delete moveStates[bid];
         if (state.military.brigade_movement_orders?.[bid]) {
             delete state.military.brigade_movement_orders[bid];
         }
-
-        // If the brigade is already sitting on one of its valid front OSIDs, the truthful
-        // correction is to stop the stale transit and hold the current line position.
-        if (brigadeAlreadyAtValidFront) continue;
+        cancelled.push(bid as FormationId);
+        if (correction.verdict === 'cancel_hold') continue;
 
         const factionFriendly = friendlyByFaction.get(f.faction);
-        const sortedFrontOsids = [...frontOsids].sort(strictCompare);
+        const sortedFrontOsids = [...correction.frontOsids].sort(strictCompare);
 
         let bestOsid = sortedFrontOsids[0]!;
         let bestDist = bfsDistance(loc, bestOsid, adjacency, factionFriendly);
@@ -669,4 +698,5 @@ export function correctTransitStates(state: GameState, adjacency: Map<string, st
         if (!state.military.brigade_movement_orders) state.military.brigade_movement_orders = {};
         state.military.brigade_movement_orders[bid] = createColumnMovementOrder(bestOsid);
     }
+    return cancelled.sort(strictCompare);
 }

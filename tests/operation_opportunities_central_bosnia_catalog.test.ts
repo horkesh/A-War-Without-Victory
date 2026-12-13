@@ -1726,7 +1726,7 @@ describe('Central Bosnia / Vlasic operation opportunity catalog', () => {
         // Calibration 2026-11-06: Korenici and Jemanlici are a 707th handoff gated on the town.
         expect(DONJI_VAKUF_95_OPPORTUNITY.axes.find((axis) => axis.axis_id === 'donji_vakuf_east_707th')).toMatchObject({
             brigades: [],
-            objectives: ['op:donji_vakuf:korenici', 'op:donji_vakuf:jemanlici'],
+            objectives: ['op:donji_vakuf:korenici', 'op:donji_vakuf:jemanlici', 'op:donji_vakuf:pribraca_2'],
             staging_osid: 'op:donji_vakuf:donji_vakuf_2',
             phase_gate: {
                 main_axis_id: 'donji_vakuf_komar_line',
@@ -1873,12 +1873,12 @@ describe('Konjic September 94 opportunity', () => {
             historical_exit_class: 'partial_success',
             staff_recommendation: 'approve',
         });
-        expect(def.min_attack_outcome).toBeUndefined();
+        expect(def.min_attack_outcome).toBe('repulsed');
         expect(def.preparation_probe_delivery).toBeUndefined();
         expect(def.coordinated_advance).toBe(true);
         expect(def.axes).toEqual([expect.objectContaining({
             axis_id: 'bijela_glavaticevo',
-            brigades: ['arbih_450th_light', 'arbih_4th_muslim_light'],
+            brigades: ['arbih_450th_light', 'arbih_4th_muslim_light', 'arbih_448th_liberation'],
             objectives: ['op:konjic:bijela_2', 'op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
             staging_osid: 'op:konjic:konjic_2',
         })]);
@@ -1966,7 +1966,7 @@ describe('Konjic September 94 opportunity', () => {
             .find((entry) => entry.opportunity_id === 'konjic_september_94')).toBeUndefined();
     });
 
-    it('approves the exact three-unit operation without a preparation or attack override (fixture roster)', () => withKonjicFixtureRoster(() => {
+    it('approves the exact three-unit operation with the catalog repulsed floor and no preparation override (fixture roster)', () => withKonjicFixtureRoster(() => {
         const state = buildKonjicState({ turn: 127 });
         const def = konjicDef();
         runOpportunityEvaluationStep(state, 127);
@@ -1999,7 +1999,7 @@ describe('Konjic September 94 opportunity', () => {
             assigned_brigades: ['arbih_443rd_mountain', 'arbih_450th_light', 'arbih_4th_muslim_light'],
             objectives: ['op:konjic:bijela_2', 'op:konjic:glavaticevo_2', 'op:konjic:ljuta'],
         });
-        expect(op.min_attack_outcome).toBeUndefined();
+        expect(op.min_attack_outcome).toBe('repulsed');
         expect(op.preparation_probe_delivery).toBeUndefined();
         expect(op.coordinated_advance).toBe(true);
     }));

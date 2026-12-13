@@ -876,7 +876,16 @@ describe('strict null inventory progress', () => {
             // convoy_decision_history, smuggling_allocation, smuggling_routes; political enclaves;
             // PendingConvoyDecision.decision) and +2 (SD2's front_segments / front_pressure become optional).
             // No new type escape. 629 -> 618.
-            optional_fields_game_state: 618,
+            // TRAILING-AXIS-MOVE-IN (calib2 oct1995 part 6, §205.4 flag, default off): +1 optional sim field
+            // `OperationAxis.move_in_on_shared_capture` (copied from the catalog only while the flag is on;
+            // absent on every default run and old save). No new type escape. 618 -> 619.
+            // LEAD-AXIS-SUPPORT-ON-COSTLY (§315, §205.4 flag, default off): +1 optional sim field
+            // `OperationAxis.support_moves_on_costly` (copied only while the flag is on). 619 -> 620.
+            // RELIEF-PAIR-R2-ONLY (§505, §205.4 flag, default off): +1 optional sim field
+            // `MilitaryState.contact_relief_r2_marches` (written only while the flag is on). 620 -> 621.
+            // O1 AWWV_ALLIANCE_PREWAR_TENSION (§564, d4f30ca83, default off): +1 optional field
+            // `prewar_tension` (written only while the flag is on). 621 -> 622. Pin caught up in 17c (§629).
+            optional_fields_game_state: 622,
         });
         // Reason-code instrumentation (item 3): +1, `OperationAxis.launch_blocker_detail`.
         // `classifyDomain` routes it to `sim` on the /Corps|Operation/ interface-name rule,
@@ -914,13 +923,17 @@ describe('strict null inventory progress', () => {
         // SOLE-DEFENDER-STRIP (§82): +1 sim (CorpsOperation.drawn_sole_defender_cells). 626 -> 627 / sim 380 -> 381.
         // RECOVERY-ROSTER (§88): +1 sim (CorpsOperation.execution_started_turn). 627 -> 628 / sim 381 -> 382.
         // DLNR id-free recall (§99 (j)): +1 sim (CorpsDirective.sector_reassignment_orders[].home_recall). 628 -> 629 / sim 382 -> 383.
-        expect(current.optional_field_domains.total).toBe(618); // THE SWEEP (schema 45): -13 retired, +2 SD2 optional. 629 -> 618.
+        // TRAILING-AXIS-MOVE-IN: +1 sim (OperationAxis.move_in_on_shared_capture). 618 -> 619 / sim 377 -> 378.
+        // LEAD-AXIS-SUPPORT-ON-COSTLY: +1 sim (OperationAxis.support_moves_on_costly). 619 -> 620 / sim 378 -> 379.
+        // RELIEF-PAIR-R2-ONLY: +1 sim (MilitaryState.contact_relief_r2_marches). 620 -> 621 / sim 379 -> 380.
+        // O1 AWWV_ALLIANCE_PREWAR_TENSION (§564): +1 (prewar_tension). 621 -> 622.
+        expect(current.optional_field_domains.total).toBe(622); // THE SWEEP (schema 45): -13 retired, +2 SD2 optional. 629 -> 618. TRAILING-AXIS-MOVE-IN +1. 618 -> 619. LEAD-AXIS-SUPPORT-ON-COSTLY +1. 619 -> 620. RELIEF-PAIR-R2-ONLY +1. 620 -> 621.
         expect(current.optional_field_domains.domain_counts).toMatchObject({
             derived: 10,
             ipc: 0,
             scenario: 0,
-            sim: 377, // SOLE-DEFENDER-STRIP: +1 (CorpsOperation.drawn_sole_defender_cells). 380 -> 381. RECOVERY-ROSTER +1. 381 -> 382. DLNR home_recall +1. 382 -> 383. THE SWEEP (schema 45): -6 net. 383 -> 377.
-            state: 231, // +1 PendingProposalReview.resolved_by (player-override model PR-B), +2 A9 P0-A, +2 A9 P1; THE SWEEP (schema 45): -5 net
+            sim: 380, // RELIEF-PAIR-R2-ONLY +1 (MilitaryState.contact_relief_r2_marches). 379 -> 380. LEAD-AXIS-SUPPORT-ON-COSTLY +1 (OperationAxis.support_moves_on_costly). 378 -> 379. TRAILING-AXIS-MOVE-IN +1 (OperationAxis.move_in_on_shared_capture). 377 -> 378. SOLE-DEFENDER-STRIP: +1 (CorpsOperation.drawn_sole_defender_cells). 380 -> 381. RECOVERY-ROSTER +1. 381 -> 382. DLNR home_recall +1. 382 -> 383. THE SWEEP (schema 45): -6 net. 383 -> 377.
+            state: 232, // +1 prewar_tension (O1, §564); +1 PendingProposalReview.resolved_by (player-override model PR-B), +2 A9 P0-A, +2 A9 P1; THE SWEEP (schema 45): -5 net
             ui_adapter: 0,
             unknown: 0,
         });

@@ -1466,6 +1466,10 @@
               "flag": "hrhb_central_bosnia_defense",
               "value": "federate_early"
             }
+          },
+          {
+            "type": "rbih_hrhb_ceasefire_reached",
+            "value": false
           }
         ]
       }
@@ -2420,15 +2424,9 @@
     },
     "effects": [
       {
-        "kind": "alliance_lock",
-        "mode": "floor",
-        "value": 0.15,
-        "duration_turns": 25
-      },
-      {
         "kind": "cost_ledger_annotation",
         "tag": "back_channel_communication",
-        "text": "Back-channel communication established under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5 and soft alliance floor 0.15 for 25 turns; reflects deconflicting cooperation rather than partnership revival."
+        "text": "Back-channel communication established under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5; reflects deconflicting cooperation rather than partnership revival."
       }
     ],
     "dimension_shifts": [
@@ -2446,7 +2444,7 @@
     "sets_flags": {
       "back_channel_active": true
     },
-    "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5 (negotiation/diplomatic chain). Faction-agnostic predicate; authored RBiH by default to mirror the documented Bosnian-American back-channel patterns 1993-1995 (Holbrooke, 'To End a War', 1998; Burg & Shoup, 2000). The soft alliance floor reflects deconflicting cooperation rather than full partnership revival.",
+    "historical_source": "LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5 (negotiation/diplomatic chain). Faction-agnostic predicate; authored RBiH by default to mirror the documented Bosnian-American back-channel patterns 1993-1995 (Holbrooke, 'To End a War', 1998; Burg & Shoup, 2000). The channel reflects deconflicting cooperation rather than full partnership revival.",
     "source_tier": "design_counterfactual",
     "source_note": "This is a conditional simulation consequence, not a claim that the displayed outcome occurred historically. The historical_source field records the parent design chain and any contextual historical anchor; player-facing prose appears only when the authored state predicate fires."
   },
@@ -3149,15 +3147,9 @@
     },
     "effects": [
       {
-        "kind": "alliance_lock",
-        "mode": "floor",
-        "value": 0.15,
-        "duration_turns": 25
-      },
-      {
         "kind": "cost_ledger_annotation",
         "tag": "back_channel_communication_HRHB",
-        "text": "Back-channel communication established (HRHB variant) under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5 and soft alliance floor 0.15 for 25 turns; reflects deconflicting cooperation rather than partnership revival. AUDIT-ONLY annotation; no rupture wiring."
+        "text": "Back-channel communication established (HRHB variant) under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5; reflects deconflicting cooperation rather than partnership revival. AUDIT-ONLY annotation; no rupture wiring."
       }
     ],
     "dimension_shifts": [
@@ -3388,7 +3380,7 @@
       {
         "kind": "cost_ledger_annotation",
         "tag": "back_channel_communication_RS",
-        "text": "Back-channel communication established (RS variant) under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5 and soft alliance floor 0.15 for 25 turns; reflects deconflicting cooperation rather than partnership revival. AUDIT-ONLY annotation; no rupture wiring."
+        "text": "Back-channel communication established (RS variant) under patron_pressure>15 and patron_confidence>50. Negotiating leverage +5; reflects deconflicting cooperation rather than partnership revival. AUDIT-ONLY annotation; no rupture wiring."
       }
     ],
     "dimension_shifts": [

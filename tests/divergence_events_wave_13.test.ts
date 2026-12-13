@@ -178,7 +178,7 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-13: 6 Ring-1 divergence events'
     });
 
     // ── 4. csq_back_channel_communication_HRHB ──────────────────────────────
-    it('csq_back_channel_communication_HRHB: predicate + leverage +5 + alliance floor', () => {
+    it('csq_back_channel_communication_HRHB: predicate + leverage +5 + no alliance lock', () => {
         const def = getEvent('csq_back_channel_communication_HRHB');
         const cond = def.trigger.condition!;
         // patron_pressure_above(HRHB)>=15, dimension_above(patron_confidence)>=50
@@ -204,6 +204,8 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-13: 6 Ring-1 divergence events'
         expect(def.dimension_shifts).toContainEqual({ faction: 'HRHB', dimension: 'negotiating_leverage', delta: 5 });
         const ledger = buildCostLedger(fires);
         expect(ledger.annotations?.find(a => a.tag === 'back_channel_communication_HRHB')).toBeTruthy();
+        // E1 (calib-oct95bw, §592): no alliance lock (as the RS variant); its 0.15 floor beat the war ceiling.
+        expect(effectsOf(def).some(e => (e.kind as string) === 'alliance_lock')).toBe(false);
     });
 
     // ── 5. csq_extended_truce_streak_RBiH ───────────────────────────────────

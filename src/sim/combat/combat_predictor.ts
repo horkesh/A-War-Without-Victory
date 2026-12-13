@@ -89,6 +89,7 @@ import {
     SECTOR_STANCE_REACTIVE_BONUS,
     getAttackerFirepowerDeficitMult,
 } from './combat_math.js';
+import { applyCellMilitiaFloor } from './hollow_defender_floor.js';
 import { findSectorForEnemyOsid, findSubSegmentForOsid } from './corps_front_sectors.js';
 import { getEnclaveGarrisonPower } from './enclave_resilience.js';
 import { getSectorPairIntelConfidence } from './sector_intel.js';
@@ -484,9 +485,8 @@ export function predictCombatOutcome(
                 minFloor,
                 contributingBrigadeCount,
             );
-            const defenderFloor = physicalDefenders.length === 0
-                ? Math.max(sectorDefenderPower, localMilitiaDefensePower)
-                : sectorDefenderPower;
+            // P3 (§543.3, AWWV_HOLLOW_DEFENDER_MILITIA_FLOOR): mirrors the resolver.
+            const defenderFloor = applyCellMilitiaFloor(sectorDefenderPower, localMilitiaDefensePower, physicalDefenders.length > 0);
             // A noncontributing roster is the same militia path as no roster.
             // Do not give its militia a brigade-confidence discount.
             defenderPower = contributingBrigadeCount > 0
@@ -514,7 +514,7 @@ export function predictCombatOutcome(
                     () => rankDefendersByPower(fallbackDefenders, state, targetOsid, terrainMultByOsid, artSuppression, supplyStateByOsid, ethBonus),
                 );
                 const noSectorFog = defenderEstimateFog(state, attackerLoc, undefined, learnedFromTarget);
-                defenderPower = totalPower * noSectorFog;
+                defenderPower = applyCellMilitiaFloor(totalPower, computeMilitiaDefensePower(osidPopulationMap?.get(targetOsid)), true) * noSectorFog;
                 defenderFormation = primary;
                 defenderDisrupted = ((defenderFormation as { disrupted_turns?: number }).disrupted_turns ?? 0) > 0 || defenderFormation.disrupted === true;
                 defenderCohesion = defenderFormation.cohesion ?? 60;

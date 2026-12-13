@@ -48,7 +48,8 @@ export const HISTORICAL_TERRITORY_CHECKPOINTS: readonly HistoricalTerritoryCheck
     { turn: 39, id: 'jan1993', share: { RS: 63.711, RBiH: 23.778, HRHB: 12.511 } },
     { turn: 104, id: 'apr1994', share: { RS: 66.514, RBiH: 22.238, HRHB: 11.249 } },
     { turn: 156, id: 'apr1995', share: { RS: 63.560, RBiH: 23.968, HRHB: 12.472 } },
-    { turn: 188, id: 'oct1995', share: { RS: 47.399, RBiH: 31.859, HRHB: 20.741 } },
+    // Re-baked for the Ostra Luka correction (ruling §292, 6ccfa932e: Orašje Ostra Luka RS -> HRHB).
+    { turn: 188, id: 'oct1995', share: { RS: 47.249, RBiH: 31.859, HRHB: 20.891 } },
 ] as const;
 
 /** Percentage points outside history's band at which the gate opens. */

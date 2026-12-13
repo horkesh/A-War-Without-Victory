@@ -4,6 +4,7 @@ import { predictAllAdjacentTargets } from './combat_predictor.js';
 import { isOutcomeSufficientForAttack } from './bot_brigade_targeting.js';
 import { assignedBrigadeNotOnSectorFrontOsids } from './bot_brigade_eval_front.js';
 import { hasActiveOperationCommitment } from './brigade_routine_scope.js';
+import { analysisFacesEnemy } from './bot_brigade_context.js';
 
 export function evaluateGarrisonAndDetachments(ctx: BrigadeEvaluationContext): boolean {
     const { brigade, state, loc, result, assignedSectorFrontOsids } = ctx;
@@ -37,7 +38,7 @@ export function evaluateGarrisonAndDetachments(ctx: BrigadeEvaluationContext): b
 }
 
 export function evaluateReserve(ctx: BrigadeEvaluationContext): boolean {
-    const { brigade, corpsId, directive, adjEnemy, corpsReserve, graphAnalysis, loc, adjacency, result, activeOp } = ctx;
+    const { brigade, corpsId, directive, adjEnemy, corpsReserve, graphAnalysis, loc, adjacency, result, activeOp, state, faction, reverseMap } = ctx;
 
     // --- Operation participants bypass reserve ---
     // Brigades committed to a sector offensive have explicit march orders toward an objective.
@@ -52,16 +53,15 @@ export function evaluateReserve(ctx: BrigadeEvaluationContext): boolean {
             const maxReserve = Math.floor(reserveInfo.total * directive.reserve_fraction);
             // Interior brigades (no enemy adjacent) become reserve first
             if (reserveInfo.reserved < maxReserve && adjEnemy.length === 0) {
+                // ALLIED-FRONT-RAMP (§530): ON, an ally-only border is a front only where watched.
                 const osidAnalysis = graphAnalysis.osid_analysis.get(loc);
-                if (!osidAnalysis || osidAnalysis.enemy_neighbors.length === 0) {
+                if (!analysisFacesEnemy(osidAnalysis, state, reverseMap, graphAnalysis)) {
                     // Only hold as reserve if within 1 hop of the front.
                     // Deep-rear brigades (2+ hops) should march toward the front
                     // instead of sitting idle — fall through to interior movement.
                     const neighbors = adjacency.get(loc as import('./osid_adjacency.js').Osid) ?? [];
-                    const nearFront = neighbors.some(n => {
-                        const nAnalysis = graphAnalysis.osid_analysis.get(n as import('./osid_adjacency.js').Osid);
-                        return nAnalysis != null && nAnalysis.enemy_neighbors.length > 0;
-                    });
+                    const nearFront = neighbors.some(n =>
+                        analysisFacesEnemy(graphAnalysis.osid_analysis.get(n as import('./osid_adjacency.js').Osid), state, reverseMap, graphAnalysis));
                     if (!nearFront) return false; // deep rear — let interior movement handle it
                     reserveInfo.reserved++;
                     result.posture_orders.push({ brigade_id: brigade.id, posture: 'defend' });

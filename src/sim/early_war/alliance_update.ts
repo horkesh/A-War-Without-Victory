@@ -20,6 +20,7 @@ import {
     isRefugeeCompactActive,
     REFUGEE_COMPACT_FLIP_SUSPENSION_TURNS,
 } from './refugee_compact.js';
+import { isAlliancePrewarTensionEnabled, stepPrewarTension } from './alliance_prewar_tension.js';
 
 // ── Tunable constants (all canon-referenced, version-controlled) ──
 
@@ -308,13 +309,24 @@ export function updateAllianceValue(state: GameState): AllianceUpdateReport {
 
     const delta = appeasement - patronDrag - incidentPenalty - territorialPenalty + ceasefireBoost - refugeePressure;
 
-    // Apply delta, clamp to [-1, 1]
-    let newValue = Math.max(-1, Math.min(1, previousValue + delta));
-    // Peace-phase §4.8 (historical fidelity): no open war before rbih_hrhb_war_earliest_turn (e.g. Oct 1992 for Apr 1992 start).
     const earliestTurn = state.meta.rbih_hrhb_war_earliest_turn
         ?? DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN;
-    if (state.meta.turn < earliestTurn) {
-        newValue = Math.max(newValue, ALLIANCE_FLOOR_BEFORE_WAR);
+    const prewarTensionOn = isAlliancePrewarTensionEnabled();
+    let newValue: number;
+    if (prewarTensionOn && state.meta.turn < earliestTurn) {
+        // O1 (audit 14, §564): nothing below the force floor is discarded; it goes to the store.
+        const step = stepPrewarTension(previousValue, delta, rhs.prewar_tension ?? 0, ALLIANCE_FLOOR_BEFORE_WAR);
+        newValue = Math.max(-1, Math.min(1, step.value));
+        if (step.tension !== 0 || rhs.prewar_tension !== undefined) {
+            rhs.prewar_tension = step.tension;
+        }
+    } else {
+        // Apply delta, clamp to [-1, 1]
+        newValue = Math.max(-1, Math.min(1, previousValue + delta));
+        // Peace-phase §4.8 (historical fidelity): no open war before rbih_hrhb_war_earliest_turn (e.g. Oct 1992 for Apr 1992 start).
+        if (state.meta.turn < earliestTurn) {
+            newValue = Math.max(newValue, ALLIANCE_FLOOR_BEFORE_WAR);
+        }
     }
     const currentTurn = state.meta.turn ?? 0;
     const bounds = getActiveAllianceBounds(state, currentTurn);
@@ -340,6 +352,10 @@ export function updateAllianceValue(state: GameState): AllianceUpdateReport {
     ) {
         rhs.war_started_turn = state.meta.turn;
         warStartedThisTurn = true;
+    }
+    // O1: the pre-war store is cleared when the war starts (never written with the flag OFF).
+    if (rhs.war_started_turn !== null && rhs.prewar_tension !== undefined) {
+        delete rhs.prewar_tension;
     }
 
     // Reset bilateral flips for this turn (will be populated by control flip step)

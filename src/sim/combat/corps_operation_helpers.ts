@@ -22,7 +22,7 @@
 
 import type { CorpsCommandState, CorpsFrontSector, CorpsOperation, FactionId, FormationId, FormationState, GameState, OperationAxis } from '../../state/game_state.js';
 import { strictCompare } from '../../state/validateGameState.js';
-import { HOLD_FREES_COMMANDER } from './bot_constants.js';
+import { HOLD_FREES_COMMANDER, PRUNED_AXIS_NOT_OP_ATTACKER } from './bot_constants.js';
 import { holdFreesCommander } from './hold_frees_commander.js';
 
 // ─── Minimal type for pre-planned op fields consumed by buildCorpsOperation ──
@@ -250,6 +250,46 @@ export function findBrigadeOperationAnywhere(
 }
 
 /**
+ * Debug-only override of PRUNED_AXIS_NOT_OP_ATTACKER, set solely inside
+ * `withPrunedAxisNotOpAttacker` (reason-code instrumentation recomputes a battle's attacker power
+ * under the rule). Undefined on every simulation path.
+ */
+let prunedAxisNotOpAttackerOverride: boolean | undefined;
+
+/** Run `fn` with PRUNED_AXIS_NOT_OP_ATTACKER read as `enabled`; restores the prior value. */
+export function withPrunedAxisNotOpAttacker<T>(enabled: boolean, fn: () => T): T {
+    const prior = prunedAxisNotOpAttackerOverride;
+    prunedAxisNotOpAttackerOverride = enabled;
+    try {
+        return fn();
+    } finally {
+        prunedAxisNotOpAttackerOverride = prior;
+    }
+}
+
+/**
+ * PRUNED-AXIS-NOT-OP-ATTACKER (§370): the operation whose combat effects this brigade carries.
+ * Flag off, or an operation without axes: the roster lookup (`findBrigadeOperationAnywhere`).
+ * Flag on: null when the brigade's operation has axes and the brigade is on none of them, the
+ * same membership rule as `isOperationParticipant` (operation_approach_osids.ts). Commitment
+ * readers keep using `findBrigadeOperationAnywhere`.
+ */
+export function findBrigadeCombatOperationAnywhere(
+    state: GameState,
+    brigadeId: string,
+    prunedAxisNotOpAttacker: boolean = prunedAxisNotOpAttackerOverride ?? PRUNED_AXIS_NOT_OP_ATTACKER,
+): { corps_id: FormationId; cmd: CorpsCommandState; op: CorpsOperation } | null {
+    const match = findBrigadeOperationAnywhere(state, brigadeId);
+    if (!match || !prunedAxisNotOpAttacker) return match;
+    const axes = match.op.axes;
+    if (Array.isArray(axes) && axes.length > 0
+        && !axes.some((axis) => axis.assigned_brigades.includes(brigadeId))) {
+        return null;
+    }
+    return match;
+}
+
+/**
  * Exceptional authored attack-power modifier for this brigade's executing
  * operation. The modifier is formation-scoped: mixed attack stacks must not
  * inherit the first attacker's operation quality.
@@ -257,8 +297,9 @@ export function findBrigadeOperationAnywhere(
 export function getBrigadeExecutionAttackPowerMult(
     state: GameState,
     brigadeId: FormationId,
+    prunedAxisNotOpAttacker?: boolean,
 ): number {
-    const match = findBrigadeOperationAnywhere(state, brigadeId);
+    const match = findBrigadeCombatOperationAnywhere(state, brigadeId, prunedAxisNotOpAttacker);
     if (!match || match.op.phase !== 'execution') return 1;
     return clampExecutionAttackPowerMult(match.op.execution_attack_power_mult);
 }

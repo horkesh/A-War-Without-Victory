@@ -376,6 +376,10 @@ export interface OperationAxis {
     minimum_forward_brigades?: number;
     /** Authored axis sequence must not skip forward while its current objective is unreachable. */
     preserve_objective_sequence?: boolean;
+    /** TRAILING-AXIS-MOVE-IN (flag-gated): this axis moves in when another axis's lead captures its current objective. */
+    move_in_on_shared_capture?: boolean;
+    /** LEAD-AXIS-SUPPORT-ON-COSTLY (flag-gated): this lead axis's supporter also moves in on a costly victory. */
+    support_moves_on_costly?: boolean;
     /** Opt-in phase gate (see OperationAxisLatePhase). Absent => today's behavior. */
     late_phase?: OperationAxisLatePhase;
     objectives: string[];
@@ -1343,7 +1347,7 @@ export interface FormationState {
     created_turn: number;
     status: 'active' | 'inactive';
     assignment: FormationAssignment | null;
-    tags?: string[]; // optional, descriptive only, no gameplay meaning
+    tags?: string[]; // optional labels; read only by the event effect `target_tags` scope (rulings §415)
     ops?: FormationOpsState; // Phase 10: operational degradation tracking
     force_label?: ArmyLabel; // optional, presentational army label (ARBiH/VRS/HVO) for visibility
     // Peace phase.0: Formation organization substrate
@@ -2219,6 +2223,13 @@ export interface RbihHrhbState {
      * Optional and written only while a compact is active, so saves without one never carry it.
      */
     refugee_compact_suspended_until?: number;
+    /**
+     * O1 AWWV_ALLIANCE_PREWAR_TENSION (src/sim/early_war/alliance_prewar_tension.ts): pre-war
+     * structural pressure the force floor kept off the meter, carried until an incident
+     * (`alliance_tension_release`) spends it. Finite, >= 0. Written only with the flag ON and only
+     * before the war; deleted when `war_started_turn` is set. Absent = 0 (old saves load as is).
+     */
+    prewar_tension?: number;
 }
 
 export interface NegotiationStatus {
@@ -3224,6 +3235,8 @@ sector_stance_orders?: SectorStanceOrder[];
 stance_matter_state?: StanceMatterState;
 /** Army-clash volume bookkeeping (command loop L7; live president only). @persistence optional-persisted */
 army_clash_state?: import('./army_clash_types.js').ArmyClashState;
+/** RELIEF-PAIR-R2-ONLY (rulings §505, §205.4 flag, default OFF): an R2 contact relief ordered and not yet complete, keyed by the relieving brigade. Written and read only with the flag ON; absent in every default run. @persistence optional-persisted */
+contact_relief_r2_marches?: Record<FormationId, { cell: SettlementId; relieved_id: FormationId; ordered_turn: number }>;
 /** Militia strength [0, 100] per municipality per faction; Peace-phase §4.2. */
 war_militia_strength?: Record<MunicipalityId, Record<FactionId, number>>;
 /** JNA withdrawal and asset transfer; Peace-phase §4.6. Does not start war. */

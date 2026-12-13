@@ -1118,7 +1118,8 @@ describe('operation_opportunities — LANE C Phase 1 Substrate A (targets_friend
                     axis_id: 'z_axis',
                     name: 'Z axis',
                     corps: 'arbih_5th_corps',
-                    brigades: ['arbih_5_brigade_a', 'b_c'],
+                    // One brigade per axis: flag E (§298) forbids one brigade on two axes.
+                    brigades: ['arbih_5_brigade_a', 'b_d'],
                     objectives: [
                         'op:velika_kladusa:velika_kladusa_2',
                         'op:cazin:cazin_3',

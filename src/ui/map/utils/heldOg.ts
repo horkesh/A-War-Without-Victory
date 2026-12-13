@@ -20,6 +20,15 @@ export function isHeldOg(sector: HeldOgSectorLike): boolean {
         + (sector.rear_brigade_ids?.length ?? 0) > 0;
 }
 
+/**
+ * Listing order for the player: held OGs first, then unheld fronts, each keeping its incoming
+ * (sector-id) order. Presentation only: a corps never opens on a brigade-less front just because
+ * the engine's task-group ids put one first (§614; ids move when t0 task groups change, §553).
+ */
+export function orderHeldOgsFirst<T extends HeldOgSectorLike>(sectors: readonly T[]): T[] {
+    return [...sectors.filter(isHeldOg), ...sectors.filter((sector) => !isHeldOg(sector))];
+}
+
 /** Held-OG count per corps id; corps with no held OG are omitted. Keys are sorted. */
 export function countHeldOgsByCorps(sectors: readonly HeldOgSectorLike[]): Record<string, number> {
     const counts = new Map<string, number>();

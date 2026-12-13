@@ -13,8 +13,16 @@ export type EventCondition =
     | { type: 'territory_control'; municipality?: string; osid?: string; faction: string; threshold?: number }
     | { type: 'alliance_below'; value: number }
     | { type: 'alliance_above'; value: number }
+    /** O1 (audit 14): true when `rbih_hrhb_state.prewar_tension` (absent = 0) is above `value`. */
+    | { type: 'alliance_tension_above'; value: number }
     /** B5 A2: true when the RBiH-HRHB war has started (`rbih_hrhb_state.war_started_turn` set), the engine's own record of it. */
     | { type: 'rbih_hrhb_war_started'; value: boolean }
+    /**
+     * OS-2 (2026-12-11): true once the RBiH-HRHB war has reached a ceasefire or the Washington Agreement.
+     * Reads only set-once fields: `rbih_hrhb_state.ceasefire_since_turn` (bilateral_ceasefire.ts, washington_agreement.ts)
+     * and `washington_signed`; neither is ever cleared, so the answer never goes back to false.
+     */
+    | { type: 'rbih_hrhb_ceasefire_reached'; value: boolean }
     | { type: 'faction_controls_municipality'; faction: string; municipality: string; threshold?: number }
     // 'siege_active' retired 2026-11-17 (§6 panel): siege counters are not modelled in 1.0.
     | { type: 'operation_completed'; operation_name_pattern: string; min_attacks?: number }
@@ -132,6 +140,12 @@ export interface EventEffectMoraleChange {
     faction: FactionId;
     delta: number;
     affected_corps?: string[];
+    /**
+     * Optional tag scope (rulings §415): when non-empty, the delta lands only on the faction's
+     * active formations whose `tags` include ALL of these. No match: nothing changes. Absent or
+     * empty: faction-wide (or `affected_corps`), byte-identical to before.
+     */
+    target_tags?: string[];
 }
 
 /** Effect: cohesion delta applied to all brigades of faction. Clamped [0, 100]. */
@@ -139,6 +153,8 @@ export interface EventEffectCohesionChange {
     kind: 'cohesion_change';
     faction: FactionId;
     delta: number;
+    /** Optional tag scope, as on `morale_change` (rulings §415). Absent or empty: faction-wide. */
+    target_tags?: string[];
 }
 
 /** Effect: humanitarian impact (war crimes tracking). */
@@ -161,6 +177,24 @@ export interface EventEffectPatronSupport {
 export interface EventEffectAllianceChange {
     kind: 'alliance_change';
     delta: number;
+}
+
+/** Effect (O1, audit 14): spend the pre-war tension store on the meter. The meter falls by
+ *  min(max, share x store) and the same amount leaves the store. Before the earliest war turn the
+ *  meter may go no lower than PREWAR_RELEASE_METER_FLOOR (0.22); the rest stays in the store.
+ *  Active alliance locks still bound the meter. No-op when the store is empty. */
+export interface EventEffectAllianceTensionRelease {
+    kind: 'alliance_tension_release';
+    share: number;
+    max: number;
+}
+
+/** Effect (O2, audit 14): ease the pre-war tension store without moving the meter. The store
+ *  loses min(amount, store). Used by the historical restraint after Prozor (I6). No-op on an
+ *  empty store. */
+export interface EventEffectAllianceTensionEase {
+    kind: 'alliance_tension_ease';
+    amount: number;
 }
 
 /** Effect: grant equipment (tanks/artillery) to a faction's best-equipped brigade.
@@ -362,6 +396,8 @@ export type EventEffect =
     | EventEffectHumanitarianImpact
     | EventEffectPatronSupport
     | EventEffectAllianceChange
+    | EventEffectAllianceTensionRelease
+    | EventEffectAllianceTensionEase
     | EventEffectEquipmentGrant
     | EventEffectAggressionModifier
     | EventEffectControlChange
@@ -649,6 +685,14 @@ export interface EventDefinition {
      */
     requires_enabled?: boolean;
     /**
+     * O2 (audit 14): an engine flag that gates this row at load time
+     * (`resolveEngineFlagRows`, src/sim/early_war/alliance_onset_incidents.ts). OFF: the row
+     * is dropped before validation. ON: the row is kept, or replaces `replaces_event_id`.
+     */
+    engine_flag?: string;
+    /** O2 (audit 14): with `engine_flag` ON, this row takes this id and its catalog place. */
+    replaces_event_id?: string;
+    /**
      * Phase B Sub-slice B1 (schema-only) — branch family classification for
      * diagnostics. Vocabulary in `event_families.ts`. Loader does not
      * enforce membership of `family` in the section arrays (worksheets use
@@ -847,8 +891,15 @@ export function evaluateCondition(condition: EventCondition, state: GameState): 
             return (state.political?.war_alliance_rbih_hrhb ?? 1.0) < condition.value;
         case 'alliance_above':
             return (state.political?.war_alliance_rbih_hrhb ?? 1.0) > condition.value;
+        case 'alliance_tension_above':
+            return (state.political?.rbih_hrhb_state?.prewar_tension ?? 0) > condition.value;
         case 'rbih_hrhb_war_started':
             return (state.political?.rbih_hrhb_state?.war_started_turn != null) === condition.value;
+        case 'rbih_hrhb_ceasefire_reached': {
+            const rhs = state.political?.rbih_hrhb_state;
+            const reached = rhs?.ceasefire_since_turn != null || rhs?.washington_signed === true;
+            return reached === condition.value;
+        }
         case 'faction_controls_municipality': {
             const pc2 = state.political?.political_controllers ?? {};
             const threshold2 = condition.threshold ?? 0.5;

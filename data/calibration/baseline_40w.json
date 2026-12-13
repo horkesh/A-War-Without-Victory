@@ -1,57 +1,53 @@
 {
-  "frozen_at": "2026-03-31T06:33:03.409Z",
-  "run_dir": "apr1992_definitive_40w__77cac5e01d3c929e__w40_n1236",
-  "run_id": "apr1992_definitive_40w__77cac5e01d3c929e__w40",
-  "final_state_hash": "45d8fde0a760c080",
+  "frozen_at": "2026-12-10",
+  "run_dir": "apr1992_definitive_188w__0b41b1d68071ce69__w40_n0",
+  "run_id": "apr1992_definitive_188w__0b41b1d68071ce69__w40",
+  "final_state_hash": "d732360f8cd5c9bd",
   "weeks": 40,
-  "area_weighted_pct": 92.2,
+  "area_weighted_pct": null,
   "territory": {
     "HRHB": {
       "count": 87,
-      "reference": 125,
-      "delta": -38
+      "reference": 87,
+      "delta": 0
     },
     "RBiH": {
-      "count": 261,
-      "reference": 273,
-      "delta": -12
+      "count": 249,
+      "reference": 249,
+      "delta": 0
     },
     "RS": {
-      "count": 364,
-      "reference": 314,
-      "delta": 50
+      "count": 376,
+      "reference": 376,
+      "delta": 0
     }
   },
+  "territory_reference_key": "jan1993",
   "events_fired": [
     {
-      "turn": 0,
+      "turn": 1,
       "id": "rs_strategic_goals",
       "text": "The Assembly Speaks"
     },
     {
-      "turn": 2,
-      "id": "rbih_state_identity",
-      "text": "What Is Bosnia?"
+      "turn": 1,
+      "id": "rs_paramilitary_policy_1992",
+      "text": "Paramilitary Authorization Policy"
     },
     {
-      "turn": 2,
+      "turn": 3,
       "id": "arms_embargo_impact_1992",
       "text": "UN Arms Embargo Strangles Bosnia"
     },
     {
       "turn": 3,
-      "id": "hrhb_political_goal",
-      "text": "What Is Herceg-Bosna?"
+      "id": "zvornik_takeover_1992",
+      "text": "The Takeover of Zvornik"
     },
     {
       "turn": 3,
-      "id": "battle_of_the_barracks_sarajevo",
-      "text": "Battle of the Barracks — Sarajevo"
-    },
-    {
-      "turn": 3,
-      "id": "battle_of_the_barracks_tuzla",
-      "text": "Battle of the Barracks — Tuzla"
+      "id": "rbih_state_identity",
+      "text": "What Is Bosnia?"
     },
     {
       "turn": 3,
@@ -59,85 +55,264 @@
       "text": "Battle of the Barracks — Visoko"
     },
     {
-      "turn": 3,
+      "turn": 4,
+      "id": "hrhb_political_goal",
+      "text": "What Is Herceg-Bosna?"
+    },
+    {
+      "turn": 4,
+      "id": "rbih_paramilitary_policy_1992",
+      "text": "Paramilitary Authorization Policy"
+    },
+    {
+      "turn": 4,
+      "id": "battle_of_the_barracks_sarajevo",
+      "text": "Battle of the Barracks — Sarajevo"
+    },
+    {
+      "turn": 4,
       "id": "graz_accords",
       "text": "6 May 1992 — Karadžić and Boban meet in Graz, Austria, and agree to divide Bosnia between them. Herzegovina Corps and HVO Southeast Herzegovina observe a ceasefire. Kiseljak pocket forces hold positions. Posavina corridor fighting continues unabated."
     },
     {
-      "turn": 4,
-      "id": "battle_of_the_barracks_zenica",
-      "text": "Battle of the Barracks — Zenica"
-    },
-    {
-      "turn": 4,
-      "id": "sarajevo_siege_begins_1992",
-      "text": "Siege of Sarajevo Intensifies"
-    },
-    {
-      "turn": 4,
+      "turn": 5,
       "id": "jna_withdrawal_1992",
       "text": "JNA Forces Begin Withdrawal from Bosnia"
     },
     {
+      "turn": 5,
+      "id": "hrhb_1992_graz_cooperation_collapse",
+      "text": "Graz and the Frictions of Cooperation"
+    },
+    {
       "turn": 6,
-      "id": "mostar_liberation_1992",
-      "text": "Mostar Liberated"
+      "id": "sarajevo_siege_begins_1992",
+      "text": "Siege of Sarajevo Intensifies"
+    },
+    {
+      "turn": 6,
+      "id": "battle_of_the_barracks_tuzla",
+      "text": "Battle of the Barracks — Tuzla"
+    },
+    {
+      "turn": 6,
+      "id": "bijeljina_killings_1992",
+      "text": "Bijeljina: The First Days of April 1992"
+    },
+    {
+      "turn": 7,
+      "id": "battle_of_the_barracks_zenica",
+      "text": "Battle of the Barracks — Zenica"
     },
     {
       "turn": 8,
+      "id": "zepa_ambush_1992",
+      "text": "Ambush Near Žepa"
+    },
+    {
+      "turn": 9,
       "id": "srebrenica_enclave_forms_1992",
       "text": "Srebrenica Pocket Crystallizes"
     },
     {
       "turn": 10,
+      "id": "gv_clash_1992",
+      "text": "Clash at Gornji Vakuf"
+    },
+    {
+      "turn": 11,
       "id": "drina_cleansing_decision_1992",
       "text": "The Drina Valley Question"
     },
     {
-      "turn": 10,
+      "turn": 11,
       "id": "drina_valley_ethnic_cleansing_1992",
       "text": "Drina Valley Campaign Accelerates"
     },
     {
+      "turn": 12,
+      "id": "operation_corridor_1992",
+      "text": "Operation Corridor — VRS Breaks Through at Brčko"
+    },
+    {
+      "turn": 12,
+      "id": "rbih_minority_retention_1992",
+      "text": "Sarajevo Records Its Officer Corps Posture"
+    },
+    {
+      "turn": 12,
+      "id": "visegrad_1992",
+      "text": "Višegrad: The Bridge on the Drina, 1992"
+    },
+    {
+      "turn": 13,
+      "id": "mostar_liberation_1992",
+      "text": "Mostar Liberated"
+    },
+    {
+      "turn": 13,
+      "id": "embargo_croatia_transit_1992",
+      "text": "Croatia Transit Opens a Narrow Supply Trickle"
+    },
+    {
+      "turn": 13,
+      "id": "hrhb_herceg_bosna_consolidation_1992",
+      "text": "Herceg-Bosna Takes Shape"
+    },
+    {
       "turn": 14,
+      "id": "hrhb_summer_alliance_strain_1992",
+      "text": "Barracks, Factories, and Friction"
+    },
+    {
+      "turn": 14,
+      "id": "keraterm_camp_1992",
+      "text": "The Keraterm Camp"
+    },
+    {
+      "turn": 14,
+      "id": "omarska_camp_1992",
+      "text": "The Omarska Camp"
+    },
+    {
+      "turn": 14,
+      "id": "prijedor_takeover_1992",
+      "text": "Prijedor: The Takeover and the Counterattack"
+    },
+    {
+      "turn": 14,
+      "id": "trnopolje_camp_1992",
+      "text": "The Trnopolje Camp"
+    },
+    {
+      "turn": 16,
+      "id": "hrhb_zagreb_supply_channel_1992",
+      "text": "Zagreb's Two-Track Hand"
+    },
+    {
+      "turn": 17,
       "id": "concentration_camps_revealed_1992",
       "text": "The World Is Watching"
     },
     {
-      "turn": 17,
-      "id": "gorazde_pocket_consolidation_1992",
-      "text": "Operation Circle: The Gorazde Pocket Holds"
+      "turn": 18,
+      "id": "milosevic_isolation_warning_aug92",
+      "text": "Belgrade Warns Pale: International Isolation Is Growing"
     },
     {
-      "turn": 22,
-      "id": "hvo_arbih_tensions_rise_1992",
-      "text": "HVO-ARBiH Clash at Prozor"
+      "turn": 20,
+      "id": "csq_alliance_drift_silent_w20",
+      "text": "The Silent Drift"
     },
     {
-      "turn": 35,
-      "id": "gornji_vakuf_clashes_1993",
-      "text": "HVO-ARBiH Fighting Erupts at Gornji Vakuf"
+      "turn": 20,
+      "id": "london_conference_1992",
+      "text": "London Conference on Yugoslavia"
     },
     {
-      "turn": 38,
-      "id": "kravica_attack_1993",
-      "text": "Kravica Raid on Orthodox Christmas"
+      "turn": 25,
+      "id": "csq_refugee_absorption_strain",
+      "text": "Refugee Absorption Strain"
     },
     {
-      "turn": 38,
-      "id": "vance_owen_plan_1993",
-      "text": "Vance-Owen Peace Plan Presented"
+      "turn": 26,
+      "id": "hrhb_posavina_orasje_posture_1992",
+      "text": "After Bosanski Brod"
     },
     {
-      "turn": 39,
+      "turn": 28,
+      "id": "novi_travnik_fighting_1992",
+      "text": "Fighting in Novi Travnik"
+    },
+    {
+      "turn": 28,
       "id": "jajce_falls_1992",
       "text": "Jajce Falls to VRS Forces"
     },
     {
+      "turn": 29,
+      "id": "ahmici_roadblock_1992",
+      "text": "Roadblock on the Lašva road"
+    },
+    {
+      "turn": 29,
+      "id": "hvo_arbih_tensions_rise_1992",
+      "text": "Stand-off at Prozor"
+    },
+    {
+      "turn": 29,
+      "id": "hrhb_jajce_joint_defense_1992",
+      "text": "Jajce: The Alliance Under Fire"
+    },
+    {
+      "turn": 29,
+      "id": "prozor_attack_oct_1992",
+      "text": "The HVO takes Prozor"
+    },
+    {
+      "turn": 30,
+      "id": "csq_civic_identity_consolidation_1993",
+      "text": "The Civic Platform Holds"
+    },
+    {
+      "turn": 30,
+      "id": "ahmici_attack_oct_1992",
+      "text": "HVO attack at Ahmići, 20 October 1992"
+    },
+    {
+      "turn": 30,
+      "id": "gv_split_1992",
+      "text": "Gornji Vakuf cut in two"
+    },
+    {
+      "turn": 31,
+      "id": "sarajevo_restraint_1992",
+      "text": "Sarajevo holds back"
+    },
+    {
+      "turn": 34,
+      "id": "central_bosnia_buildup_1992",
+      "text": "Tension returns at Gornji Vakuf"
+    },
+    {
+      "turn": 38,
+      "id": "ic_pressure_vopp_engagement",
+      "text": "Western Powers Press Sarajevo: Engage with Vance-Owen"
+    },
+    {
       "turn": 39,
+      "id": "kravica_attack_1993",
+      "text": "Kravica Raid on Orthodox Christmas"
+    },
+    {
+      "turn": 39,
+      "id": "vance_owen_plan_1993",
+      "text": "Vance-Owen Peace Plan Presented"
+    },
+    {
+      "turn": 40,
+      "id": "csq_refugee_labor_mobilization",
+      "text": "The Camps Provide Hands"
+    },
+    {
+      "turn": 40,
       "id": "turajlic_assassination_1993",
       "text": "Deputy Prime Minister Turajlic Assassinated"
     }
   ],
-  "total_osids": 712
+  "total_osids": 712,
+  "repin": {
+    "ruling": "§574 (engine audit 14b: O2 AWWV_ALLIANCE_ONSET_INCIDENTS joins, default ON); N6 in evidence/engine_audit_12/onset_design.md §271",
+    "commit": "a5de8bb0c",
+    "command": "tools/scenario_runner/run_scenario_with_preflight.ts --scenario data/scenarios/apr1992_definitive_188w.json --weeks 40 --unique (no AWWV_* env)",
+    "final_save_sha16": "d732360f8cd5c9bd",
+    "previous": {
+      "frozen_at": "2026-03-31T06:33:03.409Z",
+      "run_id": "apr1992_definitive_40w__77cac5e01d3c929e__w40",
+      "final_state_hash": "45d8fde0a760c080",
+      "area_weighted_pct": 92.2,
+      "events_fired": 23
+    },
+    "area_weighted_pct_note": "not re-measured: no current tool computes it; the March 2026 value is kept under previous"
+  }
 }

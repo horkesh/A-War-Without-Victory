@@ -26,6 +26,11 @@ import type { FormationId, GameState } from '../src/state/game_state.js';
 // The plans that opt in. Pin it so a new flag is a deliberate, measured change.
 // calib2 apr1995 (P40) added five ARBiH plans with an authored execution quality.
 const FLAGGED_PLANS: readonly string[] = [
+    // calib2 oct1995 item 3: the Brka Attack 1995 reads the 1994 Brka Attack's authored quality.
+    'vrs_east_bosnian / Brka Attack 1995 (Model)',
+    // calib2 oct1995 part 6 (§230, §312): the Maglaj Jablanica Attack keeps the flag with no
+    // multiplier, so its forecast reads the default 1.
+    'arbih_3rd_corps / Maglaj Jablanica Attack (Model)',
     'arbih_1st_corps / Podgora Counterattack (Model)',
     'arbih_1st_corps / Toljenak Attack (Model)',
     // calib2 apr1995-d/e (§270.4): the Toljenak Raid, Brčko Town Attack, Bijela Attack and Bijela
@@ -36,10 +41,19 @@ const FLAGGED_PLANS: readonly string[] = [
     'arbih_2nd_corps / Brčko Town Attack (Model)',
     'arbih_4th_corps / Bijela Attack (Model)',
     'arbih_4th_corps / Bijela Raid 1994 (Model)',
+    // calib-oct95az K′ (§462): quality 1.5 at most, forecast reads what it executes.
+    'arbih_4th_corps / Glavatičevo Attack (Model)',
+    // p71 K1a (§230): the Glavatičevo Raid 1994 forecasts what it executes (line debt, §629).
+    'arbih_4th_corps / Glavatičevo Raid 1994 (Model)',
     'arbih_4th_corps / Kružanj Attack (Model)',
+    // calib-oct95ay KR′ (§457): quality 1.5 at most.
+    'arbih_4th_corps / Kružanj Support (Model)',
     'arbih_7th_corps / Paklarevo Attack (Model)',
     'vrs_drina / Operation Zvezda 94',
     'vrs_east_bosnian / Brka Attack (Model)',
+    // calib-oct95ai bundle 1 (§414.4, §416): Majevica x2.25 and Jajce x1.3 forecast what they execute.
+    'vrs_east_bosnian / Operation Majevica',
+    'vrs_1st_krajina / Operation Jajce',
 ];
 
 function buildState(): GameState {

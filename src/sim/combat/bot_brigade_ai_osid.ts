@@ -1,4 +1,5 @@
 import {buildSlopeByOsid} from './attack_retreat_displacement.js';
+import { mergeReplacementMovementOrders } from './movement_merge_preserved_wins.js';
 /**
  * OSID-native bot brigade AI — directive-based execution (HoI-style).
  *
@@ -776,6 +777,7 @@ function executeFactionDirectivesImpl(
         adjacency,
         reverseMap,
         brigades.map(b => b.location_osid as Osid),
+        graphAnalysis,
     );
     const corpsBrigadeCountsByOsid = buildCorpsBrigadeCountsByOsid(state, faction);
     const activeFormationLocationsByFaction = buildActiveFormationLocationsByFaction(state);
@@ -870,7 +872,7 @@ function executeFactionDirectivesImpl(
         const corpsStance = cmd?.stance ?? 'balanced';
         const adjEnemy = botOrdersPerfTime(
             'bot_orders.executeFactionDirectives.adjacentEnemyScan',
-            () => adjacentEnemyByLoc.get(loc) ?? getAdjacentEnemyOsids(loc, faction, adjacency, state, reverseMap),
+            () => adjacentEnemyByLoc.get(loc) ?? getAdjacentEnemyOsids(loc, faction, adjacency, state, reverseMap, graphAnalysis),
         );
 
         const retreatInfo = (brigade as { last_retreat_from?: { osid: string; turn: number } }).last_retreat_from;
@@ -1580,7 +1582,8 @@ export function generateAllBotOrdersOsid(
         }
         state.military.brigade_movement_orders = options.mergeWithExistingOrders
             ? { ...mergedMovement, ...(state.military.brigade_movement_orders ?? {}) }
-            : { ...preservedMovementOrders, ...mergedMovement };
+            // MOVEMENT-MERGE-PRESERVED-WINS (§549.5, default ON since audit 12): preserved orders win.
+            : mergeReplacementMovementOrders(preservedMovementOrders, mergedMovement);
     }
 
     return {

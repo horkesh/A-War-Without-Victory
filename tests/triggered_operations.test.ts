@@ -259,7 +259,7 @@ describe('checkTriggeredOperations', () => {
         );
     });
 
-    it('keeps Farz historical weekly timing: 177 refuses, 178 may inject only into planning', () => {
+    it('keeps Farz historical weekly timing (§613: the planning-order week): 176 refuses, 177 may inject only into planning', () => {
         const farz = _TRIGGERED_OPS.find((def) => def.name === 'Operation Farz 95')!;
         const prepare = (turn: number) => {
             const state = makeState(turn);
@@ -272,8 +272,8 @@ describe('checkTriggeredOperations', () => {
             return state;
         };
 
-        assert.equal(farz.trigger(prepare(177), 177), false);
-        const before = prepare(177);
+        assert.equal(farz.trigger(prepare(176), 176), false);
+        const before = prepare(176);
         assert.ok(!injectArmyHqOperations(before).includes('Operation Farz 95'));
         assert.equal(
             before.military.corps_command![farz.primary_corps]!.active_operations
@@ -281,19 +281,19 @@ describe('checkTriggeredOperations', () => {
             false,
         );
 
-        const mayInject = prepare(178);
-        assert.equal(farz.trigger(mayInject, 178), true);
+        const mayInject = prepare(177);
+        assert.equal(farz.trigger(mayInject, 177), true);
         assert.ok(injectArmyHqOperations(mayInject).includes('Operation Farz 95'));
         const operation = mayInject.military.corps_command![farz.primary_corps]!.active_operations
             .find((candidate) => candidate.name === 'Operation Farz 95')!;
         assert.equal(operation.phase, 'planning');
-        assert.equal(operation.started_turn, 178);
-        assert.equal(operation.phase_started_turn, 178);
+        assert.equal(operation.started_turn, 177);
+        assert.equal(operation.phase_started_turn, 177);
         assert.equal(operation.planning_duration, 3);
         assert.equal(operation.force_launch, undefined);
 
-        const cooldown = prepare(178);
-        cooldown.military.army_hq_last_op_turn = { RBiH: 177 } as any;
+        const cooldown = prepare(177);
+        cooldown.military.army_hq_last_op_turn = { RBiH: 176 } as any;
         assert.ok(!injectArmyHqOperations(cooldown).includes('Operation Farz 95'));
     });
 
@@ -424,14 +424,15 @@ describe('checkTriggeredOperations', () => {
         it('reserves the primary corps from the planning lead before the trigger', () => {
             const lead = farz().planning_duration ?? 0;
             assert.equal(lead, 3);
-            assert.equal(reserved(178 - lead - 1), false);
-            assert.equal(reserved(178 - lead), true);
-            assert.equal(reserved(178), true);
+            // §613: the Farz trigger is 177 (was 178), so the lead window starts at 174.
+            assert.equal(reserved(177 - lead - 1), false);
+            assert.equal(reserved(177 - lead), true);
+            assert.equal(reserved(177), true);
         });
 
-        it('lapses once the trigger has held for the expiry window without a launch (held t175-t180 for Farz)', () => {
-            assert.equal(reserved(180), true);
-            assert.equal(reserved(181), false);
+        it('lapses once the trigger has held for the expiry window without a launch (held t174-t179 for Farz, §613)', () => {
+            assert.equal(reserved(179), true);
+            assert.equal(reserved(180), false);
         });
 
         it('is false for another corps, after acceptance, or when the objectives are already held', () => {

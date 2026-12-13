@@ -66,8 +66,8 @@ describe('historical band and gate', () => {
         expect(historicalShareBand(20, 'RS')).toEqual([52.692, 63.711]);
         expect(historicalShareBand(39, 'RS')).toEqual([52.692, 63.711]);
         expect(historicalShareBand(40, 'RS')).toEqual([63.711, 66.514]);
-        expect(historicalShareBand(170, 'RS')).toEqual([47.399, 63.56]);
-        expect(historicalShareBand(200, 'RS')).toEqual([47.399, 63.56]); // past the last checkpoint
+        expect(historicalShareBand(170, 'RS')).toEqual([47.249, 63.56]);
+        expect(historicalShareBand(200, 'RS')).toEqual([47.249, 63.56]); // past the last checkpoint
     });
 
     it('reads zero overshoot inside the band and the distance outside it', () => {

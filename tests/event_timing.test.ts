@@ -98,10 +98,12 @@ describe('event timing windows (40w baseline)', () => {
         expect(turn!).toBeLessThanOrEqual(25);
     });
 
-    it('jajce_falls fires w30-40', () => {
+    it('jajce_falls fires w27-40', () => {
+        // Jajce fell on 29 October 1992 = t29 (t1 = 13 April 1992). The §574 re-pin (audit 14b, N6)
+        // records t28, as on the tip before O2; the March 2026 pin (t39) was stale. Window w27-40.
         const turn = findEventTurn('jajce_falls_1992');
         expect(turn).not.toBeNull();
-        expect(turn!).toBeGreaterThanOrEqual(30);
+        expect(turn!).toBeGreaterThanOrEqual(27);
         expect(turn!).toBeLessThanOrEqual(40);
     });
 

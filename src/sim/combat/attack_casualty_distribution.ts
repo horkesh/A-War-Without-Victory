@@ -16,9 +16,11 @@ import {
     OUTCOME_ATTACKER_MOD,
     OUTCOME_DEFENDER_MOD,
     getLanchesterConcentrationBonus,
+    getReactiveDistanceWeight,
+    HOME_DEFENSE_REACTIVE_BONUS,
 } from './combat_math.js';
 import { MIN_COMBAT_PERSONNEL } from '../../state/formation_constants.js';
-import { MAIN_CASUALTY_MULT, SUPPORT_CASUALTY_MULT } from './bot_constants.js';
+import { MAIN_CASUALTY_MULT, SUPPORT_CASUALTY_MULT, RESERVE_CASUALTY_SHARE_BY_WEIGHT } from './bot_constants.js';
 import type { CasualtyLedger } from '../../state/casualty_ledger.js';
 import { recordBattleCasualties } from '../../state/casualty_ledger.js';
 import { applyPersonnelLoss } from './attack_retreat_displacement.js';
@@ -197,7 +199,81 @@ function allocateExplicitWeightShares(
     return shares;
 }
 
+/** Resolver metadata per defending brigade: BFS hops to the attacked cell (0 = on it) and
+ *  whether the cell is in its home municipality. */
+export type DefenderShareMeta = { hops: number; isHome: boolean };
+
+/**
+ * E1 (RESERVE_CASUALTY_SHARE_BY_WEIGHT, rulings §407.4): the most of the defender bill a
+ * contributor off the attacked cell can pay: its reactive weight, 0.6^hops times the home
+ * bonus, capped at 1. Power is not in it: the cap is the share of the defence the reserve
+ * supplied at that distance, not its size. Unreachable or out of range: 0.
+ */
+export function offCellCasualtyCapFraction(meta: DefenderShareMeta): number {
+    const w = getReactiveDistanceWeight(meta.hops) * (meta.isHome ? HOME_DEFENSE_REACTIVE_BONUS : 1.0);
+    return Math.min(1, Math.max(0, w));
+}
+
+/**
+ * E1: cap each off-cell contributor (hops > 0) at round(capFraction × bill). Brigades on the
+ * cell (hops 0) and brigades without metadata keep their share exactly. Returns the capped
+ * shares and the uncovered total, which the resolver books to the cell's militia, so the
+ * defender's loss is unchanged. Each cap is per brigade, so iteration order cannot change
+ * the result. Pure.
+ */
+export function capOffCellDefenderShares(
+    shares: ReadonlyMap<FormationId, number>,
+    meta: ReadonlyMap<FormationId, DefenderShareMeta>,
+    finalDefenderCas: number,
+): { shares: Map<FormationId, number>; uncovered: number } {
+    const out = new Map<FormationId, number>(shares);
+    let uncovered = 0;
+    for (const [id, share] of shares) {
+        const m = meta.get(id);
+        if (!m || !(m.hops > 0) || share <= 0) continue;
+        const cap = Math.max(0, Math.round(offCellCasualtyCapFraction(m) * Math.max(0, finalDefenderCas)));
+        if (share > cap) {
+            out.set(id, cap);
+            uncovered += share - cap;
+        }
+    }
+    return { shares: out, uncovered };
+}
+
 export function computeDefenderCasualtyShares(params: {
+    defenderFormation: FormationState;
+    sectorDefenseBrigades: FormationState[] | null;
+    sectorBrigadeWeights: Map<FormationId, number> | null;
+    finalDefenderCas: number;
+    sectorBrigadeMeta?: ReadonlyMap<FormationId, DefenderShareMeta> | null;
+    reserveCap?: boolean;
+}): Map<FormationId, number> {
+    return computeDefenderCasualtySplit(params).shares;
+}
+
+/**
+ * The defender shares and, under E1, the part of the bill no formation pays
+ * (`militiaRemainder`, booked by the resolver to the cell's militia pool). Flag off or no
+ * metadata: the shares are exactly the legacy allocation and the remainder is 0.
+ */
+export function computeDefenderCasualtySplit(params: {
+    defenderFormation: FormationState;
+    sectorDefenseBrigades: FormationState[] | null;
+    sectorBrigadeWeights: Map<FormationId, number> | null;
+    finalDefenderCas: number;
+    sectorBrigadeMeta?: ReadonlyMap<FormationId, DefenderShareMeta> | null;
+    reserveCap?: boolean;
+}): { shares: Map<FormationId, number>; militiaRemainder: number } {
+    const legacy = legacyDefenderCasualtyShares(params);
+    const reserveCap = params.reserveCap ?? RESERVE_CASUALTY_SHARE_BY_WEIGHT;
+    if (!reserveCap || !params.sectorBrigadeMeta || !params.sectorBrigadeWeights) {
+        return { shares: legacy, militiaRemainder: 0 };
+    }
+    const capped = capOffCellDefenderShares(legacy, params.sectorBrigadeMeta, params.finalDefenderCas);
+    return { shares: capped.shares, militiaRemainder: capped.uncovered };
+}
+
+function legacyDefenderCasualtyShares(params: {
     defenderFormation: FormationState;
     sectorDefenseBrigades: FormationState[] | null;
     sectorBrigadeWeights: Map<FormationId, number> | null;
@@ -234,13 +310,18 @@ export function distributeDefenderCasualties(params: {
     sectorBrigadeWeights: Map<FormationId, number> | null;
     finalDefenderCas: number;
     casualtyLedger: CasualtyLedger;
+    sectorBrigadeMeta?: ReadonlyMap<FormationId, DefenderShareMeta> | null;
+    reserveCap?: boolean;
 }): void {
     const { defenderFormation, sectorDefenseBrigades, sectorBrigadeWeights, finalDefenderCas, casualtyLedger } = params;
+    // E1: formation shares only; the resolver books any militia remainder itself.
     const shares = computeDefenderCasualtyShares({
         defenderFormation,
         sectorDefenseBrigades,
         sectorBrigadeWeights,
         finalDefenderCas,
+        sectorBrigadeMeta: params.sectorBrigadeMeta,
+        reserveCap: params.reserveCap,
     });
     const formationById = new Map<FormationId, FormationState>();
     for (const b of sectorDefenseBrigades ?? []) formationById.set(b.id, b);
@@ -272,8 +353,10 @@ export function buildDefenderContributions(params: {
     sectorBrigadeMeta: Map<FormationId, { hops: number; isHome: boolean }>;
     finalDefenderCas: number;
     primaryDefenderId?: FormationId;
+    reserveCap?: boolean;
 }): DefenderContribution[] {
     const { sectorDefenseBrigades, sectorBrigadeWeights, sectorBrigadeMeta, finalDefenderCas, primaryDefenderId } = params;
+    const reserveCap = params.reserveCap ?? RESERVE_CASUALTY_SHARE_BY_WEIGHT;
     const totalWeight = sectorDefenseBrigades.reduce((s, b) => s + Math.max(0, sectorBrigadeWeights.get(b.id) ?? 0), 0);
     const primaryDefender = primaryDefenderId
         ? sectorDefenseBrigades.find((b) => b.id === primaryDefenderId)
@@ -284,19 +367,24 @@ export function buildDefenderContributions(params: {
             sectorDefenseBrigades,
             sectorBrigadeWeights,
             finalDefenderCas,
+            sectorBrigadeMeta,
+            reserveCap,
         })
         : undefined;
 
     // Without a primary id there is no remainder sink, but explicit weights
     // still gate eligibility and capacity. Reuse the same bounded allocator so
     // odd rounding can never overreport or fall back to an equal split.
-    const fallbackShares = cappedShares
+    const fallbackLegacy = cappedShares
         ? undefined
         : allocateExplicitWeightShares(
             sectorDefenseBrigades,
             sectorBrigadeWeights,
             finalDefenderCas,
         );
+    const fallbackShares = fallbackLegacy && reserveCap
+        ? capOffCellDefenderShares(fallbackLegacy, sectorBrigadeMeta, finalDefenderCas).shares
+        : fallbackLegacy;
 
     const contributions: DefenderContribution[] = [];
     for (const b of sectorDefenseBrigades) {

@@ -94,6 +94,8 @@ function describeEffect(effect: EventEffect): string | null {
     case 'humanitarian_impact': return `${faction} humanitarian impact${effect.war_crimes_delta ? ` (${signedDelta(effect.war_crimes_delta)})` : ''}`;
     case 'patron_support': return `${faction} patron support ${signedDelta(effect.delta)}`;
     case 'alliance_change': return `RBiH–HRHB alliance ${signedDelta(points(effect.delta))}`;
+    case 'alliance_tension_release': return `RBiH–HRHB alliance: up to ${signedDelta(points(-effect.max))}, from built-up tension`;
+    case 'alliance_tension_ease': return 'RBiH–HRHB tension eases';
     // §6 E2: no 'negotiation_capital' case; the kind is retired and the loader rejects it.
     case 'equipment_grant': {
       const granted = [

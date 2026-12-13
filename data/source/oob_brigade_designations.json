@@ -1383,26 +1383,6 @@
       "source_basis": "catalogued_designation"
     },
     {
-      "id": "hrhb_94th_brigade",
-      "faction": "HRHB",
-      "designation_code": "AWWV-BDE-HRHB-94TH-BRIGADE",
-      "english_gloss": "94th Brigade",
-      "official_bcs": "94. brigada",
-      "unit_type": "brigade",
-      "echelon": "brigade",
-      "source_basis": "catalogued_designation"
-    },
-    {
-      "id": "hrhb_95th_brigade",
-      "faction": "HRHB",
-      "designation_code": "AWWV-BDE-HRHB-95TH-BRIGADE",
-      "english_gloss": "95th Brigade",
-      "official_bcs": "95. brigada",
-      "unit_type": "brigade",
-      "echelon": "brigade",
-      "source_basis": "catalogued_designation"
-    },
-    {
       "id": "hrhb_ban_jelai_brigade",
       "faction": "HRHB",
       "designation_code": "AWWV-BDE-HRHB-BAN-JELAI-BRIGADE",
@@ -1428,26 +1408,6 @@
       "designation_code": "AWWV-BDE-HRHB-ITLUK-BRIGADE",
       "english_gloss": "Čitluk Brigade",
       "official_bcs": "Čitlučka brigada",
-      "unit_type": "brigade",
-      "echelon": "brigade",
-      "source_basis": "catalogued_designation"
-    },
-    {
-      "id": "hrhb_jure_franceti_brigade",
-      "faction": "HRHB",
-      "designation_code": "AWWV-BDE-HRHB-JURE-FRANCETI-BRIGADE",
-      "english_gloss": "\"Jure Francetić\" Brigade",
-      "official_bcs": "Brigada \"Jure Francetić\"",
-      "unit_type": "brigade",
-      "echelon": "brigade",
-      "source_basis": "catalogued_designation"
-    },
-    {
-      "id": "hrhb_kiseljak_brigade",
-      "faction": "HRHB",
-      "designation_code": "AWWV-BDE-HRHB-KISELJAK-BRIGADE",
-      "english_gloss": "Kiseljak Brigade",
-      "official_bcs": "Kiseljačka brigada",
       "unit_type": "brigade",
       "echelon": "brigade",
       "source_basis": "catalogued_designation"
@@ -1536,8 +1496,8 @@
       "id": "hrhb_travnik_brigade",
       "faction": "HRHB",
       "designation_code": "AWWV-BDE-HRHB-TRAVNIK-BRIGADE",
-      "english_gloss": "Travnik Brigade",
-      "official_bcs": "Travnička brigada",
+      "english_gloss": "Frankopan Brigade (Travnik)",
+      "official_bcs": "Brigada \"Frankopan\" (Travnik)",
       "unit_type": "brigade",
       "echelon": "brigade",
       "source_basis": "catalogued_designation"
@@ -1546,8 +1506,8 @@
       "id": "hrhb_vitezovi_brigade_vitez",
       "faction": "HRHB",
       "designation_code": "AWWV-BDE-HRHB-VITEZOVI-BRIGADE-VITEZ",
-      "english_gloss": "\"Vitezovi\" Brigade (Vitez)",
-      "official_bcs": "Brigada \"Vitezovi\" (Vitez)",
+      "english_gloss": "Viteška Brigade (Vitez)",
+      "official_bcs": "Viteška brigada (Vitez)",
       "unit_type": "brigade",
       "echelon": "brigade",
       "source_basis": "catalogued_designation"
@@ -1608,6 +1568,16 @@
       "designation_code": "AWWV-BDE-HVO-ANTE-STARCEVIC-BRIGADE",
       "english_gloss": "Ante Starčević Brigade",
       "official_bcs": "Brigada \"Ante Starčević\"",
+      "unit_type": "brigade",
+      "echelon": "brigade",
+      "source_basis": "catalogued_designation"
+    },
+    {
+      "id": "hvo_eugen_kvaternik_brigade",
+      "faction": "HRHB",
+      "designation_code": "AWWV-BDE-HVO-EUGEN-KVATERNIK-BRIGADE",
+      "english_gloss": "Eugen Kvaternik Brigade (Bugojno)",
+      "official_bcs": "Brigada \"Eugen Kvaternik\" (Bugojno)",
       "unit_type": "brigade",
       "echelon": "brigade",
       "source_basis": "catalogued_designation"

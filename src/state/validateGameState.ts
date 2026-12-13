@@ -2737,6 +2737,8 @@ function validateOperationOpportunityTrace(value: unknown, path: string, errors:
                 'below_min_attack_personnel',
                 'disrupted',
                 'in_transit',
+                // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298).
+                'selected_on_earlier_axis',
             ]);
             value.participant_evaluations.forEach((entry, i) => {
                 const entryPath = `${path}.participant_evaluations[${i}]`;
@@ -4635,6 +4637,14 @@ export function validateGameStateShape(
             const v = political.war_alliance_rbih_hrhb;
             if (typeof v !== 'number' || v < -1 || v > 1) {
                 errors.push('political.war_alliance_rbih_hrhb must be a number in [-1, 1] when present');
+            }
+        }
+        // O1 (audit 14): the optional pre-war tension store is finite and >= 0 when present.
+        const rhsRaw = political.rbih_hrhb_state as Record<string, unknown> | undefined;
+        if (rhsRaw && typeof rhsRaw === 'object' && rhsRaw.prewar_tension !== undefined) {
+            const t = rhsRaw.prewar_tension;
+            if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) {
+                errors.push('political.rbih_hrhb_state.prewar_tension must be a finite number >= 0 when present');
             }
         }
         if ('war_supply_pressure' in political && political.war_supply_pressure !== undefined) {

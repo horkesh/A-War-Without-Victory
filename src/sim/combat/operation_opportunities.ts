@@ -80,6 +80,7 @@ import {
 } from './army_reserve_system.js';
 import { isSectorAssignmentExemptCorpsId } from './corps_front_sectors_constants.js';
 import { buildCorpsOperation, findBrigadeLiveOperationAnywhere } from './corps_operation_helpers.js';
+import { catalogExecutionMultFields } from './catalog_execution_mult.js';
 import { getFormationCorpsId } from './corps_sector_partition.js';
 import { isMainStaffOpAvailabilityEnabled } from './mainstaff_op_availability_gate.js';
 import { assignOperationCommander } from './officer_system.js';
@@ -88,6 +89,7 @@ import {
     isEliteReservedForHistoricalOperation,
 } from './historical_elite_reservations.js';
 import { isReasonCodeTopicEnabled, whenReasonCodeTopic } from './reason_code_debug.js';
+import { isHeldByAnyAxisRow, isSelectedOnEarlierAxis } from './exclusive_axis_rosters.js';
 import { resolveOperationFormation } from './operation_formation_resolver.js';
 import type { Osid } from './osid_adjacency.js';
 import {
@@ -108,6 +110,7 @@ import {
 } from './sole_defender_gate.js';
 import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { resolveBySilence } from '../player_override.js';
+import { LEAD_AXIS_SUPPORT_ON_COSTLY, TRAILING_AXIS_MOVE_IN } from './bot_constants.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Public types
@@ -183,6 +186,10 @@ export interface OpportunityAxisDef {
     readonly staging_osid?: string;
     /** Preserve this authored axis sequence during planning and approach selection. */
     readonly preserve_objective_sequence?: boolean;
+    /** TRAILING-AXIS-MOVE-IN data opt-in; copied to the live axis only while the flag is on. */
+    readonly move_in_on_shared_capture?: boolean;
+    /** LEAD-AXIS-SUPPORT-ON-COSTLY data opt-in; copied to the live axis only while the flag is on. */
+    readonly support_moves_on_costly?: boolean;
     /**
      * Opt-in phase gate (default absent => today's behavior). While the operation's MAIN axis
      * (`main_axis_id`) has not produced this operation's owned, still-held captures of every
@@ -251,6 +258,12 @@ export interface OperationOpportunityDef {
     readonly min_attack_outcome?: CorpsOperation['min_attack_outcome'];
     /** A decisive same-axis breach may advance one admitted supporting brigade. */
     readonly coordinated_advance?: CorpsOperation['coordinated_advance'];
+    /**
+     * Optional authored execution attack-power multiplier, as on a pre-planned definition
+     * (clamped 0.5-3 by `buildCorpsOperation`). Read only while CATALOG-EXECUTION-MULT is ON
+     * (`catalog_execution_mult.ts`, default OFF); ignored otherwise.
+     */
+    readonly execution_attack_power_mult?: number;
     /** Family identifier — multiple opportunities may share a family (e.g. "5th_corps"). */
     readonly family: string;
     /** BB / ICTY / primary citation strings. */
@@ -466,7 +479,9 @@ export type OperationParticipantEvaluationReason =
     /** ANCHOR-GARRISON: the strongest brigade of its corps on one of the operation's own survival cells. */
     | 'anchor_garrison_of_survival_cell'
     /** SOLE-DEFENDER-STRIP soft gate: re-admitted because the axis or operation floor needs it. */
-    | 'eligible_sole_defender_floor';
+    | 'eligible_sole_defender_floor'
+    /** EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298): an earlier axis of this spawn already holds it. */
+    | 'selected_on_earlier_axis';
 
 export interface OperationParticipantEvaluation {
     readonly axis_id: string;
@@ -1629,6 +1644,8 @@ function spawnCorpsOperationFromOpportunity(
             idle_execution_turn_streak: 0,
             ...(axis.staging_osid ? { staging_osid: axis.staging_osid } : {}),
             ...(axis.preserve_objective_sequence === true ? { preserve_objective_sequence: true } : {}),
+            ...(TRAILING_AXIS_MOVE_IN && axis.move_in_on_shared_capture === true ? { move_in_on_shared_capture: true } : {}),
+            ...(LEAD_AXIS_SUPPORT_ON_COSTLY && axis.support_moves_on_costly === true ? { support_moves_on_costly: true } : {}),
         });
         authoredObjectivesByAxis.set(axis.axis_id, [...axis.objectives]);
         for (const b of brigadesForAxis) allParticipating.push(b);
@@ -1712,6 +1729,7 @@ function spawnCorpsOperationFromOpportunity(
                 : {}),
             ...(def.min_attack_outcome ? { min_attack_outcome: def.min_attack_outcome } : {}),
             ...(def.coordinated_advance === true ? { coordinated_advance: true } : {}),
+            ...catalogExecutionMultFields(def),
         },
         builtAxes,
         allParticipating,
@@ -1881,6 +1899,11 @@ function selectEligibleOpportunityParticipants(
         }
         if (!brigadeId || !formation) {
             record('rejected', 'missing_formation');
+            continue;
+        }
+        // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298): one brigade, one axis per spawn.
+        if (isSelectedOnEarlierAxis(soleDefender?.drawn, brigadeId)) {
+            record('rejected', 'selected_on_earlier_axis');
             continue;
         }
 
@@ -2103,7 +2126,9 @@ function admitSoleDefendersToFloor(
     letGo: Map<FormationId, string>,
 ): void {
     const admit = (row: SoleDefenderFloorRow): FormationId | null => {
-        const deferred = row.deferred.shift();
+        let deferred = row.deferred.shift();
+        // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298): never re-admit a brigade another axis holds.
+        while (deferred && isHeldByAnyAxisRow(rows, deferred.brigadeId)) deferred = row.deferred.shift();
         if (!deferred) return null;
         row.participants.push(deferred.brigadeId);
         letGo.set(deferred.brigadeId, deferred.cell);

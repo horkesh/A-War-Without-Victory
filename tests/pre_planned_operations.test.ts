@@ -89,11 +89,21 @@ function makeMinimalState(): GameState {
 
     const politicalControllers: Record<string, string> = {};
     const enemyFaction: Record<string, string> = { RS: 'RBiH', RBiH: 'RS', HRHB: 'RBiH' };
+    // An outside-queue plan's staging cell does not overwrite a cell an earlier plan already set,
+    // so a late hold staged on an early plan's objective (calib2 oct1995 B: the Vranjevići Line
+    // Hold on Operation Herzegovina's vranjevici_2) does not make that objective look owned at t0.
+    const setStaging = (def: (typeof _ALL_PRE_PLANNED)[number], osid: string): void => {
+        if (def.outside_authored_queue && politicalControllers[osid] !== undefined) return;
+        politicalControllers[osid] = def.faction;
+    };
     for (const def of _ALL_PRE_PLANNED) {
-        politicalControllers[def.staging_osid] = def.faction;
+        setStaging(def, def.staging_osid);
         for (const axisDef of def.axes) {
-            if (axisDef.staging_osid) politicalControllers[axisDef.staging_osid] = def.faction;
+            if (axisDef.staging_osid) setStaging(def, axisDef.staging_osid);
             for (const osid of axisDef.objectives) {
+                // Same rule for a late outside-queue attack's objective (calib2 oct1995 part 6: the
+                // Krivajevići Attack on Operation Kijevo's krivajevici).
+                if (def.outside_authored_queue && politicalControllers[osid] !== undefined) continue;
                 politicalControllers[osid] = enemyFaction[def.faction] ?? 'RBiH';
             }
         }
@@ -246,7 +256,8 @@ describe('pre-planned operations', () => {
         assert.ok(town);
         assert.ok(corridor);
         assert.ok(!town.brigades.includes('rs_1st_guards_motorized'));
-        assert.ok(town.brigades.includes('rs_2nd_romanija_brigade'));
+        // calib-oct95af §398.2: the 2nd Romanija is not a sourced Lukavac force; it goes to the Drina Corps.
+        assert.deepEqual(town.brigades, ['rs_1st_romanija_infantry']);
         assert.ok(corridor.brigades.includes('rs_1st_sarajevo_mechanized'));
         assert.ok(corridor.brigades.includes('rs_2nd_sarajevo_light_infantry'));
         assert.ok(corridor.brigades.includes('rs_65th_protection_motorized_regiment'));
@@ -399,21 +410,23 @@ describe('pre-planned operations', () => {
         const state = makeMinimalState();
         state.meta.turn = 62;
         state.meta.player_faction = 'RBiH';
-        delete state.military.formations.rs_2nd_romanija_brigade;
-        state.military.formations.F_RS_0002 = {
-            id: 'F_RS_0002',
-            name: '2nd Romanija Motorized Brigade',
+        delete state.military.formations.rs_1st_romanija_infantry;
+        state.military.formations.F_RS_0099 = {
+            id: 'F_RS_0099',
+            name: '1st Romanija Infantry Brigade',
             faction: 'RS',
             kind: 'brigade',
             status: 'active',
-            personnel: 3000,
+            personnel: 1200,
             corps_id: 'vrs_sarajevo_romanija',
             location_osid: 'op:pale:hotocina',
-            tags: ['oob:rs_2nd_romanija_brigade'],
+            tags: ['oob:rs_1st_romanija_infantry'],
         } as FormationState;
         prestageDeferredPrePlannedElites(state);
-        assert.deepEqual(state.military.brigade_movement_orders?.F_RS_0002, {
-            destination_sids: ['op:trnovo:gornja_presjenica'],
+        // calib-oct95af §398.2: the 2nd Romanija left the Lukavac roster, so the alias case uses
+        // the 1st Romanija; its first authored pre-stage at t62 is the Ilijaš Dragoradi hold.
+        assert.deepEqual(state.military.brigade_movement_orders?.F_RS_0099, {
+            destination_sids: ['op:ilijas:dragoradi'],
             stance: 'column',
             owner: 'authored_preplanned',
         });
@@ -854,7 +867,39 @@ describe('pre-planned operations', () => {
         // Podgora Counterattacks and the Gradačac Reserve Hold (Model): 43 -> 56.
         // calib2 apr1995-c/d/e (§270.4, §271, §272) added the Donji Vakuf, Kula, Breza 1993, Lopare and
         // Šekovići Line Holds, the Bijela Raid 1994, Bijela Attack and Toljenak Raid (Model): 56 -> 64.
-        assert.equal(_ALL_PRE_PLANNED.length, 64);
+        // calib2 oct1995 item 2 added the Ilidža Line Hold 1995 and Nevesinje Line Hold (Model),
+        // both outside the authored queue: 64 -> 66. Item 3 added the Brka Attack 1995 (Model),
+        // outside the authored queue: 66 -> 67. Ruling §290.1 dropped the Ilidža Line Hold 1995: 67 -> 66.
+        // calib2 oct1995 B (§291) added the Kalinovik Sela and Vranjevići Line Holds (Model), both
+        // outside the authored queue: 66 -> 68.
+        // calib2 oct1995 part 6 (§230) added the Krivajevići and Maglaj Jablanica Attacks (Model), both
+        // outside the authored queue: 68 -> 70.
+        // calib-oct95j G1R (§339) added the Olovo Gurdići Hold (Model), outside the authored queue: 70 -> 71.
+        // calib-oct95s P+K1+GA+J (§360) added the Krupa Line Hold, the Gojčin–Šeher Hold 1993 and the
+        // Jablanica Line Hold (Model), all outside the authored queue: 71 -> 74.
+        // calib-oct95t I1+B1 (§362) added the Ilijaš Line Hold 1993 (Model), outside the authored
+        // queue: 74 -> 75.
+        // calib-oct95am H1 (§425.5 A) added the Binježevo Line Hold 1992 (Model), outside the authored
+        // queue: 75 -> 76.
+        // calib-oct95ao L (§428.2) added the Lukavica Barracks Hold (Model), outside the authored
+        // queue: 76 -> 77.
+        // calib-oct95at L1 (§442) added the Lukavica Line Hold 1993 (Model), outside the queue: 77 -> 78.
+        // calib-oct95at E2′ (§444) added the Bijela Line Hold 1993 (Model), outside the queue: 78 -> 79
+        // (combined L1+E2′, calib-oct95au §446.3).
+        // calib-oct95au G1 (§446.3) added the Gluha Bukovica Hold 1993 (Model), outside the queue: 79 -> 80.
+        // calib-oct95au M1′ (§447) added the Matuzići Line Hold 1993 (Model), outside the queue: 80 -> 81.
+        // calib-oct95az KR′ (§458, §453) added the Kružanj Support (Model), outside the queue: 81 -> 82.
+        // calib-oct95az R (§458, §453) added the Rudnik Line Hold 1994 (Model), outside the queue: 82 -> 83.
+        // calib-oct95az K′ (§462, §453) added the Glavatičevo Attack (Model), outside the queue: 83 -> 84.
+        // calib-oct95ba GH (§463, §453) added the Kalesija Line Hold 1995 (Model), outside the queue: 84 -> 85.
+        // engine audit 17c (§628) line-debt pin: parts 62-74 added 13 holds/raids, all outside
+        // the authored queue (names in the deepEqual below; commits in the pin commit message).
+        // The list already held 86 names (Neretva '93) while this count said 85: 86 + 13 -> 99.
+        // engine audit 17c §633 C1b: the Cincar Guards Assembly 1994 (Model) prestage, outside the queue: 99 -> 100.
+        // a10 A95 re-close (§636): Briješnica Krnjin Hold 1994 and Lopare Line Hold 1994 (Model), outside the queue: 100 -> 102.
+        // a10 A95 re-close (§638) R2: Donja Trnova Line Hold 1994 (Model), outside the queue: 102 -> 103.
+        // a10 late guards (§644): Vozuća Attack (Model), outside the queue: 103 -> 104.
+        assert.equal(_ALL_PRE_PLANNED.length, 104);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -884,14 +929,45 @@ describe('pre-planned operations', () => {
                 'Operation Bosanski Novi',
                 'Brcko Corridor Counterpressure (Model)',
                 'Brka Attack (Model)',
+                'Brka Attack 1995 (Model)',
+                'Krupa Line Hold (Model)',
+                'Gojčin–Šeher Hold 1993 (Model)',
+                'Lukavica Line Hold 1993 (Model)',
+                'Rudnik Line Hold 1994 (Model)',
+                'Gluha Bukovica Hold 1993 (Model)',
+                'Gluha Bukovica Second Hold 1993 (Model)',
+                'Kreševo Line Hold 1993 (Model)',
+                'Kiseljak Line Hold 1993 (Model)',
+                'Sutina Line Hold 1993 (Model)',
+                'Lise Line Hold 1993 (Model)',
+                'Kongora Line Hold 1993 (Model)',
+                'Srednje Line Hold 1995 (Model)',
+                'Seher Line Hold 1995 (Model)',
+                'Matuzići Line Hold 1993 (Model)',
+                'Jablanica Line Hold (Model)',
+                'Škugrić Line Hold 1994 (Model)',
                 'Ilidža Line Hold (Model)',
+                'Ilijaš Line Hold 1993 (Model)',
+                'Binježevo Line Hold 1992 (Model)',
+                'Lukavica Barracks Hold (Model)',
+                'Nevesinje Line Hold (Model)',
+                'Kalinovik Sela Line Hold (Model)',
+                'Vranjevići Line Hold (Model)',
                 'Gojčin Line Hold (Model)',
+                'Bijela Line Hold 1993 (Model)',
                 'Konjic Line Hold (Model)',
                 'Kalesija Line Hold (Model)',
+                'Kalesija Line Hold 1995 (Model)',
+                'Gojčin Stack Hold 1995 (Model)',
                 'Lopare Line Hold (Model)',
                 'Šekovići Line Hold (Model)',
                 'Donji Vakuf Line Hold (Model)',
                 'Ozren Line Hold (Model)',
+                'Briješnica Krnjin Hold 1993 (Model)',
+                'Briješnica Ozren Hold 1994 (Model)',
+                'Briješnica Krnjin Hold 1994 (Model)',
+                'Lopare Line Hold 1994 (Model)',
+                'Donja Trnova Line Hold 1994 (Model)',
                 'Ripac Line Hold (Model)',
                 'Operation Jackal',
                 'Prozor–Rama Line Counterattack',
@@ -901,11 +977,19 @@ describe('pre-planned operations', () => {
                 'Brekovica Line Hold (Model)',
                 'Toljenak Attack (Model)',
                 'Toljenak Raid (Model)',
+                'Krivajevići Attack (Model)',
+                'Maglaj Jablanica Attack (Model)',
+                'Vozuća Attack (Model)',
                 'Kružanj Attack (Model)',
                 'Gradačac Reserve Hold (Model)',
                 'Brka Counterattack (Model)',
                 'Bijela Raid 1994 (Model)',
                 'Bijela Attack (Model)',
+                'Glavatičevo Attack (Model)',
+                'Kružanj Support (Model)',
+                'Glavatičevo Raid 1994 (Model)',
+                'Mostar Istok Hold 1994 (Model)',
+                'Cincar Guards Assembly 1994 (Model)',
                 'Brčko Town Attack (Model)',
                 'Srednje Attack (Model)',
                 'Podgora Counterattack (Model)',
@@ -916,6 +1000,7 @@ describe('pre-planned operations', () => {
                 'Operation Circle',
                 'Breza Line Hold (Model)',
                 'Breza Line Hold 1993 (Model)',
+                'Olovo Gurdići Hold (Model)',
                 'Gorazde Local Counterattack (Model)',
                 'Bukvik Operation (Model)',
                 'Srebrenica–Cerska Link-Up',

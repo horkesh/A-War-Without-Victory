@@ -178,6 +178,11 @@ export interface EliteLoanEpisode {
         decided_by: 'army_ai' | 'player';
         reason: string;
     };
+    /**
+     * The operation the corps request named (offensive support / exploitation). Written only while
+     * LOAN_ATTACH_REQUIRES_REACH is on, where auto-attachment prefers this operation when reachable.
+     */
+    request_operation_name?: string;
 }
 
 export interface EliteBrigadeTracker {

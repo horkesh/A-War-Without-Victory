@@ -4,6 +4,7 @@
 
 import type { GameState } from '../state/game_state.js';
 import { getPoliticalControllerOSID } from '../state/settlement_control.js';
+import { holdsInAlliedCell } from '../sim/combat/allied_cell_displacement.js';
 import type { ValidationIssue } from './validate.js';
 
 const PHYSICAL_COMBAT_KINDS = new Set([
@@ -43,7 +44,9 @@ export function validateBrigadeLocationControl(state: GameState): ValidationIssu
         const factionId = (f as { faction?: string }).faction;
 
         const controller = getPoliticalControllerOSID(state, locOsid);
-        if (controller !== factionId) {
+        // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): with the flag on, a formation the displacement
+        // passes hold in an allied cell (RBiH↔HRHB while allied) is legal placement.
+        if (controller !== factionId && !holdsInAlliedCell(state, factionId, controller)) {
             issues.push({
                 severity: 'error',
                 code: 'formation.location_not_controlled',

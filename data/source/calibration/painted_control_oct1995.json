@@ -6,13 +6,20 @@
     "description": "Painted control target: October 1995",
     "total_osids": 712,
     "counts": {
-      "RS": 310,
+      "RS": 309,
       "RBiH": 293,
-      "HRHB": 109
+      "HRHB": 110
     },
     "source": "painted_control_targets",
-    "revision": 7,
+    "revision": 8,
     "changelog": [
+      {
+        "date": "2026-12-06",
+        "osid": "op:orasje:ostra_luka",
+        "from": "RS",
+        "to": "HRHB",
+        "rationale": "Owner determination, 2026-12-06 (ruling §292, \"Correct Ostra Luka\"): paint the Orašje Oštra Luka operational cell HRHB at the October 1995 checkpoint, as at January 1993, April 1994 and April 1995. Sources: BB1 p.400 n.89 (HVO 106th Home Defense Regiment vic. Ostra Luka, May 1995); BB1 pp.298-299 (VRS Plamen-95, 5 May-10 June 1995, repulsed to its start line); T. Orsolić, Radovi Zavoda za povijesne znanosti HAZU u Zadru 59 (2017), pp.531, 539, 566-567 (static front mid-1993 to May 1995; the 106th held Orašje-Matići-Bok-Ostra Luka to Brvnik; the separation line ran in front of the village). The cell straddles the front (about 63.7% RS by area, the principal settlement Federation); the October RS paint followed area, not the village."
+      },
       {
         "date": "2026-10-17",
         "osid": "op:sanski_most:ostra_luka",
@@ -627,7 +634,7 @@
     "op:olovo:slivnje": "RS",
     "op:orasje:donja_mahala": "HRHB",
     "op:orasje:orasje": "HRHB",
-    "op:orasje:ostra_luka": "RS",
+    "op:orasje:ostra_luka": "HRHB",
     "op:pale:bulozi": "RS",
     "op:pale:gornje_pale": "RS",
     "op:pale:hotocina": "RS",

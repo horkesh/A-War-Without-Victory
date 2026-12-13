@@ -1,5 +1,5 @@
 import type { BrigadeEvaluationContext, SectorMarchExit, SectorMarchObservation } from './bot_brigade_eval_types.js';
-import { findNearestFriendlyOsidInSet, findNearestFriendlyOsidDestination, getCorpsBrigadeCountAtOsid, isMovementDestinationRisky } from './bot_brigade_context.js';
+import { findNearestFriendlyOsidInSet, findNearestFriendlyOsidDestination, getCorpsBrigadeCountAtOsid, isMovementDestinationRisky, analysisFacesEnemy } from './bot_brigade_context.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import { findAdjacentFrontGap, computeHopsToFront, COLUMN_MARCH_MIN_HOPS, findNearestOffensiveTarget } from './bot_brigade_movement_ai.js';
 import { countFactionBrigadesAtOsid, countCorpsBrigadesAtOsid, MAX_CORPS_BRIGADES_PER_OSID } from './bot_brigade_context.js';
@@ -298,10 +298,9 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
                 // sector has no line holder, the reserve must march forward to close the seam.
                 if (isReserve) {
                     const neighbors = adjacency.get(loc as Osid) ?? [];
-                    const nearFront = sectorMarchProfileTime('.reserveNearFront', () => neighbors.some(n => {
-                        const nAnalysis = graphAnalysis.osid_analysis.get(n as Osid);
-                        return nAnalysis != null && nAnalysis.enemy_neighbors.length > 0;
-                    }));
+                    // ALLIED-FRONT-RAMP (§530): ON, an ally-only border is a front only where watched.
+                    const nearFront = sectorMarchProfileTime('.reserveNearFront', () => neighbors.some(n =>
+                        analysisFacesEnemy(graphAnalysis.osid_analysis.get(n as Osid), state, reverseMap, graphAnalysis)));
                     if (nearFront && sector.assigned_brigade_ids.length > 0) {
                         markSectorMarchExit(obs, 'reserve_near_front_stay_false');
                         return false;
@@ -342,7 +341,7 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
                         const isToothDest = sector.sub_segments.some(
                             ss => ss.friendly_osids.length === 1 && ss.friendly_osids[0] === dest
                         );
-                        if (isToothDest && graphAnalysis && isMovementDestinationRisky(dest as Osid, graphAnalysis)) {
+                        if (isToothDest && graphAnalysis && isMovementDestinationRisky(dest as Osid, graphAnalysis, { state, reverseMap })) {
                             // Don't issue march order — fall through to trap remediation below
                             if (obs) obs.tooth_blocked = true;
                         } else {
@@ -373,7 +372,7 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
                                 for (const ss of sec.sub_segments) {
                                     const isTooth = ss.friendly_osids.length === 1;
                                     for (const o of ss.friendly_osids) {
-                                        if (isTooth && graphAnalysis && isMovementDestinationRisky(o as Osid, graphAnalysis)) {
+                                        if (isTooth && graphAnalysis && isMovementDestinationRisky(o as Osid, graphAnalysis, { state, reverseMap })) {
                                             continue; // exclude risky tooth from rerouting candidates
                                         }
                                         reachableCorpsFront.add(o);
@@ -428,7 +427,7 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
                         const corpsIdEvict = brigade.corps_id;
                         const isRetroactiveTooth = !isReserve
                             && isCurrentSectorRetroactiveTooth(sector, loc);
-                        if (isRetroactiveTooth && isMovementDestinationRisky(loc as Osid, graphAnalysis)) {
+                        if (isRetroactiveTooth && isMovementDestinationRisky(loc as Osid, graphAnalysis, { state, reverseMap })) {
                             // Check must_hold override
                             const mustHoldOsids: string[] =
                                 (corpsIdEvict ? (state.military.must_hold_osids_by_corps?.[corpsIdEvict] ?? []) : []);
@@ -447,7 +446,7 @@ function evaluateSectorMarchImpl(ctx: BrigadeEvaluationContext, obs: SectorMarch
                                             const ssIsTooth = ss.friendly_osids.length === 1;
                                             for (const o of ss.friendly_osids) {
                                                 if (o === loc) continue; // exclude current tooth
-                                                if (ssIsTooth && isMovementDestinationRisky(o as Osid, graphAnalysis)) {
+                                                if (ssIsTooth && isMovementDestinationRisky(o as Osid, graphAnalysis, { state, reverseMap })) {
                                                     continue; // exclude other risky teeth
                                                 }
                                                 safeFront.add(o);
@@ -779,7 +778,7 @@ export function evaluateFrontCoverage(ctx: BrigadeEvaluationContext): boolean {
             // BFS through friendly territory toward nearest offensive_target neighbor
             const redeployTarget = findNearestOffensiveTarget(state, faction, loc, redeployTargetSet, adjacency, reverseMap, 6);
             if (redeployTarget) {
-                if (!isMovementDestinationRisky(redeployTarget, graphAnalysis)) {
+                if (!isMovementDestinationRisky(redeployTarget, graphAnalysis, { state, reverseMap })) {
                     result.movement_orders[brigade.id] = redeployTarget;
                 }
                 result.posture_orders.push({ brigade_id: brigade.id, posture: 'defend' });
@@ -838,7 +837,7 @@ export function evaluateFrontCoverage(ctx: BrigadeEvaluationContext): boolean {
         // authority exemption downstream.
         if (targetOsids.size > 0 && !targetOsids.has(loc)) {
             const dest = findNearestFriendlyOsidInSet(state, faction, loc, adjacency, reverseMap, targetOsids);
-            if (dest && !isMovementDestinationRisky(dest, graphAnalysis)) {
+            if (dest && !isMovementDestinationRisky(dest, graphAnalysis, { state, reverseMap })) {
                 result.movement_orders[brigade.id] = dest;
             }
             result.posture_orders.push({ brigade_id: brigade.id, posture: 'defend' });

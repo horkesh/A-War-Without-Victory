@@ -999,7 +999,8 @@ describe('entry-specific: sana_95 family', () => {
             'arbih_503rd_slavna_mountain',
         ]);
         // Calibration 2026-11-06: Vranjska, Jasenica, Gornja Suvaja and Krnjeusa moved to the 505th axis.
-        expect(krupa.objectives).toHaveLength(5);
+        // calib2 oct1995 W2: + Budimlić Japra, Stari Majdan, Sanski Most tail.
+        expect(krupa.objectives).toHaveLength(8);
         expect(SANA_95_OPPORTUNITY.planning_duration).toBe(5);
         expect(badic505).toMatchObject({
             brigades: [],
@@ -1108,18 +1109,23 @@ describe('entry-specific: sana_95 family', () => {
         expect(westSana).toMatchObject({
             brigades: [],
             // Calibration 2026-11-06: Ilidza before Kljevci (the 517th takes Kljevci).
+            // Calibration 2026-12-06 (§230): the 510th leaves at Dobro Selo and walks Ključ.
             objectives: [
+                'op:bosanski_petrovac:jasenovac_2',
+                'op:kljuc:hadzici',
+                'op:kljuc:kljuc_2',
+                'op:kljuc:krasulje_2',
                 'op:kljuc:sanica_2',
                 'op:sanski_most:ilidza_2',
                 'op:sanski_most:kljevci',
                 'op:sanski_most:sanski_most_2',
                 'op:sanski_most:ostra_luka',
             ],
-            staging_osid: 'op:bosanski_petrovac:jasenovac_2',
+            staging_osid: 'op:bosanski_petrovac:dobro_selo_2',
             preserve_objective_sequence: true,
             phase_gate: {
                 main_axis_id: 'sana_bihac_petrovac',
-                requires_operation_captures: ['op:kljuc:kljuc_2'],
+                requires_operation_captures: ['op:bosanski_petrovac:dobro_selo_2'],
                 handoff: {
                     brigade_id: 'arbih_510th_bosnian_liberation',
                     source_axis_id: 'sana_bihac_petrovac',
@@ -1134,12 +1140,24 @@ describe('entry-specific: sana_95 family', () => {
             'arbih_504th_cazin_light',
             'hvo_101st_bihac',
         ]);
-        const allBrigades = SANA_95_OPPORTUNITY.axes.flatMap(axis => axis.brigades);
+        // §297/§298: the Petrovac east road is a fallback roster (flag E skips brigades an
+        // earlier axis took), so it may repeat earlier names. Bundle O2b (part 7, §324): so may the
+        // 511th's Orašac axis, which flag E leaves empty wherever the Krupa axis admits the 511th.
+        const allBrigades = SANA_95_OPPORTUNITY.axes
+            .filter(axis => axis.axis_id !== 'sana_petrovac_east_krupa_line' && axis.axis_id !== 'sana_bihac_orasac_511th')
+            .flatMap(axis => axis.brigades);
         expect(new Set(allBrigades).size).toBe(allBrigades.length);
 
+        // calib2 oct1995 part 4, bundle X (§230): Trubar is a one-cell spur off Kolonić, so the
+        // cell after it (Jasenovac) must border Kolonić instead of Trubar.
         for (let i = 1; i < bp.objectives.length; i++) {
-            expect(hasEdge(bp.objectives[i - 1], bp.objectives[i])).toBe(true);
+            const prev = bp.objectives[i - 1] === 'op:bihac:trubar'
+                ? 'op:bosanski_petrovac:kolonic_2'
+                : bp.objectives[i - 1];
+            expect(hasEdge(prev, bp.objectives[i])).toBe(true);
         }
+        expect(bp.objectives.indexOf('op:bihac:trubar'))
+            .toBe(bp.objectives.indexOf('op:bosanski_petrovac:kolonic_2') + 1);
         for (let i = 1; i < approach!.objectives.length; i++) {
             expect(hasEdge(approach!.objectives[i - 1], approach!.objectives[i])).toBe(true);
         }
@@ -1190,8 +1208,11 @@ describe('entry-specific: sana_95 family', () => {
             'op:bosanska_krupa:ivanjska_2',
             'op:bosanska_krupa:arapusa_2',
             'op:bosanska_krupa:donji_dubovik_2',
-            'op:bosanski_novi:krslje_2',
             'op:bosanski_novi:matavazi_2',
+            'op:bosanski_novi:krslje_2',
+            'op:sanski_most:budimlic_japra_2',
+            'op:sanski_most:stari_majdan',
+            'op:sanski_most:sanski_most_2',
         ]);
         expect(SANA_95_OPPORTUNITY.axes.find(a => a.axis_id === 'sana_veliki_badic_505th'))
             .toMatchObject({ brigades: [], objectives: [
@@ -1203,17 +1224,20 @@ describe('entry-specific: sana_95 family', () => {
             ] });
         const bp = SANA_95_OPPORTUNITY.axes.find(a => a.axis_id === 'sana_bihac_petrovac')!;
         expect(bp.brigades).toHaveLength(2);
-        expect(bp.objectives).toHaveLength(10);
+        // calib2 oct1995 part 4, bundle X (§230): + Trubar after Kolonić.
+        expect(bp.objectives).toHaveLength(11);
+        expect(bp.objectives).toContain('op:bihac:trubar');
         expect(bp.objectives).toContain('op:kljuc:hadzici');
         expect(bp.objectives).toContain('op:kljuc:kljuc_2');
         expect(bp.objectives).toContain('op:kljuc:krasulje_2');
         const approach = SANA_95_OPPORTUNITY.axes.find(
             a => a.axis_id === 'sana_bihac_petrovac_approach')!;
         expect(approach.brigades).toHaveLength(3);
+        // calib2 oct1995 A (§291 A): Vrtoče, Prkosi and Vođenica before Orašac (contiguous walk).
         expect(approach.objectives).toEqual([
-            'op:bihac:ripac', 'op:bihac:racic', 'op:bihac:orasac_2',
+            'op:bihac:ripac', 'op:bihac:racic',
             'op:bosanski_petrovac:vrtoce', 'op:bosanski_petrovac:prkosi',
-            'op:bosanski_petrovac:vodjenica', 'op:bihac:trubar',
+            'op:bosanski_petrovac:vodjenica', 'op:bihac:trubar', 'op:bihac:orasac_2',
         ]);
         // 2026-06-07 (lever (b) launch-timing fix): the Sanski Most + Ključ
         // interior is now folded into the INITIAL Sana op as a third axis so it
@@ -1230,9 +1254,10 @@ describe('entry-specific: sana_95 family', () => {
         // 2026-08-11: the Ključ interior was restored additively as a second,
         // faster path after the Petrovac axis proved saturated in the 188w trace.
         // Friendly-controlled objectives are filtered when the operation spawns.
-        expect(skParent.objectives).toHaveLength(13);
+        // Bundle T (2026-12-06, §230): the axis has its own road off the Krupa cells.
+        expect(skParent.objectives).toHaveLength(12);
         expect(skParent.objectives[0]).toBe('op:bosanska_krupa:ivanjska_2');
-        expect(skParent.objectives[1]).toBe('op:bosanska_krupa:donji_dubovik_2');
+        expect(skParent.objectives[1]).toBe('op:bosanska_krupa:vranjska_2');
         expect(skParent.objectives).toContain('op:kljuc:hadzici');
         expect(skParent.objectives).toContain('op:kljuc:kljuc_2');
         expect(skParent.objectives).toContain('op:kljuc:krasulje_2');

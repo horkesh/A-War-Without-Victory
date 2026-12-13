@@ -64,6 +64,7 @@ import { resolveOperationFormation } from './operation_formation_resolver.js';
 import { isOperationObjectiveHostile } from './operation_objective_hostility.js';
 import { isFactionBoundByOct1995Ceasefire } from './oct1995_ceasefire.js';
 import { corpsHoldForbidsNewPlans } from './stance_matter_holds.js';
+import { isPrestageEndsWithOpEnabled } from './prestage_ends_with_op.js';
 
 const MIN_OPERATION_PARTICIPANTS = 2;
 
@@ -191,13 +192,19 @@ const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
         // Osmače/Sućeska TOs) sit idle beside it once the Link-Up and Korak end (~t24);
         // date UNVERIFIED. Two axes, one per cell the brigades settle on, so each is
         // admitted at its own staging cell. Contingent: fires only while Obadi is
-        // hostile; no control write, no power multiplier; the outcome is the resolver's.
+        // hostile; no control write; the outcome is the resolver's.
+        // calib-oct95j O1 (§335): calibration assumption (owner directive 2026-11-05), not a sourced roster. Without it the RS task group defends Obadi
+        // from Bratunac under the per-attacker cap and the light enclave brigades lose at
+        // 0.36-0.54. §206.2/§208.4/§211b ask for an ordinary operation through the resolver
+        // (no paramilitaries ignoring the standing order, no control write); they do not
+        // forbid an authored execution quality, so this op carries one (cf. Cerska-Kamenica).
         name: 'Srebrenica Obadi Clearing',
         faction: 'RBiH',
         primary_corps: 'arbih_2nd_corps',
         staging_osid: 'op:srebrenica:ljeskovik_2',
         planning_duration: 3,
         min_attack_outcome: 'repulsed',
+        execution_attack_power_mult: 2.8,
         trigger: (state, turn) => turn >= 26 && hasEnemyObjective(state, 'RBiH', [
             'op:srebrenica:obadi',
         ]),
@@ -685,11 +692,13 @@ const TRIGGERED_OPS_RAW: TriggeredOpDef[] = [
         min_attack_outcome: 'repulsed',
         // ICTY Delić trial judgment §285 dates Farz/Uragan combat from 10 Sep 1995;
         // the planning order was 25 Aug 1995. This is a weekly approximation, not a
-        // guaranteed historical day. Completed turn 179 covers 4-10 Sep, so earliest
-        // eligibility begins at 178 and ordinary lifecycle gates execute no earlier
-        // than turn 179. planning_duration=3 is a preparation budget, not a mandatory
-        // three-turn delay.
-        trigger: (_state, turn) => turn >= 178,
+        // guaranteed historical day. Completed turn 179 covers 4-10 Sep, so turn 177
+        // covers 21-27 Aug, the week of the planning order. planning_duration=3 is a
+        // preparation budget, not a mandatory three-turn delay.
+        // §613 L-b (engine audit 17c): eligible from 177 (the planning-order week), was 178.
+        // At 178 the seed brigades from Tešanj (351st) and Zenica (7th) reached staging only
+        // at t181-182, and Farz stood down at t183-184 with no attack (Bočinja never attacked).
+        trigger: (_state, turn) => turn >= 177,
         axes: [
             {
                 axis_id: 'vozuca_pocket',
@@ -1277,42 +1286,65 @@ export function prestageBrigadesForTriggeredOp(
     state: GameState,
     def: TriggeredOpDef,
 ): void {
-    const formations = state.military.formations ?? {}; // LANE-2026-05-02-KRIVAJA
-    const movementState = state.military.brigade_movement_state ?? {}; // LANE-2026-05-02-KRIVAJA: in-transit guard
     for (const axis of def.axes) { // LANE-2026-05-02-KRIVAJA: axes order is the catalog-declared order, deterministic
         // LANE-2026-05-02-KRIVAJA: sort participant brigade IDs for deterministic write order
         const sortedBrigades = [...axis.brigades].sort(strictCompare);
         const stagingOsid = axis.staging_osid; // LANE-2026-05-02-KRIVAJA
         if (!stagingOsid) continue; // LANE-2026-05-02-KRIVAJA: no staging means nothing to march toward
         for (const brigadeId of sortedBrigades) { // LANE-2026-05-02-KRIVAJA
-            const formation = formations[brigadeId]; // LANE-2026-05-02-KRIVAJA
-            if (!formation) continue; // LANE-2026-05-02-KRIVAJA: roster lists brigade absent from OOB at this turn
-            if (!isEligibleOperationFormation(formation)) continue; // LANE-2026-05-02-KRIVAJA: skip inactive / non-brigade kinds
-            if (formation.location_osid === stagingOsid) continue; // LANE-2026-05-02-KRIVAJA: already at staging
-            // LANE-2026-05-02-KRIVAJA contract rule 2: do not reset in_transit brigades.
-            // Re-issuing a movement order resets transit state per architecture lesson 2026-04-01.
-            if (movementState[brigadeId]?.status === 'in_transit') continue;
-            // LANE-2026-05-02-KRIVAJA contract rule 3: do not silently stomp an existing order.
-            // Other owners (commander correction, emergency defense, army reserve recall) have priority.
-            if (state.military.brigade_movement_orders?.[brigadeId]) continue;
-            if (!state.military.brigade_movement_orders) { // LANE-2026-05-02-KRIVAJA
-                state.military.brigade_movement_orders = {}; // LANE-2026-05-02-KRIVAJA
-            }
-            // LANE-2026-05-02-KRIVAJA: stance:'column' is mandatory for multi-hop destinations
-            // (architecture lesson 2026-04-04: omitting stance routes to wrong movement system).
-            // Cast mirrors brigade_front_distribution.ts:255-257 / commander_march_correction.ts:113-116.
-            state.military.brigade_movement_orders[brigadeId] = {
-                destination_sids: [stagingOsid as SettlementId], // LANE-2026-05-02-KRIVAJA
-                stance: 'column', // LANE-2026-05-02-KRIVAJA
-            } as { destination_sids: SettlementId[] };
+            issueTriggeredStagingMarch(state, brigadeId, stagingOsid);
         }
     }
 }
 
-/** Begin the historical concentration march while elites remain at Army HQ. */
-function prestageReservedTriggeredElites(state: GameState, def: TriggeredOpDef, turn: number): void {
+/**
+ * The one writer of a triggered operation's staging column-march order for one brigade, under the
+ * LANE-2026-05-02-KRIVAJA overwrite contract above (rules 1-4). Used by
+ * `prestageBrigadesForTriggeredOp` at injection and by `admitCancelledTransitsToTriggeredOps`
+ * (TRIGGERED_ROSTER_ADMITS_CANCELLED_TRANSIT, rulings §433.2, §434, §436) at ph80.
+ */
+function issueTriggeredStagingMarch(state: GameState, brigadeId: FormationId, stagingOsid: string): void {
+    const formation = state.military.formations?.[brigadeId]; // LANE-2026-05-02-KRIVAJA
+    if (!formation) return; // LANE-2026-05-02-KRIVAJA: roster lists brigade absent from OOB at this turn
+    if (!isEligibleOperationFormation(formation)) return; // LANE-2026-05-02-KRIVAJA: skip inactive / non-brigade kinds
+    if (formation.location_osid === stagingOsid) return; // LANE-2026-05-02-KRIVAJA: already at staging
+    // LANE-2026-05-02-KRIVAJA contract rule 2: do not reset in_transit brigades.
+    // Re-issuing a movement order resets transit state per architecture lesson 2026-04-01.
+    if (state.military.brigade_movement_state?.[brigadeId]?.status === 'in_transit') return;
+    // LANE-2026-05-02-KRIVAJA contract rule 3: do not silently stomp an existing order.
+    // Other owners (commander correction, emergency defense, army reserve recall) have priority.
+    if (state.military.brigade_movement_orders?.[brigadeId]) return;
+    if (!state.military.brigade_movement_orders) { // LANE-2026-05-02-KRIVAJA
+        state.military.brigade_movement_orders = {}; // LANE-2026-05-02-KRIVAJA
+    }
+    // LANE-2026-05-02-KRIVAJA: stance:'column' is mandatory for multi-hop destinations
+    // (architecture lesson 2026-04-04: omitting stance routes to wrong movement system).
+    // Cast mirrors brigade_front_distribution.ts:255-257 / commander_march_correction.ts:113-116.
+    state.military.brigade_movement_orders[brigadeId] = {
+        destination_sids: [stagingOsid as SettlementId], // LANE-2026-05-02-KRIVAJA
+        stance: 'column', // LANE-2026-05-02-KRIVAJA
+    } as { destination_sids: SettlementId[] };
+}
+
+/**
+ * True when a triggered def's prestage is over: the def was accepted and no operation of its name
+ * is live in any corps' `active_operations` (PRESTAGE-ENDS-WITH-OP, F5, rulings §528).
+ */
+export function isTriggeredPrestageOver(state: GameState, defName: string): boolean {
+    if (!state.military.triggered_operations_accepted?.[defName]) return false;
+    const cc = state.military.corps_command ?? {};
+    for (const cid of Object.keys(cc).sort(strictCompare)) {
+        if (cc[cid]?.active_operations?.some((op) => op.name === defName)) return false;
+    }
+    return true;
+}
+
+/** Begin the historical concentration march while elites remain at Army HQ. Exported for tests. */
+export function prestageReservedTriggeredElites(state: GameState, def: TriggeredOpDef, turn: number): void {
     if (def.prestage_from == null || turn < def.prestage_from) return;
     if (!selectStaffControlledFactions(state).includes(def.faction)) return;
+    // PRESTAGE-ENDS-WITH-OP (F5, §528): ON, no concentration march once the operation has ended.
+    if (isPrestageEndsWithOpEnabled() && isTriggeredPrestageOver(state, def.name)) return;
     const formations = state.military.formations ?? {};
     const movementState = state.military.brigade_movement_state ?? {};
     for (const axis of def.axes) {
@@ -1549,6 +1581,109 @@ export function checkTriggeredOperations(state: GameState, adjacency?: ReadonlyM
     }
 
     return injected;
+}
+
+/**
+ * TRIGGERED-ROSTER-ADMITS-CANCELLED-TRANSIT (rulings §433.2, §434, §436). Runs inside
+ * commander-correct-march-orders (ph80), right after `correctTransitStates`, with the ids whose
+ * transit that call just cancelled. check-triggered-operations (ph63) dropped an authored member
+ * from the roster because it was in_transit; when ph80 then cancels that transit (cancel_hold or
+ * cancel_reroute), the brigade never marched, so the operation built THIS turn admits it as if it
+ * had stood still at ph63. The verdict is ph80's own: nothing here predicts it.
+ *
+ * Admitted only to a legacy triggered operation (the def `checkTriggeredOperations` fires: not
+ * army_hq_only, not Army-HQ-owned) that this corps accepted this turn (started_turn and
+ * triggered_operations_accepted both equal the current turn), is not pre-planned and is still in
+ * planning, on an authored axis that was built. The brigade must pass the plain same-corps path
+ * of the ph63 roster gate (its corps is the axis corps, not an Army-HQ elite, eligible, at least
+ * MIN_ATTACK_PERSONNEL, not disrupted), must not be in another active operation, and must no
+ * longer be in transit. Admission mirrors `admitAuthoredPrePlannedReinforcements` (roster, axis,
+ * support brigades, initial_strength), deletes any reroute order ph80 just wrote, and issues the
+ * staging column-march order through the same writer the ph63 injection uses.
+ *
+ * Returns the admitted ids, sorted. Deterministic: corps, operations, def axes and authored ids
+ * are walked in sorted or catalog order; no randomness, no wall-clock reads.
+ */
+export function admitCancelledTransitsToTriggeredOps(
+    state: GameState,
+    cancelledIds: ReadonlyArray<FormationId>,
+): FormationId[] {
+    const admittedIds: FormationId[] = [];
+    if (cancelledIds.length === 0) return admittedIds;
+    const cancelled = new Set<FormationId>(cancelledIds);
+    const turn = state.meta?.turn ?? 0;
+    const formations = state.military.formations ?? {};
+    const commands = state.military.corps_command ?? {};
+
+    for (const corpsId of Object.keys(commands).sort(strictCompare)) {
+        const operations = [...(commands[corpsId]?.active_operations ?? [])]
+            .sort((a, b) => strictCompare(a.name, b.name) || a.started_turn - b.started_turn);
+        for (const operation of operations) {
+            if (operation.is_pre_planned) continue;
+            if (operation.phase !== 'planning') continue;
+            if (operation.started_turn !== turn) continue;
+            const def = TRIGGERED_OPS.find((candidate) => (
+                candidate.name === operation.name
+                && candidate.primary_corps === corpsId
+                && !candidate.army_hq_only
+                && !(ENABLE_TG_ARMY_HQ_OPS && candidate.army_hq_op_id != null)
+            ));
+            if (!def) continue;
+            if (state.military.triggered_operations_accepted?.[def.name] !== turn) continue;
+
+            const committedElsewhere = new Set<FormationId>();
+            for (const otherCorpsId of Object.keys(commands).sort(strictCompare)) {
+                for (const otherOperation of commands[otherCorpsId]?.active_operations ?? []) {
+                    if (otherOperation === operation) continue;
+                    for (const brigadeId of otherOperation.participating_brigades ?? []) {
+                        committedElsewhere.add(brigadeId);
+                    }
+                }
+            }
+
+            for (const axisDef of def.axes) {
+                const operationAxis = operation.axes?.find((axis) => axis.axis_id === axisDef.axis_id);
+                if (!operationAxis) continue;
+                for (const authoredId of axisDef.brigades) {
+                    const resolved = resolveOperationFormation(formations, authoredId);
+                    const brigadeId = resolved.formation_id;
+                    const formation = resolved.formation;
+                    if (!brigadeId || !formation) continue;
+                    if (!cancelled.has(brigadeId)) continue;
+                    if (operation.participating_brigades.includes(brigadeId)) continue;
+                    if (committedElsewhere.has(brigadeId)) continue;
+                    if (isSectorAssignmentExemptCorpsId(formation.corps_id)) continue;
+                    if (getFormationCorpsId(formation) !== axisDef.corps) continue;
+                    if (!isEligibleOperationFormation(formation)) continue;
+                    if ((formation.personnel ?? 0) < MIN_ATTACK_PERSONNEL) continue;
+                    if ((formation.disrupted_turns ?? 0) !== 0) continue;
+                    if (state.military.brigade_movement_state?.[brigadeId]?.status === 'in_transit') continue;
+
+                    const strengthBeforeAdmission = operation.initial_strength
+                        ?? operation.participating_brigades.reduce(
+                            (sum, id) => sum + (formations[id]?.personnel ?? 0),
+                            0,
+                        );
+                    operation.participating_brigades.push(brigadeId);
+                    operation.participating_brigades.sort(strictCompare);
+                    operationAxis.assigned_brigades.push(brigadeId);
+                    operationAxis.assigned_brigades.sort(strictCompare);
+                    operationAxis.support_brigades = operationAxis.assigned_brigades
+                        .filter((id) => id !== operationAxis.main_brigade)
+                        .sort(strictCompare);
+                    operation.initial_strength = strengthBeforeAdmission + (formation.personnel ?? 0);
+
+                    // cancel_reroute: ph80 just wrote a march back to the front; the operation
+                    // now owns the brigade, so only its staging order may move it.
+                    delete state.military.brigade_movement_orders?.[brigadeId];
+                    if (axisDef.staging_osid) issueTriggeredStagingMarch(state, brigadeId, axisDef.staging_osid);
+                    admittedIds.push(brigadeId);
+                }
+            }
+        }
+    }
+
+    return admittedIds.sort(strictCompare);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -86,6 +86,24 @@ export function applyOfficerCasualtyLoss(f: FormationState, cas: number, totalPe
 }
 
 /**
+ * E2 (OFFICER_LOSS_OWN_SHARE, rulings §420.2): the casualties and pre-battle strength the
+ * primary defender's officer loss is computed from. `personnelAfter` is its personnel after
+ * this battle's losses were applied; `ownShare` is its own applied share of the bill (null when
+ * no split was computed). Off, or no split: the whole bill (legacy). On: its own share. Pure.
+ */
+export function primaryDefenderOfficerLossBasis(params: {
+    personnelAfter: number;
+    finalDefenderCas: number;
+    ownShare: number | null;
+    ownShareFlag: boolean;
+}): { cas: number; preBattlePersonnel: number } {
+    const cas = params.ownShareFlag && params.ownShare !== null
+        ? Math.max(0, params.ownShare)
+        : params.finalDefenderCas;
+    return { cas, preBattlePersonnel: params.personnelAfter + cas };
+}
+
+/**
  * Map attacker outcome to defender's perspective (inverted).
  */
 export function getDefenderOutcomePerspective(outcome: CombatOutcome): string {

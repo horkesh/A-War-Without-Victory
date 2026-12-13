@@ -13,11 +13,18 @@ import {
 } from './active_modifiers.js';
 import { recordBattleCasualties } from '../../state/casualty_ledger.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import {
+    isEquipmentFewestAllocationEnabled,
+    pickFewestEquipmentRecipient,
+    type AllocatedEquipmentType,
+} from '../combat/equipment_fewest_allocation.js';
 import { invalidateBrigadeJourney } from '../combat/brigade_journey_lifecycle.js';
 import { applyPatronSupportDelta } from '../negotiation/patron_pressure.js';
 // The cached OSID contact adjacency (operational_contact_graph.json), the same graph the turn uses.
 import { getSettlementAdjacency } from '../negotiation/peace_settlement.js';
 import { ENCLAVE_DEFINITIONS, osidBelongsToEnclave } from '../combat/enclave_resilience.js';
+import { DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN } from '../early_war/alliance_update.js';
+import { PREWAR_RELEASE_METER_FLOOR } from '../early_war/alliance_prewar_tension.js';
 
 /** Deterministic kind ordering for effect application (alphabetical).
  *  NOTE: alphabetic insertion shifts indices of every kind sorted after the
@@ -50,6 +57,10 @@ const EFFECT_KIND_ORDER: Record<string, number> = {
     // 19 was supply_delta (retired, #810). The gap is kept, as for 15.
     // Patron-defiance panel (2026-11-17): appended, so every existing relative order holds.
     patron_supply_cut: 20,
+    // O1 (audit 14, §564): appended, so every existing relative order holds.
+    alliance_tension_release: 21,
+    // O2 (audit 14): appended.
+    alliance_tension_ease: 22,
 };
 
 /** Robustness audit P1-B (task #95): clamp traps non-finite input (NaN/±Infinity)
@@ -121,14 +132,14 @@ function applySingleEffect(state: GameState, effect: EventEffect, targetFormatio
             if (targetFormationId) {
                 applyTargetedFormationStatChange(state, targetFormationId, effect.faction, 'morale', effect.delta);
             } else {
-                applyMoraleChange(state, effect.faction, effect.delta, effect.affected_corps);
+                applyMoraleChange(state, effect.faction, effect.delta, effect.affected_corps, effect.target_tags);
             }
             break;
         case 'cohesion_change':
             if (targetFormationId) {
                 applyTargetedFormationStatChange(state, targetFormationId, effect.faction, 'cohesion', effect.delta);
             } else {
-                applyCohesionChange(state, effect.faction, effect.delta);
+                applyCohesionChange(state, effect.faction, effect.delta, effect.target_tags);
             }
             break;
         case 'humanitarian_impact':
@@ -139,6 +150,12 @@ function applySingleEffect(state: GameState, effect: EventEffect, targetFormatio
             break;
         case 'alliance_change':
             applyAllianceChange(state, effect.delta);
+            break;
+        case 'alliance_tension_release':
+            applyAllianceTensionRelease(state, effect.share, effect.max);
+            break;
+        case 'alliance_tension_ease':
+            applyAllianceTensionEase(state, effect.amount);
             break;
         case 'equipment_grant':
             applyEquipmentGrant(state, effect.faction, effect.tanks, effect.artillery, effect.aa_systems, effect.target_municipality);
@@ -438,6 +455,7 @@ function applyMoraleChange(
     faction: FactionId,
     delta: number,
     affectedCorps?: string[],
+    targetTags?: string[],
 ): void {
     if (!Number.isFinite(delta)) {
         recordNonFiniteEffectAnomaly(state, 'morale_change', faction, delta);
@@ -449,27 +467,45 @@ function applyMoraleChange(
     const corpsScope = Array.isArray(affectedCorps) && affectedCorps.length > 0
         ? new Set(affectedCorps)
         : null;
+    const tagScope = eventTargetTagScope(targetTags);
     const formations = state.military.formations;
     for (const fid of Object.keys(formations).sort()) {
         const f = formations[fid];
         if (f.faction === faction && f.status === 'active' && f.morale != null) {
             if (corpsScope && !(f.corps_id != null && corpsScope.has(f.corps_id))) continue;
+            if (tagScope && !formationCarriesAllTags(f.tags, tagScope)) continue;
             f.morale = clamp(f.morale + delta, 0, 100);
         }
     }
 }
 
-/** Apply cohesion delta to all active brigades of the given faction. Clamped [0, 100].
+/**
+ * Tag scope of a morale/cohesion effect (rulings §415): the effect lands only on formations
+ * whose `tags` include ALL the listed tags. Absent or empty → null (unscoped, legacy path).
+ */
+function eventTargetTagScope(targetTags?: string[]): readonly string[] | null {
+    return Array.isArray(targetTags) && targetTags.length > 0 ? targetTags : null;
+}
+
+function formationCarriesAllTags(tags: string[] | undefined, required: readonly string[]): boolean {
+    if (!Array.isArray(tags)) return false;
+    return required.every((tag) => tags.includes(tag));
+}
+
+/** Apply cohesion delta to all active brigades of the given faction (or, with `target_tags`,
+ *  only those carrying every listed tag, rulings §415). Clamped [0, 100].
  *  Non-finite delta is rejected (prior cohesion kept) + logged — NaN must never persist (P1-B). */
-function applyCohesionChange(state: GameState, faction: FactionId, delta: number): void {
+function applyCohesionChange(state: GameState, faction: FactionId, delta: number, targetTags?: string[]): void {
     if (!Number.isFinite(delta)) {
         recordNonFiniteEffectAnomaly(state, 'cohesion_change', faction, delta);
         return;
     }
+    const tagScope = eventTargetTagScope(targetTags);
     const formations = state.military.formations;
     for (const fid of Object.keys(formations).sort()) {
         const f = formations[fid];
         if (f.faction === faction && f.status === 'active' && f.cohesion != null) {
+            if (tagScope && !formationCarriesAllTags(f.tags, tagScope)) continue;
             f.cohesion = clamp(f.cohesion + delta, 0, 100);
         }
     }
@@ -528,6 +564,50 @@ function applyAllianceChange(state: GameState, delta: number): void {
     state.political.war_alliance_rbih_hrhb = next;
 }
 
+/** O1 (audit 14, §564): spend the pre-war tension store on the meter.
+ *  amount = min(max, share x store, store). Before the earliest war turn the meter may go no lower
+ *  than PREWAR_RELEASE_METER_FLOOR; what is not spent stays in the store. Active alliance locks
+ *  bound the meter as for `alliance_change`, and the store loses only what the meter actually
+ *  moved, so meter - store is conserved. No-op with an empty store (always so with O1 OFF). */
+function applyAllianceTensionRelease(state: GameState, share: number, max: number): void {
+    if (!Number.isFinite(share) || !Number.isFinite(max)) {
+        recordNonFiniteEffectAnomaly(state, 'alliance_tension_release', null, Number.isFinite(share) ? max : share);
+        return;
+    }
+    const rhs = state.political.rbih_hrhb_state;
+    const store = rhs?.prewar_tension ?? 0;
+    if (!rhs || !(store > 0) || share <= 0 || max <= 0) return;
+    const current = state.political.war_alliance_rbih_hrhb ?? 0;
+    let amount = Math.min(max, share * store, store);
+    const currentTurn = state.meta.turn ?? 0;
+    const earliestTurn = state.meta.rbih_hrhb_war_earliest_turn ?? DEFAULT_RBIH_HRHB_WAR_EARLIEST_TURN;
+    if (currentTurn < earliestTurn) {
+        amount = Math.min(amount, Math.max(0, current - PREWAR_RELEASE_METER_FLOOR));
+    }
+    if (!(amount > 0)) return;
+    let next = clamp(current - amount, -1, 1);
+    const bounds = getActiveAllianceBounds(state, currentTurn);
+    if (bounds.ceiling != null && next > bounds.ceiling) next = bounds.ceiling;
+    if (bounds.floor != null && next < bounds.floor) next = bounds.floor;
+    const applied = current - next;
+    if (!(applied > 0)) return;
+    state.political.war_alliance_rbih_hrhb = next;
+    rhs.prewar_tension = Math.max(0, store - applied);
+}
+
+/** O2 (audit 14): ease the pre-war tension store by min(amount, store); the meter does not move.
+ *  No-op with an empty store (always so with O1 OFF). */
+function applyAllianceTensionEase(state: GameState, amount: number): void {
+    if (!Number.isFinite(amount)) {
+        recordNonFiniteEffectAnomaly(state, 'alliance_tension_ease', null, amount);
+        return;
+    }
+    const rhs = state.political.rbih_hrhb_state;
+    const store = rhs?.prewar_tension ?? 0;
+    if (!rhs || !(store > 0) || amount <= 0) return;
+    rhs.prewar_tension = Math.max(0, store - Math.min(amount, store));
+}
+
 /** Grant equipment to a faction's best-equipped brigade (or one in target municipality).
  *  Equipment starts degraded (battlefield recovery / barracks seizure condition). */
 function applyEquipmentGrant(
@@ -539,6 +619,26 @@ function applyEquipmentGrant(
     target_municipality?: string
 ): void {
     const formations = state.military.formations;
+    if (isEquipmentFewestAllocationEnabled()) {
+        // EQUIPMENT-FEWEST-ALLOCATION (§205.4 flag, default ON since §629): each type is its own lot,
+        // to the motorized/mechanized brigade with the fewest of it (target municipality first).
+        const lots: Array<[AllocatedEquipmentType, number | undefined]> = [
+            ['tanks', tanks], ['artillery', artillery], ['aa_systems', aa_systems],
+        ];
+        for (const [type, amount] of lots) {
+            if (!amount || amount <= 0) continue;
+            const recipientId = pickFewestEquipmentRecipient(formations, faction, type, target_municipality);
+            const recipient = recipientId ? formations[recipientId]?.composition : undefined;
+            if (!recipient) continue;
+            applyGrantedEquipment(
+                recipient,
+                type === 'tanks' ? amount : undefined,
+                type === 'artillery' ? amount : undefined,
+                type === 'aa_systems' ? amount : undefined,
+            );
+        }
+        return;
+    }
     const formationIds = Object.keys(formations).sort();
 
     // Find best recipient: prefer brigade in target municipality, else best-equipped
@@ -557,8 +657,16 @@ function applyEquipmentGrant(
     }
 
     if (!bestId || !formations[bestId]?.composition) return;
-    const comp = formations[bestId].composition!;
+    applyGrantedEquipment(formations[bestId].composition!, tanks, artillery, aa_systems);
+}
 
+/** Add granted equipment to one composition (seized stock: 70% operational, 20% degraded). */
+function applyGrantedEquipment(
+    comp: NonNullable<GameState['military']['formations'][string]['composition']>,
+    tanks?: number,
+    artillery?: number,
+    aa_systems?: number,
+): void {
     if (tanks && tanks > 0) {
         const oldCount = comp.tanks;
         comp.tanks += tanks;

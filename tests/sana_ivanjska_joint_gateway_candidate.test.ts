@@ -41,15 +41,21 @@ describe('Sana Ivanjska joint gateway candidate', () => {
         expect(sanskiAxis.staging_osid).toBe(otoka);
         expect(krupaAxis.objectives[0]).toBe(ivanjska);
         expect(sanskiAxis.objectives[0]).toBe(krupaAxis.objectives[0]);
-        expect(sanskiAxis.objectives.slice(0, 2)).toEqual([ivanjska, donjiDubovik]);
+        // Bundle T (§230): after the shared gateway the Sanski axis takes its own road.
+        expect(sanskiAxis.objectives.slice(0, 2)).toEqual([ivanjska, 'op:bosanska_krupa:vranjska_2']);
         expect(SANA_95_OPPORTUNITY.planning_duration).toBe(5);
         expect(hasGraphEdge(otoka, ivanjska)).toBe(true);
         expect(hasGraphEdge(ivanjska, donjiDubovik)).toBe(true);
         for (let index = 1; index < sanskiAxis.objectives.length; index++) {
             expect(hasGraphEdge(sanskiAxis.objectives[index - 1], sanskiAxis.objectives[index])).toBe(true);
         }
-        expect(new Set(SANA_95_OPPORTUNITY.axes.flatMap((candidate) => candidate.brigades)).size)
-            .toBe(SANA_95_OPPORTUNITY.axes.reduce((count, candidate) => count + candidate.brigades.length, 0));
+        // §297/§298: the Petrovac east road is a fallback roster under flag E; so is the 511th's
+        // Orašac axis (bundle O2b, part 7, §324).
+        const primaryAxes = SANA_95_OPPORTUNITY.axes
+            .filter((candidate) => candidate.axis_id !== 'sana_petrovac_east_krupa_line'
+                && candidate.axis_id !== 'sana_bihac_orasac_511th');
+        expect(new Set(primaryAxes.flatMap((candidate) => candidate.brigades)).size)
+            .toBe(primaryAxes.reduce((count, candidate) => count + candidate.brigades.length, 0));
 
         const state = {
             meta: { turn: 180, phase: 'war', seed: 'sana-ivanjska-joint-gateway' },

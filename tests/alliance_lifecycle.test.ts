@@ -4,7 +4,7 @@
  * Determinism: all tests verify identical outputs for identical inputs (no randomness).
  */
 
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import {
     ALLIANCE_FLOOR_BEFORE_WAR,
     areRbihHrhbAllied,
@@ -26,11 +26,15 @@ import {
     CEASEFIRE_HRHB_EXHAUSTION,
     CEASEFIRE_IVP_THRESHOLD,
     CEASEFIRE_MIN_WAR_DURATION,
+    CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET,
     CEASEFIRE_PATRON_CONSTRAINT,
     CEASEFIRE_RBIH_EXHAUSTION,
     CEASEFIRE_STALEMATE_MIN,
     checkAndApplyCeasefire,
-    evaluateCeasefirePreconditions
+    evaluateCeasefirePreconditions,
+    getCeasefireMinWarDuration,
+    isCeasefireC1FromOnsetEnabled,
+    setCeasefireC1FromOnsetOverride
 } from '../src/sim/early_war/bilateral_ceasefire.js';
 import { ALLIED_COORDINATION_FACTOR, computeAlliedDefense } from '../src/sim/early_war/mixed_municipality.js';
 import {
@@ -135,7 +139,11 @@ describe('alliance update', () => {
         // delta = 0.003 - 0.0075 = -0.0045
         expect(report.delta < 0).toBeTruthy();
         expect(report.previous_value).toBe(0.35);
-        expect(report.new_value).toBe(ALLIANCE_FLOOR_BEFORE_WAR);
+        // O1 AWWV_ALLIANCE_PREWAR_TENSION (default ON, §566): pre-war, a meter already below 0.40
+        // is not re-clamped up to ALLIANCE_FLOOR_BEFORE_WAR; the forces cannot lower it either, and
+        // the pressure they would add goes to the pre-war tension store.
+        expect(report.new_value).toBe(0.35);
+        expect(state.political.rbih_hrhb_state!.prewar_tension).toBeCloseTo(-report.delta, 12);
     });
 
     test('updateAllianceValue includes ceasefire recovery', () => {
@@ -304,7 +312,7 @@ describe('bilateral ceasefire', () => {
         ensureRbihHrhbState(state);
         state.political.rbih_hrhb_state!.war_started_turn = 5;
         state.political.rbih_hrhb_state!.stalemate_turns = CEASEFIRE_STALEMATE_MIN;
-        state.meta.turn = 5 + CEASEFIRE_MIN_WAR_DURATION + 1;
+        state.meta.turn = 5 + getCeasefireMinWarDuration() + 1;
         // Set exhaustion
         state.political.war_exhaustion = { RBiH: CEASEFIRE_RBIH_EXHAUSTION + 1, RS: 10, HRHB: CEASEFIRE_HRHB_EXHAUSTION + 1 };
         // Set IVP
@@ -348,7 +356,7 @@ describe('bilateral ceasefire: imposed C4 (WASH-IMPOSED)', () => {
         ensureRbihHrhbState(state);
         state.political.rbih_hrhb_state!.war_started_turn = 5;
         state.political.rbih_hrhb_state!.stalemate_turns = 0;
-        state.meta.turn = 5 + CEASEFIRE_MIN_WAR_DURATION + 1;
+        state.meta.turn = 5 + getCeasefireMinWarDuration() + 1;
         state.political.war_exhaustion = { RBiH: CEASEFIRE_RBIH_EXHAUSTION + 1, RS: 10, HRHB: CEASEFIRE_HRHB_EXHAUSTION + 1 };
         state.political.international_visibility_pressure = {
             sarajevo_siege_visibility: 0, enclave_humanitarian_pressure: 0,
@@ -395,7 +403,7 @@ describe('bilateral ceasefire: imposed C4 (WASH-IMPOSED)', () => {
 
     test('C1-C3, C5 and C6 still bind on the imposed path', () => {
         const breakers: Array<[string, (s: GameState) => void]> = [
-            ['C1 war duration', (s) => { s.meta.turn = 5 + CEASEFIRE_MIN_WAR_DURATION - 1; }],
+            ['C1 war duration', (s) => { s.meta.turn = 5 + getCeasefireMinWarDuration() - 1; }],
             ['C2 HRHB exhaustion', (s) => { s.political.war_exhaustion!.HRHB = CEASEFIRE_HRHB_EXHAUSTION; }],
             ['C3 RBiH exhaustion', (s) => { s.political.war_exhaustion!.RBiH = CEASEFIRE_RBIH_EXHAUSTION; }],
             ['C5 IVP momentum', (s) => { s.political.international_visibility_pressure!.negotiation_momentum = CEASEFIRE_IVP_THRESHOLD; }],
@@ -410,6 +418,69 @@ describe('bilateral ceasefire: imposed C4 (WASH-IMPOSED)', () => {
             expect(report.fired, label).toBe(false);
             expect(state.political.rbih_hrhb_state!.ceasefire_active ?? false, label).toBe(false);
         }
+    });
+});
+
+// ── Engine audit 17, E3 (§592; default ON since §596): C1 counted from the O1/O2 onset ──
+
+describe('bilateral ceasefire: C1 from onset flag (AWWV_CEASEFIRE_C1_FROM_ONSET)', () => {
+    function makeC1Candidate(turnsSinceWarStart: number): GameState {
+        const state = makeState({ political: { war_alliance_rbih_hrhb: -0.30 } as any });
+        ensureRbihHrhbState(state);
+        state.political.rbih_hrhb_state!.war_started_turn = 42;
+        state.political.rbih_hrhb_state!.stalemate_turns = CEASEFIRE_STALEMATE_MIN;
+        state.meta.turn = 42 + turnsSinceWarStart;
+        state.political.war_exhaustion = { RBiH: CEASEFIRE_RBIH_EXHAUSTION + 1, RS: 10, HRHB: CEASEFIRE_HRHB_EXHAUSTION + 1 };
+        state.political.international_visibility_pressure = {
+            sarajevo_siege_visibility: 0, enclave_humanitarian_pressure: 0,
+            atrocity_visibility: 0, negotiation_momentum: CEASEFIRE_IVP_THRESHOLD + 0.01,
+            last_major_shift: null
+        };
+        state.factions.find((f) => f.id === 'HRHB')!.patron_state!.constraint_severity = CEASEFIRE_PATRON_CONSTRAINT + 0.01;
+        return state;
+    }
+
+    afterEach(() => setCeasefireC1FromOnsetOverride(null));
+
+    test('default is ON (§596): C1 is 56 with the env unset; an explicit off value gives the legacy 45', () => {
+        const prev = process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
+        delete process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
+        try {
+            expect(isCeasefireC1FromOnsetEnabled()).toBe(true);
+            expect(getCeasefireMinWarDuration()).toBe(CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET);
+            for (const off of ['0', 'false', 'OFF', ' no ']) {
+                process.env.AWWV_CEASEFIRE_C1_FROM_ONSET = off;
+                expect(isCeasefireC1FromOnsetEnabled(), off).toBe(false);
+                expect(getCeasefireMinWarDuration(), off).toBe(CEASEFIRE_MIN_WAR_DURATION);
+            }
+            process.env.AWWV_CEASEFIRE_C1_FROM_ONSET = '1';
+            expect(isCeasefireC1FromOnsetEnabled()).toBe(true);
+            expect(CEASEFIRE_MIN_WAR_DURATION).toBe(45);
+        } finally {
+            if (prev !== undefined) process.env.AWWV_CEASEFIRE_C1_FROM_ONSET = prev;
+            else delete process.env.AWWV_CEASEFIRE_C1_FROM_ONSET;
+        }
+    });
+
+    test('OFF: the ceasefire fires at war start + 45', () => {
+        setCeasefireC1FromOnsetOverride(false);
+        expect(checkAndApplyCeasefire(makeC1Candidate(44)).fired).toBe(false);
+        expect(checkAndApplyCeasefire(makeC1Candidate(45)).fired).toBe(true);
+    });
+
+    test('ON: C1 is 56, so no ceasefire at +45 or +55; it fires at +56', () => {
+        setCeasefireC1FromOnsetOverride(true);
+        expect(getCeasefireMinWarDuration()).toBe(CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET);
+        expect(CEASEFIRE_MIN_WAR_DURATION_FROM_ONSET).toBe(56);
+        for (const d of [45, 55]) {
+            const report = checkAndApplyCeasefire(makeC1Candidate(d));
+            expect(report.preconditions.c1_war_duration, `+${d}`).toBe(false);
+            expect(report.fired, `+${d}`).toBe(false);
+        }
+        const state = makeC1Candidate(56);
+        const report = checkAndApplyCeasefire(state);
+        expect(report.fired).toBe(true);
+        expect(state.political.rbih_hrhb_state!.ceasefire_since_turn).toBe(98);
     });
 });
 
@@ -631,10 +702,10 @@ describe('full alliance lifecycle', () => {
             countBilateralFlips(state, []);
         }
 
-        // Run additional turns until war_duration meets CEASEFIRE_MIN_WAR_DURATION (C1).
-        // This makes the test resilient to threshold tuning (e.g., 20→45).
+        // Run additional turns until war_duration meets the C1 in force (getCeasefireMinWarDuration).
+        // This makes the test resilient to threshold tuning (e.g., 20→45→56).
         const warStartTurn = state.political.rbih_hrhb_state!.war_started_turn ?? state.meta.turn;
-        const minWarDurationGap = CEASEFIRE_MIN_WAR_DURATION - (state.meta.turn - warStartTurn);
+        const minWarDurationGap = getCeasefireMinWarDuration() - (state.meta.turn - warStartTurn);
         for (let i = 0; i < Math.max(0, minWarDurationGap); i++) {
             state.meta.turn++;
             updateAllianceValue(state);

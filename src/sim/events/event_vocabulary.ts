@@ -10,6 +10,10 @@ export const KNOWN_EVENT_EFFECT_KINDS = [
     'aggression_modifier',
     'alliance_change',
     'alliance_lock',
+    // O1 (audit 14, §564): spends the pre-war tension store (alliance_prewar_tension.ts).
+    'alliance_tension_release',
+    // O2 (audit 14): eases the store without moving the meter (I6 restraint).
+    'alliance_tension_ease',
     'bot_priority_shift',
     'cohesion_change',
     'control_change',
@@ -45,6 +49,8 @@ export const KNOWN_EVENT_CONDITION_TYPES = [
     'alliance_above',
     'alliance_below',
     'alliance_drift',
+    // O1 (audit 14, §564): reads rbih_hrhb_state.prewar_tension.
+    'alliance_tension_above',
     'and',
     'dimension_above',
     'dimension_below',
@@ -68,6 +74,8 @@ export const KNOWN_EVENT_CONDITION_TYPES = [
     'patron_pressure_above',
     // §6 E4 round 3 (Q3): reads negotiation.peace_plan_history (resolved entries).
     'peace_plan_response',
+    // OS-2 (2026-12-11): set-once record that the RBiH-HRHB war reached a ceasefire or Washington.
+    'rbih_hrhb_ceasefire_reached',
     'rbih_hrhb_war_started',
     'territory_control',
     'territory_loss_window',

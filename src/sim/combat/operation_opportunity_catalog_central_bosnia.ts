@@ -77,9 +77,15 @@ const KONJIC_AXES: readonly OpportunityAxisDef[] = [{
     // Calibration assumption (owner directive 2026-11-05), not a sourced roster: the 443rd is
     // left off this axis. In the model it stands at Goražde Faočići in September 1994 and, once
     // assigned, fights its way west through Foča and Kalinovik cells painted RS at April 1995.
+    // calib-oct95bc KA (rulings §471 item 4): calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster. The 448th Liberation, idle at Mostar Istok in no op from
+    // t0 to t136 in both modes, adds weight: in h the axis's forecast stayed 1.20-1.36 against the
+    // 1.5 opening gate at t128-132 and the offensive never fought. A catalog opportunity is dated
+    // by its window, so nothing is reserved before t127 (§337, §453).
     brigades: [
         'arbih_450th_light' as FormationId,
         'arbih_4th_muslim_light' as FormationId,
+        'arbih_448th_liberation' as FormationId,
     ],
     objectives: KONJIC_OBJECTIVES,
     staging_osid: KONJIC_STAGING,
@@ -165,6 +171,10 @@ const DONJI_VAKUF_OBJECTIVES: readonly string[] = [
 const DONJI_VAKUF_EAST_OBJECTIVES: readonly string[] = [
     'op:donji_vakuf:korenici',  // adj donji_vakuf_2 ✓
     'op:donji_vakuf:jemanlici', // adj donji_vakuf_2 + korenici ✓
+    // calib2 oct1995 part 4, bundle X (§230): calibration assumption (owner directive 2026-11-05),
+    // not a sourced roster. The 707th holds Jemanlići at t183 and stands idle at the t184 stand-down,
+    // while the Komar line reaches Pribrača one turn after it. Pribrača (adj jemanlici ✓) is its next cell.
+    'op:donji_vakuf:pribraca_2',
 ];
 
 const DONJI_VAKUF_READINESS_FLOOR = 0.36;
@@ -427,6 +437,14 @@ const KUPRES_CINCAR_AXES: readonly OpportunityAxisDef[] = [
         name: 'Kupres Line',
         corps: KUPRES_CINCAR_PRIMARY_CORPS,
         brigades: [
+            // engine audit 17c §631 C1 (sourced): BB2 Annex 58 (printed pp. 508-511, Chart 2)
+            // names the 1st HVO Guards Brigade (it stayed at Kupres after Cincar-94) and the
+            // 2nd (-) and 3rd (-) HVO Guards: "three of the four Guards brigades" were the
+            // backbone, with HVO corps-level artillery (p. 508; BB1 p. 243). Main-staff reserves:
+            // named here they join by elite loan at spawn (in window), so nothing is held earlier.
+            'hvo_1st_guard_abb' as FormationId,
+            'hvo_2nd_guard_mechanized' as FormationId,
+            'hvo_3rd_guard_jastrebovi' as FormationId,
             'hrhb_kralj_petar_kreimir_iv_brigade' as FormationId,
             'hrhb_kralj_tomislav_brigade' as FormationId,
             'hvo_rama_brigade' as FormationId,
@@ -1031,6 +1049,12 @@ export const VLASIC_RIDGE_95_OPPORTUNITY: OperationOpportunityDef = {
     // model assumption, not a sourced historical preparation period.
     planning_duration: 2,
     min_attack_outcome: 'repulsed',
+    // a10 A95 re-close (§638; §230 op data, calibration assumption, not a sourced value). Read only
+    // while CATALOG-EXECUTION-MULT is ON (catalog_execution_mult.ts, default OFF). On the R1 line
+    // the one COHA-exception week (t155) reads 0.69 (i, five brigades) against the 19th Krajina
+    // on Paklarevo, and h ends in planning on its estimate (defender_too_strong). The pre-planned
+    // Paklarevo Attack (Model) on the same ridge already runs at the 3.0 cap.
+    execution_attack_power_mult: 3.0,
     citations: [
         'docs/research/2026-05-01-late-war-operation-opportunity-research.md - Central Bosnia / Vlasic-Kupres family backlog',
         'docs/plans/late-war-operation-opportunity-system-design.md - T1 opportunity proposal contract and failure model',
@@ -1244,6 +1268,12 @@ export const KONJIC_SEPTEMBER_94_OPPORTUNITY: OperationOpportunityDef = {
     axes: KONJIC_AXES,
     staging_osid: KONJIC_STAGING,
     planning_duration: 2,
+    // §619 re-close A95 (engine audit 17c): calibration assumption (§230), the catalog floor
+    // other catalog entries use. Unset it defaulted to costly_victory: in h188_RC5r
+    // (AWWV_DEBUG_AXIS_READINESS=Konjic) all three axis brigades stand adjacent to Bijela at t132,
+    // the staged forecast reads 1.47 and the morale downgrade makes it a stalemate, so the op
+    // ended opening_readiness:zero_eligible_axis at t133 without an attack.
+    min_attack_outcome: 'repulsed',
     // Existing authored option only: after a decisive actual capture, advance
     // at most one same-axis supporter. This is a model coordination choice for
     // the concentration problem, not proved exact historical orders. It does

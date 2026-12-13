@@ -1,6 +1,7 @@
 import { isSupportBrigadeOnActiveOp } from './sector_offensive_axis_helpers.js';
 import {computeAttackForcePower, findTgForAnchor} from './attack_force_power.js';
 import { getAttackIntelConfidence } from './attack_intel_context.js';
+import { holdsInAlliedCell } from './allied_cell_displacement.js';
 import { collectAverageDefenseRoster, collectSectorDefenseBrigades } from './sector_defense_roster.js';
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -81,8 +82,10 @@ import {
 } from './ethnic_defense.js';
 import { isRbihHrhbCombatBlocked } from '../early_war/alliance_update.js';
 import { getPostWashingtonJointPressureMultiplier } from '../early_war/washington_agreement.js';
-import { findBrigadeOperationAnywhere } from './corps_operation_helpers.js';
+import { clampExecutionAttackPowerMult, findBrigadeCombatOperationAnywhere, findBrigadeOperationAnywhere, withPrunedAxisNotOpAttacker } from './corps_operation_helpers.js';
 import { getBrigadeAxis } from './bot_brigade_ai_osid.js';
+import { selectTrailingAxisMovers } from './trailing_axis_move_in.js';
+import { selectCostlyLeadAxisSupporter } from './lead_axis_support_on_costly.js';
 import { resolveLinkedPreparationProbeBattle } from './operation_preparation.js';
 import { evacuateFormationsSeveredByCapture } from './salient_withdrawal.js';
 
@@ -126,6 +129,7 @@ import {
 // OFFICER_CASUALTY_MULT, OFFICER_QUALITY_FLOOR moved to attack_post_battle_effects.ts
 // Nested default-OFF ambush-DEPTH amplifier (packet 20260605_INTEL_AMBUSH_FRICTION_DESIGN).
 import { isIntelAmbushDepthEnabled } from './intel_ambush_depth_gate.js';
+import { creditMergedBattleNonLeadOps, isMergedBattleOpCreditEnabled } from './merged_battle_op_credit.js';
 import { getAmbushDepthFactor } from './intel_ambush_depth.js';
 // REASON-CODE INSTRUMENTATION: env-gated, inert by default. See reason_code_debug.ts.
 import { emitOperationCaptureOwnershipRecord, isReasonCodeTopicEnabled, whenReasonCodeTopic } from './reason_code_debug.js';
@@ -192,16 +196,19 @@ import {
     computeFinalCasualties,
     computeAttackerCasualtyShares,
     attackerCasualtyRecord,
-    computeDefenderCasualtyShares,
+    computeDefenderCasualtySplit,
     distributeDefenderCasualties,
     buildDefenderContributions,
 } from './attack_casualty_distribution.js';
 import { applyMilitiaBattleCasualties, type MilitiaBattleCasualtyResult } from './militia_casualties.js';
+import { applyCellMilitiaFloor } from './hollow_defender_floor.js';
 
 // ── Post-battle effects (extracted to attack_post_battle_effects.ts) ──
+import { OFFICER_LOSS_OWN_SHARE } from './bot_constants.js';
 import {
     applyExperienceGain,
     applyOfficerCasualtyLoss,
+    primaryDefenderOfficerLossBasis,
     applyDisruptionFromOutcome,
     applyAmmoCrisisPyrrhicEffects,
     applyDefenderBattleAftermath,
@@ -275,6 +282,45 @@ export function hasFriendlyNonTgHolder(
         return true;
     }
     return false;
+}
+
+/**
+ * REASON-CODE INSTRUMENTATION (topic `battle_power`), PRUNED-AXIS-NOT-OP-ATTACKER (§370):
+ * the attackers whose operation roster match is not a combat match under the flag (on the
+ * roster, on no axis), and the battle's attacker power and ratio under the flag's rule.
+ * Null when no attacker is affected. Observation only: `recompute` runs the force-power
+ * arithmetic under a scoped flag override and writes nothing.
+ */
+function buildPrunedAxisLeakDebug(
+    state: GameState,
+    attackerFormations: FormationState[],
+    defenderPower: number,
+    effectiveAttackerPower: number,
+    recompute: () => number,
+): Record<string, unknown> | null {
+    const brigades: Array<Record<string, unknown>> = [];
+    for (const attacker of attackerFormations) {
+        const roster = findBrigadeOperationAnywhere(state, attacker.id);
+        if (!roster || findBrigadeCombatOperationAnywhere(state, attacker.id, true)) continue;
+        brigades.push({
+            brigade_id: attacker.id,
+            operation_id: `${roster.corps_id}:${roster.op.name}:t${roster.op.started_turn}`,
+            operation_phase: roster.op.phase,
+            execution_mult: roster.op.phase === 'execution'
+                ? clampExecutionAttackPowerMult(roster.op.execution_attack_power_mult)
+                : 1,
+        });
+    }
+    // A tactical-group donor on no axis reaches the anchor's power through its own op multiplier,
+    // so the power is recomputed for every battle and a change alone is also reported.
+    const powerWithout = recompute();
+    if (brigades.length === 0 && powerWithout === effectiveAttackerPower) return null;
+    return {
+        brigades,
+        attacker_power: effectiveAttackerPower,
+        attacker_power_without: powerWithout,
+        power_ratio_without: defenderPower <= 0 ? 10 : powerWithout / defenderPower,
+    };
 }
 
 /**
@@ -533,13 +579,16 @@ export function resolveAttackOrdersOsid(
             const loc = (f as { location_osid?: string }).location_osid;
             if (!loc) continue;
             const factionId = f.faction;
-            if (getPoliticalControllerOSID(state, loc, reverseMap) === factionId) continue;
+            const noOrdersController = getPoliticalControllerOSID(state, loc, reverseMap);
+            if (noOrdersController === factionId) continue;
             const otherFormation = f as FormationState & { location_osid?: string; fallback_osid?: string };
             const retreatDests = getFriendlyRetreatDestinations(state, otherFormation, adjacency, reverseMap);
             const dest = retreatDests[0];
             if (dest != null) {
                 relocateFormationAfterCombat(state, otherFormation, dest);
                 resetFormationEntrenchment(otherFormation);
+            } else if (holdsInAlliedCell(state, factionId, noOrdersController)) {
+                // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): an allied cell is legal ground; stay.
             } else {
                 forceRetreatWithPenalties(state, otherFormation, reverseMap, loc, { adjacency, friendlyOsids: getFriendlyForFaction(factionId) });
             }
@@ -665,7 +714,7 @@ export function resolveAttackOrdersOsid(
         const firstAttacker = attackerFormations[0]!;
         const attackerOperationMatches = new Map(attackerFormations.map((attacker) => [
             attacker.id,
-            findBrigadeOperationAnywhere(state, attacker.id),
+            findBrigadeCombatOperationAnywhere(state, attacker.id),
         ]));
         const firstAttackerPreBattleOsid = firstAttacker.location_osid;
         const attackerFaction = firstAttacker.faction;
@@ -793,9 +842,8 @@ export function resolveAttackOrdersOsid(
                     minFloor,
                     contributingBrigadeCount,
                 );
-                if (defenderFormations.length === 0) {
-                    defenderPower = Math.max(defenderPower, localMilitiaDefensePower);
-                }
+                // P3 (§543.3, AWWV_HOLLOW_DEFENDER_MILITIA_FLOOR): ON floors a held cell too.
+                defenderPower = applyCellMilitiaFloor(defenderPower, localMilitiaDefensePower, defenderFormations.length > 0);
                 // REASON-CODE INSTRUMENTATION (topic `battle_power`): mirror the
                 // decomposition out of this block's scope. No engine value changes.
                 dbgDefenderPowerPath = 'sector';
@@ -830,7 +878,7 @@ export function resolveAttackOrdersOsid(
             } else if (defenderFormations.length > 0) {
                 // Brigade at OSID but not in any sector (edge case: garrison, enclave)
                 const { primary, totalPower } = rankDefendersByPower(defenderFormations, state, targetOsid, terrainMultByOsid, artSuppression, supplyStateByOsid, ethBonus);
-                defenderPower = totalPower;
+                defenderPower = applyCellMilitiaFloor(totalPower, localMilitiaDefensePower, true);
                 // REASON-CODE INSTRUMENTATION (topic `battle_power`): no sector, so the
                 // whole denominator is physical — there is no reactive term to report.
                 dbgDefenderPowerPath = 'osid_brigades';
@@ -982,6 +1030,16 @@ export function resolveAttackOrdersOsid(
         );
 
         const powerRatio = defenderPower <= 0 ? 10 : effectiveAttackerPower / defenderPower;
+        // REASON-CODE INSTRUMENTATION (topic `battle_power`), PRUNED-AXIS-NOT-OP-ATTACKER (§370):
+        // attackers on an operation's roster but on none of its axes, and the attacker power
+        // recomputed under the flag's rule. Taken here, before casualties change any personnel.
+        // Absent on a default run.
+        const dbgPrunedAxisLeak = isReasonCodeTopicEnabled('battle_power')
+            ? buildPrunedAxisLeakDebug(state, attackerFormations, defenderPower, effectiveAttackerPower, () => withPrunedAxisNotOpAttacker(true, () => computeAttackForcePower(
+                state, attackerFormations, targetOsid, adjacency, targetTerrainMult,
+                seasonal.attack_mult, supplyStateByOsid, undefined, firepowerDeficitMult,
+            )) * intelFriction.attackerPowerMult)
+            : null;
         // Snap: Surrender Cascade
         const surrenderCascade = defenderFormation !== null
             && (defenderFormation.cohesion ?? 60) < 10
@@ -1057,19 +1115,26 @@ export function resolveAttackOrdersOsid(
                 ? PROBE_FAILED_ATTACKER_LOSS_MULT
                 : 1,
         });
-        const defenderCasualtyShares = defenderFormation
-            ? computeDefenderCasualtyShares({
+        // E1 (RESERVE_CASUALTY_SHARE_BY_WEIGHT, §407.4): an off-cell contributor pays at most
+        // its reactive weight × the bill; `defenderMilitiaRemainder` is the uncovered rest,
+        // booked to the cell's militia below. Flag off: the legacy shares and a remainder of 0.
+        const defenderCasualtySplit = defenderFormation
+            ? computeDefenderCasualtySplit({
                 defenderFormation,
                 sectorDefenseBrigades,
                 sectorBrigadeWeights,
                 finalDefenderCas,
+                sectorBrigadeMeta,
             })
             : undefined;
-        // Militia losses are applied further down (the no-formation branch); the result
-        // carries the pool key and the RAW total actually applied.
+        const defenderCasualtyShares = defenderCasualtySplit?.shares;
+        const defenderMilitiaRemainder = defenderCasualtySplit?.militiaRemainder ?? 0;
+        // Militia losses are applied further down (the no-formation branch, and under E1 the
+        // remainder of a formation battle); the result carries the pool key and the RAW
+        // total actually applied.
         let militiaResult: MilitiaBattleCasualtyResult | null = null;
         const appliedDefenderCas = defenderCasualtyShares
-            ? [...defenderCasualtyShares.values()].reduce((sum, cas) => sum + cas, 0)
+            ? [...defenderCasualtyShares.values()].reduce((sum, cas) => sum + cas, 0) + defenderMilitiaRemainder
             : finalDefenderCas;
 
         // Build defender contribution records for Layer C battle reports
@@ -1204,7 +1269,18 @@ export function resolveAttackOrdersOsid(
                 sectorBrigadeWeights,
                 finalDefenderCas,
                 casualtyLedger: state.military.casualty_ledger!,
+                sectorBrigadeMeta,
             });
+            // E1: the part of the bill no off-cell reserve pays is paid by the cell's own
+            // militia, through the single militia writer (it removes men, never adds them).
+            if (defenderMilitiaRemainder > 0 && controller) {
+                militiaResult = applyMilitiaBattleCasualties({
+                    state,
+                    faction: controller,
+                    targetOsid,
+                    rawCasualties: splitKiaWiaMia(defenderMilitiaRemainder),
+                });
+            }
 
             defenderAftermathEntries = [{ formation: defenderFormation, casualties: finalDefenderCas }];
             defenderAftermathFormations = defenderAftermathEntries.map((entry) => entry.formation);
@@ -1368,6 +1444,7 @@ export function resolveAttackOrdersOsid(
                     physical_power: dbgDefenderPhysicalPower,
                     reactive_response: dbgDefenderReactiveResponse,
                     min_floor_applied: dbgMinFloorApplied,
+                    ...(dbgPrunedAxisLeak ? { pruned_axis_leak: dbgPrunedAxisLeak } : {}),
                 },
             })),
         };
@@ -1422,9 +1499,15 @@ export function resolveAttackOrdersOsid(
             const frac = (a.personnel ?? 0) / Math.max(1, personnelAttacker);
             applyOfficerCasualtyLoss(a, Math.round(appliedAttackerCas * frac), a.personnel ?? 0);
         }
+        // E2 (OFFICER_LOSS_OWN_SHARE): on, the primary's own applied share; off, the whole bill.
         for (const entry of defenderAftermathEntries) {
-            const preCasualtyPersonnel = (entry.formation.personnel ?? 0) + entry.casualties;
-            applyOfficerCasualtyLoss(entry.formation, entry.casualties, preCasualtyPersonnel);
+            const basis = primaryDefenderOfficerLossBasis({
+                personnelAfter: entry.formation.personnel ?? 0,
+                finalDefenderCas: entry.casualties,
+                ownShare: defenderCasualtyShares ? (defenderCasualtyShares.get(entry.formation.id) ?? 0) : null,
+                ownShareFlag: OFFICER_LOSS_OWN_SHARE,
+            });
+            applyOfficerCasualtyLoss(entry.formation, basis.cas, basis.preBattlePersonnel);
         }
 
         // Probes are recon-by-force and never capture territory. Capture
@@ -1620,6 +1703,13 @@ export function resolveAttackOrdersOsid(
                 }
             }
         }
+        // §466 (§205.4, default ON since §470): a merged battle also credits every other contributing
+        // execution op (and its lead attacker's axis), not only the lead attacker's op.
+        if (isMergedBattleOpCreditEnabled()) {
+            creditMergedBattleNonLeadOps(
+                attackerBrigadeIds, attackerOperationMatches, activeOperationId, targetOsid,
+            );
+        }
 
         // ── AAR narrative queue ───────────────────────────────────────
         // Enqueue significant battles for async narrative generation.
@@ -1692,7 +1782,8 @@ export function resolveAttackOrdersOsid(
             // A decisive operation breach can carry one supporting brigade
             // through the same opening. Both formations must have fought on
             // the same axis; this keeps an unrelated adjacent attack from
-            // inheriting the operation's pursuit and caps the stack at two.
+            // inheriting the operation's pursuit and caps the lead axis at two.
+            const advancedIds = new Set<FormationId>(advanceFormation ? [advanceFormation.id] : []);
             if (outcome === 'decisive_victory' && opMatch?.op.phase === 'execution' && opMatch.op.coordinated_advance === true) {
                 const leadAxis = getBrigadeAxis(opMatch.op, firstAttacker.id);
                 const support = leadAxis && attackerFormations.slice(1).find((attacker) =>
@@ -1701,7 +1792,40 @@ export function resolveAttackOrdersOsid(
                 if (support) {
                     relocateFormationAfterCombat(state, support, targetOsid);
                     support.entrenchment_turns = 0;
+                    advancedIds.add(support.id);
                 }
+            }
+            // LEAD-AXIS-SUPPORT-ON-COSTLY (flag, default off): a flagged lead axis's supporter also
+            // moves in on a costly victory. Before TA, so TA sees it as already moved.
+            const costlySupport = selectCostlyLeadAxisSupporter({
+                state,
+                attackerFormations,
+                attackerFaction,
+                targetOsid,
+                outcome,
+                op: opMatch?.op,
+                alreadyMoved: advancedIds,
+                adjacency,
+            });
+            if (costlySupport) {
+                relocateFormationAfterCombat(state, costlySupport, targetOsid);
+                costlySupport.entrenchment_turns = 0;
+                advancedIds.add(costlySupport.id);
+            }
+            // TRAILING-AXIS-MOVE-IN (flag, default off): another axis whose own current objective
+            // this was advances the same way (at most two per axis). See trailing_axis_move_in.ts.
+            for (const mover of selectTrailingAxisMovers({
+                state,
+                attackerFormations,
+                attackerFaction,
+                targetOsid,
+                outcome,
+                operationMatches: attackerOperationMatches,
+                alreadyMoved: advancedIds,
+                adjacency,
+            })) {
+                relocateFormationAfterCombat(state, mover, targetOsid);
+                mover.entrenchment_turns = 0;
             }
             // Displace any other formations still in the flipped OSID (invariant: no brigade in enemy territory)
             const formations = state.military.formations ?? {};
@@ -1792,6 +1916,8 @@ export function resolveAttackOrdersOsid(
         if (dest != null) {
             relocateFormationAfterCombat(state, otherFormation, dest);
             resetFormationEntrenchment(otherFormation);
+        } else if (holdsInAlliedCell(state, factionId, controller)) {
+            // ALLIED-CELL-NO-FORCED-RETREAT (opt-in): an allied cell is legal ground; stay.
         } else {
             forceRetreatWithPenalties(state, otherFormation, reverseMap, loc, { adjacency, friendlyOsids: getFinalFriendly(factionId) });
         }

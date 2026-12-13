@@ -10,6 +10,10 @@ export interface EventEffectBcsEntry {
 }
 
 export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
+    "zepa_ambush_1992#0": {
+        en: "Žepa's defenders ambush a 2nd Romanija Brigade column on the road from Han Pijesak.",
+        bcs: "Branioci Žepe postavljaju zasjedu koloni 2. romanijske brigade na putu od Han Pijeska.",
+    },
     "foca_1992#0": {
         en: "The historical record of the Foča takeover is documented in the Codex.",
         bcs: "Historijski zapis o preuzimanju vlasti u Foči dokumentovan je u Kodeksu.",
@@ -86,9 +90,23 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         en: "Belgrade privately signals to Pale that international pressure is mounting and the pace of events must slow.",
         bcs: "Beograd nejavno signalizira Palama da međunarodni pritisak raste i da tempo događaja mora usporiti.",
     },
-    "hvo_arbih_tensions_rise_1992#0": {
-        en: "HVO and ARBiH forces clash at Prozor and Novi Travnik. The fragile alliance between Croats and Bosniaks shows deepening cracks.",
-        bcs: "Snage HVO-a i ARBiH sukobljavaju se u Prozoru i Novom Travniku. Krhki savez Hrvata i Bošnjaka pokazuje sve dublje pukotine.",
+    // O2 (audit 14): the I3b record card (behind AWWV_ALLIANCE_ONSET_INCIDENTS, default ON since §574).
+    "ahmici_attack_oct_1992#0": {
+        en: "HVO forces clear the Ahmići roadblock and disarm the TO in the village.",
+        bcs: "Snage HVO-a uklanjaju barikadu u Ahmićima i razoružavaju TO u selu.",
+    },
+    // O2 gate 2 (audit 14b): the record cards that fire only when the HRHB decision is "attack".
+    "prozor_attack_oct_1992#0": {
+        en: "The HVO, assisted by the Croatian Army, takes Prozor.",
+        bcs: "HVO uz pomoć Hrvatske vojske zauzima Prozor.",
+    },
+    "gv_attack_jan_1993#0": {
+        en: "HVO forces attack Gornji Vakuf.",
+        bcs: "Snage HVO-a napadaju Gornji Vakuf.",
+    },
+    "busovaca_attack_jan_1993#0": {
+        en: "HVO forces attack Kadića Strana, the Muslim part of Busovača.",
+        bcs: "Snage HVO-a napadaju Kadića Stranu, muslimanski dio Busovače.",
     },
     "jajce_falls_1992#0": {
         en: "Jajce falls to the VRS. Morale and cohesion drop in both the ARBiH and the HVO, and the blame each lays on the other strains their alliance.",
@@ -235,8 +253,8 @@ export const EVENT_EFFECT_BCS: Readonly<Record<string, EventEffectBcsEntry>> = {
         bcs: "Stupni Do se dodaje na rastući popis dokumentovanih zvjerstava HVO-a. Rajić će se na kraju u Hagu izjasniti krivim.",
     },
     "zagreb_orders_hrhb_ceasefire#0": {
-        en: "Tuđman orders Boban to stand down HVO operations against ARBiH under the Washington Agreement framework.",
-        bcs: "Tuđman nalaže Bobanu da obustavi operacije HVO-a protiv ARBiH u okviru Washingtonskog sporazuma.",
+        en: "Tuđman orders the HVO to stand down operations against the ARBiH ahead of the Washington Agreement.",
+        bcs: "Tuđman nalaže HVO-u da obustavi operacije protiv ARBiH uoči Washingtonskog sporazuma.",
     },
     "markale_massacre_1994#0": {
         en: "The Markale massacre kills 68 people, nearly all of them civilians. The atrocity becomes the catalyst for NATO's ultimatum to the VRS.",

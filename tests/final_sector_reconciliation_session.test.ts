@@ -1,5 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// §331: the geometry-receipt test below needs a coverage relocation to happen; the relocated
+// brigade is the sole defender of a front cell only incidentally, so that one test runs the
+// coverage donor sole-defender guard in mode 'off'. Every other test keeps the shipped mode.
+const coverageGuardOverride = vi.hoisted(() => ({ mode: undefined as undefined | 'off' }));
+vi.mock('../src/sim/combat/bot_constants.js', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('../src/sim/combat/bot_constants.js')>();
+    return {
+        ...actual,
+        get COVERAGE_DONOR_SOLE_DEFENDER_GUARD() {
+            return coverageGuardOverride.mode ?? actual.COVERAGE_DONOR_SOLE_DEFENDER_GUARD;
+        },
+    };
+});
+
 import type { EdgeRecord } from '../src/map/settlements.js';
 import { distributeBrigadesToFront } from '../src/sim/combat/brigade_front_distribution.js';
 import * as corpsFrontSectorsModule from '../src/sim/combat/corps_front_sectors.js';
@@ -181,6 +195,7 @@ function normalizeOperationRosterOnlyMutation(before: GameState, after: GameStat
 describe('turn-local final-sector reconciliation session', () => {
     afterEach(() => {
         vi.restoreAllMocks();
+        coverageGuardOverride.mode = undefined;
     });
 
     it('keeps reports, sessions, receipts, warnings, bytes, and geometry fixed-point order equal through the legacy spy oracle', () => {
@@ -595,6 +610,8 @@ describe('turn-local final-sector reconciliation session', () => {
     });
 
     it('records and consumes a geometry receipt when operation roster coverage relocates a brigade', () => {
+        // §331: guard 'off' here; brig_stack is the sole defender of front_a only incidentally.
+        coverageGuardOverride.mode = 'off';
         const fixture = makeState();
         armOwnRearRelocation(fixture);
         const state = structuredClone(fixture.state);

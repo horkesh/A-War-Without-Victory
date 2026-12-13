@@ -84,6 +84,7 @@ import { removeFromActiveOperation } from './brigade_dissolution.js';
 import { invalidateBrigadeJourney } from './brigade_journey_lifecycle.js';
 import { isFriendlyFaction } from '../early_war/alliance_update.js';
 import { ENCLAVE_DEFINITIONS, osidBelongsToEnclave } from './enclave_resilience.js';
+import { LOAN_ATTACH_REQUIRES_REACH } from './bot_constants.js';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -317,7 +318,11 @@ function appendReserveDecision(
     state.military.reserve_request_history.push(entry);
 }
 
-function attachEliteToOperation(operation: { participating_brigades: FormationId[]; axes?: Array<{ axis_id: string; status?: string; assigned_brigades: FormationId[] }> }, brigadeId: FormationId): void {
+function attachEliteToOperation(
+    operation: { participating_brigades: FormationId[]; axes?: Array<{ axis_id: string; status?: string; assigned_brigades: FormationId[] }> },
+    brigadeId: FormationId,
+    reachableAxisIds?: readonly string[],
+): void {
     if (!operation.participating_brigades.includes(brigadeId)) {
         operation.participating_brigades.push(brigadeId);
         operation.participating_brigades.sort(strictCompare);
@@ -325,8 +330,11 @@ function attachEliteToOperation(operation: { participating_brigades: FormationId
 
     if (!Array.isArray(operation.axes) || operation.axes.length === 0) return;
 
+    // LOAN_ATTACH_REQUIRES_REACH: with reachable axes known, the elite joins one it can reach.
+    const axisFilter = reachableAxisIds && reachableAxisIds.length > 0 ? new Set(reachableAxisIds) : null;
     const eligibleAxes = operation.axes
         .filter((axis) => axis.status !== 'complete')
+        .filter((axis) => !axisFilter || axisFilter.has(axis.axis_id))
         .sort((a, b) =>
             a.assigned_brigades.length - b.assigned_brigades.length
             || strictCompare(a.axis_id, b.axis_id)
@@ -466,9 +474,16 @@ function sectorFrontForEnemyObjective(state: GameState, faction: FactionId, brig
     return null;
 }
 
-function pickOperationAxis(operation: CorpsOperation, brigadeId: FormationId): OperationAxis | null {
+function pickOperationAxis(
+    operation: CorpsOperation,
+    brigadeId: FormationId,
+    reachableAxisIds?: readonly string[],
+): OperationAxis | null {
+    // LOAN_ATTACH_REQUIRES_REACH: march to an axis the elite can reach, when one is known.
+    const axisFilter = reachableAxisIds && reachableAxisIds.length > 0 ? new Set(reachableAxisIds) : null;
     const axes = [...(operation.axes ?? [])]
         .filter((axis) => axis.status !== 'complete')
+        .filter((axis) => !axisFilter || axisFilter.has(axis.axis_id))
         .sort((a, b) => {
             const aHasBrigade = a.assigned_brigades?.includes(brigadeId) ? 1 : 0;
             const bHasBrigade = b.assigned_brigades?.includes(brigadeId) ? 1 : 0;
@@ -477,6 +492,79 @@ function pickOperationAxis(operation: CorpsOperation, brigadeId: FormationId): O
                 || strictCompare(a.axis_id, b.axis_id);
         });
     return axes[0] ?? null;
+}
+
+function operationListsBrigade(operation: CorpsOperation, brigadeId: FormationId): boolean {
+    return operation.participating_brigades.includes(brigadeId)
+        || (operation.axes ?? []).some((axis) => axis.assigned_brigades.includes(brigadeId));
+}
+
+/** Result of the LOAN_ATTACH_REQUIRES_REACH test for one operation. */
+export interface EliteOperationReach {
+    reachable: boolean;
+    /** Executing axes whose staging or objective approach the elite can reach, sorted. */
+    axisIds: string[];
+}
+
+/**
+ * LOAN_ATTACH_REQUIRES_REACH (§342): can this loaned elite join `operation` on the ground?
+ * True when the operation's roster already lists it (authored placement), or when a path through
+ * cells of the elite's faction (the same friendly walk as the corps-territory reach test) leads from
+ * its location to the operation's staging cell, to an executing axis's staging cell, or to an
+ * approach cell (an own-faction neighbour) of an executing axis's current objective. For an
+ * operation without axes the operation's current objective stands in. Geometric; no constant.
+ */
+export function eliteCanReachOperation(
+    state: GameState,
+    corpsId: string,
+    brigadeId: FormationId,
+    operation: CorpsOperation,
+    adjacency: Map<Osid, Osid[]>,
+): EliteOperationReach {
+    if (operationListsBrigade(operation, brigadeId)) return { reachable: true, axisIds: [] };
+    const formation = state.military.formations?.[brigadeId];
+    const fromOsid = formation ? (formation.location_osid ?? formation.home_osid) : undefined;
+    if (!formation || !fromOsid) return { reachable: false, axisIds: [] };
+    const faction = formation.faction;
+    const isOwn = (osid: string | null | undefined): osid is string =>
+        !!osid && getPoliticalControllerOSID(state, osid as Osid) === faction;
+    const approachCells = (objective: string | null): string[] =>
+        objective ? [...(adjacency.get(objective as Osid) ?? [])].filter(isOwn) : [];
+
+    // Every cell the elite can walk to through its own faction's territory.
+    const reachableCells = new Set<string>([fromOsid]);
+    const queue: string[] = [fromOsid];
+    for (let index = 0; index < queue.length; index++) {
+        for (const neighbor of adjacency.get(queue[index]! as Osid) ?? []) {
+            if (reachableCells.has(neighbor) || !isOwn(neighbor)) continue;
+            reachableCells.add(neighbor);
+            queue.push(neighbor);
+        }
+    }
+    const canReachAny = (cells: ReadonlyArray<string | null | undefined>): boolean =>
+        cells.some((osid) => isOwn(osid) && reachableCells.has(osid));
+
+    const executingAxes = [...(operation.axes ?? [])]
+        .filter((axis) => axis.status === 'executing')
+        .sort((a, b) => strictCompare(a.axis_id, b.axis_id));
+    const axisIds = executingAxes
+        .filter((axis) => canReachAny([
+            axis.staging_osid,
+            ...approachCells(currentAxisObjective(state, corpsId, faction, operation, axis)),
+        ]))
+        .map((axis) => axis.axis_id);
+    const operationCells: Array<string | null | undefined> = [operation.staging_osid];
+    if ((operation.axes ?? []).length === 0) {
+        operationCells.push(...approachCells(currentOperationObjective(state, corpsId, faction, operation)));
+    }
+    return { reachable: axisIds.length > 0 || canReachAny(operationCells), axisIds };
+}
+
+/** The operation named by the request behind the elite's live loan (recorded only while the flag is on). */
+function requestedLoanOperationName(state: GameState, brigadeId: FormationId): string | undefined {
+    const loan = state.military.formations?.[brigadeId]?.elite_loan_state;
+    if (loan?.current_episode_id == null) return undefined;
+    return state.military.elite_brigade_tracker?.[brigadeId]?.episodes[loan.current_episode_id]?.request_operation_name;
 }
 
 /**
@@ -500,17 +588,31 @@ function autoAttachmentWouldRevokeCohaException(
     return !isVlasicCohaExceptionOperation(state, corpsId, proposedRoster);
 }
 
-function pickActiveOperation(state: GameState, corpsId: string, brigadeId: FormationId): CorpsOperation | null {
+function pickActiveOperation(
+    state: GameState,
+    corpsId: string,
+    brigadeId: FormationId,
+    adjacency?: Map<Osid, Osid[]>,
+): CorpsOperation | null {
+    // LOAN_ATTACH_REQUIRES_REACH: only operations the elite can reach on the ground, the requested
+    // one first. Without adjacency the test cannot run and the shipped choice stands.
+    const requireReach = LOAN_ATTACH_REQUIRES_REACH && adjacency != null;
+    const requestedName = requireReach ? requestedLoanOperationName(state, brigadeId) : undefined;
     const operations = [...(state.military.corps_command?.[corpsId]?.active_operations ?? [])]
         .filter((operation) => operation.phase === 'planning' || operation.phase === 'execution')
         .filter((operation) => mayEliteJoinOperation(brigadeId, state.meta.turn, operation.name))
         .filter((operation) => !isExcludedGuardsEnclaveOperation(brigadeId, operation))
         .filter((operation) => !autoAttachmentWouldRevokeCohaException(state, corpsId, operation, brigadeId))
+        .filter((operation) => !requireReach
+            || eliteCanReachOperation(state, corpsId, brigadeId, operation, adjacency!).reachable)
         .sort((a, b) => {
             const phaseRank = (operation: CorpsOperation): number => operation.phase === 'execution' ? 0 : 1;
             const aHasBrigade = a.participating_brigades?.includes(brigadeId) ? 1 : 0;
             const bHasBrigade = b.participating_brigades?.includes(brigadeId) ? 1 : 0;
+            const aRequested = requestedName != null && a.name === requestedName ? 1 : 0;
+            const bRequested = requestedName != null && b.name === requestedName ? 1 : 0;
             return bHasBrigade - aHasBrigade
+                || bRequested - aRequested
                 || phaseRank(a) - phaseRank(b)
                 || strictCompare(a.name, b.name);
         });
@@ -582,9 +684,12 @@ export function resolveEliteDeploymentTarget(
         const target = defendSector ? firstFriendlySectorOsid(state, faction, brigadeId, defendSector) : null;
         if (target) return target;
     }
-    const operation = pickActiveOperation(state, corpsId, brigadeId);
+    const operation = pickActiveOperation(state, corpsId, brigadeId, adjacency);
     if (operation) {
-        const axis = pickOperationAxis(operation, brigadeId);
+        const reachableAxisIds = LOAN_ATTACH_REQUIRES_REACH && adjacency
+            ? eliteCanReachOperation(state, corpsId, brigadeId, operation, adjacency).axisIds
+            : undefined;
+        const axis = pickOperationAxis(operation, brigadeId, reachableAxisIds);
         const axisStaging = axis?.staging_osid;
         if (isEligibleEliteTarget(state, faction, brigadeId, axisStaging)) return axisStaging;
         if (isEligibleEliteTarget(state, faction, brigadeId, operation.staging_osid)) return operation.staging_osid!;
@@ -870,7 +975,7 @@ export function generateArmyReserveRequests(
     adjacency?: Map<Osid, Osid[]>
 ): void {
     enforceGuardsEnclaveBoundary(state, state.meta.turn, adjacency);
-    const corpsWithLoanedElite = reconcileEliteLoanOperationCommitments(state);
+    const corpsWithLoanedElite = reconcileEliteLoanOperationCommitments(state, adjacency);
     if (!adjacency) return;
 
     const formations = state.military.formations ?? {};
@@ -1209,6 +1314,11 @@ export function deployEliteLoan(
         auto_join_operation?: boolean;
         /** The defensive-gap sector the request chose; recorded on the loan for deployment. */
         defend_sector_id?: string;
+        /**
+         * The operation the corps request named. Recorded on the episode only while
+         * LOAN_ATTACH_REQUIRES_REACH is on, where auto-attachment prefers it.
+         */
+        request_operation_name?: string;
     },
 ): boolean {
     const f = state.military.formations?.[brigadeId];
@@ -1264,6 +1374,11 @@ export function deployEliteLoan(
             decided_by: approvalBy,
             reason: approvalReason,
         } : undefined,
+        ...(LOAN_ATTACH_REQUIRES_REACH
+            && (reason === 'offensive_support' || reason === 'exploitation')
+            && options?.request_operation_name
+            ? { request_operation_name: options.request_operation_name }
+            : {}),
     });
 
     tracker.total_loans++;
@@ -1274,10 +1389,15 @@ export function deployEliteLoan(
     // an executing operation owns combat-roster admission. The existing pre-order
     // reconciliation attaches a staged loan on the launch turn.
     if ((reason === 'offensive_support' || reason === 'exploitation') && options?.auto_join_operation !== false) {
-        const activeOp = pickActiveOperation(state, corpsId, brigadeId);
+        const activeOp = pickActiveOperation(state, corpsId, brigadeId, adjacency);
         if (activeOp?.phase === 'execution'
             && !autoAttachmentWouldRevokeCohaException(state, corpsId, activeOp, brigadeId)) {
-            attachEliteToOperation(activeOp, brigadeId);
+            // LOAN_ATTACH_REQUIRES_REACH: pickActiveOperation returned only a reachable operation;
+            // join one of its axes the elite can reach.
+            const reachableAxisIds = LOAN_ATTACH_REQUIRES_REACH && adjacency
+                ? eliteCanReachOperation(state, corpsId, brigadeId, activeOp, adjacency).axisIds
+                : undefined;
+            attachEliteToOperation(activeOp, brigadeId, reachableAxisIds);
         }
     }
 
@@ -1408,6 +1528,15 @@ export function retaskEliteLoan(
 
 // ─── Bot AI assignment ────────────────────────────────────────────────────────
 
+/** deployEliteLoan options carried from the request: its defensive-gap sector and named operation. */
+function loanRequestOptions(req: ArmyReserveRequest): { defend_sector_id?: string; request_operation_name?: string } | undefined {
+    if (!req.sector_id && !(LOAN_ATTACH_REQUIRES_REACH && req.operation_name)) return undefined;
+    return {
+        ...(req.sector_id ? { defend_sector_id: req.sector_id } : {}),
+        ...(LOAN_ATTACH_REQUIRES_REACH && req.operation_name ? { request_operation_name: req.operation_name } : {}),
+    };
+}
+
 /**
  * Bot AI auto-assigns pending reserve requests.
  * Processes highest-priority requests first; each assigned brigade is consumed.
@@ -1476,7 +1605,7 @@ export function evaluateArmyReserveAssignments(
                 'Army CO accepted: nearest available elite can reinforce in time.',
                 'army_ai',
                 adjacency,
-                req.sector_id ? { defend_sector_id: req.sector_id } : undefined,
+                loanRequestOptions(req),
             );
             if (!deployed) {
                 remaining.push(req);
@@ -1525,7 +1654,7 @@ export function evaluateArmyReserveAssignments(
             'Army CO accepted: request aligns with current operational priorities.',
             'army_ai',
             adjacency,
-            req.sector_id ? { defend_sector_id: req.sector_id } : undefined,
+            loanRequestOptions(req),
         );
         if (!deployed) {
             remaining.push(req);
@@ -1555,7 +1684,7 @@ export function evaluateArmyReserveAssignments(
 // ─── Per-turn tick ────────────────────────────────────────────────────────────
 
 /** Reconcile live loan commitments before brigade orders and return their receiving corps. */
-function reconcileEliteLoanOperationCommitments(state: GameState): Set<string> {
+function reconcileEliteLoanOperationCommitments(state: GameState, adjacency?: Map<Osid, Osid[]>): Set<string> {
     const formations = state.military.formations ?? {};
     const corpsCommand = state.military.corps_command ?? {};
     const corpsWithLoanedElite = new Set<string>();
@@ -1574,7 +1703,7 @@ function reconcileEliteLoanOperationCommitments(state: GameState): Set<string> {
         const targetCommand = corpsCommand[receivingCorpsId];
         if (!targetCommand || alreadyCommitted) continue;
 
-        const operation = (targetCommand.active_operations ?? []).find((candidate) =>
+        const eligible = (targetCommand.active_operations ?? []).filter((candidate) =>
             candidate.phase === 'execution'
             && mayEliteJoinOperation(bid as FormationId, state.meta.turn, candidate.name)
             && !isExcludedGuardsEnclaveOperation(bid as FormationId, candidate)
@@ -1584,7 +1713,23 @@ function reconcileEliteLoanOperationCommitments(state: GameState): Set<string> {
                 candidate,
                 bid as FormationId,
             ));
-        if (operation) attachEliteToOperation(operation, bid);
+        if (!(LOAN_ATTACH_REQUIRES_REACH && adjacency)) {
+            const operation = eligible[0];
+            if (operation) attachEliteToOperation(operation, bid);
+            continue;
+        }
+        // LOAN_ATTACH_REQUIRES_REACH (§342): only an operation the elite can reach on the ground, the
+        // requested one first, else the first in array order. None: the loan stays corps reserve.
+        const reachable = eligible
+            .map((candidate) => ({
+                candidate,
+                reach: eliteCanReachOperation(state, receivingCorpsId, bid as FormationId, candidate, adjacency),
+            }))
+            .filter((entry) => entry.reach.reachable);
+        const requestedName = requestedLoanOperationName(state, bid as FormationId);
+        const chosen = reachable.find((entry) => requestedName != null && entry.candidate.name === requestedName)
+            ?? reachable[0];
+        if (chosen) attachEliteToOperation(chosen.candidate, bid, chosen.reach.axisIds);
     }
     return corpsWithLoanedElite;
 }

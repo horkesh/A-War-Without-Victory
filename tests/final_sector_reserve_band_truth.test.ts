@@ -253,7 +253,9 @@ describe('final sector reserve-band truth', () => {
         expect(state.military.formations.brig_heavy?.location_osid).toBe('op:front');
     });
 
-    it('rescues an empty sibling front pocket by rehoming a same-corps adjacent owner into its truthful one-hop reserve band', () => {
+    // Empty sibling front pocket next to a staffed task group. With `stackmate`, a second brigade
+    // stands on op:staffed_front, so brig_donor_front is no longer its sole defender.
+    function makeEmptyPocketRescueFixture(stackmate: boolean) {
         const state: GameState = {
             schema_version: CURRENT_SCHEMA_VERSION,
             meta: {
@@ -288,6 +290,14 @@ describe('final sector reserve-band truth', () => {
                         home_osid: 'op:staffed_rear',
                         assignment: { kind: 'sector', sector_id: 'sector:corps_a:0', role: 'reserve' },
                     }),
+                    ...(stackmate ? {
+                        brig_stackmate: makeFormation('brig_stackmate', {
+                            corps_id: 'corps_a',
+                            location_osid: 'op:staffed_front',
+                            home_osid: 'op:staffed_front',
+                            assignment: { kind: 'sector', sector_id: 'sector:corps_a:0', role: 'front' },
+                        }),
+                    } : {}),
                 },
                 war_front_edges_osid: [
                     { edge_id: 'op:staffed_front__op:enemy_a', a: 'op:staffed_front', b: 'op:enemy_a', side_a: 'RS', side_b: 'RBiH' },
@@ -334,7 +344,7 @@ describe('final sector reserve-band truth', () => {
                 edge_ids: ['op:staffed_front__op:enemy_a'],
                 length_edges: 1,
                 opposing_factions: ['RBiH' as FactionId],
-                assigned_brigade_ids: ['brig_donor_front'],
+                assigned_brigade_ids: stackmate ? ['brig_donor_front', 'brig_stackmate'] : ['brig_donor_front'],
                 reserve_brigade_ids: ['brig_donor_reserve'],
                 rear_brigade_ids: [],
                 territory_osids: ['op:staffed_front', 'op:staffed_rear'],
@@ -344,7 +354,7 @@ describe('final sector reserve-band truth', () => {
                     friendly_osids: ['op:staffed_front'],
                     enemy_osids: ['op:enemy_a'],
                     length_edges: 1,
-                    primary_brigade_ids: ['brig_donor_front'],
+                    primary_brigade_ids: stackmate ? ['brig_donor_front', 'brig_stackmate'] : ['brig_donor_front'],
                 }],
                 density: 2,
                 threat_ratio: 1,
@@ -387,13 +397,36 @@ describe('final sector reserve-band truth', () => {
             { a: 'op:empty_front', b: 'op:enemy_b' } as EdgeRecord,
         ];
         const adjacency = buildOsidAdjacency(edges);
+        return { state, sectors, adjacency };
+    }
+
+    // Ships on (§329, §331, §332): brig_donor_front is the sole defender of op:staffed_front, an
+    // enemy-adjacent front cell. The coverage guard ('all') keeps it on that cell, and the roster-only
+    // rescue no longer takes it as a donor either, so it stays rostered as the front of the task group
+    // whose cell it holds; the empty pocket stays honestly empty. With the guard off it was rehomed to
+    // op:empty_front.
+    it('does not rescue an empty sibling front pocket with the sole defender of an adjacent enemy-facing cell; it stays rostered to its own front (guard ships on, §329, §332)', () => {
+        const { state, sectors, adjacency } = makeEmptyPocketRescueFixture(false);
 
         applyFinalSectorOwnerTruthPass(sectors, state, state.military.formations, adjacency);
 
-        expect(sectors['sector:corps_a:1']?.assigned_brigade_ids ?? []).toEqual(['brig_donor_front']);
-        expect(sectors['sector:corps_a:1']?.reserve_brigade_ids ?? []).toEqual([]);
-        expect(sectors['sector:corps_a:0']?.assigned_brigade_ids ?? []).toEqual([]);
+        expect(state.military.formations.brig_donor_front?.location_osid).toBe('op:staffed_front');
+        expect(state.military.formations.brig_donor_reserve?.location_osid).toBe('op:staffed_rear');
+        expect(sectors['sector:corps_a:0']?.assigned_brigade_ids ?? []).toEqual(['brig_donor_front']);
         expect(sectors['sector:corps_a:0']?.reserve_brigade_ids ?? []).toEqual(['brig_donor_reserve']);
+        expect(sectors['sector:corps_a:1']?.assigned_brigade_ids ?? []).toEqual([]);
+        expect(sectors['sector:corps_a:1']?.reserve_brigade_ids ?? []).toEqual([]);
+    });
+
+    it('still rescues an empty sibling front pocket with a front brigade that has a stackmate on its cell', () => {
+        const { state, sectors, adjacency } = makeEmptyPocketRescueFixture(true);
+
+        applyFinalSectorOwnerTruthPass(sectors, state, state.military.formations, adjacency);
+
         expect(state.military.formations.brig_donor_front?.location_osid).toBe('op:empty_front');
+        expect(state.military.formations.brig_stackmate?.location_osid).toBe('op:staffed_front');
+        expect(sectors['sector:corps_a:1']?.assigned_brigade_ids ?? []).toEqual(['brig_donor_front']);
+        expect(sectors['sector:corps_a:0']?.assigned_brigade_ids ?? []).toEqual(['brig_stackmate']);
+        expect(sectors['sector:corps_a:0']?.reserve_brigade_ids ?? []).toEqual(['brig_donor_reserve']);
     });
 });

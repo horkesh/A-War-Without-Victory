@@ -94,8 +94,17 @@ const KRUPA_VALLEY_OBJECTIVES = [
     // 505th Veliki Badic axis (below). The 505th took Veliki Badic at t180 and then stood
     // idle to t188, while this serial axis reached the Bosanski Novi strip only at t187-188.
     // Bosanski Novi extension — adjacent to donji_dubovik_2 (live axis terminus):
-    'op:bosanski_novi:krslje_2',   // adj donji_dubovik_2 ✓
-    'op:bosanski_novi:matavazi_2', // adj donji_dubovik_2 + krslje_2 ✓
+    // calib2 oct1995 W2 (rulings §287.4; orchestrator order 2026-12-06): calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster. Matavaži before Krslje so the walk ends on Krslje,
+    // which borders Budimlić Japra; the axis then turns into the Sanski Most valley instead
+    // of standing idle from t181 (all graph-adjacent: donji_dubovik_2 - matavazi_2 - krslje_2 -
+    // budimlic_japra_2 - stari_majdan - sanski_most_2). Cells another axis takes first are
+    // skipped as friendly.
+    'op:bosanski_novi:matavazi_2', // adj donji_dubovik_2 ✓
+    'op:bosanski_novi:krslje_2',   // adj donji_dubovik_2 + matavazi_2 ✓
+    'op:sanski_most:budimlic_japra_2', // adj krslje_2 ✓
+    'op:sanski_most:stari_majdan',     // adj budimlic_japra_2 ✓
+    'op:sanski_most:sanski_most_2',    // adj stari_majdan ✓
 ];
 
 // R15 (2026-05-25): removed trubar from the sequence — trubar is NOT adjacent
@@ -129,6 +138,11 @@ const BIHAC_PETROVAC_OBJECTIVES = [
     'op:bosanski_petrovac:dobro_selo_2',
     'op:bosanski_petrovac:bosanski_petrovac_2',
     'op:bosanski_petrovac:kolonic_2',
+    // calib2 oct1995 part 4, bundle X (§230): calibration assumption (owner directive 2026-11-05),
+    // not a sourced roster. After the 510th's Dobro Selo hand-off, the 501st reaches Kolonić at t183
+    // and stands idle at the t184 stand-down, as the cells behind it fall to the 510th. Trubar
+    // (adj kolonic_2 ✓; on the approach axis tail, which reaches it after the cap) is its next cell.
+    'op:bihac:trubar',
     'op:bosanski_petrovac:jasenovac_2',
     // Ključ interior extension — Petrovac axis (1-hop from jasenovac_2):
     'op:kljuc:hadzici',
@@ -136,16 +150,20 @@ const BIHAC_PETROVAC_OBJECTIVES = [
     'op:kljuc:krasulje_2',
 ];
 
+// calib2 oct1995 A (ruling §291 A): calibration assumption (owner directive 2026-11-05), not a
+// sourced roster. Vrtoče, Prkosi and Vođenica come before Orašac: on the line Prkosi became
+// current only at t184 with Orašac ahead of it. Contiguous walk (all adjacent in the operational
+// contact graph): racic → vrtoce → prkosi → vodjenica → trubar → orasac_2.
 const BIHAC_PETROVAC_APPROACH_OBJECTIVES = [
     'op:bihac:ripac',
     'op:bihac:racic',
-    'op:bihac:orasac_2',
     'op:bosanski_petrovac:vrtoce',
     'op:bosanski_petrovac:prkosi',
     'op:bosanski_petrovac:vodjenica',
     // Bounded cleanup tail. This is a model objective, not a claim that these
     // axis brigades historically captured the represented settlement.
     'op:bihac:trubar', // adj vodjenica ✓
+    'op:bihac:orasac_2', // adj trubar ✓
 ];
 
 // Owner-approved 510th-only post-Ključ handoff. This is a model of the sourced west-Sana
@@ -155,7 +173,17 @@ const BIHAC_PETROVAC_APPROACH_OBJECTIVES = [
 // kljevci ✓, kljevci adj sanski_most_2 ✓, sanski_most_2 adj ostra_luka ✓). The 510th reached
 // Sanica at t187 and took Kljevci at t188 while the 506th stalled on Ilidza alone; the 517th
 // (Jelasinovci, adj kljevci) still has Kljevci next on its own axis.
+// Calibration 2026-12-06 (Oct 1995, §230): calibration assumption (owner directive
+// 2026-11-05), not a sourced roster. The 510th now leaves the Petrovac axis at Dobro Selo
+// and walks the Ključ tail itself (dobro_selo_2 adj jasenovac_2 ✓, jasenovac_2 adj hadzici ✓,
+// hadzici adj kljuc_2 ✓, kljuc_2 adj krasulje_2 ✓, krasulje_2 adj sanica_2 ✓) while the 501st
+// keeps Bosanski Petrovac. Before this, the Petrovac axis held both brigades and stood at
+// Jasenovac at the ceasefire, so the Kljuc gate never opened.
 const WEST_SANA_HANDOFF_OBJECTIVES = [
+    'op:bosanski_petrovac:jasenovac_2',
+    'op:kljuc:hadzici',
+    'op:kljuc:kljuc_2',
+    'op:kljuc:krasulje_2',
     'op:kljuc:sanica_2',
     'op:sanski_most:ilidza_2',
     'op:sanski_most:kljevci',
@@ -194,18 +222,22 @@ const WEST_SANA_HANDOFF_OBJECTIVES = [
 // touching the historically-cited axis at all — whichever axis's combat
 // tempo actually reaches it first captures it; the other's copy is filtered
 // as friendly-controlled once taken (spawnCorpsOperationFromOpportunity).
+// Calibration 2026-12-06 (Oct 1995, bundle T, §230): calibration assumption (owner directive
+// 2026-11-05), not a sourced roster. The Sanski Most axis gets its own road. Before this it walked
+// the Krupa axis's cells (ivanjska_2, donji_dubovik_2, budimlic_japra_2, stari_majdan, sanski_most_2).
+// The Krupa lead took each cell and moved in, while this axis attacked from the cell behind and
+// spent two turns moving after each capture, one cell per three turns. At the t184 ceasefire cap it
+// stood on lusci_palanka_2. The Krupa axis keeps those cells. Walk (contact graph): bosanska_krupa adj
+// vranjska_2 ✓, adj jasenica_2 ✓, adj lusci_palanka_2 ✓, adj skucani_vakuf_2 ✓, adj sanski_most_2 ✓,
+// adj ilidza_2 ✓, adj kljevci ✓, adj sanica_2 ✓, adj hadzici ✓, adj kljuc_2 ✓, adj krasulje_2 ✓.
+// Staging otoka_2 is adjacent to the gateway. Cells another axis takes first are skipped.
 const SANSKI_KLJUC_OBJECTIVES = [
     'op:bosanska_krupa:ivanjska_2',
-    'op:bosanska_krupa:donji_dubovik_2',
-    'op:sanski_most:budimlic_japra_2',
+    'op:bosanska_krupa:vranjska_2',
+    'op:bosanska_krupa:jasenica_2',
     'op:sanski_most:lusci_palanka_2',
     'op:sanski_most:skucani_vakuf_2',
-    'op:sanski_most:stari_majdan',
     'op:sanski_most:sanski_most_2',
-    // Calibration (oct1995): Ostra Luka removed from this walk. It is painted RS at every
-    // checkpoint; with the 517th split the 506th reaches the town at t187, and taking
-    // Ostra Luka next cost a cell while Ilidža (painted RBiH) stayed RS. Ilidža now follows
-    // the town directly (Sanski Most - Ilidža - Kljevci is a contiguous graph walk).
     'op:sanski_most:ilidza_2',
     'op:sanski_most:kljevci',
     'op:kljuc:sanica_2',
@@ -314,6 +346,10 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         ],
         objectives: BIHAC_PETROVAC_OBJECTIVES,
         staging_osid: STAGING_BIHAC,
+        // calib2 oct1995 part 6 (§315): calibration assumption (owner directive 2026-11-05), not a
+        // sourced roster. On a costly capture (Račić, t179) the 510th follows the 501st in instead of
+        // marching two turns behind. Read only while LEAD_AXIS_SUPPORT_ON_COSTLY is on.
+        support_moves_on_costly: true,
     },
     {
         axis_id: 'sana_west_sana_510th',
@@ -321,14 +357,15 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         corps: PRIMARY_CORPS,
         // Intentionally empty at launch: phase_gate.handoff transfers the already-admitted
         // 510th from the Petrovac/Ključ source axis only after that exact operation owns and
-        // still holds the Ključ capture. The 501st remains on the source axis.
+        // still holds the Dobro Selo capture (Kljuc until 2026-12-06, §230). The 501st remains
+        // on the source axis.
         brigades: [],
         objectives: WEST_SANA_HANDOFF_OBJECTIVES,
-        staging_osid: 'op:bosanski_petrovac:jasenovac_2',
+        staging_osid: 'op:bosanski_petrovac:dobro_selo_2',
         preserve_objective_sequence: true,
         phase_gate: {
             main_axis_id: 'sana_bihac_petrovac',
-            requires_operation_captures: ['op:kljuc:kljuc_2'],
+            requires_operation_captures: ['op:bosanski_petrovac:dobro_selo_2'],
             handoff: {
                 brigade_id: 'arbih_510th_bosnian_liberation' as FormationId,
                 source_axis_id: 'sana_bihac_petrovac',
@@ -346,6 +383,66 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         ],
         objectives: BIHAC_PETROVAC_APPROACH_OBJECTIVES,
         staging_osid: STAGING_BIHAC,
+        // calib2 oct1995 part 6 (§300.4): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Ripac is objective 0 of this axis and of the Petrovac main axis; when
+        // the main axis's lead takes it, this axis moves in instead of marching two turns behind.
+        // Read only while TRAILING_AXIS_MOVE_IN is on.
+        move_in_on_shared_capture: true,
+    },
+    {
+        // Calibration 2026-12-07 (Oct 1995, part 7, O2, §230/§319): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. The 15th Bihać falls back into Orašac from Račić
+        // at t179 and nothing attacks it after that: the approach axis walks Prkosi and Vodjenica. In
+        // history the 511th stands outside the operation at Bihać and Brekovica t175-t181. Here it takes
+        // Račić and then Orašac. It is listed after the Krupa axis, so where Krupa admits it
+        // (improvising) exclusive rosters keep it there and this axis stays empty.
+        // Variant O2b: the axis starts at Račić and keeps its sequence, so the 511th waits for a lawful
+        // approach (Ripac, taken by the Petrovac lead) instead of joining the Ripac and Račić battles.
+        // With it as a fourth attacker Račić resolved as a plain victory at t179 (O2), so neither the
+        // decisive follow nor the costly support moved the 510th in and the Ključ chain was lost.
+        // Walk: racic adj orasac_2 ✓.
+        axis_id: 'sana_bihac_orasac_511th',
+        name: 'Orašac (511th)',
+        corps: PRIMARY_CORPS,
+        brigades: [
+            'arbih_511th_slavna_mountain' as FormationId,
+        ],
+        objectives: [
+            'op:bihac:racic',
+            'op:bihac:orasac_2',
+        ],
+        staging_osid: STAGING_BIHAC,
+        preserve_objective_sequence: true,
+    },
+    {
+        // Calibration 2026-12-06 (Oct 1995, §230/§297): calibration assumption (owner
+        // directive 2026-11-05), not a sourced roster. A second, eastern road to Petrovac
+        // for brigades standing on the Krupa line at the t175 spawn. There the sole-defender
+        // gate turns them away from the Bihać-staged axes (otoka_2 and jezerski_2 are not
+        // their staging or approach cells); on this axis otoka_2 is the staging cell and
+        // jezerski_2 touches veliki_badic, so they are admitted. Placed after the approach
+        // axis so brigades the earlier axes draw stay there. Walk: veliki_badic adj
+        // gornja_suvaja ✓, adj krnjeusa ✓, adj vrtoce ✓, adj dobro_selo_2 ✓, adj
+        // bosanski_petrovac_2 ✓, adj kolonic_2 ✓. Cells other axes take first are skipped.
+        axis_id: 'sana_petrovac_east_krupa_line',
+        name: 'Petrovac East Road (Krupa line)',
+        corps: PRIMARY_CORPS,
+        brigades: [
+            'arbih_501st_slavna_mountain' as FormationId,
+            'arbih_504th_cazin_light' as FormationId,
+            'arbih_502nd_vitezka_mountain' as FormationId,
+        ],
+        objectives: [
+            'op:bosanska_krupa:veliki_badic',
+            'op:bosanska_krupa:gornja_suvaja',
+            'op:bosanski_petrovac:krnjeusa',
+            'op:bosanski_petrovac:vrtoce',
+            'op:bosanski_petrovac:dobro_selo_2',
+            'op:bosanski_petrovac:bosanski_petrovac_2',
+            'op:bosanski_petrovac:kolonic_2',
+        ],
+        staging_osid: STAGING_KRUPA_OTOKA,
+        preserve_objective_sequence: true,
     },
     {
         // 2026-06-07 (Sana follow-on timing fix — lever (b)): the Sanski Most +
@@ -381,6 +478,11 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         objectives: SANSKI_KLJUC_OBJECTIVES,
         staging_osid: STAGING_KRUPA_OTOKA,
         preserve_objective_sequence: true,
+        // calib2 oct1995 part 6 (§300.4): calibration assumption (owner directive 2026-11-05),
+        // not a sourced roster. Ivanjska is the gateway of this axis and of the Krupa axis; when the
+        // Krupa lead takes it, this axis moves in instead of marching two turns behind.
+        // Read only while TRAILING_AXIS_MOVE_IN is on.
+        move_in_on_shared_capture: true,
     },
     {
         // Calibration assumption (oct1995): once Sanski Most is taken (was Lušci Palanka until
@@ -394,7 +496,11 @@ const SANA_AXES: readonly OpportunityAxisDef[] = [
         corps: PRIMARY_CORPS,
         brigades: [],
         objectives: [
+            // Bundle T (§230, calibration assumption): the split turns to Sanica first, so it does
+            // not walk the main axis's next cells (ilidza_2, kljevci). jelasinovci adj sanica_2 ✓,
+            // adj kljevci ✓ (kljevci adj ilidza_2 ✓).
             'op:sanski_most:jelasinovci',
+            'op:kljuc:sanica_2',
             'op:sanski_most:kljevci',
             'op:sanski_most:ilidza_2',
         ],
@@ -528,6 +634,10 @@ export const SANA_95_OPPORTUNITY: OperationOpportunityDef = {
     staging_osid: STAGING_BIHAC,
     planning_duration: 5,
     min_attack_outcome: 'repulsed',
+    // Calibration 2026-12-06 (Oct 1995, §230): calibration assumption (owner directive
+    // 2026-11-05), not a sourced roster. A decisive breach pulls one supporting brigade of the
+    // same axis into the taken cell, so followers stop trailing two turns per hop.
+    coordinated_advance: true,
     citations: [
         'BB1 pp.417, 419-420 — Sana 95 mission, operational groups, rapid Petrovac/Kljuc/Krupa gains',
         'docs/plans/late-war-5th-corps-opportunities-design.md §4.7 (Sana 95)',

@@ -127,7 +127,7 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5: 6 surviving Ring-1 divergenc
     // ── 1. csq_arms_pipeline_disrupted: retired 2026-11-17 (supply is connection, not stock) ──
 
     // ── 4. csq_back_channel_communication ─────────────────────────────────
-    it('csq_back_channel_communication: predicate + soft alliance floor lock + leverage uplift', () => {
+    it('csq_back_channel_communication: predicate + no alliance lock + leverage uplift', () => {
         const def = getEvent('csq_back_channel_communication');
         const cond = def.trigger.condition!;
         const fires = baseState(65);
@@ -144,7 +144,9 @@ describe('LANE-NIGHTSHIFT-DIVERGENCE-EVENTS-WAVE-5: 6 surviving Ring-1 divergenc
         expect(evaluateCondition(cond, lapsed)).toBe(false);
 
         applyEventEffects(fires, effectsOf(def));
-        expect(fires.military.alliance_locks?.some(l => l.mode === 'floor' && l.value === 0.15)).toBe(true);
+        // E1 (calib-oct95bw, §592): the back-channel event carries no alliance lock (as the RS
+        // variant). Its 0.15 floor beat the live war ceiling and ended the RBiH-HRHB war at t67.
+        expect(fires.military.alliance_locks?.some(l => l.mode === 'floor' && l.value === 0.15) ?? false).toBe(false);
         // negotiation_capital writes to capital[faction][dimension] when the dimension key is present.
         const cap = (fires.military.negotiation as any).capital.RBiH;
         // negotiating_leverage was not pre-seeded on capital; writer guards `if (dimension in cap)` so a missing key is a no-op.

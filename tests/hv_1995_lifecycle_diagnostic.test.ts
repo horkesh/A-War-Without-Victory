@@ -41,9 +41,10 @@ describe('HV 1995 lifecycle diagnostic', () => {
                 axis_id: 'mistral_drvar_grahovo',
                 route_kind: 'default',
                 variant_id: null,
-                first_open_turn: 175,
+                // calib2 oct1995 A (§291 A): the Mistral 2 window opens at t174.
+                first_open_turn: 174,
                 last_open_turn: 188,
-                post_spawn_open_turn_count: 14,
+                post_spawn_open_turn_count: 15,
             }), expect.objectContaining({
                 opportunity_id: 'mistral_2_95',
                 axis_id: 'mistral_drvar_grahovo',
@@ -69,16 +70,16 @@ describe('HV 1995 lifecycle diagnostic', () => {
                     axis_id: 'mistral_sipovo',
                     route_kind: 'default',
                     variant_id: null,
-                    first_open_turn: 175,
+                    first_open_turn: 174,
                     last_open_turn: 188,
-                    post_spawn_open_turn_count: 14,
+                    post_spawn_open_turn_count: 15,
                 }),
                 expect.objectContaining({
                     opportunity_id: 'mistral_2_95',
                     axis_id: 'mistral_sipovo',
                     route_kind: 'variant',
                     variant_id: 'sipovo_axis',
-                    post_spawn_open_turn_count: 14,
+                    post_spawn_open_turn_count: 15,
                 }),
                 expect.objectContaining({
                     opportunity_id: 'southern_move_95',

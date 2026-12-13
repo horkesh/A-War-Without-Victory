@@ -76,6 +76,7 @@
  */
 
 import { EXECUTION_MAX_DURATION } from '../sim/combat/bot_constants.js';
+import { ODDS_REFUSED_STALL_TURNS, isOddsRefusedStallEnabled } from '../sim/combat/odds_refused_stall.js';
 import type { CorpsOperation, GameState, OperationAxis } from '../state/game_state.js';
 import { strictCompare } from '../state/validateGameState.js';
 
@@ -187,6 +188,10 @@ function deriveAxisRule(axis: OperationAxis, axisCount: number, op: CorpsOperati
     // The idle stall fires in the same pass its streak reaches the threshold, before any cap.
     if (attempts === 0 && (axis.idle_execution_turn_streak ?? 0) >= idleThreshold) {
         candidates.push('axis_idle_stall');
+    } else if (op.type !== 'probe' && isOddsRefusedStallEnabled() && attempts === 0
+        && (axis.idle_execution_turn_streak ?? 0) >= ODDS_REFUSED_STALL_TURNS) {
+        // ODDS-REFUSED-STALL (§584): the shortened idle stall for brigades already in contact.
+        candidates.push('axis_odds_refused_stall');
     } else {
         const cap = axisCount === 1 ? C.MAX_TOTAL_FAILURES_SINGLE_AXIS : C.MAX_TOTAL_FAILURES;
         if ((axis.movement_only_execution_turns ?? 0) >= C.MAX_MOVEMENT_ONLY_EXECUTION_TURNS) {

@@ -52,6 +52,12 @@ import type { SectorTopologyTraceCollector } from './sector_topology_trace.js';
 import type { SectorTopologyNarrowReadState } from './sector_topology_narrow_reads.js';
 import type { SectorTopologyWorkingFormation } from './sector_topology_narrow_formation.js';
 import type { SectorTopologySpatialSnapshot } from './sector_topology_solver_types.js';
+import { COVERAGE_DONOR_SOLE_DEFENDER_GUARD } from './bot_constants.js';
+import {
+    buildWarFrontCellsByFaction,
+    isCoverageDonorSoleFrontDefender,
+    type CoverageDonorSoleDefenderGuardMode,
+} from './coverage_donor_sole_defender_guard.js';
 
 // ── Imported from extracted modules ──────────────────────────────────────
 import { buildFriendlyComponents, getSectorComponent, getSectorFrontOsids, getSectorUniqueFrontOsids, canAnyBrigadeReachAny, getCorpsForFaction, getFactions, isSectorColdFront } from './sector_utils.js';
@@ -1737,6 +1743,7 @@ export function applyFinalSectorOwnerTruthPass(
                 formations,
                 adjacency,
                 friendlyOsids,
+                state,
             ));
         const componentOf = _perfTime('applyFinalSectorOwnerTruthPass:friendly-components', () =>
             buildFriendlyComponents(adjacency, friendlyOsids));
@@ -1940,9 +1947,27 @@ function rescueAdjacentLiveOwnersForEmptyFrontSectors(
     formations: Record<FormationId, SectorTopologyWorkingFormation>,
     adjacency: Map<Osid, Osid[]>,
     friendlyOsids: Set<string>,
+    state?: SectorTopologyNarrowReadState,
+    coverageDonorSoleDefenderGuard: CoverageDonorSoleDefenderGuardMode = COVERAGE_DONOR_SOLE_DEFENDER_GUARD,
 ): void {
     const liveOwnerCount = (sector: CorpsFrontSector): number =>
         sector.assigned_brigade_ids.length + sector.reserve_brigade_ids.length;
+    // §332 (guard mode 'all' only): this rescue rewrites the roster alone. A brigade the coverage
+    // guard keeps on its cell (the sole defender of an own front cell) is not taken as a donor here,
+    // so it stays rostered to the task group whose front cell it holds; otherwise the roster names
+    // it as the empty task group's reserve and later roster readers move it off the cell.
+    let warFrontCellsByFaction: Map<string, Set<string>> | undefined;
+    const isRefusedSoleFrontDefender = (brigadeId: FormationId): boolean => {
+        if (coverageDonorSoleDefenderGuard !== 'all') return false;
+        warFrontCellsByFaction ??= buildWarFrontCellsByFaction(state?.military.war_front_edges_osid);
+        return isCoverageDonorSoleFrontDefender(
+            brigadeId,
+            formations,
+            warFrontCellsByFaction,
+            state?.military.brigade_movement_state,
+            state?.military.brigade_movement_orders,
+        );
+    };
 
     const claims = sectors.map((sector) => {
         const frontSet = getSectorFrontOsids(sector);
@@ -1987,6 +2012,7 @@ function rescueAdjacentLiveOwnersForEmptyFrontSectors(
                         }));
                     return [...donorReserve, ...donorFront];
                 })
+                .filter((candidate) => !isRefusedSoleFrontDefender(candidate.brigadeId))
                 .sort((a, b) =>
                     Number(a.donorRole !== 'reserve') - Number(b.donorRole !== 'reserve')
                     || liveOwnerCount(b.donor.sector) - liveOwnerCount(a.donor.sector)
