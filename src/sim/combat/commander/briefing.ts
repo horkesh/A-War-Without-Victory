@@ -62,6 +62,7 @@ import { analyzeFrontGeometry, type FrontGeometryAssessment } from '../front_geo
 import { strictCompare } from '../../../state/validateGameState.js';
 import { FATIGUE_MAX } from '../../../state/formation_constants.js';
 import { botOrdersPerfTime } from '../_perf_profile_bot_orders.js';
+import { getEffectiveOpsecSectors } from '../opsec_from_ops.js';
 import {
     isCohesionCautionBiasActive,
     isIntlStandingOpsHesitationActive,
@@ -342,7 +343,8 @@ function collectIntelData(
     sectors: readonly CorpsFrontSector[],
 ): CommanderIntelData {
     const sectorIntel = state.military.sector_intel ?? {};
-    const opsecSectors = new Set(state.military.opsec_sectors ?? []);
+    // OPSEC-STALE-POSITIONAL-IDS (opsec_from_ops.ts): OFF returns `opsec_sectors ?? []` itself.
+    const opsecSectors = new Set(getEffectiveOpsecSectors(state));
 
     // Gather sector intel records for this corps's sectors
     const intelBySector: Record<string, readonly SectorIntelRecord[]> = {};

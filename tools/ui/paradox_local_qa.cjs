@@ -8155,6 +8155,7 @@ async function buildAuthoritativeExpectedLoadedProjection(savePath, payloadDir) 
     sim.serializeRuntimeState(state),
     undefined,
     sim.getOpportunityOwnershipMetadata(),
+    sim.getEffectiveOpsecSectorIds,
   );
   return {
     expectedProjection,

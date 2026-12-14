@@ -21,7 +21,7 @@ import type {
     SettlementId,
 } from '../../state/game_state.js';
 import { munFromOsid, type Osid } from './osid_adjacency.js';
-import { getPoliticalControllerOSID } from '../../state/settlement_control.js';
+import { getPoliticalControllerOSID, type PoliticalControllerReadState } from '../../state/settlement_control.js';
 import { strictCompare } from '../../state/validateGameState.js';
 import { selectStaffControlledFactions } from '../bot/staff_control.js';
 import { assignOperationCommander } from './officer_system.js';
@@ -51,6 +51,7 @@ import {
 } from './historical_operation_authorization.js';
 import { resolveOperationFormation } from './operation_formation_resolver.js';
 import { isOutsideQueuePrestageGateSyncEnabled } from './outside_queue_prestage_gate_sync.js';
+import { isPrestageStagingHeldEnabled } from './prestage_staging_held.js';
 import { isCommanderOutsideQueueReservationEnabled } from './commander_outside_queue_reservation.js';
 import { getOperationAuthorizedDestinations } from './brigade_routine_scope.js';
 import type { OperationalToCanonicalReverseMap } from '../../data/operational_data.js';
@@ -1537,7 +1538,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         staging_osid: 'op:ilidza:rudnik_2',
         outside_authored_queue: true,
         prestage_from: 106,
-        enqueue_from: 112,
+        enqueue_from: 157, // lane 1w W4 (§687): was 112; on L-A i the hold takes Rajčići at t115 (4.16); with no live hold before t157 the 4th Sarajevo stays on Rudnik (prestage 106) and does not attack Rajčići before A95
         planning_duration: 77, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
@@ -1609,6 +1610,39 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Gluha Bukovica 1993 (2)',
                 brigades: ['arbih_372nd_vitezka_mountain'],
                 objectives: ['op:teslic:blatnica_2'],
+                staging_osid: 'op:travnik:gluha_bukovica',
+            },
+        ],
+    },
+    {
+        // o95-levers-1y M1 (§691 Maglaj posting; §230 op data, calibration assumption, not a
+        // sourced roster). The 7th Muslim was on Vlašić to early September 1994, then led the
+        // 3rd Corps attacks south of Teslić on 3 October and 8-17 November 1994; it never fought
+        // on the Maglaj-Bočinja front in 1994 (historian seat, BB1 pp.236-237, BB2 p.480, Delić TJ
+        // ¶388). On W4b it stood idle at Serići t104-124 and the 3rd Corps commander put it in
+        // Operacija Jelen 2 at t125 (Donja Bočinja t128). This hold posts it to Gluha Bukovica, on
+        // Vlašić's north-east slope south of Teslić, the same hold class as the Gluha Bukovica
+        // holds of 1993. Reserved from prestage_from 120, live from 127, with no available_from, so
+        // nothing is reserved before t120 (§453, §455). The objective, Kotor Varoš Maslovare, has
+        // only RS neighbours, so the hold cannot launch. Ordinary operation: no control write.
+        corps: 'arbih_3rd_corps',
+        faction: 'RBiH',
+        name: 'Vlašić Line Hold 1994 (Model)',
+        staging_osid: 'op:travnik:gluha_bukovica',
+        outside_authored_queue: true,
+        enqueue_from: 127,
+        prestage_from: 120,
+        planning_duration: 10, // a hold stands in planning until its stand-down (127 + 10 = 137)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 137,
+        axes: [
+            {
+                axis_id: 'vlasic_line_hold_1994',
+                name: 'Gluha Bukovica 1994',
+                brigades: ['arbih_7th_vitezka_muslim_liberation'],
+                objectives: ['op:kotor_varos:maslovare_2'],
                 staging_osid: 'op:travnik:gluha_bukovica',
             },
         ],
@@ -1904,7 +1938,13 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // Zvornik Križevići and reached Jablanica only at t84. available_from stays 82 (§455).
         // Bundle 2: prestaged from 72 (76 still let the march, five turns, end after t81), with
         // the Gojčin–Šeher Hold standing down at 72 to free it.
-        prestage_from: 72,
+        // calib2 lane o95-levers-1w L-A (§686, §230 op data, calibration assumption; not a sourced
+        // roster): with the four fixes ON (Fix B) the 2nd Corps' t60 campaign lists Jablanica 2,
+        // empty until the 3rd Semberija comes, and Operacija Most takes it at t63 against militia.
+        // The 3rd Majevica, idle at Priboj 2 from t18 and on Jablanica at the war's start, stands
+        // on it from about t54 (prestage 52); the 3rd Semberija still comes once the Gojčin–Šeher
+        // Hold releases it at 72. Prestage gate only; available_from stays 82 (§455).
+        prestage_from: 52,
         available_from: 82,
         planning_duration: 88, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
@@ -1915,7 +1955,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
             {
                 axis_id: 'jablanica_hold',
                 name: 'Lopare Jablanica',
-                brigades: ['rs_3rd_semberija_light_infantry'],
+                brigades: ['rs_3rd_majevica_infantry', 'rs_3rd_semberija_light_infantry'],
                 objectives: ['op:tuzla:husino_2'],
                 staging_osid: 'op:lopare:jablanica_2',
             },
@@ -2354,6 +2394,13 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // With the contact-graph fix the Seher Line Hold 1995 takes the 1st Birač off Gojčin
         // (t109) and Operacija Naprijed 2 takes the empty cell at t125-127 (h188_RC3); the 1st
         // Milići, idle at Šekovići Kastijelj, came only at t130. Roster and stand-down unchanged.
+        // Lane o95-levers-1x ops seat (§689, a2; comment only): this hold never goes live. The
+        // Seher Line Hold 1995 (vrs_drina, same objective kalesija_selo) is live from t109, so
+        // omitObjectivesClaimedByActiveOperations strips this hold's only axis and injection exits
+        // all_axes_claimed every turn of its window. The entry acts only through its prestage (the
+        // 1st Milići is ordered toward Gojčin from t122); the stand-down and the commander-
+        // reservation window do nothing. Re-dating enqueue_from is not neutral (it opens a
+        // reservation window).
         enqueue_from: 122,
         prestage_from: 122,
         planning_duration: 19, // a hold stands in planning until its stand-down (122 + 19 = 141)
@@ -2401,6 +2448,42 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Gojčin stack 1995',
                 brigades: ['rs_2nd_majevica_light_infantry'],
                 objectives: ['op:kalesija:kalesija_selo'],
+                staging_osid: 'op:kalesija:gojcin_2',
+            },
+        ],
+    },
+    {
+        // o95-levers-1y G2 E2 (§230 op data, calibration assumption, not a sourced roster).
+        // Historically the Kalesija-Gojčin line was the 1st Birač's (Osmaci battalion; BB2 p.475; HLC
+        // Andrić dossier pp.11-12), with the 1st Milići south of it. In the model the Birač holds
+        // Šeher and the Milići Gojčin (E1). The 2nd Romanija (Olovo-Kladanj and Žepa in history)
+        // stands in for the Birač's second battalion (lane 1z historian seat,
+        // o95_levers_1z_seat_historian_e2.md). The 2nd Corps' target ranking
+        // does not weigh defence, so Gojčin (five RBiH approaches) is attacked first after COHA; in
+        // i188_YG1 Temelj 2 took it at t161 (1.88) from Drina reserves alone. The 2nd Romanija
+        // (F_RS_0002), idle at Sokolac Šaševci all late war, stands on Gojčin from t150 to the
+        // end. A Drina brigade, so the Drina sector reserves still defend the cell (an East
+        // Bosnian holder swapped the sector in W6). Dated by enqueue_from = prestage_from with no
+        // available_from, so nothing is reserved before t150 (§453). The objective, Tuzla Husino,
+        // is not adjacent, so the hold cannot launch. Ordinary operation: no control write.
+        corps: 'vrs_drina',
+        faction: 'RS',
+        name: 'Gojčin Romanija Hold 1995 (Model)',
+        staging_osid: 'op:kalesija:gojcin_2',
+        outside_authored_queue: true,
+        enqueue_from: 150,
+        prestage_from: 150,
+        planning_duration: 38, // a hold stands in planning until its stand-down (150 + 38 = 188)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 188,
+        axes: [
+            {
+                axis_id: 'gojcin_romanija_hold_1995',
+                name: 'Gojčin 1995 (2nd Romanija)',
+                brigades: ['F_RS_0002'],
+                objectives: ['op:tuzla:husino_2'],
                 staging_osid: 'op:kalesija:gojcin_2',
             },
         ],
@@ -2490,7 +2573,10 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Šekovići',
                 brigades: ['rs_1st_milii'],
                 objectives: ['op:zivinice:basigovci_2'],
-                staging_osid: 'op:sekovici:sekovici_2',
+                // o95-levers-1y G2 E1 (§230 op data): was op:sekovici:sekovici_2. The 1st Milići held
+                // Gojčin to t157; staged at Šekovići it left Gojčin empty at t159-160 and Operacija
+                // Temelj 2 took it at t161 (i188_YG1). Šekovići is not a front cell while Gojčin is RS.
+                staging_osid: 'op:kalesija:gojcin_2',
             },
             {
                 axis_id: 'grabovica_hold',
@@ -2498,6 +2584,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
                 brigades: ['rs_5th_podrinje'],
                 objectives: ['op:zivinice:basigovci_2'],
                 staging_osid: 'op:vlasenica:grabovica',
+            },
+        ],
+    },
+    {
+        // calib2 lane o95-levers-1v (§685, §230 op data, calibration assumption; not a sourced
+        // roster): in h, with the Ozren Line Hold prestaged at t98, a 2nd Corps operation takes
+        // Brčko Skakava Donja (painted RS at April 1995) at t136 against the 2nd Semberija's
+        // reserve alone; no brigade stands on the cell from t110 to t135. The 1st Vujak, idle at
+        // Modriča Škugrić Gornji from t100 and in no catalog roster after 1992, stands on it from
+        // t127. It attacks only on a decisive forecast. Outside the authored queue; dated by
+        // enqueue_from/prestage_from with no available_from, so nothing is reserved before t127
+        // (§453). Ordinary operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Skakava Donja Hold 1995 (Model)',
+        staging_osid: 'op:brcko:skakava_donja',
+        outside_authored_queue: true,
+        enqueue_from: 127,
+        prestage_from: 127,
+        planning_duration: 30, // a hold stands in planning until its stand-down
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 189,
+        axes: [
+            {
+                axis_id: 'skakava_donja_hold',
+                name: 'Skakava Donja',
+                brigades: ['rs_1st_vujak_light_infantry'],
+                objectives: ['op:gradacac:mionica'],
+                staging_osid: 'op:brcko:skakava_donja',
             },
         ],
     },
@@ -2550,6 +2667,37 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         ],
     },
     {
+        // o95-levers-1n A95 re-close (§230 op data, calibration assumption, not a sourced roster).
+        // The 22nd Krajina holds the Jemanlići line through spring 1995. Once the Donji Vakuf Line
+        // Hold stands down at t105 it leaves Jemanlići for Korenići at t106, and the 7th Corps'
+        // Operacija Most 2 takes the empty cell at t107. It stands on Jemanlići from t98, so the
+        // hold keeps it in place. Dated by enqueue_from = prestage_from with no available_from, so
+        // nothing is reserved before it injects (§453). The objective, Bugojno Rovna, is the Donji
+        // Vakuf Line Hold's and stays RBiH-held, so the hold never attacks. Decisive-only. Ordinary
+        // operation: no control write.
+        corps: 'vrs_1st_krajina',
+        faction: 'RS',
+        name: 'Jemanlići Line Hold 1994 (Model)',
+        staging_osid: 'op:donji_vakuf:jemanlici',
+        outside_authored_queue: true,
+        enqueue_from: 105,
+        prestage_from: 105,
+        planning_duration: 52, // a hold stands in planning until its stand-down (105 + 52 = 157)
+        min_attack_outcome: 'decisive_victory',
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        stand_down_from: 157,
+        axes: [
+            {
+                axis_id: 'jemanlici_hold_1994',
+                name: 'Jemanlići (22nd Krajina)',
+                brigades: ['rs_22nd_krajina_infantry'],
+                objectives: ['op:bugojno:rovna'],
+                staging_osid: 'op:donji_vakuf:jemanlici',
+            },
+        ],
+    },
+    {
         // calib2 apr1995 (rulings §230.4a): calibration assumption (owner directive 2026-11-05),
         // not a sourced roster. The Ozren cells (painted RS at April 1995) rest on worn Ozren
         // brigades, and the 1st Gradiška leaves Petrovo for Operacija Bunar at t110; the ARBiH
@@ -2565,7 +2713,7 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         // the Bočinja and Briješnica brigades arrive before injection; at 105 they were still in
         // transit at t107, so both axes were dropped. Each axis objective is two hops from its
         // staging cell, so the hold never attacks (A+C took Mišurići at t120 and ended).
-        prestage_from: 103,
+        prestage_from: 98, // lane 1u O1 alone (§165 isolation): from 103
         available_from: 107,
         planning_duration: 49, // a hold stands in planning until its stand-down
         min_attack_outcome: 'decisive_victory',
@@ -2678,9 +2826,12 @@ const VRS_PRE_PLANNED: PrePlannedOp[] = [
         name: 'Briješnica Krnjin Hold 1994 (Model)',
         staging_osid: 'op:lukavac:brijesnica_donja_2',
         outside_authored_queue: true,
-        enqueue_from: 118,
-        prestage_from: 118,
-        planning_duration: 14, // a hold stands in planning until its stand-down (118 + 14 = 132)
+        // o95-levers-1n (§230 op data): from 118 to 112. With the Krnjin marching at t118 the
+        // 2nd Corps' Operacija Prevoj 2 (planned t115) took the cell at t118 from the 2nd Ozren
+        // and 2nd Krajina; from 112 the Krnjin stands on it before Prevoj 2 picks its objective.
+        enqueue_from: 105, // lane 1w W5 (§687): was 112; on L-A i the 1st Krnjin leaves t105-106 and Osvit 2 takes the cell at t108 (2.86)
+        prestage_from: 105,
+        planning_duration: 20, // a hold stands in planning until its stand-down (112 + 20 = 132)
         min_attack_outcome: 'decisive_victory',
         minimum_viable_participants: 1,
         minimum_assembled_participants: 1,
@@ -3330,7 +3481,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 98,
         prestage_from: 98,
-        stand_down_from: 106, // apr1995-e Q26: ends the raid before it can flip Bijela (Q22: costly victories t104-107, flip t108 at 1.55, then Ćuprija 2 took Sitnik t139 and Vranjevići t142)
+        stand_down_from: 104, // apr1995-e Q26: ends the raid before it can flip Bijela (Q22: costly victories t104-107, flip t108 at 1.55, then Ćuprija 2 took Sitnik t139 and Vranjevići t142). Lane o95-levers-1x X2 (§688 step 2): 106 -> 104, no t104 battle, so Bijela is RS at A94; Bijela Raid 1994 B (Model) re-raids from t106.
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
         // engine audit 17c §629 A94 re-close (lever, calibration assumption): 2.5 -> 2.1. Under
@@ -3347,6 +3498,37 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
                 name: 'Džepi–Bijela',
                 brigades: ['arbih_4th_muslim_light'],
                 objectives: ['op:konjic:bijela_2', 'op:konjic:bijela_2'],
+                staging_osid: 'op:konjic:dzepi_2',
+            },
+        ],
+    },
+    {
+        // Lane o95-levers-1x X2 (§688 step 2; calibration assumption, not a sourced roster): the
+        // 4th Muslim re-raids Bijela after the A94 turn, so Bijela can be RBiH at the 65th
+        // Protection Regiment's t114 reserve decision (army_reserve_system.ts firstFriendlySectorOsid:
+        // Bijela RS -> Bijela, RBiH -> Glavatičevo). One axis only (the Bijela Attack's Ljuta axis
+        // cascades, X1). Multiplier 3.0 as the Bijela Attack (Model). Outside the queue, dated by
+        // enqueue_from with no available_from: nothing reserved before t106.
+        corps: 'arbih_4th_corps',
+        faction: 'RBiH',
+        name: 'Bijela Raid 1994 B (Model)',
+        staging_osid: 'op:konjic:dzepi_2',
+        outside_authored_queue: true,
+        enqueue_from: 106,
+        prestage_from: 106,
+        stand_down_from: 113,
+        min_attack_outcome: 'repulsed',
+        planning_duration: 1,
+        execution_attack_power_mult: 3.0,
+        forecast_uses_execution_mult: true,
+        minimum_viable_participants: 1,
+        minimum_assembled_participants: 1,
+        axes: [
+            {
+                axis_id: 'dzepi_bijela_raid_b',
+                name: 'Džepi–Bijela',
+                brigades: ['arbih_4th_muslim_light'],
+                objectives: ['op:konjic:bijela_2'],
                 staging_osid: 'op:konjic:dzepi_2',
             },
         ],
@@ -3415,7 +3597,7 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         outside_authored_queue: true,
         enqueue_from: 133,
         prestage_from: 131,
-        stand_down_from: 136,
+        stand_down_from: 139, // lane 1w W1 (§687): was 136; on L-A the Konjic September Offensive is live to t136 in h, so the attack never formed (Glavatičevo RS at A95)
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
         execution_attack_power_mult: 1.5,
@@ -3608,6 +3790,15 @@ const ARBIH_PRE_PLANNED: PrePlannedOp[] = [
         available_from: 138,
         min_attack_outcome: 'repulsed',
         planning_duration: 1,
+        // Lane o95-levers-1x BT1 (§689, b; op-data defect fix): the op had no stand-down, so a run
+        // that books no 4th failure before t143 (a brigade still marching at t142) carries it through
+        // the COHA pause (lifecycles paused, EI :106) and it attacks the town at t161 (h188_WW2,
+        // h188_XX2). The stand-down check runs after the COHA skip, so the op ends at t161 before
+        // any attack (h188_WW6). Joined only if byte-identical on W4.
+        // Lane o95-levers-1z (§694 STAND-DOWN-IN-COHA-DEFERRED): 143 -> 142. A live stand-down in
+        // t143-160 is deferred to t161 and frees the roster only at t162 (h188_ZGM2); at 142 the op
+        // stands down before the COHA and frees its brigades at t161, as the Ripac fix does.
+        stand_down_from: 142,
         execution_attack_power_mult: 2.0, // apr1995-e Q34 (battle bar): read 0.28 / 0.32 unscaled and ended consecutive_catastrophic after two battles; about 0.6 lets the three tries fight without a flip
         forecast_uses_execution_mult: true,
         minimum_viable_participants: 1,
@@ -5197,6 +5388,25 @@ function openDatedPrestageGate(
 }
 
 /**
+ * PRESTAGE-STAGING-ENEMY-HELD (§205.4, flag `AWWV_PRESTAGE_STAGING_HELD`, default ON since §684): true when
+ * the dated prestage and the readers that mirror its per-axis loop skip this axis because the
+ * operation's faction does not hold the axis staging cell. It is the injection's own staging test
+ * (`canReachAxisStaging`: `getPoliticalControllerOSID(state, staging, undefined) === def.faction`),
+ * so prestage and injection agree. OFF: returns false before reading control (not evaluated).
+ * A partial snapshot with no political block cannot read control and is never skipped.
+ */
+function prestageAxisStagingNotHeld(
+    state: Partial<PoliticalControllerReadState>,
+    def: PrePlannedOp,
+    stagingOsid: string,
+): boolean {
+    if (!isPrestageStagingHeldEnabled()) return false;
+    const political = state.political;
+    if (!political) return false;
+    return getPoliticalControllerOSID({ political }, stagingOsid, undefined) !== def.faction;
+}
+
+/**
  * The per-brigade skips of a dated prestage, before it reads any movement: a brigade the queued
  * head is marshaling, a brigade another operation commits, and a loan this operation does not own.
  */
@@ -5292,6 +5502,9 @@ export function getDatedPrestageHeldBrigadeIds(
         const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
         for (const axis of def.axes) {
             if (!axis.staging_osid) continue;
+            // PRESTAGE-STAGING-ENEMY-HELD (§205.4, AWWV_PRESTAGE_STAGING_HELD, default ON since §684): the
+            // prestage skips an axis whose staging cell the faction does not hold, so this reader does.
+            if (prestageAxisStagingNotHeld(state, def, axis.staging_osid)) continue;
             for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
                 const resolved = resolveOperationFormation(formations, authoredFormationId);
                 const brigadeId = resolved.formation_id;
@@ -5353,6 +5566,9 @@ export function getOutsideQueueHoldPrestageReservedBrigadeIds(
         const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
         for (const axis of def.axes) {
             if (!axis.staging_osid) continue;
+            // PRESTAGE-STAGING-ENEMY-HELD (§205.4, AWWV_PRESTAGE_STAGING_HELD, default ON since §684): the
+            // prestage marshals nothing to a staging cell the faction does not hold; reserve nothing.
+            if (prestageAxisStagingNotHeld(state, def, axis.staging_osid)) continue;
             for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
                 const resolved = resolveOperationFormation(formations, authoredFormationId);
                 const brigadeId = resolved.formation_id;
@@ -5494,6 +5710,12 @@ function prestageReservedPrePlannedElites(
     const headHeldBrigadeIds = getQueuedHeadHeldBrigadeIds(state, def);
     for (const axis of def.axes) {
         if (!axis.staging_osid) continue;
+        // PRESTAGE-STAGING-ENEMY-HELD (§205.4, AWWV_PRESTAGE_STAGING_HELD, default ON since §684): the
+        // injection refuses an axis whose staging cell the faction does not hold
+        // (`canReachAxisStaging`, staging_unreachable); ON, the prestage makes the same test and
+        // issues no column order for that axis (the 3rd Semberija marched t74-182 on RBiH-held
+        // Lopare Jablanica). OFF: not evaluated.
+        if (prestageAxisStagingNotHeld(state, def, axis.staging_osid)) continue;
         for (const authoredFormationId of [...axis.brigades].sort(strictCompare)) {
             const resolved = resolveOperationFormation(formations, authoredFormationId);
             const brigadeId = resolved.formation_id;
@@ -6515,6 +6737,7 @@ export function getQueuedDatedPrestageBrigadeIds(
         };
         readonly factions?: readonly { readonly id: FactionId }[];
         readonly military: { readonly corps_command?: Record<string, { readonly queued_operations?: readonly string[] } | undefined> };
+        readonly political?: PoliticalControllerReadState['political'];
     },
 ): Set<FormationId> {
     const reserved = new Set<FormationId>();
@@ -6534,7 +6757,13 @@ export function getQueuedDatedPrestageBrigadeIds(
             staffControlled ??= new Set(selectStaffControlledFactions(state as GameState));
             if (!staffControlled.has(def.faction)) continue;
         }
-        for (const axis of def.axes) for (const brigadeId of axis.brigades) reserved.add(brigadeId);
+        for (const axis of def.axes) {
+            // PRESTAGE-STAGING-ENEMY-HELD (§205.4, AWWV_PRESTAGE_STAGING_HELD, default ON since §684): the
+            // prestage marshals nothing to a staging cell the faction does not hold, so the queued
+            // head reserves nothing on that axis. Axes without their own staging cell are unchanged.
+            if (axis.staging_osid && prestageAxisStagingNotHeld(state, def, axis.staging_osid)) continue;
+            for (const brigadeId of axis.brigades) reserved.add(brigadeId);
+        }
     }
     return reserved;
 }

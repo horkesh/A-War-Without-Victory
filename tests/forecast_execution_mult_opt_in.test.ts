@@ -41,6 +41,8 @@ const FLAGGED_PLANS: readonly string[] = [
     'arbih_2nd_corps / Brčko Town Attack (Model)',
     'arbih_4th_corps / Bijela Attack (Model)',
     'arbih_4th_corps / Bijela Raid 1994 (Model)',
+    // o95-levers-1x X2 (§688): the Bijela re-raid reads the same low-odds forecast.
+    'arbih_4th_corps / Bijela Raid 1994 B (Model)',
     // calib-oct95az K′ (§462): quality 1.5 at most, forecast reads what it executes.
     'arbih_4th_corps / Glavatičevo Attack (Model)',
     // p71 K1a (§230): the Glavatičevo Raid 1994 forecasts what it executes (line debt, §629).

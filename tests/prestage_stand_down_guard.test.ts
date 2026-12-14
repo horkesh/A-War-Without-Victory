@@ -3,8 +3,8 @@
  * held-brigade readers stop at the plan's stand_down_from turn, as the outside-queue injection does.
  *
  * Fixture: Toljenak Raid (Model), arbih_1st_corps, prestage_from 124, stand_down_from 130,
- * roster arbih_131st_light, staging op:vares:ravne. The brigade stands on its staging cell, no
- * operation is live and the objective is not RBiH's, so only the date decides.
+ * roster arbih_131st_light, staging op:vares:ravne. The brigade stands on its staging cell, RBiH
+ * holds that cell, no operation is live and the objective is not RBiH's, so only the date decides.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -54,7 +54,9 @@ function makeState(turn: number): GameState {
             brigade_movement_orders: {},
             brigade_movement_state: {},
         } as unknown as GameState['military'],
-        political: { political_controllers: {} } as unknown as GameState['political'],
+        // RBiH holds the staging cell, as the prestage requires (PRESTAGE-STAGING-ENEMY-HELD, §684);
+        // the objective (op:vares:toljenak) stays unpainted, so it is still not RBiH's.
+        political: { political_controllers: { [STAGING]: 'RBiH' as FactionId } } as unknown as GameState['political'],
         operation_history: [],
     } as unknown as GameState;
 }

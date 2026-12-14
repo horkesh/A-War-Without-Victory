@@ -122,6 +122,8 @@ import { resolveArmyHqOperation } from '../../state/operation_lifecycle_reconcil
 import { MIN_ATTACK_PERSONNEL } from '../../state/formation_constants.js';
 import { mayEliteJoinOperation } from './historical_elite_reservations.js';
 import { isVlasicCohaExceptionOperation, isCohaExceptionPreparationWeek } from './coha_operation_exception.js';
+import { engineWritesOpsecSectors } from './opsec_from_ops.js';
+import { holdSkipsEngineOpsec } from './hold_opsec.js';
 import { isFactionOffensiveOpsSuppressed } from '../events/active_modifiers.js';
 import {
     isCorpsBoundByOct1995Ceasefire,
@@ -982,8 +984,9 @@ function beginRecovery(
     settleLinkedPreparationProbeOnRecovery(state, resolvedHostCorpsId, op);
     op.force_launch = false;
     delete op.silent_execution_turn_streak;
-    // Clean up OPSEC marking when operation leaves active phase
-    if (op.sector_id && Array.isArray(state.military.opsec_sectors)) {
+    // Clean up OPSEC marking when operation leaves active phase.
+    // OPSEC-STALE-POSITIONAL-IDS ON (opsec_from_ops.ts): engine OPSEC is derived from the ops; skip.
+    if (op.sector_id && engineWritesOpsecSectors() && Array.isArray(state.military.opsec_sectors)) {
         state.military.opsec_sectors = state.military.opsec_sectors.filter(s => s !== op.sector_id);
     }
     enterOperationRecovery(state, resolvedHostCorpsId, op, turn, reason);
@@ -1126,7 +1129,11 @@ export function confirmLaunchedOperationOrders(
                     delete gate.hold_started_turn;
                 }
             }
-            if (op.sector_id) {
+            // OPSEC-STALE-POSITIONAL-IDS ON (opsec_from_ops.ts): the demoted op is in planning
+            // again, so the derived OPSEC marks it; the stored list is not written.
+            // HOLD-OP-PERSISTENT-OPSEC (hold_opsec.ts, AWWV_HOLD_NO_OPSEC, §205.4; default ON since §684):
+            // ON, a catalog hold is not re-added. OFF: no change.
+            if (op.sector_id && engineWritesOpsecSectors() && !holdSkipsEngineOpsec(corpsId, op)) {
                 if (!Array.isArray(state.military.opsec_sectors)) state.military.opsec_sectors = [];
                 if (!state.military.opsec_sectors.includes(op.sector_id)) {
                     state.military.opsec_sectors.push(op.sector_id);
@@ -1941,8 +1948,11 @@ export function advanceSectorOffensives(
 
         if (op.phase === 'planning') {
             // Ensure OPSEC marking during planning — enables passive intel
-            // buildup reduction (sector_intel.ts) and cohesion penalty (cohesion_drift.ts)
-            if (op.sector_id) {
+            // buildup reduction (sector_intel.ts) and cohesion penalty (cohesion_drift.ts).
+            // OPSEC-STALE-POSITIONAL-IDS ON (opsec_from_ops.ts): derived from this op; no write.
+            // HOLD-OP-PERSISTENT-OPSEC (hold_opsec.ts, AWWV_HOLD_NO_OPSEC, §205.4; default ON since §684):
+            // ON, a catalog hold prepares no operation, so its group is not pushed. OFF: no change.
+            if (op.sector_id && engineWritesOpsecSectors() && !holdSkipsEngineOpsec(corpsId, op)) {
                 if (!Array.isArray(state.military.opsec_sectors)) {
                     state.military.opsec_sectors = [];
                 }
@@ -2275,7 +2285,8 @@ export function advanceSectorOffensives(
                     op.idle_execution_turn_streak = 0;
                 }
 
-                if (op.sector_id && Array.isArray(state.military.opsec_sectors)) {
+                // OPSEC-STALE-POSITIONAL-IDS ON (opsec_from_ops.ts): no engine write; see above.
+                if (op.sector_id && engineWritesOpsecSectors() && Array.isArray(state.military.opsec_sectors)) {
                     state.military.opsec_sectors = state.military.opsec_sectors.filter((sectorId) => sectorId !== op.sector_id);
                 }
                 if (forcedLaunch) {

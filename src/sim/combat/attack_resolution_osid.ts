@@ -201,6 +201,8 @@ import {
     buildDefenderContributions,
 } from './attack_casualty_distribution.js';
 import { applyMilitiaBattleCasualties, type MilitiaBattleCasualtyResult } from './militia_casualties.js';
+import { militiaCasualtyRecordFields, noteMilitiaPartForTrace } from './militia_cas_op_attribution.js';
+import { isSectorUnderOpsec } from './opsec_from_ops.js';
 import { applyCellMilitiaFloor } from './hollow_defender_floor.js';
 
 // ── Post-battle effects (extracted to attack_post_battle_effects.ts) ──
@@ -1001,9 +1003,12 @@ export function resolveAttackOrdersOsid(
             defendingSectorId,
             targetOsid,
         );
+        // OPSEC-STALE-POSITIONAL-IDS (opsec_from_ops.ts): OFF is `(opsec_sectors ?? []).includes(id)`,
+        // the same value the three reads below took before (nothing here writes the list).
+        const defenderOpsecActive = defendingSectorId ? isSectorUnderOpsec(state, defendingSectorId) : false;
         const intelFriction = getIntelExecutionFrictionMultipliers(
             attackerIntelConfidence,
-            defendingSectorId ? (state.military.opsec_sectors ?? []).includes(defendingSectorId) : false,
+            defenderOpsecActive,
         );
         // Ambush-DEPTH amplifier (default OFF): only compute a non-zero depth when the
         // nested sub-flag is on. Flag-off ⇒ depthFactor 0 ⇒ byte-identical to baseline.
@@ -1012,12 +1017,12 @@ export function resolveAttackOrdersOsid(
             : 0;
         const intelAmbushAttackerCasualtyMult = getIntelAmbushAttackerCasualtyMult(
             attackerIntelConfidence,
-            defendingSectorId ? (state.military.opsec_sectors ?? []).includes(defendingSectorId) : false,
+            defenderOpsecActive,
             ambushDepthFactor,
         );
         const intelAmbushDefenderCasualtyMult = getIntelAmbushDefenderCasualtyMult(
             attackerIntelConfidence,
-            defendingSectorId ? (state.military.opsec_sectors ?? []).includes(defendingSectorId) : false,
+            defenderOpsecActive,
             ambushDepthFactor,
         );
         const effectiveAttackerPower = attackerPower * intelFriction.attackerPowerMult;
@@ -1398,6 +1403,10 @@ export function resolveAttackOrdersOsid(
             snap_events: battleSnapEvents,
             attacker_casualties: appliedAttackerCas,
             defender_casualties: appliedDefenderCas,
+            // MILITIA-CAS-OP-ATTRIBUTION (§205.4; default ON since §681): the militia part of
+            // `defender_casualties`. Flag OFF or no remainder: spreads `{}`, so the record is
+            // byte-identical to the pre-fix shape.
+            ...militiaCasualtyRecordFields(defenderMilitiaRemainder),
             defender_contributions: defenderContributions,
             ...(executionFriction ? { execution_friction: executionFriction } : {}),
             defending_sub_segment_id: defendingSubSegmentId,
@@ -1448,6 +1457,8 @@ export function resolveAttackOrdersOsid(
                 },
             })),
         };
+        // Trace only (AWWV_MILITIA_CAS_OP_ATTRIBUTION_TRACE=1): a WeakMap side channel, never state.
+        noteMilitiaPartForTrace(battleRecord, defenderMilitiaRemainder);
         report.battles.push(battleRecord);
 
         const linkedChildren = new Map<string, { corpsId: FormationId; op: CorpsOperation }>();

@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { advanceTurn, startNewCampaign, getOpportunityOwnershipMetadata } from '../src/desktop/desktop_sim.js';
+import { advanceTurn, startNewCampaign, getOpportunityOwnershipMetadata, getEffectiveOpsecSectorIds } from '../src/desktop/desktop_sim.js';
+import { setOpsecFromOpsOverride } from '../src/sim/combat/opsec_from_ops.js';
 import { parsePlayerVisibleWarroomState } from '../src/ui/warroom/data/player_visible_state_adapter.js';
 import { parseGameState } from '../src/ui/map/data/GameStateAdapter.js';
 import { buildDecisionConsequenceLedger } from '../src/ui/map/data/decisionConsequenceLedger.js';
@@ -642,9 +643,9 @@ describe('desktop player-visible state projection', () => {
     const source = await readFile(join(process.cwd(), 'src', 'desktop', 'electron-main.cjs'), 'utf8');
 
     expect(source).toContain("require('./player_visible_state.cjs')");
-    expect(source).toContain('const playerVisibleStateJson = projectPlayerVisibleStateJson(stateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata());');
+    expect(source).toContain('const playerVisibleStateJson = projectPlayerVisibleStateJson(stateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds);');
     expect(source).toContain("registerIpcHandler('get-current-game-state', async () => projectCurrentGameStateForRenderer());");
-    expect(source).toContain('projectPlayerVisibleReplaySequenceJson(sequenceJson, getActivePlayerFaction(), getDesktopSim().getOpportunityOwnershipMetadata())');
+    expect(source).toContain('projectPlayerVisibleReplaySequenceJson(sequenceJson, getActivePlayerFaction(), getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds)');
 
     const pullHandlers = source.match(/registerIpcHandler\('get-current-game-state',[^\n]+/g) ?? [];
     expect(pullHandlers).toEqual([
@@ -798,12 +799,44 @@ describe('BC01 renderer ownership metadata boundary', () => {
       && Object.values(row).every(value => typeof value === 'string'))).toBe(true);
     expect(getOpportunityOwnershipMetadata()).toEqual(exported);
   });
+  it('projects the engine\'s effective OPSEC (Fix B, §684) when the main process passes its reader, own groups only', () => {
+    // An own planning sector_attack on a live own group (started before this turn), an enemy one on
+    // the enemy group, and a stale stored id with no operation behind it.
+    const source: any = makeState();
+    source.military.corps_command.rs_corps.active_operations = [{
+      name: 'Own Operation', type: 'sector_attack', phase: 'planning', started_turn: 6, phase_started_turn: 6,
+      sector_id: 'sector:rs_corps:0', objectives: ['op:enemy:front'], participating_brigades: ['rs_brigade'],
+    }];
+    source.military.corps_command.rbih_corps.active_operations = [{
+      name: 'SECRET ENEMY OPERATION', type: 'sector_attack', phase: 'planning', started_turn: 6, phase_started_turn: 6,
+      sector_id: 'sector:rbih_corps:0', objectives: ['op:own:front'], participating_brigades: ['rbih_visible'],
+    }];
+    source.military.opsec_sectors = ['sector:rs_corps:9'];
+    const before = JSON.stringify(source);
+    const project = loadProjector().projectPlayerVisibleState as any;
+    try {
+      setOpsecFromOpsOverride(true);
+      expect(project(source, undefined, undefined, getEffectiveOpsecSectorIds).military.opsec_sectors)
+        .toEqual(['sector:rs_corps:0']);
+      // Without the reader (older callers) the stored list is projected as before.
+      expect(project(source).military.opsec_sectors).toEqual([]);
+      setOpsecFromOpsOverride(false);
+      source.military.opsec_sectors = ['sector:rs_corps:0', 'sector:rbih_corps:0'];
+      expect(project(source, undefined, undefined, getEffectiveOpsecSectorIds).military.opsec_sectors)
+        .toEqual(['sector:rs_corps:0']);
+      source.military.opsec_sectors = ['sector:rs_corps:9'];
+      expect(JSON.stringify(source)).toBe(before);
+    } finally {
+      setOpsecFromOpsOverride(null);
+    }
+  });
+
   it('keeps simulation catalog imports outside the renderer adapter and wires every projection path', async () => {
     const adapter = await readFile(join(process.cwd(), 'src/ui/map/data/operationOpportunityDossiers.ts'), 'utf8');
     expect(adapter).not.toMatch(/from ['"].*sim\/combat/);
     const main = await readFile(join(process.cwd(), 'src/desktop/electron-main.cjs'), 'utf8');
-    expect(main).toContain('projectPlayerVisibleStateJson(currentGameStateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata())');
-    expect(main).toContain('projectPlayerVisibleStateJson(stateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata())');
-    expect(main).toContain('projectPlayerVisibleReplaySequenceJson(sequenceJson, getActivePlayerFaction(), getDesktopSim().getOpportunityOwnershipMetadata())');
+    expect(main).toContain('projectPlayerVisibleStateJson(currentGameStateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds)');
+    expect(main).toContain('projectPlayerVisibleStateJson(stateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds)');
+    expect(main).toContain('projectPlayerVisibleReplaySequenceJson(sequenceJson, getActivePlayerFaction(), getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds)');
   });
 });

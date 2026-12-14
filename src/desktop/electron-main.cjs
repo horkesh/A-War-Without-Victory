@@ -334,9 +334,9 @@ function projectCurrentGameStateForRenderer() {
   // (its new decisions); the canonical snapshot is still the pre-turn state.
   const pausedRuntimeJson = pausedTurn.pausedRuntimeJson();
   if (pausedRuntimeJson) {
-    return projectPlayerVisibleStateJson(pausedRuntimeJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata());
+    return projectPlayerVisibleStateJson(pausedRuntimeJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds);
   }
-  return currentGameStateJson ? projectPlayerVisibleStateJson(currentGameStateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata()) : null;
+  return currentGameStateJson ? projectPlayerVisibleStateJson(currentGameStateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds) : null;
 }
 
 // ── PAUSE BEFORE COMBAT (owner decision, 2026-11-05) ──────────────────────────────────
@@ -364,7 +364,7 @@ const pausedTurn = createPausedTurnController({
 });
 
 function sendGameStateToRenderer(stateJson, excludeSender, metadata) {
-  const playerVisibleStateJson = projectPlayerVisibleStateJson(stateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata());
+  const playerVisibleStateJson = projectPlayerVisibleStateJson(stateJson, undefined, getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds);
   const targets = [mainWindow, tacticalMapWindow];
   for (const win of targets) {
     if (win && !win.isDestroyed()) {
@@ -411,7 +411,7 @@ function readReplaySaveManifestSidecar(statePath) {
 /** Forward a replay save sequence (raw JSON string of GameState[]) to renderers. */
 function sendReplaySequenceToRenderer(sequenceJson, excludeSender) {
   if (!sequenceJson) return;
-  const playerVisibleSequenceJson = projectPlayerVisibleReplaySequenceJson(sequenceJson, getActivePlayerFaction(), getDesktopSim().getOpportunityOwnershipMetadata());
+  const playerVisibleSequenceJson = projectPlayerVisibleReplaySequenceJson(sequenceJson, getActivePlayerFaction(), getDesktopSim().getOpportunityOwnershipMetadata(), getDesktopSim().getEffectiveOpsecSectorIds);
   const targets = [mainWindow, tacticalMapWindow];
   for (const win of targets) {
     if (win && !win.isDestroyed()) {

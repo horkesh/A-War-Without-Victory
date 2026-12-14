@@ -39,6 +39,8 @@ const TURN = 60;
 // Head of vrs_herzegovina's queue: enqueue_from 58, brigade rs_gacko_brigade on its axis.
 const PRESTAGE_OP = 'Lukavac 93 — TG Kalinovik';
 const PRESTAGE_BRIGADE = 'rs_gacko_brigade';
+// The op's single axis (Kalinovik–Trnovo Southern Thrust) stages here.
+const PRESTAGE_STAGING = 'op:kalinovik:golubici_2';
 const DONOR = 'donor_b';
 
 const D1 = 'op:t:donor_front';
@@ -192,9 +194,14 @@ const CASES = {
     } as Case,
 };
 
-/** Prestage-held: the brigade id is on the axis of the queued head of its corps queue. */
+/**
+ * Prestage-held: the brigade id is on the axis of the queued head of its corps queue. The axis
+ * staging cell is held by the op's faction: PRESTAGE-STAGING-ENEMY-HELD (R1, default ON since
+ * §684) reserves nothing on an axis whose staging cell the faction does not hold.
+ */
 const prestageApply: Case['apply'] = (_b, s) => {
     s.military.corps_command[CORPS] = { queued_operations: [PRESTAGE_OP] };
+    s.political.political_controllers[PRESTAGE_STAGING] = FACTION;
 };
 
 /** Candidate donor is the rear brigade of donor sector D; sector E (no pool) is empty. */

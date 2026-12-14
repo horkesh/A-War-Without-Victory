@@ -79,6 +79,7 @@ import { isValidEquipmentClass } from '../state/recruitment_types.js';
 import { deserializeState, serializeRuntimeState, serializeState } from '../state/serialize.js';
 import { strictCompare } from '../state/validateGameState.js';
 import { asArray, asRecord } from '../state/schema_validators.js';
+import { getEffectiveOpsecSectors } from '../sim/combat/opsec_from_ops.js';
 import type { Osid } from '../sim/combat/osid_adjacency.js';
 import {
     canEliteLoanReachCorpsTerritory,
@@ -1520,4 +1521,13 @@ export async function redirectReserveLoan(
 /** Main-process projection metadata only; never added to canonical saves. */
 export function getOpportunityOwnershipMetadata(): ReadonlyArray<{ opportunity_id: string; faction: string; primary_corps: string }> {
     return OPERATION_OPPORTUNITY_CATALOG.map(({ opportunity_id, faction, primary_corps }) => ({ opportunity_id, faction, primary_corps }));
+}
+
+/**
+ * Main-process projection reader only (player_visible_state.cjs): the engine's effective OPSEC
+ * group ids (OPSEC-STALE-POSITIONAL-IDS, opsec_from_ops.ts; honours its flag). Reads the state,
+ * writes nothing; the result is never added to canonical saves.
+ */
+export function getEffectiveOpsecSectorIds(state: GameState): string[] {
+    return [...getEffectiveOpsecSectors(state)];
 }

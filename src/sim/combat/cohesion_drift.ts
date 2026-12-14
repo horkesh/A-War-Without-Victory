@@ -15,6 +15,7 @@ import { emitReserveStrainRecord } from './reason_code_debug.js';
 // ADR-0005 v3.0 Phase D: Army HQ donor recovery-suppression (zero positive drift only).
 // v2.3 (ENABLE_TG_RECOVERY_SUPPRESSION): the same lock for regular (non-Army-HQ) TG donors.
 import { ENABLE_TG_ARMY_HQ_OPS, ENABLE_TG_RECOVERY_SUPPRESSION } from './tactical_group_config.js';
+import { getEffectiveOpsecSectors } from './opsec_from_ops.js';
 
 /** Faction-specific exhaustion thresholds. RS had JNA logistics infrastructure —
  *  organizational strain sets in later (higher threshold). RBiH and HRHB are ad-hoc
@@ -71,7 +72,8 @@ export function isUnderManpowerExhaustionPenalty(state: GameState, faction: Fact
 }
 
 function isFormationInOpsecSector(state: GameState, formation: FormationState): boolean {
-    const opsecSectors = state.military.opsec_sectors ?? [];
+    // OPSEC-STALE-POSITIONAL-IDS (opsec_from_ops.ts): OFF returns `opsec_sectors ?? []` itself.
+    const opsecSectors = getEffectiveOpsecSectors(state);
     if (opsecSectors.length === 0 || !formation.location_osid || !state.military.corps_front_sectors) return false;
     const activeOpsec = new Set(opsecSectors);
     for (const sectorId of activeOpsec) {

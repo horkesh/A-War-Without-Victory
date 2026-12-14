@@ -99,7 +99,10 @@ function makeCircleState(options: PrePlannedGateOptions = {}): GameState {
             brigade_movement_orders: {},
             brigade_movement_state: {},
         } as unknown as GameState['military'],
-        political: { political_controllers: {} } as unknown as GameState['political'],
+        // RBiH holds the axis staging cell, as the prestage requires (PRESTAGE-STAGING-ENEMY-HELD, §684).
+        political: {
+            political_controllers: { [CIRCLE_STAGING]: 'RBiH' as FactionId },
+        } as unknown as GameState['political'],
         operation_history: [],
     } as unknown as GameState;
 }

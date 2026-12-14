@@ -114,6 +114,12 @@ export interface AttackResolutionOsidReport {
         attacker_contributions?: AttackerContribution[];
         /** Actual total defender casualties (KIA+WIA+MIA) from this battle. */
         defender_casualties: number;
+        /**
+         * MILITIA-CAS-OP-ATTRIBUTION: the part of `defender_casualties` booked to the cell's
+         * militia (the E1 remainder no formation paid). Present only while
+         * `AWWV_MILITIA_CAS_OP_ATTRIBUTION` is ON and the part is > 0; absent otherwise.
+         */
+        defender_militia_casualties?: number;
         /** Per-brigade defender contributions (Layer A distance-weighted). */
         defender_contributions?: DefenderContribution[];
         /** Public-safe execution-friction annotation; no hidden enemy truth. */

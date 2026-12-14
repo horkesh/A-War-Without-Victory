@@ -14,6 +14,7 @@ import {
     tickPreparation,
 } from '../src/sim/combat/operation_preparation.js';
 import { deriveSectorIntel, stableSectorKey } from '../src/sim/combat/sector_intel.js';
+import { setOpsecFromOpsOverride } from '../src/sim/combat/opsec_from_ops.js';
 
 const CORPS = 'vrs_1st_krajina';
 const OWN_NOW = 'own_now';
@@ -285,6 +286,18 @@ describe('Southern Move probe topology/timing diagnostic', () => {
     });
 
     it('applies a real probe and counter-probe only to the reciprocal current pair', () => {
+        // The derive values below read OPSEC from the stored list (empty here), the legacy path.
+        // With OPSEC-STALE-POSITIONAL-IDS (Fix B, default ON since §684) the planning op marks its
+        // own group, so RBiH's passive build-up on it is halved (defender 0.16, not 0.22).
+        setOpsecFromOpsOverride(false);
+        try {
+            assertReciprocalProbePair();
+        } finally {
+            setOpsecFromOpsOverride(null);
+        }
+    });
+
+    function assertReciprocalProbePair(): void {
         const { state, op } = makeState('new');
         const staleTarget = state.military.sector_intel!.own_old![0]!;
         const unrelated = state.military.sector_intel!.own_old![1]!;
@@ -322,5 +335,5 @@ describe('Southern Move probe topology/timing diagnostic', () => {
         expect(derivedAttacker?.turns_in_contact).toBe(1);
         expect(derivedDefender?.turns_in_contact).toBe(1);
         expect(derivedDefender?.offensive_signs).toBe(true);
-    });
+    }
 });

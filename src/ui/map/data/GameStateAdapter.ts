@@ -63,6 +63,7 @@ import { buildControlLookup, buildStatusLookup } from './ControlLookup.js';
 import { hideWithdrawnEmptySyntheticJnaCommands } from './syntheticJnaCommandVisibility.js';
 import { getMunicipalitySupportLabel } from '../../../sim/combat/municipality_support.js';
 import { splitKiaWiaMia } from '../../../sim/combat/attack_casualty_distribution.js';
+import { getEffectiveOpsecSectors } from '../../../sim/combat/opsec_from_ops.js';
 import { strictCompare } from '../../../state/validateGameState.js';
 import { PARAMILITARY_POLICY_CARD_ID_BY_FACTION } from '../../../sim/events/paramilitary_policy_flag.js';
 import { rbihHrhbAllianceHeld } from '../../../sim/codex/alliance_held.js';
@@ -2680,13 +2681,18 @@ export function parseGameState(json: unknown, options?: ParseGameStateOptions): 
 
     let corpsFrontSectors: CorpsFrontSectorView[] | undefined;
     const rawSectors = state.military.corps_front_sectors as Record<string, Record<string, unknown>> | undefined;
-    // OPSEC sectors live under `military.opsec_sectors` only (the engine's and the IPC toggle's path).
-    const hasReportedOpsecSectors = Array.isArray(state.military.opsec_sectors);
-    const rawOpsecSectors: unknown[] = Array.isArray(state.military.opsec_sectors)
-        ? state.military.opsec_sectors
+    // OPSEC-STALE-POSITIONAL-IDS (Fix B, opsec_from_ops.ts; default ON since §684): the stored
+    // `military.opsec_sectors` is no longer the engine's truth. Read the engine's effective set
+    // (operation marks plus the player's marks; with the flag OFF, the stored list itself). The
+    // set is reported when the stored list exists or the operations mark a group; a malformed
+    // stored list stays unreported.
+    const storedOpsecSectors: unknown = state.military.opsec_sectors;
+    const effectiveOpsecSectors: readonly unknown[] = storedOpsecSectors === undefined || Array.isArray(storedOpsecSectors)
+        ? getEffectiveOpsecSectors(gameState)
         : [];
+    const hasReportedOpsecSectors = Array.isArray(storedOpsecSectors) || effectiveOpsecSectors.length > 0;
     const opsecSectorSet = new Set(
-        rawOpsecSectors.filter((value): value is string => typeof value === 'string')
+        effectiveOpsecSectors.filter((value): value is string => typeof value === 'string')
     );
     const hiddenIsolatedPocketSectorIds: string[] = [];
     if (rawSectors && typeof rawSectors === 'object' && !Array.isArray(rawSectors)) {

@@ -17,6 +17,12 @@ import { emptyPendingCasualties, type PendingOperationCasualties } from './opera
 import { findBrigadeCombatOperationAnywhere } from './corps_operation_helpers.js';
 import { KIA_FRACTION, WIA_FRACTION } from './attack_casualty_distribution.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import {
+    attributableMilitiaPart,
+    isMilitiaCasOpAttributionTraceEnabled,
+    militiaPartForTrace,
+    traceMilitiaCasOpAttribution,
+} from './militia_cas_op_attribution.js';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -167,12 +173,17 @@ function addCredit(pending: PendingOperationCasualties, credit: CasualtyCredit, 
  *   attacker is ARBiH and won.
  * - Totals are preserved exactly (largest remainder, strictCompare order). A side with one
  *   brigade gives the pre-§47 figures.
+ * - MILITIA-CAS-OP-ATTRIBUTION (default ON since §681, militia_cas_op_attribution.ts): while ON, the
+ *   defenders' suffered total (and the equipment-lost estimate built from it) excludes the
+ *   record's `defender_militia_casualties`; everything the attackers are credited with, and
+ *   the split of what the defence inflicted, stay on the full record total.
  */
 export function attributeOperationCasualties(
     state: GameState,
     battleReport: AttackResolutionOsidReport,
 ): void {
     if (!battleReport.battles || battleReport.battles.length === 0) return;
+    const trace = isMilitiaCasOpAttributionTraceEnabled();
 
     for (const battle of battleReport.battles) {
         const {
@@ -190,25 +201,45 @@ export function attributeOperationCasualties(
         const atk = sharesPreservingTotal(attacker_casualties, battle.attacker_contributions, attacker_brigade);
         // OP-CAS-NONPARTICIPANT (§55): only engaged defenders are credited. Attacker rows
         // are built from the attacking stack itself, so every one of them took part.
-        const def = defender_brigade
-            ? sharesPreservingTotal(
-                defender_casualties,
-                engagedDefenderContributions(battle.defender_contributions, defender_brigade),
-                defender_brigade,
-            )
+        const engagedDef = defender_brigade
+            ? engagedDefenderContributions(battle.defender_contributions, defender_brigade)
+            : undefined;
+        const defFull = defender_brigade
+            ? sharesPreservingTotal(defender_casualties, engagedDef, defender_brigade)
             : [];
+        // MILITIA-CAS-OP-ATTRIBUTION (§205.4; default ON since §681): the defender side's SUFFERED
+        // attribution excludes the militia part of the record (never below 0); the attacker
+        // side keeps the full record total. Flag OFF (militia part 0): `def` IS `defFull`
+        // and every figure below is computed exactly as before.
+        const militiaPart = defender_brigade ? attributableMilitiaPart(battle) : 0;
+        const defenderSufferedTotal = militiaPart > 0
+            ? Math.max(0, defender_casualties - militiaPart)
+            : defender_casualties;
+        const def = militiaPart > 0 && defender_brigade
+            ? sharesPreservingTotal(defenderSufferedTotal, engagedDef, defender_brigade)
+            : defFull;
         const atkW = atk.map((s) => s.casualties);
         const defW = def.map((s) => s.casualties);
+        // Weights for what the defence inflicted/destroyed: the full shares (unchanged by the
+        // fix). Same brigade ids in the same order as `def`, so the lead index is shared.
+        const defWFull = def === defFull ? defW : defFull.map((s) => s.casualties);
         const atkLead = Math.max(0, atk.findIndex((s) => s.brigade_id === attacker_brigade));
         const defLead = Math.max(0, def.findIndex((s) => s.brigade_id === defender_brigade));
 
         const attackerCas = splitCasualties(attacker_casualties);
         const defenderCas = splitCasualties(defender_casualties);
+        const defenderSufferedCas = def === defFull ? defenderCas : splitCasualties(defenderSufferedTotal);
         // Equipment lost: each brigade's own estimate from its own composition and loss.
         const atkEq = atk.map((s) => estimateEquipmentLosses(state, s.brigade_id, s.casualties, true));
         const defEq = def.map((s) => estimateEquipmentLosses(state, s.brigade_id, s.casualties, false));
+        // The attacker's destroyed/captured figures stay on the full-share estimate.
+        const defEqFull = def === defFull
+            ? defEq
+            : defFull.map((s) => estimateEquipmentLosses(state, s.brigade_id, s.casualties, false));
         const atkEqTotal = sumEquipment(atkEq);
-        const defEqTotal = sumEquipment(defEq);
+        const defEqTotal = sumEquipment(defEqFull);
+
+        if (trace) traceMilitiaBattle(state, battle, def);
 
         // Equipment captured: only ARBiH attacker who won
         const capturedByAttacker = (attacker_faction === 'RBiH' && attacker_won)
@@ -227,14 +258,49 @@ export function attributeOperationCasualties(
         // --- Defenders' operations ---
         if (def.length > 0) {
             creditSide(state, def.map((s) => s.brigade_id), {
-                suffered: splitTally(defenderCas, defW, defLead),
-                inflicted: splitTally(attackerCas, defW, defLead),
+                suffered: splitTally(defenderSufferedCas, defW, defLead),
+                inflicted: splitTally(attackerCas, defWFull, defLead),
                 equipment_lost: defEq,
-                equipment_destroyed: splitEquipment(atkEqTotal, defW, defLead),
+                equipment_destroyed: splitEquipment(atkEqTotal, defWFull, defLead),
                 equipment_captured: def.map(() => ({ tanks: 0, artillery: 0 })),
             });
         }
     }
+}
+
+/**
+ * MILITIA-CAS-OP-ATTRIBUTION trace (stdout only; reads state, never writes it). One `[MCA]`
+ * line per battle whose militia part is > 0: the lead defender's operation and the casualties
+ * charged to it under the current mode (the sum of the shares of every defending brigade in
+ * that operation; OFF: militia included, ON: excluded).
+ */
+function traceMilitiaBattle(
+    state: GameState,
+    battle: AttackResolutionOsidReport['battles'][number],
+    def: readonly BrigadeCasualtyShare[],
+): void {
+    const militia = militiaPartForTrace(battle);
+    if (!(militia > 0)) return;
+    const leadCtx = battle.defender_brigade ? getBrigadeOpContext(state, battle.defender_brigade) : null;
+    let charged = 0;
+    if (leadCtx) {
+        for (const s of def) {
+            if (s.brigade_id === battle.defender_brigade || getBrigadeOpContext(state, s.brigade_id)?.op === leadCtx.op) {
+                charged += s.casualties;
+            }
+        }
+    }
+    traceMilitiaCasOpAttribution({
+        turn: state.meta?.turn ?? 0,
+        battle_id: battle.battle_id,
+        target_osid: battle.target_osid,
+        defender_faction: battle.defender_faction,
+        defender_casualties: battle.defender_casualties,
+        militia_part: militia,
+        lead_brigade: battle.defender_brigade,
+        op_id: leadCtx ? `${leadCtx.corpsId}:${leadCtx.op.name}:t${leadCtx.op.started_turn}` : null,
+        charged,
+    });
 }
 
 // ─── OP-CAS-LEAD helpers (§47) ──────────────────────────────────────────────
