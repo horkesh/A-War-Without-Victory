@@ -127,6 +127,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Gluha Bukovica Hold 1993 (Model)',
             // engine audit 17c §629 line debt: the 13 outside-queue plans parts 62-74 added.
             'Gluha Bukovica Second Hold 1993 (Model)',
+            // o95-levers-1y/1z M1 (§691, §693): the 7th Muslim at Gluha Bukovica t120-137, outside the queue.
+            'Vlašić Line Hold 1994 (Model)',
             'Kreševo Line Hold 1993 (Model)',
             'Kiseljak Line Hold 1993 (Model)',
             'Sutina Line Hold 1993 (Model)',
@@ -148,9 +150,14 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Kalesija Line Hold (Model)',
             'Kalesija Line Hold 1995 (Model)',
             'Gojčin Stack Hold 1995 (Model)',
+            // o95-levers-1y E2 (§693): the 2nd Romanija on Gojčin t150-188, outside the queue.
+            'Gojčin Romanija Hold 1995 (Model)',
             'Lopare Line Hold (Model)',
             'Šekovići Line Hold (Model)',
+            'Skakava Donja Hold 1995 (Model)',
             'Donji Vakuf Line Hold (Model)',
+            // o95-levers-1n A95 re-close: the 22nd Krajina on Jemanlići t105-157, outside the queue.
+            'Jemanlići Line Hold 1994 (Model)',
             'Ozren Line Hold (Model)',
             'Briješnica Krnjin Hold 1993 (Model)',
             'Briješnica Ozren Hold 1994 (Model)',
@@ -167,6 +174,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Vozuća Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
+            // o95-levers-1x X2 (§688): the Bijela re-raid from t106, outside the queue.
+            'Bijela Raid 1994 B (Model)',
             'Bijela Attack (Model)',
             'Glavatičevo Attack (Model)',
             'Kružanj Support (Model)',
@@ -193,6 +202,8 @@ describe('outside_authored_queue (operation opt-in)', () => {
             'Vozuća Attack (Model)',
             'Brka Counterattack (Model)',
             'Bijela Raid 1994 (Model)',
+            // o95-levers-1x X2 (§688): dated by enqueue_from 106 outside the queue.
+            'Bijela Raid 1994 B (Model)',
             'Bijela Attack (Model)',
             'Glavatičevo Attack (Model)',
             // calib-oct95az KR′ (§457, §458): dated by enqueue_from/prestage_from outside the queue.

@@ -63,6 +63,21 @@ import { strictCompare } from '../../state/validateGameState.js';
 import { mayEliteJoinOperation } from './historical_elite_reservations.js';
 import { FACTION_RECON_PROFILES } from './sector_intel_constants.js';
 import { ensureCurrentSectorIntelRecord, stableSectorKey } from './sector_intel.js';
+// PREP-ASSEMBLY-IGNORES-AXIS-STAGING (P1): flag AWWV_PREP_ASSEMBLY_AXIS_STAGING, default ON since §684.
+import {
+    isPrepAssemblyAxisStagingEnabled,
+    isPrepAssemblyAxisStagingTraceEnabled,
+} from './prep_assembly_axis_staging.js';
+// OP-SECTOR-INTEL-MISMATCH (§676): default-OFF flag AWWV_OP_INTEL_FACING_GROUPS.
+import {
+    chooseProbeCreditGroup,
+    isOpIntelFacingGateEnabled,
+    isOpIntelFacingProbeEnabled,
+    readFacingGroupsIntel,
+    traceFacingGate,
+    traceProbeCredit,
+    type ProbeCreditChoice,
+} from './op_intel_facing_groups.js';
 import {
     getEquipmentOffensivePriority,
     // LANE-2026-05-02-IN-TRANSIT-COMBAT-POWER-CONTEXT: shared predicate +
@@ -262,11 +277,38 @@ function emitConfidenceLookupReturn(
     return returnedConfidence;
 }
 
+/**
+ * Preparation intel gate read.
+ *
+ * Flag OFF (default): the legacy read of the op group's records (`legacyOperationIntelConfidence`).
+ * AWWV_OP_INTEL_FACING_GROUPS part (a) ON (OP-SECTOR-INTEL-MISMATCH, §676): max(legacy, facing),
+ * where facing is the best current record over pairs (host-corps group, enemy group holding an
+ * objective) that share a front edge. Computed from current state, independent of `op.sector_id`
+ * (so the legacy `no_records` return no longer hides a facing sibling). Read-only.
+ * `hostCorpsId` falls back to the corps whose `active_operations` holds the op.
+ */
 export function getOperationIntelConfidence(
     state: GameState,
     op: CorpsOperation,
     observerContext?: SouthernMoveConfidenceLookupContext,
     lookupCall: ConfidenceLookupCall = 'initial',
+    hostCorpsId?: FormationId,
+): number {
+    const legacy = legacyOperationIntelConfidence(state, op, observerContext, lookupCall);
+    if (!isOpIntelFacingGateEnabled()) return legacy;
+    const corps = hostCorpsId ?? findHostCorpsIdForOperation(state, op);
+    const facing = readFacingGroupsIntel(state, op, corps);
+    const read = Math.max(legacy, facing.value);
+    traceFacingGate(state, op, corps, legacy, facing, read);
+    return read;
+}
+
+/** The pre-§676 gate read, unchanged: records of the one op group `op.sector_id`. */
+function legacyOperationIntelConfidence(
+    state: GameState,
+    op: CorpsOperation,
+    observerContext: SouthernMoveConfidenceLookupContext | undefined,
+    lookupCall: ConfidenceLookupCall,
 ): number {
     const trace: ConfidenceLookupTrace | undefined = observerContext ? {
         context: observerContext,
@@ -1378,7 +1420,18 @@ export function countAssembledBrigades(
         }
     }
 
+    // PREP-ASSEMBLY-IGNORES-AXIS-STAGING (P1, flag AWWV_PREP_ASSEMBLY_AXIS_STAGING, default ON since §684):
+    // a participant standing on the staging cell of its own axis is assembled (arrival only).
+    // The trace (AWWV_PREP_ASSEMBLY_AXIS_STAGING_TRACE) evaluates the leg even with P1 OFF, as a
+    // shadow count; only P1 ON adds it. Trace output is stdout only (hash-neutral).
+    const p1On = isPrepAssemblyAxisStagingEnabled();
+    const trace = isPrepAssemblyAxisStagingTraceEnabled();
+    const axisStagingLeg = (p1On || trace)
+        && op.is_pre_planned !== true
+        && (op.axes?.length ?? 0) > 0;
+
     let count = 0;
+    const legIds: string[] = [];
     for (const brigadeId of op.participating_brigades) {
         const brigade = formations[brigadeId];
         if (!brigade || brigade.status !== 'active') continue;
@@ -1386,8 +1439,33 @@ export function countAssembledBrigades(
         if (!loc) continue;
         if (assemblyOsids.has(loc)) {
             count++;
+            continue;
+        }
+        if (axisStagingLeg) {
+            const ownAxis = op.axes?.find((axis) => axis.assigned_brigades.includes(brigadeId));
+            if (
+                ownAxis
+                && !isAxisExcludedFromPreparation(ownAxis)
+                && ownAxis.staging_osid
+                && ownAxis.staging_osid === loc
+            ) {
+                legIds.push(`${brigadeId}@${loc}`);
+            }
         }
     }
+    if (trace && (op.axes?.length ?? 0) > 0) {
+        const n = op.participating_brigades.length;
+        const off = n > 0 ? count / n : 1;
+        const on = n > 0 ? (count + legIds.length) / n : 1;
+        console.log(
+            `[P1T] t=${state.meta.turn} corps=${corpsId} op=${op.name} pre=${op.is_pre_planned === true}`
+            + ` elapsed=${op.preparation_turns_elapsed ?? ''} n=${n} base=${count} leg=${legIds.length}`
+            + ` off=${off.toFixed(3)} on=${on.toFixed(3)} p1=${p1On ? 'on' : 'off'}`
+            + ` cross=${off < ASSEMBLY_THRESHOLD && on >= ASSEMBLY_THRESHOLD}`
+            + ` op_staging=${staging} sector=${op.sector_id ?? ''} legIds=${legIds.join(',')}`,
+        );
+    }
+    if (p1On) count += legIds.length;
     return count;
 }
 
@@ -1787,7 +1865,7 @@ export function tickPreparation(
             sub_phase: 'ready',
             ready: true,
             probe_ordered: false,
-            intel_confidence: getOperationIntelConfidence(state, op, confidenceLookupContext, 'pre_planned'),
+            intel_confidence: getOperationIntelConfidence(state, op, confidenceLookupContext, 'pre_planned', corpsId),
             supply_readiness: supplyReadiness,
             force_ratio_estimate: 1.0,
             aborted: false,
@@ -1806,7 +1884,7 @@ export function tickPreparation(
         return prePlannedResult;
     }
 
-    const confidence = getOperationIntelConfidence(state, op, confidenceLookupContext, 'initial');
+    const confidence = getOperationIntelConfidence(state, op, confidenceLookupContext, 'initial', corpsId);
     // LANE-2026-05-02: pass supplyByOsid + terrainMultByOsid for honest defender modifiers
     const forceRatio = estimateForceRatio(state, op, competence, confidence, supplyByOsid, terrainMultByOsid, adjacency, corpsId);
     const requiredConfidence = getRequiredConfidence(competence, aggressiveness);
@@ -1893,7 +1971,7 @@ export function tickPreparation(
                 }
 
                 // Re-read confidence after potential probe resolution
-                const currentConfidence = getOperationIntelConfidence(state, op, confidenceLookupContext, 'current');
+                const currentConfidence = getOperationIntelConfidence(state, op, confidenceLookupContext, 'current', corpsId);
                 currentConfidenceReached = currentConfidence;
                 result.intel_confidence = currentConfidence;
 
@@ -2092,18 +2170,27 @@ export function resolveActiveProbe(
     op.active_probe.result_confidence_gain = confidenceGain;
 
     // Apply confidence boost only to the current sector pair containing the probe target.
+    // AWWV_OP_INTEL_FACING_GROUPS part (b) ON (§676): the own side is ONE facing host-corps group
+    // (`chooseProbeCreditGroup`); when no group faces the target group the stored gain is 0.
     let writeCount = 0;
-    const pair = resolveCurrentProbeSectorPair(state, op);
+    let ownCredited = false;
+    const choice = isOpIntelFacingProbeEnabled() ? chooseProbeCreditGroup(state, op, corpsId) : null;
+    const pair = choice ? probeCreditPairOf(choice) : resolveCurrentProbeSectorPair(state, op);
     if (pair) {
         const rec = ensureCurrentSectorIntelRecord(state, pair.ownSectorId, pair.enemySectorId, turn);
         if (rec) {
             creditProbeRecord(state, op, faction, corpsId, 'real_probe', rec, confidenceGain);
             writeCount += 1;
+            ownCredited = true;
         }
     }
 
-    // Counter-probe: defender detects the probing activity
+    // Counter-probe: defender detects the probing activity (flag ON: the same chosen pair)
     if (pair) writeCount += applyCounterProbeIntel(state, op, faction, corpsId, pair);
+    if (choice) {
+        if (!ownCredited) op.active_probe.result_confidence_gain = 0;
+        traceProbeCredit(state, op, choice, op.active_probe.result_confidence_gain ?? 0, ownCredited);
+    }
 
     // Add exhaustion cost
     const cmd = state.military.corps_command?.[corpsId];
@@ -2167,6 +2254,12 @@ function resolveCurrentProbeSectorPair(state: GameState, op: CorpsOperation): Cu
     });
     if (matches.length !== 1) return null;
     return { ownSectorId, enemySectorId: matches[0]! };
+}
+
+/** Flag-ON (§676) pair: the one chosen facing own group and the target's enemy group, or null. */
+function probeCreditPairOf(choice: ProbeCreditChoice): CurrentProbeSectorPair | null {
+    if (!choice.ownSectorId || !choice.enemySectorId) return null;
+    return { ownSectorId: choice.ownSectorId, enemySectorId: choice.enemySectorId };
 }
 
 function creditProbeRecord(
@@ -2234,8 +2327,13 @@ export function autoResolveProbe(
     op.active_probe.result_confidence_gain = partialGain;
 
     // Apply partial confidence boost only to the current sector pair containing the probe target.
+    // AWWV_OP_INTEL_FACING_GROUPS part (b) ON (§676): the own side is ONE facing host-corps group
+    // (`chooseProbeCreditGroup`); when no group faces the target group the stored gain is 0.
     let writeCount = 0;
-    const pair = resolveCurrentProbeSectorPair(state, op);
+    const choice = isOpIntelFacingProbeEnabled()
+        ? chooseProbeCreditGroup(state, op, corpsId ?? findHostCorpsIdForOperation(state, op))
+        : null;
+    const pair = choice ? probeCreditPairOf(choice) : resolveCurrentProbeSectorPair(state, op);
     if (pair) {
         const rec = ensureCurrentSectorIntelRecord(state, pair.ownSectorId, pair.enemySectorId, turn);
         if (rec) {
@@ -2244,6 +2342,10 @@ export function autoResolveProbe(
             );
             writeCount = 1;
         }
+    }
+    if (choice) {
+        if (writeCount === 0) op.active_probe.result_confidence_gain = 0;
+        traceProbeCredit(state, op, choice, op.active_probe.result_confidence_gain ?? 0, writeCount > 0);
     }
     emitSouthernMovePreparationRecord(op.name, faction, selectedCorpsId, turn, () => ({
         event: 'probe_return', entrypoint: 'auto_probe', outcome: writeCount > 0 ? 'resolved_with_writes' : 'resolved_no_credit',

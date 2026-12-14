@@ -16,6 +16,7 @@ import { setLocale } from '../src/ui/map/i18n/index.js';
 import { isHeldOg } from '../src/ui/map/utils/heldOg.js';
 import { extractWarData } from '../src/ui/warroom/data/war_data_extractor.js';
 import { getOperationalSitrepView } from '../src/ui/shared/operational_sitrep_views.js';
+import { setOpsecFromOpsOverride } from '../src/sim/combat/opsec_from_ops.js';
 import { readFileSync } from 'node:fs';
 
 test('B4 defines canonical strategic-objective and reserve-request read models', () => {
@@ -1472,6 +1473,51 @@ test('parseGameState preserves explicit neutral sector logistics and inactive op
 
     assert.equal(parsed.corpsFrontSectors?.[0]?.logistics_priority, 1);
     assert.equal(parsed.corpsFrontSectors?.[0]?.opsec_active, false);
+});
+
+test('parseGameState reads effective OPSEC (Fix B, §684): an operation mark shows; a stale stored id does not', () => {
+    const makeOpsecState = (stored: string[] | undefined) => ({
+        meta: { turn: 5, phase: 'war', player_faction: 'RBiH' },
+        factions: [{ id: 'RBiH', profile: { authority: 1, legitimacy: 1, control: 1, logistics: 1, exhaustion: 0 }, areasOfResponsibility: [], supply_sources: [] }],
+        military: {
+            formations: {},
+            militia_pools: {},
+            corps_front_sectors: Object.fromEntries(['sector:arbih_3rd_corps:0', 'sector:arbih_3rd_corps:1'].map((id) => [id, {
+                sector_id: id,
+                corps_id: 'arbih_3rd_corps',
+                faction: 'RBiH',
+                edge_ids: [`${id}:e`],
+                assigned_brigade_ids: [],
+                reserve_brigade_ids: [],
+                density: 0,
+                threat_ratio: 0,
+                defensive_power: 0,
+            }])),
+            corps_command: {
+                arbih_3rd_corps: {
+                    active_operations: [{
+                        name: 'Own Operation', type: 'sector_attack', phase: 'planning', started_turn: 3,
+                        phase_started_turn: 3, sector_id: 'sector:arbih_3rd_corps:0', objectives: [], participating_brigades: [],
+                    }],
+                },
+            },
+            ...(stored ? { opsec_sectors: stored } : {}),
+        } as any,
+        political: { political_controllers: {} } as any,
+    });
+    const opsecById = (stored: string[] | undefined) => Object.fromEntries(
+        (parseGameState(makeOpsecState(stored)).corpsFrontSectors ?? []).map((s) => [s.sector_id, s.opsec_active]),
+    );
+    try {
+        setOpsecFromOpsOverride(true);
+        assert.deepEqual(opsecById(undefined), { 'sector:arbih_3rd_corps:0': true, 'sector:arbih_3rd_corps:1': false });
+        assert.deepEqual(opsecById(['sector:arbih_3rd_corps:7']), { 'sector:arbih_3rd_corps:0': true, 'sector:arbih_3rd_corps:1': false });
+        setOpsecFromOpsOverride(false);
+        assert.deepEqual(opsecById(undefined), { 'sector:arbih_3rd_corps:0': undefined, 'sector:arbih_3rd_corps:1': undefined });
+        assert.deepEqual(opsecById(['sector:arbih_3rd_corps:1']), { 'sector:arbih_3rd_corps:0': false, 'sector:arbih_3rd_corps:1': true });
+    } finally {
+        setOpsecFromOpsOverride(null);
+    }
 });
 
 test('parseGameState derives sector entrenchment from current fielded assignment truth', () => {

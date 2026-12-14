@@ -422,6 +422,9 @@ describe('pre-planned operations', () => {
             location_osid: 'op:pale:hotocina',
             tags: ['oob:rs_1st_romanija_infantry'],
         } as FormationState;
+        // The minimal state paints Dragoradi RBiH (Operation Prsten's objective). RS holds the
+        // hold's staging cell by t62, as the prestage requires (PRESTAGE-STAGING-ENEMY-HELD, §684).
+        state.political.political_controllers!['op:ilijas:dragoradi'] = 'RS';
         prestageDeferredPrePlannedElites(state);
         // calib-oct95af §398.2: the 2nd Romanija left the Lukavac roster, so the alias case uses
         // the 1st Romanija; its first authored pre-stage at t62 is the Ilijaš Dragoradi hold.
@@ -899,7 +902,11 @@ describe('pre-planned operations', () => {
         // a10 A95 re-close (§636): Briješnica Krnjin Hold 1994 and Lopare Line Hold 1994 (Model), outside the queue: 100 -> 102.
         // a10 A95 re-close (§638) R2: Donja Trnova Line Hold 1994 (Model), outside the queue: 102 -> 103.
         // a10 late guards (§644): Vozuća Attack (Model), outside the queue: 103 -> 104.
-        assert.equal(_ALL_PRE_PLANNED.length, 104);
+        // o95-levers-1n A95 re-close: Jemanlići Line Hold 1994 (Model), outside the queue: 104 -> 105.
+        // lane 1v S1 (§686): Skakava Donja Hold 1995 (Model), outside the queue: 105 -> 106.
+        // lanes 1x-1z (§688, §693): Bijela Raid 1994 B (Model) (X2), Gojčin Romanija Hold 1995 (Model)
+        // (E2) and Vlašić Line Hold 1994 (Model) (M1), all outside the queue: 106 -> 109.
+        assert.equal(_ALL_PRE_PLANNED.length, 109);
         assert.deepEqual(
             _ALL_PRE_PLANNED.map((def) => def.name),
             [
@@ -936,6 +943,7 @@ describe('pre-planned operations', () => {
                 'Rudnik Line Hold 1994 (Model)',
                 'Gluha Bukovica Hold 1993 (Model)',
                 'Gluha Bukovica Second Hold 1993 (Model)',
+                'Vlašić Line Hold 1994 (Model)',
                 'Kreševo Line Hold 1993 (Model)',
                 'Kiseljak Line Hold 1993 (Model)',
                 'Sutina Line Hold 1993 (Model)',
@@ -959,9 +967,12 @@ describe('pre-planned operations', () => {
                 'Kalesija Line Hold (Model)',
                 'Kalesija Line Hold 1995 (Model)',
                 'Gojčin Stack Hold 1995 (Model)',
+                'Gojčin Romanija Hold 1995 (Model)',
                 'Lopare Line Hold (Model)',
                 'Šekovići Line Hold (Model)',
+                'Skakava Donja Hold 1995 (Model)',
                 'Donji Vakuf Line Hold (Model)',
+                'Jemanlići Line Hold 1994 (Model)',
                 'Ozren Line Hold (Model)',
                 'Briješnica Krnjin Hold 1993 (Model)',
                 'Briješnica Ozren Hold 1994 (Model)',
@@ -984,6 +995,7 @@ describe('pre-planned operations', () => {
                 'Gradačac Reserve Hold (Model)',
                 'Brka Counterattack (Model)',
                 'Bijela Raid 1994 (Model)',
+                'Bijela Raid 1994 B (Model)',
                 'Bijela Attack (Model)',
                 'Glavatičevo Attack (Model)',
                 'Kružanj Support (Model)',

@@ -2737,6 +2737,11 @@ function validateOperationOpportunityTrace(value: unknown, path: string, errors:
                 'below_min_attack_personnel',
                 'disrupted',
                 'in_transit',
+                // SOLE-DEFENDER-STRIP and ANCHOR-GARRISON reasons (debug-only rows: the
+                // participant_evaluations array exists only with AWWV_DEBUG_REASON_CODES=opportunity_roster).
+                'sole_defender_of_front_cell',
+                'anchor_garrison_of_survival_cell',
+                'eligible_sole_defender_floor',
                 // EXCLUSIVE-AXIS-ROSTERS (opt-in flag E, §298).
                 'selected_on_earlier_axis',
             ]);

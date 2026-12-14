@@ -6,6 +6,7 @@ import {
 } from '../src/sim/combat/sector_offensive.js';
 import { generateAllBotOrdersOsid } from '../src/sim/combat/bot_brigade_ai_osid.js';
 import { hasAvailableSlotIgnoringRecovery } from '../src/sim/combat/corps_operation_helpers.js';
+import { getEffectiveOpsecSectors } from '../src/sim/combat/opsec_from_ops.js';
 import type { CorpsOperation, GameState } from '../src/state/game_state.js';
 import { CURRENT_SCHEMA_VERSION } from '../src/state/game_state.js';
 import { deserializeState, serializeState } from '../src/state/serialize.js';
@@ -163,7 +164,10 @@ describe('launch order confirmation', () => {
         expect(opOf(state)?.phase).toBe('planning');
         expect(opOf(state)?.phase_started_turn).toBe(18);
         expect(opOf(state)?.launch_demotion_count).toBe(1);
-        expect(state.military.opsec_sectors).toContain(SECTOR);
+        // The demoted op is OPSEC-marked again. Read through the engine's reader: with
+        // OPSEC-STALE-POSITIONAL-IDS (Fix B, default ON since §684) the mark is derived from the
+        // planning op and the stored list holds player marks only; OFF, the reader is the list.
+        expect(getEffectiveOpsecSectors(state)).toContain(SECTOR);
         expect(first.confirmation.demoted).toEqual(['rbih_corps:Operation Launch Confirmation:t18']);
         expect(first.confirmation.ended).toEqual([]);
 

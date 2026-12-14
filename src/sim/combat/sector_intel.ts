@@ -32,6 +32,7 @@ import {
     SECTOR_INTEL_SOURCE_CONFIDENCE_BONUS,
 } from './sector_intel_constants.js';
 import { strictCompare } from '../../state/validateGameState.js';
+import { beginOpsecBuildupTrace, createOpsecSectorPredicate, traceOpsecBuildupPair } from './opsec_from_ops.js';
 
 // ===============================================================
 // Main Derivation
@@ -43,6 +44,8 @@ import { strictCompare } from '../../state/validateGameState.js';
  * Writes to state.sector_intel.
  */
 export function deriveSectorIntel(state: GameState, turn: number): void {
+    // OPSEC-STALE-POSITIONAL-IDS (opsec_from_ops.ts, default ON since §684): trace is measurement only, stdout.
+    const opsecTrace = beginOpsecBuildupTrace(state, turn);
     const sectors = state.military.corps_front_sectors;
     if (!sectors || Object.keys(sectors).length === 0) {
         state.military.sector_intel = {};
@@ -50,6 +53,8 @@ export function deriveSectorIntel(state: GameState, turn: number): void {
     }
 
     const edgeToSectors = buildEdgeToSectorsMap(sectors);
+    // OFF: reads `opsec_sectors` per pair exactly as before. ON: operation marks + player marks.
+    const isOpsecSector = createOpsecSectorPredicate(state);
     const prevIntel = state.military.sector_intel ?? {};
     const nextIntel: Record<string, SectorIntelRecord[]> = {};
     const sectorIds = Object.keys(sectors).sort(strictCompare);
@@ -89,9 +94,19 @@ export function deriveSectorIntel(state: GameState, turn: number): void {
             if (!enemySector) continue;
             const enemyStable = stableSectorKey(enemySector);
             const prev = prevByEnemySector.get(enemyStable) ?? prevByEnemySector.get(enemySectorId);
-            newRecords.push(buildCurrentContactRecord(
-                state, sector, enemySectorId, enemySector, edgeCount, turn, profile, initialFloor, prev,
-            ));
+            const record = buildCurrentContactRecord(
+                state, sector, enemySectorId, enemySector, edgeCount, turn, profile, initialFloor, isOpsecSector, prev,
+            );
+            newRecords.push(record);
+            if (opsecTrace) {
+                traceOpsecBuildupPair(
+                    opsecTrace,
+                    `${sectorId}->${enemySectorId}`,
+                    enemySectorId,
+                    prev?.confidence ?? initialFloor,
+                    record.confidence,
+                );
+            }
         }
 
         // NO OUT-OF-CONTACT CARRY (ghost loop RETIRED 2026-11-24, game-designer + historian
@@ -140,22 +155,10 @@ export function ensureCurrentSectorIntelRecord(
     if (edgeCount === 0) return null;
 
     const intel = state.military.sector_intel ?? (state.military.sector_intel = {});
-    const ownStable = stableSectorKey(friendlySector);
-    const enemyStable = stableSectorKey(enemySector);
-    for (const key of Object.keys(intel).sort(strictCompare)) {
-        for (const rec of intel[key] ?? []) {
-            if (rec.own_stable_key === ownStable && rec.enemy_stable_key === enemyStable) return rec;
-        }
-    }
+    const existing = lookupSectorPairRecord(intel, friendlySectorId, friendlySector, enemySectorId, enemySector);
+    if (existing) return existing;
 
-    // Save compatibility: a legacy positional record may omit either stable key.
-    // A present, conflicting key is authoritative and must never match positionally.
     const positional = intel[friendlySectorId] ?? [];
-    const legacy = positional.find(rec => rec.enemy_sector_id === enemySectorId
-        && (rec.own_stable_key === undefined || rec.own_stable_key === ownStable)
-        && (rec.enemy_stable_key === undefined || rec.enemy_stable_key === enemyStable));
-    if (legacy) return legacy;
-
     const initialFloor = FACTION_INITIAL_INTEL_CONFIDENCE[friendlySector.faction as NonNullable<FactionId>] ?? 0;
     const created = buildRecord(
         friendlySector,
@@ -172,6 +175,66 @@ export function ensureCurrentSectorIntelRecord(
     positional.sort((a, b) => strictCompare(a.enemy_sector_id, b.enemy_sector_id));
     intel[friendlySectorId] = positional;
     return created;
+}
+
+/**
+ * Number of front edge ids two task groups share. A pair "faces" (is in contact) when this is
+ * at least 1: the same test `ensureCurrentSectorIntelRecord` and `deriveSectorIntel` use before a
+ * record may exist. Pure; order-free.
+ */
+export function countSharedFrontEdges(a: CorpsFrontSector, b: CorpsFrontSector): number {
+    const bEdges = new Set(b.edge_ids);
+    return a.edge_ids.reduce((count, edgeId) => count + (bEdges.has(edgeId) ? 1 : 0), 0);
+}
+
+/**
+ * READ-ONLY twin of `ensureCurrentSectorIntelRecord` (OP-SECTOR-INTEL-MISMATCH, §676): the record
+ * for one current, facing sector pair, or null. Same preconditions and the same lookup (stable
+ * keys on both sides first, then the legacy positional record), so a reader addresses exactly the
+ * record a probe credit would write. It NEVER creates a record and never initialises
+ * `sector_intel`.
+ */
+export function findCurrentSectorIntelRecord(
+    state: GameState,
+    friendlySectorId: string,
+    enemySectorId: string,
+): SectorIntelRecord | null {
+    const sectors = state.military.corps_front_sectors;
+    if (!sectors) return null;
+    const friendlySector = sectors[friendlySectorId];
+    const enemySector = sectors[enemySectorId];
+    if (!friendlySector?.faction || !enemySector?.faction) return null;
+    if (friendlySector.faction === enemySector.faction) return null;
+    if (!FACTION_RECON_PROFILES[friendlySector.faction as NonNullable<FactionId>]) return null;
+    if (countSharedFrontEdges(friendlySector, enemySector) === 0) return null;
+    const intel = state.military.sector_intel;
+    if (!intel) return null;
+    return lookupSectorPairRecord(intel, friendlySectorId, friendlySector, enemySectorId, enemySector);
+}
+
+/** Shared pure lookup of `ensureCurrentSectorIntelRecord` and `findCurrentSectorIntelRecord`. */
+function lookupSectorPairRecord(
+    intel: Record<string, SectorIntelRecord[]>,
+    friendlySectorId: string,
+    friendlySector: CorpsFrontSector,
+    enemySectorId: string,
+    enemySector: CorpsFrontSector,
+): SectorIntelRecord | null {
+    const ownStable = stableSectorKey(friendlySector);
+    const enemyStable = stableSectorKey(enemySector);
+    for (const key of Object.keys(intel).sort(strictCompare)) {
+        for (const rec of intel[key] ?? []) {
+            if (rec.own_stable_key === ownStable && rec.enemy_stable_key === enemyStable) return rec;
+        }
+    }
+
+    // Save compatibility: a legacy positional record may omit either stable key.
+    // A present, conflicting key is authoritative and must never match positionally.
+    const positional = intel[friendlySectorId] ?? [];
+    const legacy = positional.find(rec => rec.enemy_sector_id === enemySectorId
+        && (rec.own_stable_key === undefined || rec.own_stable_key === ownStable)
+        && (rec.enemy_stable_key === undefined || rec.enemy_stable_key === enemyStable));
+    return legacy ?? null;
 }
 
 // ===============================================================
@@ -268,10 +331,11 @@ function buildCurrentContactRecord(
     turn: number,
     profile: (typeof FACTION_RECON_PROFILES)[NonNullable<FactionId>],
     initialFloor: number,
+    isOpsecSector: (sectorId: string) => boolean,
     previous?: SectorIntelRecord,
 ): SectorIntelRecord {
     const previousConfidence = previous?.confidence ?? initialFloor;
-    const passiveBuildup = (state.military.opsec_sectors ?? []).includes(enemySectorId)
+    const passiveBuildup = isOpsecSector(enemySectorId)
         ? profile.passive_buildup_per_turn * 0.5
         : profile.passive_buildup_per_turn;
     // Intel goes stale even in contact. New records start at the faction floor,

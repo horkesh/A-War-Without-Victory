@@ -58,6 +58,7 @@ function makeStalledPlanningState(turn: number): GameState {
             corps_id: 'corps_1',
             faction: 'RS',
             sub_segments: [{ sub_segment_id: 'ss:0', friendly_osids: ['op:a:1'], enemy_osids: ['op:e:1'] }],
+            edge_ids: [],
             territory_osids: ['op:a:1', 'op:rear:far'],
             assigned_brigade_ids: ['b1'],
             reserve_brigade_ids: [],

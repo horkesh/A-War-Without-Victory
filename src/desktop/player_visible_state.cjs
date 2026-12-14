@@ -505,7 +505,7 @@ function projectArmyHqOperations(value, playerFaction, ownCorpsIds) {
 
 // projectSmugglingRoutes retired 2026-11-17 with the supply-reserve economy (Fable consult 6).
 
-function projectMilitary(state, playerFaction, opportunityOwnership) {
+function projectMilitary(state, playerFaction, opportunityOwnership, effectiveOpsecSectors) {
   const military = isRecord(state?.military) ? state.military : {};
   if (!playerFaction) {
     return { formations: {}, corps_command: {}, corps_front_sectors: {} };
@@ -670,7 +670,15 @@ function projectMilitary(state, playerFaction, opportunityOwnership) {
       .map((edge) => edge.edge_id)
       .filter((id) => typeof id === 'string')),
   );
-  projected.opsec_sectors = (Array.isArray(military.opsec_sectors) ? military.opsec_sectors : [])
+  // OPSEC-STALE-POSITIONAL-IDS (Fix B, default ON since §684): the stored list is no longer the
+  // engine's truth. Like `opportunityOwnership`, the main process passes the sim bundle's reader
+  // (desktop_sim `getEffectiveOpsecSectorIds`, which honours the flag); without it, or with a
+  // malformed stored list, the stored list is projected as before.
+  const opsecSource = typeof effectiveOpsecSectors === 'function' && isRecord(state?.military)
+    && (military.opsec_sectors === undefined || Array.isArray(military.opsec_sectors))
+    ? effectiveOpsecSectors(state)
+    : military.opsec_sectors;
+  projected.opsec_sectors = (Array.isArray(opsecSource) ? opsecSource : [])
     .filter((id) => ownSectorIds.has(id))
     .sort(strictCompare);
   projected.municipality_support_orders = scopeRecordToKey(military.municipality_support_orders, playerFaction);
@@ -985,10 +993,10 @@ function projectOperationHistory(value, playerFaction) {
     .map(cloneJson);
 }
 
-function projectPlayerVisibleState(state, fallbackFaction, opportunityOwnership) {
+function projectPlayerVisibleState(state, fallbackFaction, opportunityOwnership, effectiveOpsecSectors) {
   if (!isRecord(state)) throw new TypeError('Player-visible projection requires a GameState object');
   const playerFaction = resolvePlayerFaction(state, fallbackFaction);
-  const projectedMilitary = projectMilitary(state, playerFaction, opportunityOwnership);
+  const projectedMilitary = projectMilitary(state, playerFaction, opportunityOwnership, effectiveOpsecSectors);
   const projectedPolitical = projectPolitical(state.political, playerFaction);
   const projected = {
     schema_version: state.schema_version,
@@ -1065,16 +1073,16 @@ function projectPlayerVisibleState(state, fallbackFaction, opportunityOwnership)
   return sortDeep(projected);
 }
 
-function projectPlayerVisibleStateJson(stateJson, fallbackFaction, opportunityOwnership) {
+function projectPlayerVisibleStateJson(stateJson, fallbackFaction, opportunityOwnership, effectiveOpsecSectors) {
   if (typeof stateJson !== 'string') throw new TypeError('Player-visible projection requires serialized GameState JSON');
-  return JSON.stringify(projectPlayerVisibleState(JSON.parse(stateJson), fallbackFaction, opportunityOwnership));
+  return JSON.stringify(projectPlayerVisibleState(JSON.parse(stateJson), fallbackFaction, opportunityOwnership, effectiveOpsecSectors));
 }
 
-function projectPlayerVisibleReplaySequenceJson(sequenceJson, fallbackFaction, opportunityOwnership) {
+function projectPlayerVisibleReplaySequenceJson(sequenceJson, fallbackFaction, opportunityOwnership, effectiveOpsecSectors) {
   if (typeof sequenceJson !== 'string') throw new TypeError('Replay projection requires serialized replay JSON');
   const sequence = JSON.parse(sequenceJson);
   if (!Array.isArray(sequence)) throw new TypeError('Replay projection requires a GameState array');
-  return JSON.stringify(sequence.map((state) => projectPlayerVisibleState(state, fallbackFaction, opportunityOwnership)));
+  return JSON.stringify(sequence.map((state) => projectPlayerVisibleState(state, fallbackFaction, opportunityOwnership, effectiveOpsecSectors)));
 }
 
 module.exports = {
