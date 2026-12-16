@@ -37,10 +37,17 @@
  * baseline no matter how recent it is, and the page says so.
  *
  * Usage:
- *   node tools/calibration_timeline.mjs [run_dir] [--out <path>]
+ *   node tools/calibration_timeline.mjs [run_dir] [--out <path>] [--select <osid>] [--notes <file.json>]
  *
  *   run_dir   Defaults to the most recently modified runs/<dir> holding a final_save.json.
  *   --out     Defaults to <run_dir>/control_timeline.html (runs/ is gitignored).
+ *   --select  Open with this scored OSID selected.
+ *   --notes   JSON object { "<osid>": { "title": "...", "body": "..." } } listed in an
+ *             "Under review" panel. Annotation only; it never changes a score.
+ *
+ * Selecting a cell shows its painted owner against the run's controller at each
+ * checkpoint, its full flip history, any painted-reference changelog entries (with their
+ * sources), and the settlements it is made of with 1991 census population.
  */
 
 import { createHash } from 'node:crypto';
@@ -98,10 +105,16 @@ const MECHANISM_COLOR = {
 const argv = process.argv.slice(2);
 let runDirArg = null;
 let outArg = null;
+let selectArg = null; // --select <osid>: open with this cell selected
+let notesArg = null;  // --notes <file.json>: { "<osid>": { "title": "...", "body": "..." } } shown as "Under review"
 for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--out') { outArg = argv[i + 1]; i += 1; continue; }
     if (a.startsWith('--out=')) { outArg = a.slice('--out='.length); continue; }
+    if (a === '--select') { selectArg = argv[i + 1]; i += 1; continue; }
+    if (a.startsWith('--select=')) { selectArg = a.slice('--select='.length); continue; }
+    if (a === '--notes') { notesArg = argv[i + 1]; i += 1; continue; }
+    if (a.startsWith('--notes=')) { notesArg = a.slice('--notes='.length); continue; }
     if (a.startsWith('--')) { console.error(`unknown flag: ${a}`); process.exit(2); }
     if (runDirArg === null) runDirArg = a;
 }
@@ -189,6 +202,7 @@ try { mergeMap = readJson(mergePath); } catch { mergeMap = {}; }
 
 const painted = {};
 const paintedMeta = {};
+const paintedChanges = {}; // osid -> [{date, from, to, rationale, checkpoints[]}]
 for (const { key } of CHECKPOINTS) {
     const p = join(ROOT, 'data/source/calibration', `painted_control_${key}.json`);
     const raw = readFileSync(p);
@@ -200,6 +214,35 @@ for (const { key } of CHECKPOINTS) {
         painted_at: parsed?.meta?.painted_at ?? null,
         osids: Object.keys(parsed.by_settlement_id).length,
     };
+    // Reference edits carry their sources in meta.changelog. One edit applied to several
+    // checkpoint files appears once per file; group it so the page names it once, with
+    // the checkpoints it touched.
+    for (const entry of parsed?.meta?.changelog ?? []) {
+        if (typeof entry?.osid !== 'string') continue;
+        const sig = `${entry.date ?? ''}|${entry.from ?? ''}|${entry.to ?? ''}|${entry.rationale ?? ''}`;
+        const list = (paintedChanges[entry.osid] ??= []);
+        let row = list.find((r) => r.sig === sig);
+        if (!row) {
+            row = { sig, date: entry.date ?? null, from: entry.from ?? null, to: entry.to ?? null, rationale: entry.rationale ?? '', checkpoints: [] };
+            list.push(row);
+        }
+        row.checkpoints.push(key);
+    }
+}
+for (const list of Object.values(paintedChanges)) for (const row of list) delete row.sig;
+
+// Optional reviewer notes: cells under question, shown in their own panel. They are
+// annotations only and never change a score.
+let notes = {};
+if (notesArg) {
+    try { notes = readJson(resolve(notesArg)); } catch (err) {
+        console.error(`--notes: cannot read ${notesArg}: ${err.message}`);
+        process.exit(2);
+    }
+    if (!notes || typeof notes !== 'object' || Array.isArray(notes)) {
+        console.error('--notes must be a JSON object keyed by OSID');
+        process.exit(2);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -372,6 +415,29 @@ const cells = features.map((f) => {
     };
 });
 
+// The settlements inside each drawn cell, with 1991 census population, so a reviewer can
+// see what a split cell is made of. Names come from the 1990 settlement layer; if that
+// file is missing the page still builds and simply omits the list.
+const constituents = {};
+{
+    const sidInfo = new Map();
+    try {
+        const layer = readJson(join(ROOT, 'data/derived/settlements_wgs84_1990.geojson'));
+        for (const f of layer?.features ?? []) {
+            const p = f?.properties ?? {};
+            if (typeof p.sid !== 'string') continue;
+            sidInfo.set(p.sid, [p.settlement_name ?? p.sid, p.population_total ?? null, p.population_bosniaks ?? null, p.population_croats ?? null, p.population_serbs ?? null]);
+        }
+    } catch { /* optional */ }
+    if (sidInfo.size) {
+        for (const f of features) {
+            const sids = Array.isArray(f.properties.constituent_sids) ? f.properties.constituent_sids : [];
+            const rows = sids.map((sid) => sidInfo.get(sid) ?? [sid, null, null, null, null]);
+            if (rows.length) constituents[f.properties.osid] = rows;
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Emit
 
@@ -487,6 +553,12 @@ tr.active td{background:rgba(201,142,38,.22)}
 .search-label{display:block;margin-bottom:5px;color:var(--dim);font-size:12px}.search{width:100%;min-height:44px;padding:8px 10px}
 .search-results{display:grid;gap:3px;max-height:220px;overflow:auto;margin-top:5px}.search-results button{text-align:left;line-height:1.25}
 .detail{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}.detail-name{font-weight:700}.detail-row{margin-top:3px;font-family:ui-monospace,monospace;font-size:11.5px}
+.detail h3{font:600 10.5px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:12px 0 5px}
+.cptab{width:100%;border-collapse:collapse;font-family:ui-monospace,monospace;font-size:11.5px}.cptab th{text-align:left;font-weight:400;color:var(--dim);padding:2px 3px}
+.cptab button{padding:2px 6px}.ok{color:#2f7d4f;font-weight:700}.bad{color:var(--amber);font-weight:700}
+.hist{font-family:ui-monospace,monospace;font-size:11.5px;max-height:180px;overflow:auto}.hist div{padding:1px 0}
+.refnote,.review{border-left:3px solid var(--amber);padding:4px 0 4px 8px;margin-top:6px;font-size:12.5px;line-height:1.45;white-space:pre-wrap}
+.review-list button{display:block;width:100%;text-align:left;margin-top:4px;line-height:1.3}
 .tip{position:absolute;display:none;pointer-events:none;z-index:5;padding:8px 10px;background:rgba(8,12,17,.95);color:#fff;border-radius:5px;
 font-family:ui-monospace,monospace;font-size:11.5px;line-height:1.45;max-width:290px}
 .tip[data-open=true]{display:block}
@@ -529,7 +601,12 @@ body{background:linear-gradient(145deg,#17140f,#211d17 68%,#15120e)}button,input
     <h2>Source run</h2>
     <p class="runid">${esc(provenance.run_name)} · ${esc(provenance.run_fingerprint)}</p>
   </div>
-  <div class="panel">
+${Object.keys(notes).length ? `  <div class="panel">
+    <h2>Under review</h2>
+    <p class="note" style="margin:0">Cells under question. Tap one to see its painted owner and the run's controller at each checkpoint, its control history, and the sources.</p>
+    <div class="review-list" id="review-list"></div>
+  </div>
+` : ''}  <div class="panel">
     <h2>Settlement selection</h2>
     <label class="search-label" for="settlement-search">Search by settlement, municipality, or OSID</label>
     <input class="search" id="settlement-search" type="search" autocomplete="off" placeholder="Type a name or OSID">
@@ -571,6 +648,10 @@ const MARKERS=${payload(markers)};
 const FSHORT=${payload(FACTION_SHORT)};
 const MAXWEEK=${maxWeek};
 const STARTWEEK=${startWeek};
+const CHANGES=${payload(paintedChanges)};
+const NOTES=${payload(notes)};
+const CONSTITUENTS=${payload(constituents)};
+const SELECT=${payload(selectArg)};
 
 const svg=document.getElementById('map'),tip=document.getElementById('tip');
 const NS='http://www.w3.org/2000/svg';
@@ -731,7 +812,7 @@ const SCORED_META=new Map();
 for(const c of CELLS)if(!SCORED_META.has(c.s)||c.o===c.s)SCORED_META.set(c.s,c);
 const SEARCHABLE=[...SCORED_META.entries()].map(([osid,c])=>({osid,n:c.n||'',u:c.u||''}))
   .sort((a,b)=>(a.n||a.osid).localeCompare(b.n||b.osid)||a.osid.localeCompare(b.osid));
-let week=STARTWEEK,selected=SEARCHABLE[0]?.osid||null;
+let week=STARTWEEK,selected=(SELECT&&SCORED_META.has(SELECT))?SELECT:(SEARCHABLE[0]?.osid||null);
 function renderSelection(st,cp){
   const box=document.getElementById('selection-detail');
   if(!selected){box.innerHTML='<div class="note">Choose a settlement from search, the map, a mismatch, or a flip.</div>';return}
@@ -744,7 +825,41 @@ function renderSelection(st,cp){
     +'<div class="detail-row">OSID: '+esc(selected)+'</div>'
     +'<div class="detail-row">Controller: <strong>'+esc(controller)+'</strong></div>'
     +'<div class="detail-row">Historical owner: '+(hasReference?'<strong>'+esc(historical)+'</strong>':'no reference at week '+esc(week))+'</div>'
-    +'<div class="detail-row">Last change week: '+(last?'week '+esc(last.t):'none (initial control)')+'</div>';
+    +'<div class="detail-row">Last change week: '+(last?'week '+esc(last.t):'none (initial control)')+'</div>'
+    +(NOTES[selected]?'<h3>Under review</h3><div class="review"><strong>'+esc(NOTES[selected].title||'')+'</strong>'+(NOTES[selected].body?'\\n'+esc(NOTES[selected].body):'')+'</div>':'')
+    +cpTable(selected)+historyList(selected)+refNotes(selected)+settlementList(selected);
+}
+// What the cell is made of: every settlement drawn under this scored cell (merged
+// children included), with its 1991 census population.
+function settlementList(osid){
+  const rows=[];
+  for(const c of CELLS)if(c.s===osid)for(const r of (CONSTITUENTS[c.o]||[]))rows.push(r);
+  if(!rows.length)return '';
+  const num=v=>v===null||v===undefined?'—':esc(v);
+  return '<h3>Settlements in this cell (1991 census)</h3><table class="cptab"><thead><tr><th>Settlement</th><th>Total</th><th>Bosniak</th><th>Croat</th><th>Serb</th></tr></thead><tbody>'
+    +rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+num(r[1])+'</td><td>'+num(r[2])+'</td><td>'+num(r[3])+'</td><td>'+num(r[4])+'</td></tr>').join('')+'</tbody></table>';
+}
+// Painted owner against the run's controller at each of the four checkpoints, for the
+// selected cell only. Same replay as the scores, so a row here can never disagree with them.
+function cpTable(osid){
+  const rows=SCORES.map(cp=>{
+    const want=Object.prototype.hasOwnProperty.call(PAINTED[cp.key],osid)?PAINTED[cp.key][osid]:null;
+    if(!cp.reached)return '<tr><td><button type="button" disabled>'+esc(cp.label)+'</button></td><td>'+esc(want||'—')+'</td><td>not reached</td><td></td></tr>';
+    const got=stateAt(cp.week)[osid]||'—';
+    const mark=want===null?'':(got===want?'<span class="ok">match</span>':'<span class="bad">miss</span>');
+    return '<tr><td><button type="button" data-week="'+cp.week+'">'+esc(cp.label)+'</button></td><td>'+esc(want||'unscored')+'</td><td>'+esc(got)+'</td><td>'+mark+'</td></tr>';
+  }).join('');
+  return '<h3>At the four checkpoints</h3><table class="cptab"><thead><tr><th>Checkpoint</th><th>Painted</th><th>This run</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function historyList(osid){
+  const ev=EVENTS.filter(e=>e.o===osid);
+  const lines=['<div>start: '+esc(INIT[osid]||'—')+'</div>'].concat(ev.map(e=>'<div><span style="color:'+(MCOLOR[e.m]||'#888')+'">■</span> week '+esc(e.t)+': '+esc(e.f||'—')+' → '+esc(e.x||'—')+' <span style="opacity:.65">('+esc(e.m)+')</span></div>'));
+  return '<h3>Control history in this run</h3><div class="hist">'+lines.join('')+'</div>';
+}
+function refNotes(osid){
+  const ch=CHANGES[osid];
+  if(!ch||!ch.length)return '<h3>Reference map notes</h3><div class="note">No recorded edit to the painted reference for this cell.</div>';
+  return '<h3>Reference map notes</h3>'+ch.map(r=>'<div class="refnote"><strong>'+esc(r.date||'')+' · '+esc(r.from||'—')+' → '+esc(r.to||'—')+'</strong> at '+esc(r.checkpoints.join(', '))+'\\n'+esc(r.rationale)+'</div>').join('');
 }
 function render(){
   const st=stateAt(week);
@@ -861,6 +976,15 @@ function renderSearchResults(){
 search.addEventListener('input',renderSearchResults);
 search.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=searchResults.querySelector('[data-o]');if(first){e.preventDefault();highlight(first.dataset.o)}}});
 searchResults.addEventListener('click',e=>{const choice=e.target.closest('[data-o]');if(choice)highlight(choice.dataset.o)});
+document.getElementById('selection-detail').addEventListener('click',e=>{
+  const b=e.target.closest('[data-week]');if(!b)return;
+  week=Number(b.dataset.week);slider.value=week;render();
+});
+const reviewList=document.getElementById('review-list');
+if(reviewList){
+  reviewList.innerHTML=Object.keys(NOTES).sort().map(o=>'<button type="button" data-o="'+esc(o)+'">'+esc(SCORED_META.get(o)?.n||o)+'<br><span class="note">'+esc(NOTES[o].title||o)+'</span></button>').join('');
+  reviewList.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)highlight(b.dataset.o)});
+}
 
 document.getElementById('prov').innerHTML=[
   'run: '+esc(PROV.run_name),
